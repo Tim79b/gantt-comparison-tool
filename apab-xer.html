@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v3</title>
+<title>As-Planned v As-Built (P6 XER) — v4</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -168,7 +168,8 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 @media (max-width:760px){ .lbody,.rbody{position:static} .corner{left:auto} .rcorner{right:auto} }
 
 /* lower */
-.lower{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;min-width:0}
 .card h2{font-family:var(--f-display);font-weight:600;font-size:1.1rem;margin:0 0 4px}
 .card .sub{margin:0 0 10px;color:var(--muted);font-size:13px}
@@ -179,7 +180,7 @@ td{padding:5px 8px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
 td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .none{color:var(--muted);font-size:13px;margin:4px 0}
 .basis{grid-column:1/-1}
-.basis ol{margin:8px 0 0;padding-left:1.4em;max-width:95ch;display:flex;flex-direction:column;gap:6px}
+.basis ol{margin:8px 0 0;padding-left:1.4em;max-width:none;display:flex;flex-direction:column;gap:6px}
 .basis .prov{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-top:12px;word-break:break-word}
 .warn{color:var(--late);font-size:13px;margin:10px 0 0}
 .cardhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}

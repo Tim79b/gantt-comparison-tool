@@ -1,6 +1,12 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v3`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v4`) and kept as a standalone file in [`versions/`](versions/).
+
+## v4 — 10-Nov-26
+
+**Layout.** As-planned-only and as-built-only tables share the full page width; basis of comparison text runs full width.
+
+_File rebuilt from the nearest saved copy by reversing later changes; the original was not retained by the artifact host._
 
 ## v3 — 10-Nov-26
 
