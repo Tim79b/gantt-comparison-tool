@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v1`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v2`) and kept as a standalone file in [`versions/`](versions/).
+
+## v2 — 10-Nov-26
+
+**Activity name fallback matching.** Optional matching on identical activity name (or name within the same WBS element) for activities unmatched on ID, only where the name is unique in both programmes. Name matches flagged (≈), filterable, and stated in exports and the basis statement. Example update renumbers one activity to demonstrate.
 
 ## v1 — 10-Nov-26
 
