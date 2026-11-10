@@ -1,0 +1,2359 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>As-Planned v As-Built (P6 XER) — v7</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: working tool — header, collapsible source-mapping panel, summary strip, toolbar, frozen-pane Gantt, then unmatched activities and basis statement */
+:root{
+  --paper:#f3f5f8; --surface:#ffffff; --ink:#17202b; --muted:#586475; --rule:#d6dce4; --rule-soft:#e8ecf1;
+  --planned:#64748b; --planned-tint:#e1e7ef; --built:#1d5b78; --late:#b23b2a; --early:#2c7a4b;
+  --accent:#1d5b78; --accent-ink:#ffffff; --band:#f7f9fb; --weekend:#eef1f5; --sel:#fff1cc; --summary:var(--ink); --logic:#7b5ea7; --dd:#c2185b;
+  --lvl1:#0000ff; --lvl2:#80ff80; --lvl3:#ffff00; --lvl4:#0000ff; --lvl5:#ff0000;
+  --lvl1i:#ffff00; --lvl2i:#000000; --lvl3i:#0000ff; --lvl4i:#ffffff; --lvl5i:#ffffff;
+  --f-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body:"Work Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#10151b; --surface:#161c24; --ink:#e3e8ee; --muted:#97a2b1; --rule:#2b3542; --rule-soft:#212934;
+  --planned:#8c9aae; --planned-tint:#243041; --built:#4b9fc3; --late:#e46c58; --early:#58bd84;
+  --accent:#4b9fc3; --accent-ink:#0b1218; --band:#1a212a; --weekend:#1c2430; --sel:#3b3420; --logic:#b39ddb; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#10151b; --surface:#161c24; --ink:#e3e8ee; --muted:#97a2b1; --rule:#2b3542; --rule-soft:#212934;
+  --planned:#8c9aae; --planned-tint:#243041; --built:#4b9fc3; --late:#e46c58; --early:#58bd84;
+  --accent:#4b9fc3; --accent-ink:#0b1218; --band:#1a212a; --weekend:#1c2430; --sel:#3b3420; --logic:#b39ddb; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.wrap{width:var(--pagew,96%);max-width:100%;min-width:min(100%,960px);margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{border-bottom:1px solid var(--rule);background:var(--surface)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px}
+h1{font-family:var(--f-display);font-weight:600;font-size:1.65rem;line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 .v{font-style:italic;font-weight:500;color:var(--muted);padding:0 .1em}
+.top p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pagew{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.pagew select{padding:6px 8px}
+
+.btn{border:1px solid var(--rule);background:var(--surface);padding:7px 13px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+main{display:flex;flex-direction:column;gap:16px;padding-block:18px 40px}
+
+.banner{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border:1px dashed var(--planned);border-radius:6px;padding:9px 14px;color:var(--muted);font-size:13px}
+.banner b{color:var(--ink);font-weight:600}
+
+/* setup */
+.setup{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.setup h2{font-family:var(--f-display);font-weight:600;font-size:1.2rem;margin:0}
+.setup .lead{margin:2px 0 0;color:var(--muted);font-size:13px;max-width:80ch}
+.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.src{border:1px solid var(--rule);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.src-head{display:flex;gap:10px;align-items:flex-start}
+.src-head h3{margin:0;font-size:15px;font-weight:600}
+.src-head .hint{margin:0;color:var(--muted);font-size:12.5px}
+.tag{flex:none;width:22px;height:12px;border-radius:2px;margin-top:5px}
+.tag.ap{background:var(--planned-tint);border:1.5px solid var(--planned)}
+.tag.ab{background:var(--built)}
+.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.file .filebtn{border:1px solid var(--rule);border-radius:6px;padding:6px 12px;background:var(--band);font-weight:500}
+.file:hover .filebtn{border-color:var(--muted)}
+.file input:focus-visible + .filebtn{outline:2px solid var(--accent);outline-offset:2px}
+.fname{color:var(--muted);font-size:13px;word-break:break-all;min-width:0}
+.row2{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.src label,.opts label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;min-width:0}
+.src label i{font-style:normal;font-weight:500;color:var(--late);font-size:11px;margin-left:4px}
+select,input[type=number],input[type=search]{border:1px solid var(--rule);background:var(--surface);border-radius:5px;padding:6px 8px;font-size:13.5px;font-weight:400;color:var(--ink);min-width:0;max-width:100%}
+label.chk{flex-direction:row !important;align-items:center;gap:8px !important;font-weight:500 !important;color:var(--ink) !important;font-size:13px !important;cursor:pointer}
+.preview{margin:0;font-size:12.5px;color:var(--muted);font-family:var(--f-mono)}
+.preview.bad{color:var(--late)}
+.opts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;border-top:1px solid var(--rule-soft);padding-top:14px}
+.setup-foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:flex-end}
+#setupMsg{color:var(--late);font-size:13px;margin-right:auto}
+
+/* summary */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.stat{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.stat .n{font-family:var(--f-mono);font-size:1.45rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25}
+.stat .s{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n.late{color:var(--late)} .n.early{color:var(--early)}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.toolbar label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toolbar input[type=search]{width:200px}
+.toolbar input[type=number]{width:72px}
+.toolbar input[type=range]{width:150px;accent-color:var(--accent)}
+.toolbar .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.toolbar .sp{flex:1 1 0}
+.toolbar label.chk{text-transform:none;letter-spacing:0;padding-bottom:6px}
+
+/* chart */
+.chartwrap{background:var(--surface);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.chart-head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:9px;border-radius:1px}
+.sw.ap{background:var(--planned-tint);border:1.5px solid var(--planned)}
+.sw.ab{background:var(--built)}
+.sw.ov{background:var(--late)}
+.sw.lv{display:inline-flex;gap:2px;width:auto;height:auto;background:none}
+.sw.lv i{display:block;width:9px;height:11px;border:1px solid var(--rule)}
+.sw.lg{height:2px;background:var(--logic);position:relative}
+.sw.lg::after{content:"";position:absolute;right:-1px;top:-3px;border:4px solid transparent;border-left:5px solid var(--logic);border-right:0}
+.sw.wb{height:5px;background:var(--summary);box-shadow:0 -6px 0 -1px var(--planned)}
+.sw.ms{width:10px;height:10px;transform:rotate(45deg);background:var(--built)}
+#countNote{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.scroller{overflow:auto;max-height:74vh;position:relative;overscroll-behavior:contain;flex:1 1 0;min-width:0}
+.chartbody{display:flex;align-items:stretch;min-width:0}
+.wbstree{flex:0 0 var(--treew,280px);max-height:74vh;display:flex;flex-direction:column;border-right:1px solid var(--rule);background:var(--surface);min-width:0;position:relative}
+.wt-rz{position:absolute;top:0;bottom:0;right:-5px;width:10px;cursor:col-resize;z-index:5;touch-action:none}
+.wt-rz::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:transparent;transition:background .12s}
+.wt-rz:hover::after,.wt-rz.on::after,.wt-rz:focus-visible::after{background:var(--accent)}
+.wt-rz:focus-visible{outline:none}
+@media (max-width:760px){.wt-rz{display:none}}
+.wbstree[hidden]{display:none}
+.wt-head{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-bottom:1px solid var(--rule-soft)}
+.wt-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wt-title b{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.wt-tools{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.wt-tools .btn{padding:3px 8px;font-size:12px}
+.wt-tools select{padding:3px 4px;font-size:12px}
+.wt-focus{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wt-focus b{color:var(--ink);font-weight:600}
+.wt-list{overflow:auto;flex:1 1 auto;padding:4px 0 10px;font-size:12.5px}
+.wt-list ul{list-style:none;margin:0;padding:0}
+.wt-row{display:flex;align-items:flex-start;gap:2px;padding:1px 6px 1px calc(6px + var(--d,0) * 14px)}
+.wt-row:hover{background:var(--band)}
+.wt-row.on{background:var(--sel)}
+.wt-cb{flex:none;width:14px;height:14px;margin:3px 3px 0 0;accent-color:var(--accent);cursor:pointer}
+.wt-row.unsel .wt-lab{color:var(--muted)}
+.wt-tw{flex:none;width:18px;height:20px;border:0;background:none;padding:0;color:var(--muted);cursor:pointer;font-size:10px;line-height:20px;border-radius:3px}
+.wt-tw:hover{color:var(--ink);background:var(--rule-soft)}
+.wt-tw.leaf{visibility:hidden}
+.wt-lab{flex:1 1 auto;min-width:0;border:0;background:none;text-align:left;padding:2px 4px;cursor:pointer;border-radius:4px;display:flex;gap:6px;align-items:baseline;color:var(--ink)}
+.wt-lab .c{font-family:var(--f-mono);font-size:11px;color:var(--muted);flex:none}
+.wt-lab .n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wt-lab .k{flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wt-row.col .wt-lab .n{font-style:italic}
+.grid [data-tw]{cursor:pointer}
+.qwrap{display:flex;gap:4px}
+@media (max-width:760px){.chartbody{flex-direction:column}.wbstree{flex-basis:auto;max-height:40vh;border-right:0;border-bottom:1px solid var(--rule)}}
+.grid{display:grid;width:max-content;min-width:100%}
+.grid svg{display:block}
+.corner{position:sticky;top:0;left:0;z-index:3;background:var(--surface)}
+.thead{position:sticky;top:0;z-index:2;background:var(--surface)}
+.lbody{position:sticky;left:0;z-index:1;background:var(--surface)}
+.lbody,.corner{box-shadow:1px 0 0 var(--rule)}
+.rcorner{position:sticky;top:0;right:0;z-index:3;background:var(--surface);box-shadow:-1px 0 0 var(--rule)}
+.rbody{position:sticky;right:0;z-index:1;background:var(--surface);box-shadow:-1px 0 0 var(--rule)}
+.grid g[data-r]{cursor:pointer}
+.grid g.sel > .rb{fill:var(--sel)}
+.grid g.ex{opacity:.36}
+.grid [data-cb]{cursor:pointer}
+.menu .expnote{margin:2px 10px 6px;font-size:12px;color:var(--muted);max-width:420px}
+.menu .expnote.bad{color:var(--late)}
+.repbox{display:flex;flex-direction:column;gap:6px;padding:6px 10px 2px}
+.repbox .chk{font-size:13px;font-weight:600}
+.reprow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--muted)}
+.reprow label{display:flex;align-items:center;gap:4px}
+.reprow input[type=number]{width:62px;padding:3px 5px;font-size:12.5px}
+.reprow select{padding:3px 5px;font-size:12.5px}
+.repbox .expnote{margin:0}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+@media (max-width:760px){ .lbody,.rbody{position:static} .corner{left:auto} .rcorner{right:auto} }
+
+/* lower */
+.lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:600;font-size:1.1rem;margin:0 0 4px}
+.card .sub{margin:0 0 10px;color:var(--muted);font-size:13px}
+.tbl{overflow-x:auto;max-height:320px;overflow-y:auto;border:1px solid var(--rule-soft);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:var(--band);text-align:left;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--rule)}
+td{padding:5px 8px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.none{color:var(--muted);font-size:13px;margin:4px 0}
+.basis{grid-column:1/-1}
+.basis ol{margin:8px 0 0;padding-left:1.4em;max-width:none;display:flex;flex-direction:column;gap:6px}
+.basis .prov{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-top:12px;word-break:break-word}
+.warn{color:var(--late);font-size:13px;margin:10px 0 0}
+.cardhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;font-size:12.5px;max-width:min(380px, calc(100vw - 24px))}
+.tip h4{margin:0 0 6px;font-size:13px;font-weight:600}
+.tip h4 span{font-family:var(--f-mono);color:var(--muted);font-weight:500;margin-right:6px}
+.tip table{font-size:12px}
+.tip td{border:0;padding:2px 10px 2px 0}
+.tip td.l{color:var(--muted)}
+.late{color:var(--late)} .early{color:var(--early)} .mut{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:8px 16px;border-radius:6px;font-size:13px;z-index:60}
+.chart-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.expwrap,.colwrap{position:relative}
+.btn.export{font-size:14px;padding:8px 16px}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:var(--surface);border:1px solid var(--rule);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;width:max-content;min-width:260px;max-width:calc(100vw - 32px);display:flex;flex-direction:column}
+.menu[hidden]{display:none}
+.menu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:5px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.menu button:hover,.menu button:focus-visible{background:var(--band)}
+.menu button b{font-weight:600;font-size:13.5px}
+.menu button span{font-size:12px;color:var(--muted)}
+.colpick{position:relative;display:flex;flex-direction:column;gap:3px}
+.colpick .lbl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.btn.dd{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:190px;padding:6px 10px;font-size:13.5px;text-align:left}
+.btn.dd .caret{color:var(--muted);font-size:11px}
+.menu.checklist{left:0;right:auto;min-width:240px;padding:8px}
+.cl-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 6px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cl-head b{font-weight:600}
+.menu .lnk{border:0;background:none;padding:2px 6px;color:var(--accent);font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0;display:inline;border-radius:4px}
+.menu .lnk:hover{text-decoration:underline;background:none}
+.ci{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:5px;font-size:13.5px;cursor:pointer}
+.ci:hover{background:var(--band)}
+.rz{position:absolute;top:0;bottom:0;width:10px;cursor:col-resize;z-index:4;touch-action:none}
+.rz::after{content:"";position:absolute;left:4px;top:26px;bottom:6px;width:2px;border-radius:1px;background:var(--rule);opacity:0;transition:opacity .12s}
+.corner:hover .rz::after,.rcorner:hover .rz::after{opacity:1}
+.rz:hover::after,.rz.on::after,.rz:focus-visible::after{opacity:1;background:var(--accent)}
+.rz:focus-visible{outline:none}
+.rzguide{position:absolute;width:2px;margin-left:-1px;background:var(--accent);z-index:6;pointer-events:none}
+.menu .lnk.rzreset{padding:6px 8px;text-align:left}
+.ci input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.toolbar .menu label.ci{flex-direction:row;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-weight:500;font-size:13.5px;color:var(--ink)}
+.toolbar .menu .cl-head{display:flex}
+.menu hr{border:0;border-top:1px solid var(--rule-soft);margin:4px 0;width:100%}
+.colpanel{padding:12px;gap:9px;min-width:290px}
+.colpanel .crow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.colpanel select{flex:1}
+.colpanel input[type=color]{width:46px;height:28px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);padding:2px;cursor:pointer}
+.colpanel .pair{display:inline-flex;gap:6px}
+.colpanel .pair span{width:46px;text-align:center;font-size:11px;color:var(--muted)}
+.colpanel .note{margin:0;font-size:12px;color:var(--muted)}
+.colpanel .btn{align-self:flex-start}
+.src.drop{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--band)}
+.sw.dd{width:0;height:12px;border-left:2px dashed var(--dd)}
+.sw.fc{background:var(--built);opacity:.4}
+.copybox{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:20px}
+.copybox > div{background:var(--surface);border-radius:8px;padding:16px;width:min(720px,100%);display:flex;flex-direction:column;gap:10px}
+.copybox textarea{width:100%;height:260px;font-family:var(--f-mono);font-size:12px;background:var(--band);color:var(--ink);border:1px solid var(--rule);border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>As-Planned <span class="v">v</span> As-Built <span class="v">·</span> <span style="font-weight:500">P6 XER</span></h1>
+      <p>Activity-by-activity comparison of a baseline and an update or as-built Primavera P6 programme, read directly from .xer files and matched on Activity ID, with start, finish and duration variances.</p>
+    </div>
+    <div class="actions">
+      <label class="pagew" title="Width of the page as a share of the window. The chart re-fits as the window is resized.">Page width
+        <select id="opt-pagew"><option value="80">80%</option><option value="90">90%</option><option value="96">96%</option><option value="100">100%</option></select>
+      </label>
+      <button class="btn primary" id="btnSetup" type="button">Load programmes</button>
+      <button class="btn" id="btnExample" type="button">Reload example</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="setup" id="setup" hidden>
+    <div>
+      <h2>Source programmes</h2>
+      <p class="lead">Select the baseline (as-planned) and update or as-built Primavera P6 export files (.xer), or drop them onto the panels below. Choose the project in each file and the dates to compare. Activities, the WBS hierarchy, relationships and calendars are read directly from the file. Files are read in your browser only and are not uploaded anywhere.</p>
+    </div>
+    <div class="sources">
+      <div class="src" id="src-ap"></div>
+      <div class="src" id="src-ab"></div>
+    </div>
+    <div class="opts">
+      <label class="chk"><input type="checkbox" id="opt-case" checked> Match Activity IDs regardless of case</label>
+      <label title="Applies only to activities left unmatched after matching on Activity ID. A name is used only where it identifies exactly one unmatched activity in each programme.">Where Activity IDs do not match
+        <select id="opt-namematch">
+          <option value="off">Do not match further</option>
+          <option value="name">Match on identical activity name</option>
+          <option value="wbs">Match on identical activity name within the same WBS element</option>
+        </select>
+      </label>
+      <label class="chk" title="Adds a summary row for each WBS element, with dates taken from the activities within it, so the chart reads like a P6 Gantt with WBS bands"><input type="checkbox" id="opt-wbsrows" checked> Include WBS summary rows</label>
+    </div>
+    <div class="setup-foot">
+      <span id="setupMsg"></span>
+      <button class="btn" id="btnCancel" type="button">Close</button>
+      <button class="btn primary" id="btnCompare" type="button">Compare programmes</button>
+    </div>
+  </section>
+
+  <div class="banner" id="exampleNote">
+    <span><b>Illustrative example data.</b> The figures shown are invented to demonstrate the tool. Load your own programmes to replace them.</span>
+    <button class="btn small" type="button" id="btnSetup2">Load programmes</button>
+  </div>
+
+  <section class="summary" id="summary" aria-label="Summary"></section>
+
+  <section class="toolbar" aria-label="Chart controls">
+    <label title="Separate several terms with spaces or commas. Put a phrase in quotes. Start a term with - to exclude it. An outline number such as 1.2.1 matches that WBS element and everything beneath it.">Find<span class="qwrap"><input type="search" id="opt-q" placeholder="Terms: ID, name or WBS path"><select id="opt-qmode" title="Show rows matching any of the terms, or all of them"><option value="any">Any term</option><option value="all">All terms</option></select></span></label>
+    <label>Order
+      <select id="opt-sort">
+        <option value="ap">As-planned start</option>
+        <option value="path">WBS path (outline order)</option>
+        <option value="ord">As-planned XER order</option>
+        <option value="id">Activity ID</option>
+        <option value="ab">As-built start</option>
+        <option value="dF">Finish variance (greatest delay first)</option>
+        <option value="dS">Start variance (greatest delay first)</option>
+        <option value="dD">Duration variance (greatest extension first)</option>
+      </select>
+    </label>
+    <label>Show
+      <select id="opt-filter">
+        <option value="all">All matched activities</option>
+        <option value="late">Finish later than planned</option>
+        <option value="early">Finish earlier than planned</option>
+        <option value="ontime">Finish as planned</option>
+        <option value="slate">Started later than planned</option>
+        <option value="dext">Duration extended</option>
+        <option value="open">No actual finish recorded</option>
+        <option value="byname">Matched on activity name (no common ID)</option>
+      </select>
+    </label>
+    <label title="Hide activities whose finish variance is smaller than this">Min. finish var.<input type="number" id="opt-thr" min="0" value="0"></label>
+    <label>Measure
+      <select id="opt-basis">
+        <option value="cal">Calendar days</option>
+        <option value="wd">Working days (Mon–Fri)</option>
+        <option value="p6">Working days (P6 activity calendars)</option>
+      </select>
+    </label>
+    <label>Timescale<span class="grp"><input type="range" id="opt-zoom" min="0" max="100" value="40"><button class="btn small" type="button" id="btnFit" title="Fit the whole programme to the window">Fit</button><button class="btn small" type="button" id="btnFitShown" aria-pressed="false" title="Fit the timescale to the rows currently shown. It keeps following your filters until you press Fit, move the slider or type a width">Fit to rows shown</button></span></label>
+    <label title="Width of the timeline area in pixels. Type a value and press Enter; exports use the same width.">Timeline width (px)<input type="number" id="opt-width" min="200" max="20000" step="50" style="width:86px"></label>
+    <label>Row type
+      <select id="opt-kind"><option value="all">All rows</option></select>
+    </label>
+    <label title="Level is the number of segments in the WBS path, e.g. 1.2.1.13 is level 4">WBS level<span class="grp">
+      <select id="opt-lvlmode"><option value="eq">Exactly</option><option value="le">Up to</option></select>
+      <select id="opt-lvl"><option value="0">All</option></select>
+    </span></label>
+    <div class="colpick">
+      <span class="lbl" id="colsLbl">Columns</span>
+      <button class="btn dd" type="button" id="btnCols" aria-haspopup="true" aria-expanded="false" aria-controls="colsMenu" aria-labelledby="colsLbl btnCols"><span id="colsSummary">Columns</span><span class="caret" aria-hidden="true">▾</span></button>
+      <div class="menu checklist" id="colsMenu" hidden>
+        <div class="cl-head"><b>Before the timeline</b><span><button type="button" class="lnk" data-grp="L" data-v="1">All</button><button type="button" class="lnk" data-grp="L" data-v="0">None</button></span></div>
+        <label class="ci"><input type="checkbox" data-col="aS"> AP start</label>
+        <label class="ci"><input type="checkbox" data-col="aF"> AP finish</label>
+        <label class="ci"><input type="checkbox" data-col="bS"> AB start</label>
+        <label class="ci"><input type="checkbox" data-col="bF"> AB finish</label>
+        <hr>
+        <div class="cl-head"><b>After the timeline</b><span><button type="button" class="lnk" data-grp="R" data-v="1">All</button><button type="button" class="lnk" data-grp="R" data-v="0">None</button></span></div>
+        <label class="ci"><input type="checkbox" data-col="apDur"> AP duration</label>
+        <label class="ci"><input type="checkbox" data-col="abDur"> AB duration</label>
+        <label class="ci"><input type="checkbox" data-col="dS"> Δ start (variance)</label>
+        <label class="ci"><input type="checkbox" data-col="dF"> Δ finish (variance)</label>
+        <label class="ci"><input type="checkbox" data-col="dD"> Δ duration (variance)</label>
+        <hr>
+        <button type="button" class="lnk rzreset" id="btnRzReset">Reset column widths</button>
+      </div>
+    </div>
+    <label title="Draw predecessor and successor links between the bars">Logic links
+      <span class="grp">
+        <select id="opt-logic"><option value="ab">As-built logic</option><option value="ap">As-planned logic</option><option value="off">Off</option></select>
+        <select id="opt-logicscope" title="Click rows in the chart to select them, then choose how much of their logic to trace">
+          <option value="all">All links</option>
+          <option value="direct">Selected rows: direct links</option>
+          <option value="trail">Selected rows: full logic trail</option>
+          <option value="pred">Selected rows: predecessor trail</option>
+          <option value="succ">Selected rows: successor trail</option>
+          <option value="path">Selected rows: shortest path through project</option>
+          <option value="long">Selected rows: longest path through project</option>
+        </select>
+        <label class="chk" title="Show only the selected rows and the activities on their traced logic"><input type="checkbox" id="opt-trailonly"> <span id="trailOnlyLbl">Trail rows only</span></label>
+      </span>
+    </label>
+    <label>First column
+      <select id="opt-first"><option value="id">Activity ID</option><option value="path">WBS path</option><option value="none">None</option></select>
+    </label>
+    <label>Name column
+      <select id="opt-namew"><option value="200">Narrow</option><option value="280">Medium</option><option value="380">Wide</option></select>
+    </label>
+    <span class="grp">
+      <label class="chk" title="Hides the leading code in each activity name (everything up to the first space), where that code contains a number or a separator such as - . / _"><input type="checkbox" id="opt-strip"> Hide name prefix</label>
+      <label class="chk"><input type="checkbox" id="opt-wrap"> Wrap names</label>
+      <label class="chk"><input type="checkbox" id="opt-group"> Group by WBS</label>
+      <label class="chk" title="Draw a vertical line at the data date of the update programme"><input type="checkbox" id="opt-dd"> Data date line</label>
+    </span>
+    <span class="sp"></span>
+    <button class="btn small" type="button" id="btnCopy" title="Copy the displayed rows as a table for pasting into Excel or Word">Copy table</button>
+  </section>
+
+  <section class="chartwrap" aria-label="Comparative Gantt chart">
+    <div class="chart-head">
+      <div class="legend">
+        <span><i class="sw ap"></i><span id="lgAp">As-planned</span></span>
+        <span><i class="sw ab"></i><span id="lgAb">As-built</span></span>
+        <span><i class="sw ms"></i>Milestone</span>
+        <span id="fcLegend" hidden><i class="sw fc"></i>Forecast (not yet actual)</span>
+        <span id="nmLegend" hidden title="Activity IDs differ; matched on activity name. Shown as as-built ID ≈ as-planned ID">≈ Matched on name</span>
+        <span id="ddLegend" hidden><i class="sw dd"></i>Data date (update)</span>
+        <span><i class="sw wb"></i>WBS component</span>
+        <span id="lgLegend" hidden><i class="sw lg"></i>Logic link</span>
+        <span id="lvLegend" hidden><i class="sw lv"><i style="background:var(--lvl1)"></i><i style="background:var(--lvl2)"></i><i style="background:var(--lvl3)"></i><i style="background:var(--lvl4)"></i><i style="background:var(--lvl5)"></i></i>WBS level 1 → 5+</span>
+        <span>Figure at bar end: finish variance</span>
+      </div>
+      <div class="chart-tools">
+        <span id="countNote"></span>
+        <button class="btn" type="button" id="btnTree" aria-pressed="false" title="Show or hide the WBS tree">WBS tree</button>
+        <div class="colwrap">
+          <button class="btn" type="button" id="btnColours" aria-expanded="false" aria-controls="colMenu">Colours</button>
+          <div class="menu colpanel" id="colMenu" hidden>
+            <label class="crow">Preset
+              <select id="colPreset">
+                <option value="">Primavera P6 (default)</option>
+                <option value="soft">Soft blue-grey bands</option>
+                <option value="cb">Colour-blind safe</option>
+                <option value="grey">Greyscale (for printing)</option>
+                <option value="custom" disabled>Custom</option>
+              </select>
+            </label>
+            <div class="crow"><label for="col-planned">As-planned outline</label><input type="color" id="col-planned"></div>
+            <div class="crow"><label for="col-plannedFill">As-planned fill</label><input type="color" id="col-plannedFill"></div>
+            <div class="crow"><label for="col-built">As-built bar</label><input type="color" id="col-built"></div>
+            <div class="crow"><label for="col-late">Later than planned (figures)</label><input type="color" id="col-late"></div>
+            <div class="crow"><label for="col-early">Earlier than planned (figures)</label><input type="color" id="col-early"></div>
+            <div class="crow"><label for="col-summary">WBS summary bars</label><input type="color" id="col-summary"></div>
+            <div class="crow"><label for="col-logic">Logic links</label><input type="color" id="col-logic"></div>
+            <div class="crow"><label for="col-dd">Data date line</label><input type="color" id="col-dd"></div>
+            <div class="crow note"><span></span><span class="pair"><span>Band</span><span>Text</span></span></div>
+            <div class="crow"><span>WBS level 1</span><span class="pair"><input type="color" id="col-lvl1" title="Level 1 band colour" aria-label="Level 1 band colour"><input type="color" id="col-lvl1i" title="Level 1 text colour" aria-label="Level 1 text colour"></span></div>
+            <div class="crow"><span>WBS level 2</span><span class="pair"><input type="color" id="col-lvl2" title="Level 2 band colour" aria-label="Level 2 band colour"><input type="color" id="col-lvl2i" title="Level 2 text colour" aria-label="Level 2 text colour"></span></div>
+            <div class="crow"><span>WBS level 3</span><span class="pair"><input type="color" id="col-lvl3" title="Level 3 band colour" aria-label="Level 3 band colour"><input type="color" id="col-lvl3i" title="Level 3 text colour" aria-label="Level 3 text colour"></span></div>
+            <div class="crow"><span>WBS level 4</span><span class="pair"><input type="color" id="col-lvl4" title="Level 4 band colour" aria-label="Level 4 band colour"><input type="color" id="col-lvl4i" title="Level 4 text colour" aria-label="Level 4 text colour"></span></div>
+            <div class="crow"><span>WBS level 5+</span><span class="pair"><input type="color" id="col-lvl5" title="Level 5 band colour" aria-label="Level 5 band colour"><input type="color" id="col-lvl5i" title="Level 5 text colour" aria-label="Level 5 text colour"></span></div>
+            <label class="crow">Timeline rows
+              <select id="opt-band">
+                <option value="tint">Light tint of band colour</option>
+                <option value="full">Full band colour</option>
+                <option value="none">No shading</option>
+              </select>
+            </label>
+            <p class="note">Chosen colours apply to the chart, the variance figures and every export, in both light and dark display.</p>
+            <button class="btn small" type="button" id="colReset">Reset to Primavera P6 defaults</button>
+          </div>
+        </div>
+        <div class="expwrap">
+          <button class="btn primary export" type="button" id="btnExport" aria-haspopup="menu" aria-expanded="false" aria-controls="expMenu">Export as…</button>
+          <div class="menu" id="expMenu" role="menu" hidden>
+            <p class="expnote" id="expNote"></p>
+            <div class="repbox">
+              <label class="chk"><input type="checkbox" id="rep-on"> Size images for a report page</label>
+              <label class="chk" style="font-weight:500" title="The title, row count and filters, and source files and data dates shown above the chart"><input type="checkbox" id="rep-title"> Include title and source details</label>
+              <div class="reprow" id="repFields">
+                <select id="rep-preset" aria-label="Report page preset"><option value="p150">A4 portrait, 150 mm wide</option><option value="p160">A4 portrait, full text width (160 mm)</option><option value="l247">A4 landscape, 247 mm wide</option><option value="custom">Custom</option></select>
+                <label>Width <input type="number" id="rep-w" min="60" max="400" step="5"> mm</label>
+                <label>Smallest text <input type="number" id="rep-pt" min="5" max="14" step="0.5"> pt</label>
+                <label title="Long charts are split into pages no taller than this, with the column headings repeated">Page height <input type="number" id="rep-h" min="60" max="400" step="5"> mm</label>
+              </div>
+              <p class="expnote" id="repCheck"></p>
+            </div>
+            <hr>
+            <button type="button" role="menuitem" data-x="png"><b>PNG image</b><span>300 dpi at the report size; one file per page</span></button>
+            <button type="button" role="menuitem" data-x="pdf"><b>PDF document</b><span>A4 pages at the report size (or one page sized to the chart)</span></button>
+            <button type="button" role="menuitem" data-x="svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text; one file per page</span></button>
+            <hr>
+            <button type="button" role="menuitem" data-x="xlsx"><b>Variance table (Excel)</b><span>Displayed activities with dates, durations and variances</span></button>
+            <button type="button" role="menuitem" data-x="csv"><b>Variance table (CSV)</b><span>Same table as plain text</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="chartbody">
+      <aside class="wbstree" id="wbsTree" aria-label="WBS tree" hidden>
+        <div class="wt-head">
+          <div class="wt-title"><b>WBS</b><label class="chk" title="Indent activity names in the chart by WBS level"><input type="checkbox" id="opt-indent"> Indent chart</label></div>
+          <div class="wt-tools">
+            <button class="btn" type="button" id="wtExpand" title="Expand every WBS element">Expand all</button>
+            <button class="btn" type="button" id="wtCollapse" title="Collapse to the top level">Collapse all</button>
+            <select id="wtLevel" title="Show WBS elements down to this level"><option value="">Level…</option></select>
+          </div>
+          <div class="wt-focus" id="wtFocus" hidden></div>
+        </div>
+        <div class="wt-list" id="wtList"></div>
+        <div class="wt-rz" id="wtRz" role="separator" aria-orientation="vertical" aria-label="Resize the WBS tree" tabindex="0" title="Drag to resize the WBS tree. Double-click to reset."></div>
+      </aside>
+      <div class="scroller" id="scroller"><div class="grid" id="grid"></div></div>
+    </div>
+  </section>
+
+  <section class="lower" id="lower"></section>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let ROW=30;const HEAD=48;
+const FB='Work Sans, Segoe UI, Helvetica, Arial, sans-serif';
+const FM='JetBrains Mono, Consolas, Courier New, monospace';
+const COLKEYS={dd:'--dd',planned:'--planned',plannedFill:'--planned-tint',built:'--built',late:'--late',early:'--early',summary:'--summary',logic:'--logic',lvl1:'--lvl1',lvl2:'--lvl2',lvl3:'--lvl3',lvl4:'--lvl4',lvl5:'--lvl5',lvl1i:'--lvl1i',lvl2i:'--lvl2i',lvl3i:'--lvl3i',lvl4i:'--lvl4i',lvl5i:'--lvl5i'};
+const PRESETS={
+  soft:{lvl1:'#c5d3e2',lvl2:'#d3dfeb',lvl3:'#e0e8f1',lvl4:'#ebf0f6',lvl5:'#f3f6fa',lvl1i:'#17202b',lvl2i:'#17202b',lvl3i:'#17202b',lvl4i:'#17202b',lvl5i:'#17202b'},
+  cb:{logic:'#cc79a7',planned:'#4d4d4d',plannedFill:'#e6e6e6',built:'#0072b2',late:'#d55e00',early:'#009e73',summary:'#1a1a1a',lvl1:'#f0c987',lvl2:'#f5d9a8',lvl3:'#f9e7c6',lvl4:'#fcf1de',lvl5:'#fef8ef',lvl1i:'#17202b',lvl2i:'#17202b',lvl3i:'#17202b',lvl4i:'#17202b',lvl5i:'#17202b'},
+  grey:{logic:'#555555',planned:'#4a4a4a',plannedFill:'#ffffff',built:'#9a9a9a',late:'#1a1a1a',early:'#6b6b6b',summary:'#000000',lvl1:'#c8c8c8',lvl2:'#d6d6d6',lvl3:'#e3e3e3',lvl4:'#eeeeee',lvl5:'#f6f6f6',lvl1i:'#000000',lvl2i:'#000000',lvl3i:'#000000',lvl4i:'#000000',lvl5i:'#000000'}
+};
+let LH=15;
+const SCRFONTS=['12px Work Sans, Segoe UI, Helvetica, Arial, sans-serif','700 12px Work Sans, Segoe UI, Helvetica, Arial, sans-serif'];
+const RFONT='Arial, Helvetica, sans-serif';
+let NAMEFONT=SCRFONTS[0],GFONT=SCRFONTS[1];
+let framed=true; try{framed=window.self!==window.top}catch(e){framed=true}
+
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+
+const state={
+  src:{ap:null,ab:null}, same:false,
+  rows:[], apOnly:[], abOnly:[], warn:[], hasGroup:false, example:true, prov:null,
+  opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
+  fit:true, fitLock:true, rpadExtra:0, idW:92, colW:store.get('xerab-colw',{})||{}, items:[], exp:null, collapsed:new Set(), wsel:new Set(), focus:null, tree:null, sel:new Set(), excl:new Set(), lastCb:null, maxLvl:0,
+  colours:store.get('xerab-colours',{})||{}, preset:store.get('xerab-preset','')||''
+};
+state.opts.q=''; state.opts.thr=0; state.opts.filter='all'; state.opts.lvl=0; state.opts.kind='all';
+if('logicSel' in state.opts){if(state.opts.logicSel&&!store.get('xerab-opts',{}).logicScope)state.opts.logicScope='trail';delete state.opts.logicSel}
+(function(o){ // carry over earlier column settings
+  if(!Array.isArray(o.cols)||'apDates' in o||'dates' in o){
+    if('apDates' in o||'dates' in o||'durs' in o||'vars' in o){
+      const c=[];
+      if(o.apDates||o.dates)c.push('aS','aF');
+      if(o.abDates||o.dates)c.push('bS','bF');
+      if(o.durs)c.push('apDur','abDur');
+      if(o.vars!==false)c.push('dS','dF','dD');
+      o.cols=c;
+    }
+    if(!Array.isArray(o.cols))o.cols=['dS','dF','dD'];
+  }
+  delete o.dates;delete o.apDates;delete o.abDates;delete o.durs;delete o.vars;
+})(state.opts);
+
+/* ---------- dates ---------- */
+function dayYMD(y,m,d){const t=Date.UTC(y,m-1,d);const dt=new Date(t);if(dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d)return null;return Math.round(t/864e5)}
+function yr(s){let n=+s;if(String(s).length<=2)n=n<70?2000+n:1900+n;return n}
+function monIdx(s){const i=MON.findIndex(m=>m.toLowerCase()===s.slice(0,3).toLowerCase());return i<0?null:i+1}
+function parseDate(v,fmt){
+  if(v==null||v==='')return null;
+  if(v instanceof Date&&!isNaN(v))return Math.floor(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())/864e5);
+  if(typeof v==='number'){if(v<367||v>2958465)return null;return Math.floor(v)-25569}
+  let s=String(v).trim().replace(/\s*\*+$/,'').replace(/\s+A$/i,'').trim();
+  if(!s)return null;
+  let m;
+  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))return dayYMD(+m[1],+m[2],+m[3]);
+  if((m=s.match(/^(\d{1,2})[\s\-\/.]+([A-Za-z]{3,9})\.?[\s\-\/.,]+(\d{2,4})\b/))){const mo=monIdx(m[2]);return mo?dayYMD(yr(m[3]),mo,+m[1]):null}
+  if((m=s.match(/^(?:[A-Za-z]{3,9},?\s+)?([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/))){const mo=monIdx(m[1]);return mo?dayYMD(+m[3],mo,+m[2]):null}
+  if((m=s.match(/^(?:[A-Za-z]{3,9},?\s+)?(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/))){
+    let a=+m[1],b=+m[2],d,mo;
+    if(fmt==='mdy'){mo=a;d=b}else{d=a;mo=b}
+    return dayYMD(yr(m[3]),mo,d);
+  }
+  if(/^\d{5}(\.\d+)?$/.test(s))return Math.floor(+s)-25569;
+  return null;
+}
+function ymd(d){const t=new Date(d*864e5);return [t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()]}
+function fD(d){if(d==null)return '—';const [y,m,dd]=ymd(d);return String(dd).padStart(2,'0')+'-'+MON[m]+'-'+String(y).slice(2)}
+const fDL=fD;
+function fDN(d){return d==null?'':fD(d)}
+function lvlOf(p){if(!p)return null;const t=String(p).trim().split(/\s+/)[0];const n=t.split('.').filter(Boolean).length;return n||null}
+function dow(d){return((d+4)%7+7)%7}
+function isWd(d){const w=dow(d);return w!==0&&w!==6}
+let CUR=null;
+function wdCount(a,b){if(b<a)return 0;if(state.opts.basis==='p6'){const cal=CUR||state.defCal;if(cal)return calCount(cal,a,b)}const n=b-a+1,wk=Math.floor(n/7);let c=wk*5;for(let d=a+wk*7;d<=b;d++)if(isWd(d))c++;return c}
+function wdDiff(a,b){if(b===a)return 0;return b>a?wdCount(a+1,b):-wdCount(b+1,a)}
+function diff(a,b){if(a==null||b==null)return null;return state.opts.basis!=='cal'?wdDiff(a,b):b-a}
+function dur(s,f){if(s==null||f==null)return null;return state.opts.basis!=='cal'?wdCount(s,f):f-s+1}
+const unit=()=>state.opts.basis!=='cal'?'wd':'d';
+function sg(n){if(n==null)return '—';if(n===0)return '0';return (n>0?'+':'−')+Math.abs(n)}
+function cls(n){return n==null||n===0?'mut':n>0?'late':'early'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ---------- XER reading ---------- */
+const ATYPE={TT_Task:'Task dependent',TT_Rsrc:'Resource dependent',TT_Mile:'Start milestone',TT_FinMile:'Finish milestone',TT_LOE:'Level of effort',TT_WBS:'WBS summary',WBS:'WBS element'};
+const PSTAT={TK_NotStart:'Not started',TK_Active:'In progress',TK_Complete:'Completed'};
+const KINDS=[['T:task','Task dependent',t=>t==='TT_Task'],['T:rsrc','Resource dependent',t=>t==='TT_Rsrc'],['T:ms','Milestones',t=>t==='TT_Mile'||t==='TT_FinMile'],['T:loe','Level of effort',t=>t==='TT_LOE'],['T:wbs','WBS summary activities',t=>t==='TT_WBS']];
+const BASES={
+  ap:{
+    cur:{label:'Start / Finish (P6 default columns)',desc:'the P6 "Start" and "Finish" dates (actual dates where recorded, otherwise the early dates calculated by the scheduler)'},
+    tgt:{label:'Planned Start / Planned Finish',desc:'the P6 "Planned Start" and "Planned Finish" dates'},
+    early:{label:'Early Start / Early Finish',desc:'the P6 "Early Start" and "Early Finish" dates'},
+    late:{label:'Late Start / Late Finish',desc:'the P6 "Late Start" and "Late Finish" dates'}
+  },
+  ab:{
+    act:{label:'Actual Start / Actual Finish only',desc:'the P6 "Actual Start" and "Actual Finish" dates only; activities without actual dates are shown as not started or not finished'},
+    cur:{label:'Actual dates, otherwise forecast (remaining early) dates',desc:'the P6 "Actual Start" and "Actual Finish" dates where recorded and, where not, the forecast (remaining early) dates calculated by the scheduler as at the data date'}
+  }
+};
+function decodeXER(buf){
+  let u=new Uint8Array(buf);
+  if(u[0]===0xEF&&u[1]===0xBB&&u[2]===0xBF)u=u.subarray(3);
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){return new TextDecoder('windows-1252').decode(u)}
+}
+function parseXER(text){
+  if(!/^\s*ERMHDR/.test(text.slice(0,400)))throw new Error('notxer');
+  const T={};let cur=null;const lines=text.split(/\r\n|\n|\r/);
+  const hdr=lines[0].replace(/^\s+/,'').split('\t');
+  for(const line of lines){
+    if(line.charCodeAt(0)!==37)continue;
+    const k=line[1];
+    if(k==='T'){const name=line.slice(3).trim();cur={name,f:[],r:[]};T[name]=cur}
+    else if(k==='F'&&cur)cur.f=line.slice(3).split('\t').map(x=>x.trim());
+    else if(k==='R'&&cur)cur.r.push(line.slice(3).split('\t'));
+  }
+  return {tables:T,version:hdr[1]||'',exported:hdr[2]||''};
+}
+function rowsOf(X,name){
+  const t=X.tables[name];if(!t)return [];const f=t.f;
+  return t.r.map(r=>{const o={};for(let i=0;i<f.length;i++)o[f[i]]=r[i]==null?'':r[i];return o});
+}
+function parseCal(c){
+  const hpd=+c.day_hr_cnt||8;
+  const data=String(c.clndr_data||'').replace(/[\x00-\x1f\x7f]/g,' ');
+  let wd=[false,true,true,true,true,true,false],hasWeek=false;
+  const di=data.indexOf('DaysOfWeek');
+  if(di>=0){
+    let end=data.length;for(const k of ['VIEW','Exceptions']){const j=data.indexOf(k,di);if(j>=0&&j<end)end=j}
+    const sec=data.slice(di,end),re=/\(0\|\|([1-7])\(\)/g,idx=[];let m;
+    while((m=re.exec(sec)))idx.push({d:+m[1],i:m.index});
+    if(idx.length){
+      hasWeek=true;wd=[false,false,false,false,false,false,false];
+      idx.forEach((o,j)=>{const ch=sec.slice(o.i,j+1<idx.length?idx[j+1].i:sec.length);wd[o.d-1]=/[sf]\|\d/.test(ch)});
+    }
+  }
+  const exc=new Map(),ei=data.indexOf('Exceptions');
+  if(ei>=0){
+    const sec=data.slice(ei),re=/\(0\|\|\d+\(d\|(\d+)\)/g,idx=[];let m;
+    while((m=re.exec(sec)))idx.push({d:+m[1],i:m.index});
+    idx.forEach((o,j)=>{const ch=sec.slice(o.i+8,j+1<idx.length?idx[j+1].i:sec.length);exc.set(o.d-25569,/[sf]\|\d/.test(ch))});
+  }
+  return {id:c.clndr_id,name:(c.clndr_name||'').trim()||('Calendar '+c.clndr_id),hpd,wd,exc,hasWeek,pre:null};
+}
+function calWork(cal,d){const e=cal.exc.get(d);return e!=null?e:cal.wd[dow(d)]}
+function prepCal(cal,lo,hi){const n=hi-lo,c=new Int32Array(n+1);for(let i=0;i<n;i++)c[i+1]=c[i]+(calWork(cal,lo+i)?1:0);cal.pre={lo,hi,c}}
+function calCount(cal,a,b){
+  if(b<a)return 0;const P=cal.pre;
+  if(P&&a>=P.lo&&b<P.hi)return P.c[b-P.lo+1]-P.c[a-P.lo];
+  let n=0;for(let d=a;d<=b;d++)if(calWork(cal,d))n++;return n;
+}
+function calWeekText(cal){
+  const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],on=D.filter((x,i)=>cal.wd[i]);
+  const hol=[...cal.exc.values()].filter(v=>!v).length;
+  return `${on.length}-day week (${on.join(', ')||'no working days'})${hol?`, ${hol} non-working exception${hol===1?'':'s'}`:''}`;
+}
+function loadXERText(text,fileName){
+  const X=parseXER(text);
+  if(!X.tables.TASK)throw new Error('notask');
+  const tasks=rowsOf(X,'TASK'),wbs=rowsOf(X,'PROJWBS');
+  const cnt={};tasks.forEach(t=>{cnt[t.proj_id]=(cnt[t.proj_id]||0)+1});
+  const rootName={};wbs.forEach(w=>{if(w.proj_node_flag==='Y')rootName[w.proj_id]=w.wbs_name});
+  const projs=rowsOf(X,'PROJECT').map(p=>({id:p.proj_id,code:(p.proj_short_name||'').trim()||('Project '+p.proj_id),name:(rootName[p.proj_id]||'').trim(),dd:parseDate(p.last_recalc_date),ddRaw:p.last_recalc_date||'',n:cnt[p.proj_id]||0,clndr:p.clndr_id}));
+  for(const id of Object.keys(cnt))if(!projs.some(p=>p.id===id))projs.push({id,code:'Project '+id,name:rootName[id]||'',dd:null,ddRaw:'',n:cnt[id],clndr:''});
+  const cals=new Map();for(const c of rowsOf(X,'CALENDAR'))cals.set(c.clndr_id,parseCal(c));
+  return {fileName,tasks,wbs,preds:rowsOf(X,'TASKPRED'),projs:projs.filter(p=>p.n>0),cals,sched:rowsOf(X,'SCHEDOPTIONS'),version:X.version,exported:X.exported};
+}
+async function readXER(file){return loadXERText(decodeXER(await file.arrayBuffer()),file.name)}
+function pickDates(t,b){
+  const A=k=>parseDate(t[k]);
+  const as=A('act_start_date'),af=A('act_end_date');
+  let r;
+  switch(b){
+    case 'act':r={s:as,f:af};break;
+    case 'tgt':r={s:A('target_start_date'),f:A('target_end_date')};break;
+    case 'early':r={s:A('early_start_date')??as,f:A('early_end_date')??af};break;
+    case 'late':r={s:A('late_start_date')??as,f:A('late_end_date')??af};break;
+    default:r={s:as??A('early_start_date')??A('restart_date')??A('target_start_date'),f:af??A('early_end_date')??A('reend_date')??A('target_end_date')};
+  }
+  r.sA=as!=null&&r.s===as;r.fA=af!=null&&r.f===af;
+  if(b==='tgt'){r.sA=r.fA=false}
+  const ty=t.task_type;
+  if(ty==='TT_Mile'){if(r.s==null){r.s=r.f;r.sA=r.fA}r.f=null;r.fA=false}
+  else if(ty==='TT_FinMile'){if(r.f==null){r.f=r.s;r.fA=r.sA}r.s=null;r.sA=false}
+  return r;
+}
+function extractXER(src,ci,wbsRows){
+  const D=src.data,pid=src.proj,b=src.basis,P=D.projs.find(p=>p.id===pid)||{};
+  const st={total:0,dupes:[],nodates:0,reversed:0,wbs:0,rels:0,relsExt:0,cycle:false};
+  const out=new Map();
+  const projCal=D.cals.get(P.clndr)||null;
+  /* WBS hierarchy */
+  const W=D.wbs.filter(w=>w.proj_id===pid);
+  const byId=new Map(W.map(w=>[w.wbs_id,{w,kids:[],acts:[],path:'',code:'',lvl:0}]));
+  let root=[...byId.values()].find(n=>n.w.proj_node_flag==='Y');
+  if(!root){root={w:{wbs_id:'\u0000root',wbs_name:P.name||P.code||'Project',wbs_short_name:''},kids:[],acts:[]};byId.set(root.w.wbs_id,root)}
+  for(const n of byId.values()){if(n===root)continue;const p=byId.get(n.w.parent_wbs_id);(p&&p!==n?p:root).kids.push(n)}
+  const sortK=(x,y)=>(+x.w.seq_num||0)-(+y.w.seq_num||0)||String(x.w.wbs_short_name).localeCompare(String(y.w.wbs_short_name),undefined,{numeric:true});
+  const seen=new Set(),pre=[];
+  const walk=(n,path,code,lvl)=>{
+    if(seen.has(n)){st.cycle=true;return}seen.add(n);
+    n.path=path;n.code=code;n.lvl=lvl;pre.push(n);n.kids.sort(sortK);n.kids.forEach(k=>{k.par=n});
+    n.kids.forEach((k,i)=>walk(k,path+'.'+(i+1),code?code+'.'+String(k.w.wbs_short_name).trim():String(k.w.wbs_short_name).trim(),lvl+1));
+  };
+  walk(root,'1','',1);
+  /* activities */
+  const keyOf=new Map();let ord=0;
+  for(const t of D.tasks){
+    if(t.proj_id!==pid)continue;
+    const id=String(t.task_code||'').trim().replace(/\s+/g,' ');if(!id)continue;
+    st.total++;
+    const key=ci?id.toUpperCase():id;
+    if(out.has(key)){st.dupes.push(id);continue}
+    keyOf.set(t.task_id,key);
+    const d=pickDates(t,b);
+    if(d.s==null&&d.f==null)st.nodates++;
+    if(d.s!=null&&d.f!=null&&d.f<d.s)st.reversed++;
+    let n=byId.get(t.wbs_id);if(!n||!seen.has(n))n=root;
+    const cal=D.cals.get(t.clndr_id)||projCal;
+    const tfh=t.total_float_hr_cnt;
+    const rec={id,key,kind:'Act',atype:t.task_type||'',stat:t.status_code||'',name:String(t.task_name||'').trim(),group:n===root?'':String(n.w.wbs_name||'').trim(),path:n.path,wbsCode:n.code,s:d.s,f:d.f,sA:d.sA,fA:d.fA,cal,
+      tf:tfh!==''&&tfh!=null&&t.status_code!=='TK_Complete'?Math.round((+tfh)/(cal?cal.hpd:8)*10)/10:null,preds:[],succs:[],ord:ord++};
+    out.set(key,rec);n.acts.push(rec);
+  }
+  /* relationships */
+  const so=D.sched.find(x=>x.proj_id===pid)||{},lagCal=String(so.sched_calendar_on_relationship_lag||'rcal_Predecessor');
+  for(const p of D.preds){
+    const k=keyOf.get(p.task_id);if(!k)continue;
+    const pk=keyOf.get(p.pred_task_id);if(!pk){st.relsExt++;continue}
+    const succ=out.get(k),pred=out.get(pk);if(!succ||!pred||succ===pred)continue;
+    let type=String(p.pred_type||'PR_FS').replace(/^PR_/i,'').toUpperCase();if(!/^(FS|SS|FF|SF)$/.test(type))type='FS';
+    const hpd=/succ/i.test(lagCal)?(succ.cal?succ.cal.hpd:8):/24/.test(lagCal)?24:/proj/i.test(lagCal)?(projCal?projCal.hpd:8):(pred.cal?pred.cal.hpd:8);
+    const ld=Math.round((+p.lag_hr_cnt||0)/hpd*10)/10;
+    succ.preds.push({id:pred.id,type,lag:ld?(ld>0?'+':'')+ld+'d':''});st.rels++;
+  }
+  /* WBS summary rows */
+  if(wbsRows){
+    const all=new Map();
+    for(let i=pre.length-1;i>=0;i--){const n=pre[i];let a=n.acts.slice();for(const k of n.kids)if(all.has(k))a=a.concat(all.get(k));all.set(n,a)}
+    for(const n of pre){
+      const A=all.get(n);if(!A||!A.length)continue;
+      const done=r=>r.atype==='TT_Mile'?r.s!=null:r.f!=null;
+      const ss=A.map(r=>r.s??r.f).filter(v=>v!=null),ff=A.map(r=>r.f??r.s).filter(v=>v!=null);
+      let s=minOf(ss),f=maxOf(ff);
+      if(b==='act'&&!A.every(done))f=null;
+      const fA=b!=='tgt'&&A.every(r=>r.atype==='TT_Mile'?r.sA:r.fA),sA=b!=='tgt'&&A.some(r=>r.sA||(r.atype==='TT_FinMile'&&r.fA));
+      const lastA=maxOf(A.flatMap(r=>[r.sA?r.s:null,r.fA?r.f:null]));
+      const code=n===root?'':n.code,key='\u0001WBS:'+(ci?code.toUpperCase():code);
+      const parent=n.par;
+      out.set(key,{id:n===root?(P.code||'Project'):n.code,key,kind:'WBS',atype:'WBS',stat:'',name:String(n.w.wbs_name||'').trim()||n.code,group:parent&&parent!==root?String(parent.w.wbs_name||'').trim():'',path:n.path,wbsCode:code,s,f,sA,fA,lastA,cal:projCal,tf:null,preds:[],succs:[],ord:A.reduce((m,r)=>Math.min(m,r.ord),Infinity)-0.5+n.lvl*1e-3});
+      st.wbs++;
+    }
+  }
+  return {recs:out,st,proj:P,dd:P.dd,projCal,lagCal,basis:b};
+}
+
+/* ---------- comparison ---------- */
+function buildLinks(res){
+  const ci=state.opts.ci,norm=id=>{id=String(id).trim().replace(/\s+/g,' ');return ci?id.toUpperCase():id};
+  const L=new Map(),add=(f,t,type,lag,from)=>{
+    if(!f||!t||f===t)return;const k=f+'\u0000'+t;
+    const ex=L.get(k);if(ex){if(from==='p'){ex.type=type;ex.lag=lag}return}
+    L.set(k,{f,t,type,lag});
+  };
+  for(const [k,r] of res.recs){
+    for(const p of r.preds||[])add(norm(p.id),k,p.type,p.lag,'p');
+    for(const q of r.succs||[])add(k,norm(q.id),q.type,q.lag,'s');
+  }
+  return [...L.values()];
+}
+function compare(apRes,abRes){
+  const rows=[],apOnly=[],abOnly=[];
+  for(const [k,a] of apRes.recs){
+    const b=abRes.recs.get(k);
+    if(!b){apOnly.push(a);continue}
+    const path=b.path||a.path;
+    rows.push({key:k,id:b.id||a.id,kind:b.kind||a.kind,atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:b.name?'ab':a.name?'ap':'',group:b.group||a.group,path,wbsCode:b.kind==='WBS'?b.wbsCode:(b.wbsCode||a.wbsCode),lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal||a.cal,tf:b.tf,ord:a.ord,apName:a.name});
+  }
+  for(const [k,b] of abRes.recs)if(!apRes.recs.has(k))abOnly.push(b);
+  /* fallback: match remaining activities on activity name */
+  const nm=state.opts.namematch||'off',apMap=new Map();state.nameStat=null;
+  if(nm!=='off'){
+    const norm=r=>String(r.name||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const ms=r=>r.atype==='TT_Mile'||r.atype==='TT_FinMile'?'M':'A';
+    const gk=r=>{const n=norm(r);return n?n+'\u0000'+ms(r)+(nm==='wbs'?'\u0000'+(r.wbsCode||''):''):null};
+    const group=arr=>{const m=new Map();for(const r of arr){if(r.kind==='WBS')continue;const k=gk(r);if(k==null)continue;(m.get(k)||m.set(k,[]).get(k)).push(r)}return m};
+    const GA=group(apOnly),GB=group(abOnly),used=new Set();let amb=0,ambActs=0;
+    for(const [k,as] of GA){
+      const bs=GB.get(k);if(!bs)continue;
+      if(as.length!==1||bs.length!==1){amb++;ambActs+=as.length+bs.length;continue}
+      const a=as[0],b=bs[0],path=b.path||a.path;used.add(a);used.add(b);apMap.set(a.key,b.key);
+      rows.push({key:b.key,id:b.id+' \u2248 '+a.id,abId:b.id,apId:a.id,match:'name',kind:'Act',atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:'ab',group:b.group||a.group,path,wbsCode:b.wbsCode||a.wbsCode,lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:null,cal:b.cal||a.cal,tf:b.tf,ord:a.ord,apName:a.name});
+    }
+    if(used.size){for(const arr of [apOnly,abOnly]){const keep=arr.filter(r=>!used.has(r));arr.length=0;arr.push(...keep)}}
+    state.nameStat={n:apMap.size,amb,ambActs,mode:nm};
+  }
+  state.rows=rows;state.apOnly=apOnly;state.abOnly=abOnly;
+  const remap=k=>apMap.get(k)||k;
+  state.links={ap:buildLinks(apRes).map(l=>({...l,f:remap(l.f),t:remap(l.t)})),ab:buildLinks(abRes)};
+  state.nodeDates={ap:new Map([...apRes.recs].map(([k,r])=>[remap(k),{s:r.s,f:r.f,cal:r.cal}])),ab:new Map([...abRes.recs].map(([k,r])=>[k,{s:r.s,f:r.f,cal:r.cal}]))};
+  state.res={ap:apRes,ab:abRes};state.dataDate=abRes.dd??null;state.defCal=abRes.projCal||apRes.projCal||null;state.fcMode=abRes.basis==='cur';
+  {const cs=new Set();for(const R of [apRes,abRes]){if(R.projCal)cs.add(R.projCal);for(const r of R.recs.values())if(r.cal)cs.add(r.cal)}
+   let lo=Infinity,hi=-Infinity;for(const R of [apRes,abRes])for(const r of R.recs.values())for(const d of [r.s,r.f])if(d!=null){if(d<lo)lo=d;if(d>hi)hi=d}
+   if(isFinite(lo))for(const c of cs)prepCal(c,lo-1500,hi+1500);
+   state.cals=[...cs];state.hasCal=state.cals.some(c=>c.hasWeek)}
+  if(!state.hasCal&&state.opts.basis==='p6')state.opts.basis='wd';
+  {const op=$('#opt-basis').querySelector('option[value="p6"]');op.disabled=!state.hasCal;op.title=state.hasCal?'':'Neither file contains calendar work-week definitions'}
+  state.hasLogic=state.links.ap.length>0||state.links.ab.length>0;
+  state.hasGroup=rows.some(r=>r.group);
+  state.maxLvl=rows.reduce((m,r)=>Math.max(m,r.lvl||0),0);
+  state.tree=buildTree(rows);
+  fillLvl();fillKind();
+  const w=[];
+  const note=(lbl,st)=>{
+    if(st.dupes.length)w.push(`${lbl}: ${st.dupes.length} duplicate Activity ID${st.dupes.length>1?'s':''} ignored after first occurrence (${st.dupes.slice(0,5).join(', ')}${st.dupes.length>5?', …':''}).`);
+    if(st.nodates)w.push(`${lbl}: ${st.nodates} activit${st.nodates>1?'ies have':'y has'} no readable start or finish date.`);
+    if(st.reversed)w.push(`${lbl}: ${st.reversed} activit${st.reversed>1?'ies have':'y has'} a finish date earlier than the start date.`);
+  };
+  note('As-planned',apRes.st);note('As-built',abRes.st);
+  for(const [lbl,R] of [['As-planned',apRes],['As-built',abRes]]){
+    if(R.st.relsExt)w.push(`${lbl}: ${R.st.relsExt} relationship${R.st.relsExt>1?'s':''} to activities outside the selected project ${R.st.relsExt>1?'were':'was'} not drawn.`);
+    if(R.st.cycle)w.push(`${lbl}: the WBS hierarchy contains a circular parent reference; affected elements were placed under the project node.`);
+  }
+  if(state.nameStat&&state.nameStat.amb)w.push(`Name matching: ${state.nameStat.amb} activity name${state.nameStat.amb>1?'s':''} (${state.nameStat.ambActs} activities) occur more than once among the unmatched activities of one or both programmes and ${state.nameStat.amb>1?'were':'was'} not used for matching.`);
+  if(state.fcMode&&state.dataDate==null)w.push('The update programme has no data date recorded, so forecast bars are not divided at the data date.');
+  state.warn=w;state.fitLock=true;state.collapsed=new Set();state.wsel=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
+}
+function calcRow(r){
+  CUR=r.cal||null;
+  r.apMs=(r.apS==null)!==(r.apF==null);
+  r.aS=r.apS??r.apF;r.aF=r.apF??r.apS;
+  r.bS=r.abS;r.bF=r.abF;r.abMs=false;r.state='done';
+  if(r.abS==null&&r.abF==null){r.state='nc';r.bS=r.bF=null}
+  else if(r.abF==null){ if(r.apMs){r.bF=r.abS;r.abMs=true}else r.state='open' }
+  else if(r.abS==null){r.bS=r.abF;r.abMs=true}
+  if(r.apMs&&r.state==='done'&&r.bS===r.bF)r.abMs=true;
+  r.dS=diff(r.aS,r.bS);
+  r.dF=r.state==='done'?diff(r.aF,r.bF):null;
+  r.apDur=r.apMs?null:dur(r.aS,r.aF);
+  r.abDur=(r.state==='done'&&!r.abMs)?dur(r.bS,r.bF):null;
+  r.dD=(r.apDur!=null&&r.abDur!=null)?r.abDur-r.apDur:null;
+  r.fc=state.fcMode&&r.state==='done'&&(r.abMs?!(r.abSA||r.abFA):(r.abF!=null&&!r.abFA));
+  r.fcS=state.fcMode&&r.bS!=null&&!(r.abMs?(r.abSA||r.abFA):r.abSA);
+  r.status=r.state!=='done'?r.state:(r.fc?'fc':'')+(r.dF>0?'late':r.dF<0?'early':'ontime');
+  CUR=null;
+}
+function passes(r){
+  const o=state.opts;
+  if(o.q&&!matchQ(r,o.q))return false;
+  if(state.focus&&!inBranch(r.path,state.focus))return false;
+  if(state.wsel.size){const p=pathKey(r.path);if(!p||!state.wsel.has(p))return false}
+  if(hiddenByCollapse(r))return false;
+  switch(o.filter){
+    case 'late':if(!/late$/.test(r.status))return false;break;
+    case 'early':if(!/early$/.test(r.status))return false;break;
+    case 'ontime':if(!/ontime$/.test(r.status))return false;break;
+    case 'slate':if(!(r.dS>0))return false;break;
+    case 'dext':if(!(r.dD>0))return false;break;
+    case 'open':if(r.state==='done'&&!r.fc)return false;break;
+    case 'byname':if(r.match!=='name')return false;break;
+  }
+  if(o.thr>0&&!(r.dF!=null&&Math.abs(r.dF)>=o.thr))return false;
+  if(o.kind!=='all'){if(o.kind.startsWith('T:')){const K=KINDS.find(x=>x[0]===o.kind);if(r.kind==='WBS'||!K||!K[2](r.atype))return false}else if(r.kind!==o.kind)return false}
+  if(o.lvl>0){if(r.lvl==null)return false;if(o.lvlmode==='le'?r.lvl>o.lvl:r.lvl!==o.lvl)return false}
+  return true;
+}
+function dispName(n){
+  n=String(n||'');
+  if(!state.opts.strip)return n;
+  const m=n.match(/^\s*(\S+)\s+(\S[\s\S]*)$/);
+  if(!m||!/[0-9\-._\/]/.test(m[1]))return n;
+  return m[2];
+}
+function parseQuery(raw){
+  const out=[],re=/(-?)"([^"]*)"|(-?)([^\s,;]+)/g;let m;
+  while((m=re.exec(String(raw||'')))){
+    const neg=!!(m[1]||m[3]),t=(m[2]!=null?m[2]:m[4]).trim();
+    if(t&&t!=='-')out.push({t,neg});
+  }
+  return out;
+}
+function matchQ(r,raw){
+  const terms=parseQuery(raw);if(!terms.length)return true;
+  const pos=terms.filter(x=>!x.neg),neg=terms.filter(x=>x.neg);
+  if(neg.some(x=>matchTerm(r,x.t)))return false;
+  if(!pos.length)return true;
+  return state.opts.qmode==='all'?pos.every(x=>matchTerm(r,x.t)):pos.some(x=>matchTerm(r,x.t));
+}
+function pathKey(p){return String(p||'').trim().split(/\s+/)[0].replace(/\.+$/,'')}
+function inBranch(path,node){const p=pathKey(path);return !!p&&(p===node||p.startsWith(node+'.'))}
+function hiddenByCollapse(r){
+  const C=state.collapsed;if(!C.size)return false;
+  const p=pathKey(r.path);if(!p)return false;
+  const seg=p.split('.');
+  for(let i=1;i<seg.length;i++)if(C.has(seg.slice(0,i).join('.')))return true;
+  return r.kind!=='WBS'&&C.has(p);
+}
+function buildTree(rows){
+  const hasKind=rows.some(r=>r.kind==='WBS'),nodes=new Map();
+  const node=p=>{let n=nodes.get(p);if(!n){const seg=p.split('.');n={path:p,lvl:seg.length,parent:seg.length>1?seg.slice(0,-1).join('.'):null,children:[],name:'',count:0,wbsRow:null};nodes.set(p,n)}return n};
+  for(const r of rows){
+    const p=pathKey(r.path);if(!p)continue;
+    const seg=p.split('.'),full=!hasKind||r.kind==='WBS';
+    for(let i=1;i<=seg.length;i++){if(i===seg.length&&!full)break;node(seg.slice(0,i).join('.'))}
+    if(r.kind==='WBS'){const n=node(p);if(!n.wbsRow)n.wbsRow=r}
+  }
+  for(const n of nodes.values()){if(n.parent){const pn=nodes.get(n.parent);if(pn)pn.children.push(n);else n.parent=null}}
+  for(const n of nodes.values())n.children.sort((a,b)=>pathCmp(a.path,b.path));
+  // counts of activities (or all rows where no row type is mapped) in each branch, and a fallback name
+  for(const r of rows){
+    if(hasKind&&r.kind==='WBS')continue;
+    const p=pathKey(r.path);if(!p)continue;const seg=p.split('.');
+    for(let i=1;i<=seg.length;i++){const n=nodes.get(seg.slice(0,i).join('.'));if(n){n.count++;if(i===seg.length){n.direct=true;if(!n.name&&!n.wbsRow&&r.group)n.name=r.group}}}
+  }
+  const roots=[...nodes.values()].filter(n=>!n.parent).sort((a,b)=>pathCmp(a.path,b.path));
+  const maxL=[...nodes.values()].reduce((m,n)=>Math.max(m,n.lvl),0);
+  return {nodes,roots,hasKind,maxL,size:nodes.size};
+}
+function nodeHasKids(n){return n.children.length>0||!!n.direct}
+function nodeLabel(n){return n.wbsRow?dispName(n.wbsRow.name):n.name}
+function renderTree(){
+  const T=state.tree,box=$('#wbsTree'),on=!!(T&&T.size)&&state.opts.tree!==false;
+  box.hidden=!on;$('#btnTree').hidden=!(T&&T.size);
+  $('#btnTree').setAttribute('aria-pressed',on);$('#btnTree').classList.toggle('on',on);
+  if(!on)return;
+  const kidsCache=new Map(),kids=n=>{if(!kidsCache.has(n.path))kidsCache.set(n.path,nodeHasKids(n));return kidsCache.get(n.path)};
+  const W=state.wsel,stM=new Map();
+  const stOf=n=>{if(stM.has(n.path))return stM.get(n.path);let all=W.has(n.path),any=all;for(const c of n.children){const x=stOf(c);all=all&&x.all;any=any||x.any}const r={all,any};stM.set(n.path,r);return r};
+  const row=n=>{
+    const k=kids(n),col=state.collapsed.has(n.path),foc=state.focus===n.path,cs=stOf(n);
+    let h=`<li><div class="wt-row${foc?' on':''}${col?' col':''}${W.size&&!cs.any?' unsel':''}" style="--d:${n.lvl-1}">`+
+      `<input type="checkbox" class="wt-cb" data-wt-cb="${esc(n.path)}"${cs.all?' checked':''}${cs.any&&!cs.all?' data-ind="1"':''} aria-label="Display WBS ${esc(n.path)}" title="${cs.all?'Untick to hide this WBS element and everything beneath it':'Tick to display this WBS element and everything beneath it'}">`+
+      `<button type="button" class="wt-tw${k?'':' leaf'}" data-wt-tw="${esc(n.path)}" aria-label="${col?'Expand':'Collapse'} ${esc(n.path)}" aria-expanded="${!col}">${col?'▶':'▼'}</button>`+
+      `<button type="button" class="wt-lab" data-wt-f="${esc(n.path)}" title="${foc?'Show the whole programme':'Show only this WBS element'}"><span class="c">${esc(n.path)}</span><span class="n">${esc(nodeLabel(n)||'')}</span><span class="k">${n.count}</span></button></div>`;
+    if(n.children.length&&!col)h+=`<ul>${n.children.map(row).join('')}</ul>`;
+    return h+'</li>';
+  };
+  const list=$('#wtList'),st=list.scrollTop;
+  list.innerHTML=`<ul>${T.roots.map(row).join('')}</ul>`;list.scrollTop=st;
+  list.querySelectorAll('input[data-ind]').forEach(i=>{i.indeterminate=true});
+  const sel=$('#wtLevel');
+  if(sel.options.length!==T.maxL+1){let o='<option value="">Level…</option>';for(let i=1;i<=T.maxL;i++)o+=`<option value="${i}">Down to level ${i}</option>`;sel.innerHTML=o}
+  sel.value='';
+  const f=$('#wtFocus');
+  const parts=[];
+  if(state.focus){const n=T.nodes.get(state.focus);parts.push(`Showing <b>${esc(state.focus)}</b>${n&&nodeLabel(n)?' '+esc(nodeLabel(n)):''} only`)}
+  if(W.size){parts.push(`<b>${W.size}</b> of ${T.size} WBS elements ticked`)}
+  if(parts.length){f.hidden=false;f.innerHTML=parts.join(' · ')+` <button type="button" class="btn small" id="wtClear">Show all</button>`}
+  else{f.hidden=true;f.innerHTML=''}
+}
+function setCollapsed(next){
+  state.collapsed=next;
+  const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t;
+}
+function toggleNode(p){const n=new Set(state.collapsed);n.has(p)?n.delete(p):n.add(p);setCollapsed(n)}
+function matchTerm(r,raw){
+  const q=raw.toLowerCase().trim();
+  if(r.id.toLowerCase().includes(q)||(r.name||'').toLowerCase().includes(q))return true;
+  const p=String(r.path||'').trim().split(/\s+/)[0].toLowerCase();
+  if(!p)return false;
+  // an outline number (e.g. 1.2.1) matches that WBS node and everything beneath it
+  if(/^[\d.]+$/.test(q)){const t=q.replace(/\.+$/,'');return p===t||p.startsWith(t+'.')}
+  return String(r.path).toLowerCase().includes(q);
+}
+function fillLvl(){
+  const sel=$('#opt-lvl'),o=state.opts;
+  if(o.lvl>state.maxLvl)o.lvl=0;
+  let h='<option value="0">All</option>';
+  for(let i=1;i<=state.maxLvl;i++){const n=state.rows.filter(r=>r.lvl===i).length;h+=`<option value="${i}">Level ${i} (${n})</option>`}
+  sel.innerHTML=h;sel.value=String(o.lvl);
+  const dis=!state.maxLvl;sel.disabled=dis;$('#opt-lvlmode').disabled=dis;
+  sel.title=dis?'Map a WBS path column (outline numbering) to enable':'';
+}
+function fillKind(){
+  const sel=$('#opt-kind'),o=state.opts;
+  const w=state.rows.filter(r=>r.kind==='WBS').length,a=state.rows.filter(r=>r.kind==='Act').length,u=state.rows.length-w-a;
+  state.hasKind=w+a>0;if(!state.hasKind)o.kind='all';
+  let h=`<option value="all">All rows</option><option value="WBS">WBS components (${w})</option><option value="Act">Activities (${a})</option>`;
+  for(const [k,lbl,fn] of KINDS){const n=state.rows.filter(r=>r.kind!=='WBS'&&fn(r.atype)).length;if(n)h+=`<option value="${k}"> ${lbl} (${n})</option>`}
+  sel.innerHTML=h;
+  if(!sel.querySelector(`option[value="${o.kind}"]`))o.kind='all';
+  sel.value=o.kind;sel.disabled=!state.hasKind;
+  sel.title=state.hasKind?(u?`${u} row${u>1?'s have':' has'} no recognised row type and appear${u>1?'':'s'} only under "All rows"`:''):'Map a row type column (WBS / Act) to enable';
+}
+function filterDesc(){
+  const o=state.opts,p=[];
+  if(o.kind==='WBS')p.push('WBS components only');if(o.kind==='Act')p.push('activities only');
+  if(o.kind.startsWith('T:')){const K=KINDS.find(x=>x[0]===o.kind);if(K)p.push(K[1].toLowerCase()+' only')}
+  if(o.q){const ts=parseQuery(o.q),pos=ts.filter(x=>!x.neg).map(x=>`"${x.t}"`),neg=ts.filter(x=>x.neg).map(x=>`"${x.t}"`);
+    if(pos.length)p.push(`search: ${pos.length>1?(o.qmode==='all'?'all of ':'any of '):''}${pos.join(', ')}`);
+    if(neg.length)p.push(`excluding ${neg.join(', ')}`);}
+  if(state.focus)p.push(`WBS ${state.focus} only`);
+  if(state.wsel.size){const T=state.tree,top=[...state.wsel].filter(x=>{const n=T&&T.nodes.get(x);return !(n&&n.parent&&state.wsel.has(n.parent))}).sort(pathCmp);p.push(`selected WBS element${top.length===1?'':'s'} ${top.slice(0,6).join(', ')}${top.length>6?` and ${top.length-6} more`:''}`)}
+  if(state.collapsed.size)p.push(`${state.collapsed.size} WBS element${state.collapsed.size===1?'':'s'} collapsed`);
+  if(o.filter!=='all')p.push($('#opt-filter').selectedOptions[0].textContent.toLowerCase());
+  if(o.thr>0)p.push(`finish variance of ${o.thr} or more`);
+  if(o.lvl>0)p.push(`WBS level ${o.lvlmode==='le'?'1 to '+o.lvl:o.lvl}`);
+  return p.join('; ');
+}
+const nz=(v,d)=>v==null?d:v;
+const kr=r=>r.kind==='WBS'?0:1;
+function pathCmp(a,b){
+  if(!a&&!b)return 0;if(!a)return 1;if(!b)return -1;
+  const x=String(a).split(/\s+/)[0].split('.'),y=String(b).split(/\s+/)[0].split('.');
+  for(let i=0;i<Math.min(x.length,y.length);i++){const c=x[i].localeCompare(y[i],undefined,{numeric:true});if(c)return c}
+  return x.length-y.length;
+}
+function sorter(k){
+  const idc=(a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true});
+  switch(k){
+    case 'ord':return (a,b)=>a.ord-b.ord;
+    case 'id':return idc;
+    case 'ab':return (a,b)=>nz(a.bS,1e9)-nz(b.bS,1e9)||a.ord-b.ord;
+    case 'dF':return (a,b)=>nz(b.dF,-1e9)-nz(a.dF,-1e9)||a.ord-b.ord;
+    case 'dS':return (a,b)=>nz(b.dS,-1e9)-nz(a.dS,-1e9)||a.ord-b.ord;
+    case 'dD':return (a,b)=>nz(b.dD,-1e9)-nz(a.dD,-1e9)||a.ord-b.ord;
+    case 'path':return (a,b)=>pathCmp(a.path,b.path)||kr(a)-kr(b)||nz(a.aS,1e9)-nz(b.aS,1e9)||a.ord-b.ord;
+    default:return (a,b)=>nz(a.aS,1e9)-nz(b.aS,1e9)||kr(a)-kr(b)||nz(b.aF,-1e9)-nz(a.aF,-1e9)||a.ord-b.ord;
+  }
+}
+function minOf(a){let m=null;for(const v of a)if(v!=null&&(m==null||v<m))m=v;return m}
+function maxOf(a){let m=null;for(const v of a)if(v!=null&&(m==null||v>m))m=v;return m}
+function groupSummary(name,rs){
+  const g={name,rows:rs,aS:minOf(rs.map(r=>r.aS)),aF:maxOf(rs.map(r=>r.aF)),bS:minOf(rs.map(r=>r.bS)),bF:maxOf(rs.map(r=>r.bF))};
+  const allDone=rs.every(r=>r.state==='done');
+  g.dS=diff(g.aS,g.bS);g.dF=allDone?diff(g.aF,g.bF):null;
+  g.apDur=dur(g.aS,g.aF);g.abDur=allDone?dur(g.bS,g.bF):null;
+  g.dD=allDone&&g.aS!=null&&g.bS!=null?dur(g.bS,g.bF)-dur(g.aS,g.aF):null;
+  g.fc=rs.some(r=>r.fc);
+  return g;
+}
+
+/* ---------- rendering ---------- */
+let C={};
+function applyColours(){
+  const st=document.documentElement.style;
+  for(const [k,v] of Object.entries(COLKEYS)){if(state.colours[k])st.setProperty(v,state.colours[k]);else st.removeProperty(v)}
+}
+function readColors(){
+  const cs=getComputedStyle(document.documentElement);
+  for(const k of ['accent','paper','surface','ink','muted','rule','rule-soft','planned','planned-tint','built','late','early','band','weekend','summary','logic','dd','lvl1','lvl2','lvl3','lvl4','lvl5','lvl1i','lvl2i','lvl3i','lvl4i','lvl5i'])C[k]=cs.getPropertyValue('--'+k).trim();
+  const map={dd:'dd',planned:'planned',plannedFill:'planned-tint',built:'built',late:'late',early:'early',summary:'summary',logic:'logic',lvl1:'lvl1',lvl2:'lvl2',lvl3:'lvl3',lvl4:'lvl4',lvl5:'lvl5',lvl1i:'lvl1i',lvl2i:'lvl2i',lvl3i:'lvl3i',lvl4i:'lvl4i',lvl5i:'lvl5i'};
+  for(const [k,t] of Object.entries(map)){const el=$('#col-'+k);if(el&&/^#[0-9a-f]{6}$/i.test(C[t]))el.value=C[t]}
+  const ps=$('#colPreset');if(ps)ps.value=state.preset||(Object.keys(state.colours).length?'custom':'');
+}
+const LCOLS=[{k:'aS',w:78,label:'AP START',d:1},{k:'aF',w:78,label:'AP FINISH',d:1},{k:'bS',w:78,label:'AB START',d:1},{k:'bF',w:78,label:'AB FINISH',d:1}];
+const RCOLS=[{k:'apDur',w:60,label:'AP DUR',n:1,plain:1,g:'d'},{k:'abDur',w:60,label:'AB DUR',n:1,plain:1,g:'d'},{k:'dS',w:58,label:'Δ START',n:1,g:'v'},{k:'dF',w:62,label:'Δ FINISH',n:1,g:'v'},{k:'dD',w:56,label:'Δ DUR',n:1,g:'v'}];
+function cols(){
+  const o=state.opts;
+  const f=o.first||'id',c=[];
+  const RP=state.exporting?state._rp:null;
+  if(f!=='none')c.push({k:f,w:state.idW||92,label:f==='path'?'WBS PATH':(RP?'ID':'ACTIVITY ID'),min:50,first:1});
+  c.push({k:'name',w:RP?Math.round(RP.V0*({200:.24,280:.3,380:.38}[+o.namew]||.3)):(+o.namew||280),label:RP?'NAME':'ACTIVITY NAME',min:90});
+  const on=new Set(o.cols);let first=true;
+  for(const d of LCOLS)if(on.has(d.k)){c.push({...d,...(RP?{w:66,label:d.label.replace('START','ST').replace('FINISH','FIN')}:{}),min:64,div:first?1:0});first=false}
+  return RP?c:c.map(applyW);
+}
+function applyW(c){const w=state.colW[c.k];return w?{...c,w:Math.max(c.min||40,w),user:1}:c}
+function saveColW(){store.set('xerab-colw',state.colW)}
+function rzHandles(host,cs,x0){
+  let x=x0;
+  for(const c of cs){
+    x+=c.w;
+    const h=document.createElement('div');
+    h.className='rz'+(c.user?' set':'');h.style.left=(x-5)+'px';h.dataset.k=c.k;h.dataset.w=c.w;h.dataset.min=c.min||40;
+    h.title='Drag to resize the '+c.label.toLowerCase().replace('δ','Δ')+' column. Double-click to reset.';
+    h.setAttribute('role','separator');h.setAttribute('aria-orientation','vertical');h.setAttribute('aria-label','Resize '+c.label+' column');h.tabIndex=0;
+    host.appendChild(h);
+  }
+}
+function rcols(){
+  const o=state.opts,c=[];
+  const on=new Set(o.cols);let prevG=null;
+  const RP=state.exporting?state._rp:null,RL={apDur:['AP DUR',46],abDur:['AB DUR',46],dS:['ΔS',36],dF:['ΔF',36],dD:['ΔD',36]};
+  for(const d of RCOLS)if(on.has(d.k)){c.push({...d,...(RP?{label:RL[d.k][0],w:RL[d.k][1]}:{}),min:40,div:prevG!=null&&prevG!==d.g?1:0});prevG=d.g}
+  return RP?c:c.map(applyW);
+}
+function lvlKey(it){
+  if(it.t==='g')return 'lvl1';
+  return it.r.kind==='WBS'?'lvl'+Math.min(5,Math.max(1,it.r.lvl||1)):null;
+}
+function rowInk(it){const k=lvlKey(it);return k?C[k+'i']:C.ink}
+function mix(a,b,t){
+  const h=v=>{v=String(v).trim();if(/^#[0-9a-f]{3}$/i.test(v))v='#'+[...v.slice(1)].map(c=>c+c).join('');const m=v.match(/^#([0-9a-f]{6})$/i);return m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)):null};
+  const x=h(a),y=h(b);if(!x||!y)return a;
+  return '#'+x.map((c,i)=>Math.round(c*t+y[i]*(1-t)).toString(16).padStart(2,'0')).join('');
+}
+function timeFill(it){
+  const k=lvlKey(it),m=state.opts.band;
+  if(!k||m==='none')return C.surface;
+  return m==='full'?C[k]:mix(C[k],C.surface,0.22);
+}
+function rowFill(it){
+  const k=lvlKey(it);
+  if(k)return C[k];
+  return C.surface;
+}
+function trunc(s,w,px){const max=Math.floor((w-12)/px);s=String(s||'');return s.length>max?s.slice(0,Math.max(1,max-1))+'…':s}
+const mctx=document.createElement('canvas').getContext('2d');
+function tw(s,font){mctx.font=font;return mctx.measureText(s).width}
+function wrapText(t,w,font){
+  mctx.font=font;t=String(t||'').trim();if(!t)return [''];
+  const fits=s=>mctx.measureText(s).width<=w;
+  const lines=[];let cur='';
+  for(let wd of t.split(/\s+/)){
+    const test=cur?cur+' '+wd:wd;
+    if(fits(test)){cur=test;continue}
+    if(cur)lines.push(cur);
+    while(!fits(wd)&&wd.length>2){let k=wd.length-1;while(k>1&&!fits(wd.slice(0,k)+'-'))k--;lines.push(wd.slice(0,k)+'-');wd=wd.slice(k)}
+    cur=wd;
+  }
+  if(cur)lines.push(cur);
+  return lines;
+}
+function fitText(t,w,font){
+  mctx.font=font;t=String(t||'');if(mctx.measureText(t).width<=w)return t;
+  let lo=0,hi=t.length;while(lo<hi){const m=(lo+hi+1)>>1;if(mctx.measureText(t.slice(0,m)+'…').width<=w)lo=m;else hi=m-1}
+  return t.slice(0,lo)+'…';
+}
+function ppdFromSlider(v){return 0.3*Math.pow(80,v/100)}
+function sliderFromPpd(p){return Math.round(100*Math.log(p/0.3)/Math.log(80))}
+
+function timeTiers(t0,t1,ppd){
+  const top=[],bot=[];
+  const months=[],years=[];
+  let [y,m]=ymd(t0);
+  for(;;){const a=Math.round(Date.UTC(y,m,1)/864e5),b=Math.round(Date.UTC(y,m+1,1)/864e5);months.push({a:Math.max(a,t0),b:Math.min(b,t1),y,m});if(b>=t1)break;m++;if(m>11){m=0;y++}}
+  for(let yy=ymd(t0)[0];yy<=ymd(t1)[0];yy++){const a=Math.round(Date.UTC(yy,0,1)/864e5),b=Math.round(Date.UTC(yy+1,0,1)/864e5);years.push({a:Math.max(a,t0),b:Math.min(b,t1),lab:String(yy)})}
+  const mlab=o=>({a:o.a,b:o.b,lab:MON[o.m]+'-'+String(o.y).slice(2),s:MON[o.m]});
+  if(ppd>=14){
+    months.forEach(o=>top.push(mlab(o)));
+    for(let d=t0;d<t1;d++){const dd=ymd(d)[2];bot.push({a:d,b:d+1,lab:String(dd),s:String(dd),we:!isWd(d)})}
+  }else if(ppd>=2.2){
+    months.forEach(o=>top.push(mlab(o)));
+    let d=t0;while(dow(d)!==1)d++;
+    if(d>t0)bot.push({a:t0,b:d,lab:'',s:''});
+    for(;d<t1;d+=7)bot.push({a:d,b:Math.min(d+7,t1),lab:String(ymd(d)[2]),s:String(ymd(d)[2])});
+  }else if(ppd>=0.7){
+    years.forEach(o=>top.push({a:o.a,b:o.b,lab:o.lab,s:o.lab}));
+    months.forEach(o=>bot.push({a:o.a,b:o.b,lab:MON[o.m],s:MON[o.m][0]}));
+  }else{
+    years.forEach(o=>top.push({a:o.a,b:o.b,lab:o.lab,s:o.lab}));
+    let [yy,mm]=ymd(t0);mm=Math.floor(mm/3)*3;
+    for(;;){const a=Math.round(Date.UTC(yy,mm,1)/864e5),b=Math.round(Date.UTC(yy,mm+3,1)/864e5);bot.push({a:Math.max(a,t0),b:Math.min(b,t1),lab:'Q'+(mm/3+1),s:'Q'+(mm/3+1)});if(b>=t1)break;mm+=3;if(mm>11){mm=0;yy++}}
+  }
+  return {top,bot};
+}
+
+function cbox(x,cy,st,key,title){
+  const y=cy-6.5,on=st===1,mix=st===2;
+  return `<g data-cb="${key}"><title>${title}</title><rect x="0" y="${cy-13}" width="${x*2+13}" height="26" fill="transparent"/>`+
+    `<rect x="${x}" y="${y}" width="13" height="13" rx="2.5" fill="${on||mix?C.accent:C.surface}" stroke="${on||mix?C.accent:C.muted}" stroke-width="1.2"/>`+
+    (on?`<path d="M${x+3} ${y+6.8}l2.6 2.6l4.6 -5.4" fill="none" stroke="${C.surface}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`:'')+
+    (mix?`<path d="M${x+3.2} ${y+6.5}h6.6" stroke="${C.surface}" stroke-width="1.8" stroke-linecap="round"/>`:'')+`</g>`;
+}
+function lagDays(lag,wd){
+  if(!lag)return 0;const m=String(lag).match(/([+-]?)\s*(\d+(?:\.\d+)?)\s*([a-z]*)/i);if(!m)return 0;
+  let v=+m[2]*(m[1]==='-'?-1:1);const u=m[3].toLowerCase();
+  if(/^(w|wk|wks|week|weeks)$/.test(u))v*=wd?5:7;
+  else if(/^(h|hr|hrs|hour|hours)$/.test(u))v/=8;
+  else if(/^(mo|mon|mons|month|months)$/.test(u))v*=wd?21.67:30.44;
+  return v;
+}
+function computeTrail(o){
+  const side=o.logic==='ap'?'ap':o.logic==='ab'?'ab':null,scope=o.logicScope||'all';
+  if(!side||scope==='all'||!state.links)return null;
+  const links=state.links[side];
+  const sel=new Set(state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key));
+  const T={scope,side,sel,nodes:new Set(sel),allow:()=>false};
+  if(!sel.size)return T;
+  if(scope==='direct'){
+    for(const l of links)if(sel.has(l.f)||sel.has(l.t)){T.nodes.add(l.f);T.nodes.add(l.t)}
+    T.allow=l=>sel.has(l.f)||sel.has(l.t);
+    return T;
+  }
+  const outA=new Map(),inA=new Map(),push=(m,k,v)=>{(m.get(k)||m.set(k,[]).get(k)).push(v)};
+  for(const l of links){push(outA,l.f,l.t);push(inA,l.t,l.f)}
+  if(scope==='long'){
+    // longest path by duration: from an activity without predecessors, through each selected activity, to an activity without successors
+    const shown=new Set(state.rows.map(r=>r.key)),dateOf=new Map(state.rows.map(r=>[r.key,side==='ap'?r.aS:r.bS]));
+    const order=(a,b)=>(shown.has(b)-shown.has(a))||(nz(dateOf.get(a),1e9)-nz(dateOf.get(b),1e9))||String(a).localeCompare(String(b));
+    const nd=(state.nodeDates||{})[side]||new Map(),wd=o.basis!=='cal';
+    const D=k=>{const d=nd.get(k);if(!d||d.s==null||d.f==null)return 0;CUR=d.cal||null;const v=Math.max(0,dur(d.s,d.f));CUR=null;return v};
+    const lagOf=new Map(links.map(l=>[l.f+'\u0000'+l.t,lagDays(l.lag,wd)]));
+    const LG=(a,b)=>lagOf.get(a+'\u0000'+b)||0;
+    const longest=(adj,dirIn)=>{
+      const len=new Map(),par=new Map(),stack=new Set();
+      const f=n=>{
+        if(len.has(n))return len.get(n);
+        stack.add(n);let best=-Infinity,bp=null;
+        for(const m of adj.get(n)||[]){
+          if(stack.has(m))continue;
+          const v=f(m)+(dirIn?LG(m,n):LG(n,m));
+          if(v>best||(v===best&&bp!=null&&order(m,bp)<0)){best=v;bp=m}
+        }
+        stack.delete(n);
+        const r=(bp==null?0:best)+D(n);len.set(n,r);par.set(n,bp);return r;
+      };
+      return {f,par};
+    };
+    const UP=longest(inA,true),DN=longest(outA,false);
+    const edges=new Set();T.paths=[];T.lengths=[];
+    for(const k of sel){
+      const total=UP.f(k)+DN.f(k)-D(k);
+      const up=[];for(let c=k;c!=null;c=UP.par.get(c))up.unshift(c);
+      const down=[];for(let c=DN.par.get(k);c!=null;c=DN.par.get(c))down.push(c);
+      const path=[...up,...down];
+      for(let j=0;j<path.length;j++){T.nodes.add(path[j]);if(j)edges.add(path[j-1]+'\u0000'+path[j])}
+      T.paths.push(path);T.lengths.push(Math.round(total*10)/10);
+    }
+    T.allow=l=>edges.has(l.f+'\u0000'+l.t);
+    return T;
+  }
+  if(scope==='path'){
+    // fewest-link chain from a start activity (no predecessors), through each selected activity, to an end activity (no successors)
+    const shown=new Set(state.rows.map(r=>r.key)),dateOf=new Map(state.rows.map(r=>[r.key,side==='ap'?r.aS:r.bS]));
+    const order=(a,b)=>(shown.has(b)-shown.has(a))||(nz(dateOf.get(a),1e9)-nz(dateOf.get(b),1e9))||String(a).localeCompare(String(b));
+    const bfs=(start,adj)=>{
+      const par=new Map([[start,null]]),q=[start];
+      while(q.length){
+        const k=q.shift(),nb=(adj.get(k)||[]).slice().sort(order);
+        if(k!==start&&!nb.length){const p=[];for(let c=k;c!=null;c=par.get(c))p.push(c);return p.reverse()}
+        for(const n of nb)if(!par.has(n)){par.set(n,k);q.push(n)}
+      }
+      return [start];
+    };
+    const edges=new Set();T.paths=[];
+    for(const k of sel){
+      const up=(inA.get(k)||[]).length?bfs(k,inA).reverse():[k];      // start … k
+      const down=(outA.get(k)||[]).length?bfs(k,outA):[k];           // k … end
+      const path=[...up,...down.slice(1)];
+      for(let j=0;j<path.length;j++){T.nodes.add(path[j]);if(j)edges.add(path[j-1]+'\u0000'+path[j])}
+      T.paths.push(path);
+    }
+    T.allow=l=>edges.has(l.f+'\u0000'+l.t);
+    return T;
+  }
+  const walk=adj=>{const seen=new Set(sel),q=[...sel];while(q.length){const k=q.pop();for(const n of adj.get(k)||[])if(!seen.has(n)){seen.add(n);q.push(n)}}return seen};
+  const down=scope==='trail'||scope==='succ'?walk(outA):new Set(),up=scope==='trail'||scope==='pred'?walk(inA):new Set();
+  for(const k of down)T.nodes.add(k);for(const k of up)T.nodes.add(k);
+  T.allow=l=>(down.has(l.f)&&down.has(l.t))||(up.has(l.f)&&up.has(l.t));
+  return T;
+}
+function render(){
+  applyColours();readColors();
+  const o=state.opts,U=unit();
+  state.rows.forEach(calcRow);
+  const EX=!!state.exporting,CBW=EX?0:26,X0=8+CBW,RP=EX?state._rp:null;
+  ROW=RP?22:30;LH=RP?13.5:15;NAMEFONT=RP?'12px '+RFONT:SCRFONTS[0];GFONT=RP?'700 12px '+RFONT:SCRFONTS[1];
+  if(!EX){renderSummary();renderLower();renderTree();}
+  const grid=$('#grid');
+  const trail=computeTrail(o);state.trail=trail;
+  let list=state.rows.filter(passes);
+  if(trail&&o.trailOnly&&trail.sel.size)list=list.filter(r=>trail.nodes.has(r.key));
+  list.sort(sorter(o.sort));
+  $('#opt-group').disabled=!state.hasGroup;
+  let items;
+  if(o.group&&state.hasGroup){
+    const gm=new Map();
+    for(const r of list){const g=r.group||'(No WBS)';if(!gm.has(g))gm.set(g,[]);gm.get(g).push(r)}
+    const gs=[...gm.entries()].map(([n,rs])=>groupSummary(n,rs));
+    if(o.sort==='ap'||o.sort==='ord')gs.sort((a,b)=>nz(a.aS,1e9)-nz(b.aS,1e9));
+    items=[];for(const g of gs){items.push({t:'g',g});g.rows.forEach(r=>items.push({t:'a',r}))}
+  }else items=list.map(r=>({t:'a',r}));
+  if(EX){
+    const out=[];let pend=null;
+    for(const it of items){
+      if(it.t==='g'){pend=it;continue}
+      if(state.excl.has(it.r.key))continue;
+      if(pend){const keep=pend.g.rows.filter(r=>!state.excl.has(r.key));out.push({t:'g',g:groupSummary(pend.g.name,keep)});pend=null}
+      out.push(it);
+    }
+    items=out;
+    if(!items.length){state.expOut=null;return}
+  }
+  state.items=items;
+  if(!EX)$('#countNote').textContent=state.rows.length?`${list.length} of ${state.rows.length} matched rows shown`:'';
+
+  let lo=Infinity,hi=-Infinity;
+  for(const r of (state.spanShown&&list.length?list:state.rows))for(const d of [r.aS,r.aF,r.bS,r.bF])if(d!=null){if(d<lo)lo=d;if(d>hi)hi=d}
+  const DD=o.dd&&state.dataDate!=null?state.dataDate:null;
+  if(DD!=null&&isFinite(lo)&&DD>=lo-3650&&DD<=hi+3650){if(DD<lo)lo=DD;if(DD>hi)hi=DD}
+  if(!isFinite(lo)||!items.length){
+    grid.style.gridTemplateColumns='1fr';
+    grid.innerHTML=`<div class="empty">${state.rows.length?'No activities meet the current filter.':'No activities could be matched between the two programmes. Check the Activity ID columns and the sheets selected.'}</div>`;
+    state.exp=null;return;
+  }
+  let RPAD=120,LPAD=28;const tEnd=hi+1,span=Math.max(1,tEnd-lo);
+  {const fk=o.first==='path'?'path':'id';let m=0;for(const it of items)if(it.t==='a')m=Math.max(m,tw(it.r[fk]||'',RP?'11.5px '+RFONT:'11.5px '+FM));state.idW=RP?Math.round(Math.min(200,Math.max(48,m+16))):Math.round(Math.min(260,Math.max(fk==='path'?84:92,m+22)))}
+  if(RP){
+    LPAD=8;let m=40;const U0=unit();
+    for(const it of items){const d=it.t==='g'?it.g:it.r;const txt=d.dF!=null?sg(d.dF)+(d.dF?U0:'')+(d.fc?' fcst':''):(it.t==='a'&&d.state==='open'?'no actual finish':it.t==='a'&&d.state==='nc'?'no actual dates':'');if(txt)m=Math.max(m,tw(txt,'600 11px '+RFONT))}
+    RPAD=Math.ceil(m+14);
+  }
+  const cl=cols(),lw=cl.reduce((s,c)=>s+c.w,0)+X0;
+  const rc=rcols(),rw=rc.length?rc.reduce((s,c)=>s+c.w,0)+10:0;
+  const nameCol=cl.find(c=>c.k==='name'),firstCol=cl.find(c=>c.first);
+  if(RP){let Wt=RP.V0-lw-rw;const minW=Math.round(RP.V0*0.3);RP.tight=Wt<minW;if(Wt<minW)Wt=minW;let q=Math.max(0.02,(Wt-LPAD-RPAD)/span);for(let i=0;i<6;i++){const days=span+Math.ceil(LPAD/q)+Math.ceil(RPAD/q);q=Math.max(0.02,(Wt-1)/days)}o.ppd=q}
+  $('#lvLegend').hidden=!state.rows.some(r=>r.kind==='WBS');
+  if(!RP&&(state.fit||(state.fitLock&&!EX)||(state.spanShown&&state.autoShown&&!EX))){
+    const avail=Math.max(300,$('#scroller').clientWidth-(window.innerWidth>760?lw+rw:0)-4);
+    o.ppd=Math.min(24,Math.max(0.3,(avail-RPAD-LPAD-state.rpadExtra-12)/span));
+    state.fit=false;state.targetW=null;
+  }
+  if(state.targetW&&!RP)o.ppd=Math.max(0.02,(state.targetW-LPAD-RPAD-state.rpadExtra)/span);
+  $('#opt-zoom').value=Math.max(0,Math.min(100,sliderFromPpd(o.ppd)));
+  const ppd=o.ppd,t0=lo-Math.ceil(LPAD/ppd),t1=tEnd+Math.ceil((RPAD+(RP?0:state.rpadExtra))/ppd),W=Math.ceil((t1-t0)*ppd);
+  if(!EX&&document.activeElement!==$('#opt-width'))$('#opt-width').value=W;
+  // row layout (variable heights when names wrap)
+  const lay=[];let yy=0;
+  const useTree=!!(state.tree&&state.tree.size)&&o.indent!==false,IND=12,TW=useTree&&!EX?14:0;
+  const kidsMemo=new Map(),hasKids=p=>{if(!kidsMemo.has(p)){const n=state.tree.nodes.get(p);kidsMemo.set(p,!!n&&nodeHasKids(n))}return kidsMemo.get(p)};
+  const indentOf=it=>{
+    if(!useTree||it.t==='g')return 0;
+    const r=it.r,l=r.lvl||0;if(!l)return 0;
+    const lv=(state.tree.hasKind&&r.kind!=='WBS')?l:l-1;
+    return Math.min(lv*IND,Math.round(nameCol.w*0.45));
+  };
+  for(const it of items){
+    const isG=it.t==='g',font=(isG||it.r.kind==='WBS')?GFONT:NAMEFONT;
+    const ind=indentOf(it)+(isG?0:TW);
+    const w=isG?(firstCol?firstCol.w:0)+nameCol.w-14:nameCol.w-14-ind;
+    const txt=isG?it.g.name:dispName(it.r.name);
+    const lines=(o.wrap||RP)?wrapText(txt,w,font):[fitText(txt,w,font)];
+    const h=Math.max(ROW,lines.length*LH+12);
+    lay.push({y:yy,h,lines,ind});yy+=h;
+  }
+  const H=yy;
+  const x=d=>((d-t0)*ppd);
+  const T=timeTiers(t0,t1,ppd);
+
+  /* corner (left header) */
+  const FN=fieldNames();
+  if(!EX){$('#lgAp').textContent=srcPair(FN.apS,FN.apF)?`As-planned (${srcPair(FN.apS,FN.apF)})`:'As-planned';$('#lgAb').textContent=srcPair(FN.abS,FN.abF)?`As-built (${srcPair(FN.abS,FN.abF)})`:'As-built'}
+  const cn=[];
+  cn.push(`<rect width="${lw}" height="${HEAD}" fill="${C.surface}"/>`);
+  let cx=X0;
+  for(const c of cl){
+    const anchor=c.n?'end':'start',tx=c.n?cx+c.w-8:cx;
+    cn.push(`<text x="${tx}" y="${HEAD-12}" font-family="${FB}" font-size="10" font-weight="600" letter-spacing=".6" fill="${C.muted}" text-anchor="${anchor}">${c.label}</text>`);
+    if(c.d){const fk={aS:'apS',aF:'apF',bS:'abS',bF:'abF'}[c.k],src=FN[fk];
+      if(src)cn.push(`<text x="${tx}" y="${HEAD-26}" font-family="${FB}" font-size="9.5" ${isLate(src)?'font-weight="700"':''} fill="${isLate(src)?C.late:C.muted}"><title>Source field: ${esc(src)}</title>${esc(fitText(src,c.w-8,RP?'11px '+RFONT:'9.5px '+FB))}</text>`)}
+    cx+=c.w;
+  }
+  cn.push(`<line x1="0" x2="${lw}" y1="${HEAD-.5}" y2="${HEAD-.5}" stroke="${C.rule}"/>`);
+  if(!EX){
+    const vis=items.filter(t=>t.t==='a'),nin=vis.filter(t=>!state.excl.has(t.r.key)).length;
+    cn.push(cbox(8,HEAD-15,nin===vis.length?1:nin?2:0,'all','Include or exclude all rows shown in exports'));
+    cn.push(`<text x="8" y="16" font-family="${FB}" font-size="9" font-weight="600" letter-spacing=".5" fill="${C.muted}">EXPORT</text>`);
+  }
+
+  /* right-hand header */
+  const rn=[];
+  if(rw){
+    rn.push(`<rect width="${rw}" height="${HEAD}" fill="${C.surface}"/>`);
+    let rx=2;
+    for(const c of rc){rn.push(`<text x="${rx+c.w-8}" y="${HEAD-12}" font-family="${FB}" font-size="10" font-weight="600" letter-spacing=".6" fill="${C.muted}" text-anchor="end">${c.label}</text>`);rx+=c.w}
+    rn.push(`<text x="${rw-8}" y="16" font-family="${FB}" font-size="10" fill="${C.muted}" text-anchor="end">${RP?(o.basis!=='cal'?'Working days':'Calendar days'):o.cols.some(k=>k[0]==='d'&&k.length===2)?(o.basis!=='cal'?'Working days · Δ = AB − AP':'Calendar days · Δ = AB − AP'):(o.basis!=='cal'?'Working days':'Calendar days')}</text>`);
+    rn.push(`<line x1="0" x2="${rw}" y1="${HEAD-.5}" y2="${HEAD-.5}" stroke="${C.rule}"/>`);
+  }
+
+  /* time header */
+  const th=[];
+  th.push(`<rect width="${W}" height="${HEAD}" fill="${C.surface}"/>`);
+  for(const s of T.top){
+    const a=x(s.a),w=x(s.b)-a;
+    th.push(`<line x1="${a}" x2="${a}" y1="0" y2="${HEAD}" stroke="${C.rule}"/>`);
+    const lab=w>s.lab.length*7+10?s.lab:(w>s.s.length*7+6?s.s:'');
+    if(lab)th.push(`<text x="${a+6}" y="17" font-family="${FB}" font-size="11.5" font-weight="600" fill="${C.ink}">${lab}</text>`);
+  }
+  for(const s of T.bot){
+    const a=x(s.a),w=x(s.b)-a;
+    if(s.we)th.push(`<rect x="${a}" y="24" width="${w}" height="${HEAD-24}" fill="${C.weekend}"/>`);
+    th.push(`<line x1="${a}" x2="${a}" y1="24" y2="${HEAD}" stroke="${C['rule-soft']}"/>`);
+    const lab=w>s.lab.length*6.4+6?s.lab:(w>s.s.length*6.4+4?s.s:'');
+    if(lab)th.push(`<text x="${a+w/2}" y="40" font-family="${FM}" font-size="10" fill="${C.muted}" text-anchor="middle">${lab}</text>`);
+  }
+  th.push(`<line x1="0" x2="${W}" y1="24.5" y2="24.5" stroke="${C['rule-soft']}"/><line x1="0" x2="${W}" y1="${HEAD-.5}" y2="${HEAD-.5}" stroke="${C.rule}"/>`);
+
+  /* left body + bars */
+  const lb=[],bb=[];
+  const rowBgs=[];
+  items.forEach((it,i)=>{const L=lay[i];rowBgs.push(`<rect x="0" y="${L.y}" width="${W}" height="${L.h}" fill="${timeFill(it)}"/><line x1="0" x2="${W}" y1="${L.y+L.h-.5}" y2="${L.y+L.h-.5}" stroke="${C['rule-soft']}"/>`)});
+  bb.push(rowBgs.join(''));
+  const rb=[];
+  const geo=new Map();
+  if(ppd>=6){for(let d=t0;d<t1;d++)if(!isWd(d))bb.push(`<rect x="${x(d)}" y="0" width="${ppd}" height="${H}" fill="${C.weekend}" opacity=".7"/>`)}
+  for(const s of T.bot)bb.push(`<line x1="${x(s.a)}" x2="${x(s.a)}" y1="0" y2="${H}" stroke="${C['rule-soft']}"/>`);
+  for(const s of T.top)bb.push(`<line x1="${x(s.a)}" x2="${x(s.a)}" y1="0" y2="${H}" stroke="${C.rule}"/>`);
+
+  const vtxt=(n,xx,y,bold,ink)=>`<text x="${xx}" y="${y}" font-family="${FM}" font-size="11.5" ${bold?'font-weight="600"':''} text-anchor="end" fill="${ink||(n==null||n===0?C.muted:n>0?C.late:C.early)}">${sg(n)}</text>`;
+  const diamond=(cx,cy,r,fill,stroke)=>`<path d="M${cx} ${cy-r}L${cx+r} ${cy}L${cx} ${cy+r}L${cx-r} ${cy}Z" fill="${fill}" ${stroke?`stroke="${stroke}" stroke-width="1.3"`:''}/>`;
+  const lineText=(lines,xx,cy,font,weight,ink)=>{
+    const y0=cy-(lines.length-1)*LH/2+4;
+    return `<text font-family="${FB}" font-size="12" ${weight?'font-weight="700"':''} fill="${ink||C.ink}">`+lines.map((l,k)=>`<tspan x="${xx}" y="${y0+k*LH}">${esc(l)}</tspan>`).join('')+'</text>';
+  };
+
+  items.forEach((it,i)=>{
+    const {y,h,lines,ind}=lay[i],cy=y+h/2,ty=cy+4,isG=it.t==='g',d=isG?it.g:it.r;
+    const bg=rowFill(it),banded=!!lvlKey(it),ink=banded?rowInk(it):null;
+    const exr=!EX&&(isG?d.rows.every(r=>state.excl.has(r.key)):state.excl.has(d.key));
+    const selc=(!isG&&state.sel.has(d.id))||exr?` class="${[!isG&&state.sel.has(d.id)?'sel':'',exr?'ex':''].join(' ').trim()}"`:'';
+    const L=[`<g data-r="${i}"${selc}><rect class="rb" x="0" y="${y}" width="${lw}" height="${h}" fill="${bg}"/>`];
+    let cx=X0;
+    for(const c of cl){
+      if(isG){
+        if(c.first||(c.k==='name'&&!firstCol))L.push(lineText(lines,cx,cy,GFONT,true,ink));
+        else if(c.d)L.push(`<text x="${cx}" y="${ty}" font-family="${FM}" font-size="11" fill="${ink}">${fD(d[c.k])}</text>`);
+      }else{
+        if(c.first){const v=d[c.k];L.push(`<text x="${cx}" y="${ty}" font-family="${FM}" font-size="11.5" ${banded?'font-weight="600"':''} fill="${ink||(v?C.ink:C.muted)}">${v?esc(fitText(v,c.w-12,'11.5px '+FM)):'—'}</text>`)}
+        else if(c.k==='name'){
+          L.push(lineText(lines,cx+ind,cy,NAMEFONT,d.kind==='WBS',ink));
+          const pk=pathKey(d.path);
+          if(TW&&d.kind==='WBS'&&pk&&hasKids(pk)){
+            const col=state.collapsed.has(pk),tx=cx+ind-TW+1;
+            L.push(`<g data-tw="${esc(pk)}"><title>${col?'Expand':'Collapse'} ${esc(pk)}</title><rect x="${tx-3}" y="${cy-9}" width="16" height="18" fill="transparent"/><path d="${col?`M${tx+2} ${cy-4.5}l5 4.5l-5 4.5z`:`M${tx} ${cy-3}l9 0l-4.5 5.5z`}" fill="${ink||C.muted}"/></g>`);
+          }
+        }
+        else if(c.d)L.push(`<text x="${cx}" y="${ty}" font-family="${FM}" font-size="11" fill="${ink||(c.k[0]==='a'?C.muted:C.ink)}">${fD(d[c.k])}</text>`);
+      }
+      cx+=c.w;
+    }
+    L.push(`<line x1="0" x2="${lw}" y1="${y+h-.5}" y2="${y+h-.5}" stroke="${C['rule-soft']}"/></g>`);
+    lb.push(L.join(''));
+    if(!EX){
+      const st=isG?(d.rows.every(r=>!state.excl.has(r.key))?1:d.rows.some(r=>!state.excl.has(r.key))?2:0):(state.excl.has(d.key)?0:1);
+      lb.push(cbox(8,cy,st,i,isG?'Include or exclude this group in exports':'Include in export (Shift-click to apply to a range)'));
+    }
+
+    if(rw){
+      const bold=isG||d.kind==='WBS';
+      const Rr=[`<g data-r="${i}"${selc}><rect class="rb" x="0" y="${y}" width="${rw}" height="${h}" fill="${bg}"/>`];
+      let rx=2;
+      for(const c of rc){
+        const v=d[c.k];
+        if(c.plain)Rr.push(`<text x="${rx+c.w-8}" y="${ty}" font-family="${FM}" font-size="11.5" ${bold?'font-weight="600"':''} text-anchor="end" fill="${ink||(v==null?C.muted:C.ink)}">${v==null?'—':v}</text>`);
+        else Rr.push(vtxt(v,rx+c.w-8,ty,bold,ink));
+        rx+=c.w;
+      }
+      Rr.push(`<line x1="0" x2="${rw}" y1="${y+h-.5}" y2="${y+h-.5}" stroke="${C['rule-soft']}"/></g>`);
+      rb.push(Rr.join(''));
+    }
+
+    const B=[`<g data-r="${i}"${selc}><rect class="rb" x="0" y="${y}" width="${W}" height="${h}" fill="transparent"/>`];
+    const wb=!isG&&d.kind==='WBS';
+    const yA=wb?cy-7:cy-9,yB=cy+1,hA=wb?4:8,hB=wb?5:9;
+    if(!isG){
+      const gg={id:d.id,top:y,bot:y+h};
+      if(d.aS!=null){if(d.apMs){const c=x(d.aS+.5);gg.aS=c-5;gg.aE=c+5;gg.aY=yA+4}else{gg.aS=x(d.aS);gg.aE=x(d.aF+1);gg.aY=yA+hA/2}}
+      if(d.state==='done'){if(d.abMs){const c=x(d.bS+.5);gg.bS=c-5.5;gg.bE=c+5.5;gg.bY=yB+4.5}else{gg.bS=x(Math.min(d.bS,d.bF));gg.bE=x(Math.max(d.bS,d.bF)+1);gg.bY=yB+hB/2}}
+      else if(d.state==='open'){gg.bS=x(d.bS);gg.bY=yB+hB/2}
+      geo.set(d.key,gg);
+    }
+    let endX=0;
+    if(isG){
+      if(d.aS!=null){const a=x(d.aS),b=x(d.aF+1);B.push(`<rect x="${a}" y="${cy-7}" width="${Math.max(2,b-a)}" height="4" fill="${C.planned}"/>`);endX=Math.max(endX,b)}
+      if(d.bS!=null&&d.bF!=null){const a=x(d.bS),b=x(d.bF+1);B.push(`<rect x="${a}" y="${cy+1}" width="${Math.max(2,b-a)}" height="5" fill="${C.summary}"/>`);endX=Math.max(endX,b)}
+      if(d.dF!=null)B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${d.dF===0?C.muted:d.dF>0?C.late:C.early}">${sg(d.dF)}${d.dF?U:''}${d.fc?' fcst':''}</text>`);
+    }else{
+      if(d.aS!=null){
+        if(d.apMs){const cxm=x(d.aS+.5);B.push(diamond(cxm,yA+4,5,C['planned-tint'],C.planned));endX=Math.max(endX,cxm+6)}
+        else{const a=x(d.aS),b=x(d.aF+1);B.push(wb?`<rect x="${a}" y="${yA}" width="${Math.max(2,b-a)}" height="${hA}" fill="${C.planned}"/>`:`<rect x="${a}" y="${yA}" width="${Math.max(2,b-a)}" height="${hA}" fill="${C['planned-tint']}" stroke="${C.planned}" stroke-width="1.2"/>`);endX=Math.max(endX,b)}
+      }
+      if(d.state==='done'){
+        const bc=wb?C.summary:C.built;
+        if(d.abMs){const cxm=x(d.bS+.5);B.push(d.fc?`<g opacity=".42">${diamond(cxm,yB+4.5,5.5,bc)}</g>`:diamond(cxm,yB+4.5,5.5,bc));endX=Math.max(endX,cxm+6)}
+        else{
+          const a=x(Math.min(d.bS,d.bF)),b=x(Math.max(d.bS,d.bF)+1),bw=Math.max(2,b-a);
+          if(d.fc){
+            const sp=d.fcS?a:(state.dataDate!=null?Math.max(a,Math.min(b,x(state.dataDate))):a);
+            if(sp>a)B.push(`<rect x="${a}" y="${yB}" width="${sp-a}" height="${hB}" fill="${bc}"/>`);
+            if(b>sp)B.push(`<rect x="${sp}" y="${yB}" width="${Math.max(2,b-sp)}" height="${hB}" fill="${bc}" opacity=".42"/>`);
+          }else B.push(`<rect x="${a}" y="${yB}" width="${bw}" height="${hB}" fill="${bc}"/>`);
+          endX=Math.max(endX,b);
+        }
+        if(d.aF!=null&&d.dF!==0&&!d.apMs&&!d.abMs){
+          const pa=x(d.aF+1),pb=x(d.bF+1);
+          B.push(`<line x1="${pa}" y1="${yA+hA}" x2="${pb}" y2="${yB}" stroke="${d.dF>0?C.late:C.early}" stroke-width="1.2" stroke-dasharray="2 2"/>`);
+        }
+        B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${d.dF==null||d.dF===0?C.muted:d.dF>0?C.late:C.early}"${d.fc?' font-style="italic"':''}>${sg(d.dF)}${d.dF?U:''}${d.fc?' fcst':''}</text>`);
+      }else if(d.state==='open'){
+        const a=x(d.bS),bw=wb&&d.abLast!=null&&d.abLast>=d.bS?Math.max(6,x(d.abLast+1)-a):Math.max(6,3*ppd);B.push(`<rect x="${a}" y="${yB}" width="${bw}" height="${hB}" fill="${wb?C.summary:C.built}" opacity=".55"/>`);
+        endX=Math.max(endX,a+bw);
+        B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">${wb?'incomplete':'no actual finish'}</text>`);
+      }else{
+        B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">no actual dates</text>`);
+      }
+    }
+    B.push('</g>');bb.push(B.join(''));
+  });
+  /* logic links */
+  state.linkStat=null;
+  const lside=o.logic==='ap'?'ap':o.logic==='ab'?'ab':null;
+  if(lside&&state.links&&state.links[lside].length){
+    const P=lside==='ap'?{S:'aS',E:'aE',Y:'aY'}:{S:'bS',E:'bE',Y:'bY'};
+    const out=[];let shown=0,hidden=0;
+    for(const l of state.links[lside]){
+      if(trail&&!trail.allow(l))continue;
+      const g1=geo.get(l.f),g2=geo.get(l.t);
+      if(!g1||!g2){hidden++;continue}
+      const srcEnd=l.type[0]==='F',tgtStart=l.type[1]==='S';
+      const x1=srcEnd?g1[P.E]:g1[P.S],x2=tgtStart?g2[P.S]:g2[P.E],y1=g1[P.Y],y2=g2[P.Y];
+      if(x1==null||x2==null||y1==null||y2==null){hidden++;continue}
+      const dOut=srcEnd?1:-1,dIn=tgtStart?1:-1,xa=x1+dOut*5,xb=x2-dIn*6;
+      let d;
+      if(Math.abs(y2-y1)<0.5)d=`M${x1} ${y1}H${x2-dIn*1}`;
+      else if((dIn>0&&xa<=xb)||(dIn<0&&xa>=xb))d=`M${x1} ${y1}H${xa}V${y2}H${x2-dIn*1}`;
+      else{const ym=y2>y1?g2.top+1.5:g2.bot-1.5;d=`M${x1} ${y1}H${xa}V${ym}H${xb}V${y2}H${x2-dIn*1}`}
+      const ah=dIn>0?`M${x2} ${y2}l-5 -3v6z`:`M${x2} ${y2}l5 -3v6z`;
+      out.push(`<path d="${d}"/><path d="${ah}" fill="${C.logic}" stroke="none"/>`);shown++;
+    }
+    bb.push(`<g fill="none" stroke="${C.logic}" stroke-width="1.1" stroke-linejoin="round" opacity=".9">${out.join('')}</g>`);
+    state.linkStat={shown,hidden,side:lside};
+  }
+  if(DD!=null&&DD>=t0&&DD<=t1){
+    const xd=x(DD);
+    bb.push(`<line x1="${xd}" x2="${xd}" y1="0" y2="${H}" stroke="${C.dd}" stroke-width="1.5" stroke-dasharray="5 3"/>`);
+    th.push(`<path d="M${xd-5} ${HEAD}l5 -7l5 7z" fill="${C.dd}"><title>Data date ${fD(DD)}</title></path>`);
+    state.ddShown=true;
+  }else state.ddShown=false;
+  if(!EX){$('#nmLegend').hidden=!state.rows.some(r=>r.match==='name');$('#ddLegend').hidden=!state.ddShown;$('#fcLegend').hidden=!state.rows.some(r=>r.fc)}
+  $('#lgLegend').hidden=!(state.linkStat&&state.linkStat.shown);
+  {const ls=state.linkStat;if(ls){
+    let t=`${list.length} of ${state.rows.length} matched rows shown · `;
+    if(trail&&!trail.sel.size)t+='select rows to trace their logic';
+    else{
+      t+=`${ls.shown} logic link${ls.shown===1?'':'s'}${ls.hidden?` (${ls.hidden} to rows not shown)`:''}`;
+      if(trail&&(trail.scope==='path'||trail.scope==='long')){
+        const idOf=k=>{const x=state.rows.find(q=>q.key===k);return x?x.id:k};
+        const p=trail.paths[0],n=trail.nodes.size,lg=trail.scope==='long';
+        t+=` · ${lg?'longest':'shortest'} path of ${n} activit${n===1?'y':'ies'}`+(lg&&trail.lengths.length===1?`, ${trail.lengths[0]} ${unit()}`:'')+(trail.paths.length===1&&p.length>1?` (${idOf(p[0])} → ${idOf(p[p.length-1])})`:'');
+      }
+      else if(trail&&trail.scope!=='direct'){const n=[...trail.nodes].filter(k=>!trail.sel.has(k)).length;t+=` · trail of ${n} activit${n===1?'y':'ies'}`}
+    }
+    $('#countNote').textContent=t;
+  }}
+  $('#opt-logic').disabled=!state.hasLogic;$('#opt-logicscope').disabled=!state.hasLogic;$('#opt-trailonly').disabled=!state.hasLogic||state.opts.logicScope==='all'||state.opts.logic==='off';
+  $('#trailOnlyLbl').textContent=/^(path|long)$/.test(state.opts.logicScope)?'Path rows only':'Trail rows only';
+  $('#opt-logic').title=state.hasLogic?'':'Map a predecessors or successors column to enable';
+  let dx=X0;const divs=[];
+  if(!EX)divs.push(`<line x1="${CBW+1.5}" x2="${CBW+1.5}" y1="0" y2="${H}" stroke="${C['rule-soft']}"/>`);
+  for(const c of cl){if(c.div)divs.push(`<line x1="${dx-6}" x2="${dx-6}" y1="0" y2="${H}" stroke="${C.rule}"/>`);dx+=c.w}
+  lb.push(divs.join(''));
+  if(rw){let rx=2;const rd=[];for(const c of rc){if(c.div&&rx>2)rd.push(`<line x1="${rx+2}" x2="${rx+2}" y1="0" y2="${H}" stroke="${C.rule}"/>`);rx+=c.w}rb.push(rd.join(''))}
+
+  const corner=cn.join(''),head=th.join(''),left=lb.join(''),bars=bb.join(''),rhead=rn.join(''),right=rb.join('');
+  if(EX){state.expOut={lw,W,H,rw,corner,head,left,bars,rhead,right,lay:lay.map(L=>({y:L.y,h:L.h})),tight:RP?RP.tight:false,n:items.filter(t=>t.t==='a').length};return}
+  {const nx=state.rows.filter(r=>state.excl.has(r.key)).length;if(nx)$('#countNote').textContent+=` · ${nx} excluded from export`}
+  grid.style.gridTemplateColumns=`${lw}px ${W}px`+(rw?` ${rw}px`:'');
+  grid.innerHTML=
+    `<div class="corner"><svg width="${lw}" height="${HEAD}" viewBox="0 0 ${lw} ${HEAD}">${corner}</svg></div>`+
+    `<div class="thead"><svg width="${W}" height="${HEAD}" viewBox="0 0 ${W} ${HEAD}">${head}</svg></div>`+
+    (rw?`<div class="rcorner"><svg width="${rw}" height="${HEAD}" viewBox="0 0 ${rw} ${HEAD}">${rhead}</svg></div>`:'')+
+    `<div class="lbody"><svg width="${lw}" height="${H}" viewBox="0 0 ${lw} ${H}">${left}</svg></div>`+
+    `<div class="tbody"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bars}</svg></div>`+
+    (rw?`<div class="rbody"><svg width="${rw}" height="${H}" viewBox="0 0 ${rw} ${H}">${right}</svg></div>`:'');
+  state.exp={lw,W,H,rw,corner,head,left,bars,rhead,right};
+  rzHandles(grid.querySelector('.corner'),cl,X0);
+  if(rw)rzHandles(grid.querySelector('.rcorner'),rc,2);
+  // guard: if any label still extends past the drawing, widen the right margin and redraw once
+  if(!state.inGuard){
+    try{
+      const bx=grid.querySelector('.tbody svg').getBBox(),over=Math.ceil(bx.x+bx.width+12-W);
+      if(over>0){state.rpadExtra+=over;state.inGuard=true;render();state.inGuard=false}
+    }catch(e){state.inGuard=false}
+  }
+}
+
+function median(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)}
+function renderSummary(){
+  const rs=state.rows,U=unit(),el=$('#summary');
+  if(!rs.length&&!state.apOnly.length){el.innerHTML='';return}
+  const nW=rs.filter(r=>r.kind==='WBS').length;
+  const act=nW?rs.filter(r=>r.kind!=='WBS'):rs;
+  const fin=act.filter(r=>r.dF!=null&&!r.fc),fcs=act.filter(r=>r.fc);
+  const late=fin.filter(r=>r.dF>0).length,early=fin.filter(r=>r.dF<0).length,ont=fin.filter(r=>r.dF===0).length,open=act.length-fin.length,fcl=fcs.filter(r=>r.dF>0).length;
+  const med=median(fin.map(r=>r.dF));
+  const worst=fin.reduce((m,r)=>!m||r.dF>m.dF?r:m,null);
+  const aF=maxOf(rs.map(r=>r.aF)),bF=maxOf(rs.map(r=>r.bF)),bFfc=rs.some(r=>r.fc&&r.bF===bF);
+  CUR=null;const ov=diff(aF,bF);
+  const t=(k,n,c,s,title)=>`<div class="stat"${title?` title="${esc(title)}"`:''}><span class="k">${k}</span><span class="n ${c||''}">${n}</span><span class="s">${s}</span></div>`;
+  el.innerHTML=
+    t('Activities matched',act.length,'',`${state.nameStat&&state.nameStat.n?`${state.nameStat.n} on name · `:''}${nW?`plus ${nW} WBS components · `:''}${state.apOnly.length} as-planned only · ${state.abOnly.length} as-built only`)+
+    t('Finished later than planned',late,late?'late':'',`${early} earlier · ${ont} as planned${open?` · ${open} without actual finish`:''}${fcs.length?` (${fcl} forecast late)`:''}`)+
+    t('Median finish variance',med==null?'—':sg(med)+' '+U,cls(med),`across ${fin.length} completed activit${fin.length===1?'y':'ies'}`)+
+    t('Greatest finish delay',worst&&worst.dF>0?sg(worst.dF)+' '+U:'—',worst&&worst.dF>0?'late':'',worst&&worst.dF>0?esc(worst.id+' · '+dispName(worst.name)):'No activity finished late',worst?worst.id+' '+worst.name:'')+
+    t('Latest finish',ov==null?'—':sg(ov)+' '+U+(bFfc?' fcst':''),cls(ov),`AP ${fD(aF)} → AB ${fD(bF)}${bFfc?' (forecast)':''}${state.dataDate!=null?` · data date ${fD(state.dataDate)}`:''}`,`Latest as-planned and as-built finish dates${state.dataDate!=null?`; data date of the as-built programme ${fD(state.dataDate)}`:''}`);
+}
+function listTable(arr){
+  if(!arr.length)return '<p class="none">None.</p>';
+  const shown=arr.slice(0,500);
+  return `<div class="tbl"><table><thead><tr><th>Activity ID</th><th>Activity name</th><th>Type</th><th>Start</th><th>Finish</th></tr></thead><tbody>${shown.map(r=>`<tr><td class="m">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.kind==='WBS'?'WBS':ATYPE[r.atype]||r.atype||'')}</td><td class="m">${fD(r.s)}</td><td class="m">${fD(r.f)}</td></tr>`).join('')}</tbody></table></div>${arr.length>500?`<p class="none">and ${arr.length-500} more.</p>`:''}`;
+}
+const FIELDNAMES={ap:{cur:['Start','Finish'],tgt:['Planned Start','Planned Finish'],early:['Early Start','Early Finish'],late:['Late Start','Late Finish']},ab:{act:['Actual Start','Actual Finish'],cur:['Start','Finish']}};
+function fieldNames(){
+  const R=state.res,pick=side=>{const x=R&&R[side];const f=x&&FIELDNAMES[side][x.basis];return f||[null,null]};
+  const [apS,apF]=pick('ap'),[abS,abF]=pick('ab');
+  return {apS,apF,abS,abF};
+}
+const isLate=h=>!!h&&/\blate\b|^l[\s_]*(start|finish)|late_/i.test(h);
+function srcPair(a,b){return a&&b?`${a} – ${b}`:(a||b||'')}
+function basisItems(){
+  const o=state.opts,R=state.res||{},ap=R.ap,ab=R.ab,ex=state.example;
+  const pj=x=>x&&x.proj?`project ${x.proj.code}${x.proj.name?` (${x.proj.name})`:''}`:'the project';
+  const prov=state.prov;
+  const src=side=>{const p=prov&&prov[side],x=R[side];if(!p)return '';return `${pj(x)} as contained in the Primavera P6 export file "${p.fileName}"${p.version?` (XER version ${p.version}${p.exported?`, exported ${p.exported}`:''})`:''}${x&&x.dd!=null?`, having a data date of ${fD(x.dd)}`:''}`};
+  const lagTxt=l=>/succ/i.test(l)?'the successor activity’s calendar':/24/.test(l)?'a 24-hour day':/proj/i.test(l)?'the project default calendar':'the predecessor activity’s calendar';
+  const ls=state.linkStat,tr=state.trail;
+  const a=[
+    ex?`The programmes depicted are illustrative example data generated within this tool in Primavera P6 XER format. They do not relate to any actual project.`
+      :`The as-planned programme comprises ${src('ap')}. The as-built programme comprises ${src('ab')}. The data have been read directly from the activity (TASK), work breakdown structure (PROJWBS), relationship (TASKPRED) and calendar (CALENDAR) tables of those files, without modification.`,
+    `The as-planned dates are taken from the as-planned programme and are ${ap?BASES.ap[ap.basis].desc:'—'}. The as-built dates are taken from the as-built programme and are ${ab?BASES.ab[ab.basis].desc:'—'}.${ap&&ap.basis==='late'?` The as-planned start and finish dates adopted are late dates. The corresponding variances therefore measure the as-built dates against the latest dates permitted by the as-planned programme's logic without delay to its completion, rather than against its early dates.`:''}`,
+    `Activities have been matched on Activity ID${o.ci?', disregarding differences in letter case and surrounding white space':', on an exact (case-sensitive) basis after removal of surrounding white space'}. Activities appearing in only one of the two programmes are identified separately and are excluded from the variance figures. Where the activity name, activity type or WBS assignment differs between the two programmes, the as-built description has been adopted. Where the as-built programme gives no activity name, the as-planned name has been used.`,
+    ...(state.nameStat?[`Activities not matched on Activity ID have then been matched on activity name${state.nameStat.mode==='wbs'?', but only where the activity is assigned to a WBS element with the same WBS code in both programmes':''}. For that purpose, names have been compared disregarding letter case, punctuation and white space, and a milestone has been matched only with a milestone. A name has been used only where it identifies exactly one unmatched activity in each programme; names occurring more than once among the unmatched activities of either programme have not been used. ${state.nameStat.n?`${state.nameStat.n} activit${state.nameStat.n===1?'y has':'ies have'} been matched in this way. ${state.nameStat.n===1?'It is':'They are'} identified by both Activity IDs (as-built ID ≈ as-planned ID) and ${state.nameStat.n===1?'has':'have'} been included in the variance figures; the correspondence so established rests on the activity name alone and has not otherwise been verified.`:'No activities were matched in this way.'}${state.nameStat.amb?` ${state.nameStat.amb} name${state.nameStat.amb>1?'s were':' was'} not used because ${state.nameStat.amb>1?'they were':'it was'} not unique.`:''}`]:[]),
+    ...(o.wbsrows?[`WBS summary rows have been derived from the WBS hierarchy recorded in each programme. WBS elements have been matched on their WBS code, being the WBS short names beneath the project node joined by full stops; the project node itself has been matched irrespective of its project code. The dates shown for each WBS element are the earliest start and the latest finish of the activities assigned to that element and to the elements beneath it.${ab&&ab.basis==='act'?' An as-built finish is shown for a WBS element only where every activity within it has an actual finish (or, in the case of a start milestone, an actual start).':''} The outline numbering (WBS path) follows the WBS sequence recorded in the as-built programme.`]:[]),
+    `Each variance is expressed as the as-built value less the corresponding as-planned value. A positive figure indicates that the as-built date occurred later than, or the as-built duration was longer than, the as-planned figure. A negative figure indicates the converse.`,
+    o.basis==='wd'
+      ?`Variances and durations are expressed in working days, counting Monday to Friday only. No allowance has been made for public holidays, rostered days off, inclement weather or the calendars recorded in the programmes. Durations are measured inclusive of both the start and finish dates.`
+      :o.basis==='p6'
+      ?`Variances and durations are expressed in working days, counted using the P6 calendar assigned to each activity in the as-built programme (or, where none is assigned, the project default calendar), having regard to the working days of the week and the holiday and exception dates recorded in that calendar. Variances for WBS summary rows, group rows, the overall finish and path lengths are counted on the calendar of the relevant row or, failing that, the project default calendar of the as-built programme${state.defCal?` ("${state.defCal.name}")`:''}. A day is treated as a working day if any working hours are assigned to it, and the number of working hours in the day has been disregarded. Durations are measured inclusive of both the start and finish dates and accordingly differ from the P6 Original and At Completion durations, which are recorded in hours.`
+      :`Variances and durations are expressed in calendar days. Durations are measured inclusive of both the start and finish dates.`,
+    ...(ls&&ls.shown?[`Logic links are drawn from the relationships recorded in the ${ls.side==='ap'?'as-planned':'as-built'} programme and are drawn between the ${ls.side==='ap'?'as-planned':'as-built'} bars. Relationships to activities not displayed in the chart, and to activities in other projects, are omitted. Relationship lags, which P6 records in hours, have been converted to days at the working hours per day of ${lagTxt(R[ls.side]?R[ls.side].lagCal:'')}, consistent with the scheduling option recorded in the programme; lags are stated in the activity details but are not depicted graphically.${tr&&tr.sel.size?` The links shown are limited to the ${({direct:'direct predecessors and successors',trail:'complete predecessor and successor logic chains',pred:'complete predecessor logic chain',succ:'complete successor logic chain',path:`shortest logic path${tr.sel.size>1?'s':''} (fewest relationships) from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,long:`longest logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`})[tr.scope]} ${/^(path|long)$/.test(tr.scope)?'':'of '}the ${tr.sel.size>1?tr.sel.size+' ':''}selected activit${tr.sel.size===1?'y':'ies'}${/^(path|long)$/.test(tr.scope)&&tr.sel.size>1?' (one path for each)':''}${o.trailOnly?', and only activities on that logic are displayed':''}.${tr.scope==='long'?` Path length is measured as the sum of the ${tr.side==='ap'?'as-planned':'as-built'} durations of the activities on the path plus any relationship lags, in ${o.basis==='cal'?'calendar days':'working days'}; activities without both a start and finish date in that programme, and milestones, contribute no duration, and overlaps arising from start-to-start and finish-to-finish relationships are not deducted. This is not the P6 longest path, which is determined by the scheduler from total float and driving relationships.`:''}`:''}`]:[]),
+    ...(state.fcMode?[`Where an activity in the as-built programme has no actual start or actual finish, the corresponding forecast (remaining early) date calculated by the scheduler as at the data date${state.dataDate!=null?` of ${fD(state.dataDate)}`:''} has been used. Forecast dates are shown as pale bars, and variances calculated on them are marked "fcst". They are excluded from the counts of activities finished later or earlier than planned and from the median finish variance. Forecast dates depend on the logic, durations and progress recorded in the update and are not records of actual progress.`]:[]),
+    `Any time of day recorded against a date has been disregarded. Activities have been treated as milestones according to their P6 activity type (start milestone or finish milestone), and compared on their single date; no duration variance is reported for them. Activities without an as-built finish date are shown, but no finish or duration variance is reported for them.`,
+    ...(state.ddShown?[`The dashed vertical line marks the data date of the as-built programme${state.dataDate!=null?`, ${fD(state.dataDate)}`:''}.`]:[])
+  ];
+  return a;
+}
+function provLine(){
+  const p=state.prov,R=state.res;if(!p||!R)return '';
+  const one=(lbl,side)=>{const s=p[side],x=R[side];return `${lbl}: ${s.fileName}${s.version?` (XER ${s.version}${s.exported?`, exported ${s.exported}`:''})`:''}; project ${x.proj.code}${x.proj.name?` "${x.proj.name}"`:''}; data date ${x.dd!=null?fD(x.dd):'not recorded'}; ${x.st.total-x.st.dupes.length} activities, ${x.st.wbs} WBS summary rows, ${x.st.rels} relationships; dates: ${BASES[side][x.basis].label}.`};
+  return one('As-planned','ap')+'\n'+one('As-built','ab');
+}
+function renderLower(){
+  const el=$('#lower');
+  el.innerHTML=
+    `<div class="card"><h2>In the as-planned programme only</h2><p class="sub">${state.apOnly.length} activit${state.apOnly.length===1?'y':'ies'} with no corresponding Activity ID in the as-built programme.</p>${listTable(state.apOnly)}</div>`+
+    `<div class="card"><h2>In the as-built programme only</h2><p class="sub">${state.abOnly.length} activit${state.abOnly.length===1?'y':'ies'} with no corresponding Activity ID in the as-planned programme.</p>${listTable(state.abOnly)}</div>`+
+    `<div class="card basis"><div class="cardhead"><h2>Basis of comparison</h2><button class="btn small" type="button" id="btnCopyBasis">Copy statement</button></div><ol>${basisItems().map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`+
+    (state.prov?`<div class="prov">${esc(provLine()).replace(/\n/g,'<br>')}</div>`:'')+
+    (state.warn.length?state.warn.map(w=>`<p class="warn">${esc(w)}</p>`).join(''):'')+`</div>`;
+  $('#btnCopyBasis').onclick=()=>copyText(basisItems().map((s,i)=>`${i+1}. ${s}`).join('\n')+(state.prov?'\n\n'+provLine():''),'Basis statement copied');
+}
+
+/* ---------- tooltip & selection ---------- */
+const tip=$('#tip');
+function relRows(r){
+  const side=state.opts.logic==='ap'?'ap':state.opts.logic==='ab'?'ab':null;
+  if(!side||!state.links)return '';
+  const L=state.links[side],lab=side==='ap'?'as-planned':'as-built';
+  const idOf=k=>{const x=state.rows.find(q=>q.key===k);return x?x.id:k};
+  const fmt=(arr,which)=>{const s=arr.slice(0,8).map(l=>esc(idOf(which==='p'?l.f:l.t))+' '+l.type+(l.lag?' '+esc(l.lag):'')).join(', ');return s+(arr.length>8?`, +${arr.length-8} more`:'')};
+  const pr=L.filter(l=>l.t===r.key),su=L.filter(l=>l.f===r.key);
+  return (pr.length?`<tr><td class="l">Predecessors (${lab})</td><td>${fmt(pr,'p')}</td></tr>`:'')+(su.length?`<tr><td class="l">Successors (${lab})</td><td>${fmt(su,'s')}</td></tr>`:'');
+}
+function tipHTML(it){
+  const U=unit();CUR=null;
+  if(it.t==='g'){const g=it.g;return `<h4>${esc(g.name)}</h4><table><tr><td class="l">Activities</td><td>${g.rows.length}</td></tr><tr><td class="l">As-planned</td><td>${fDL(g.aS)} – ${fDL(g.aF)}</td></tr><tr><td class="l">As-built</td><td>${fDL(g.bS)} – ${fDL(g.bF)}</td></tr><tr><td class="l">Finish variance</td><td class="${cls(g.dF)}">${sg(g.dF)}${g.dF?' '+U:''}</td></tr></table>`}
+  const r=it.r;
+  const durTxt=n=>n==null?'':` (${n} ${U})`;
+  return `<h4><span>${esc(r.id)}</span>${esc(dispName(r.name))}</h4><table>
+  ${r.match==='name'?`<tr><td class="l">Matched on</td><td>Activity name${state.nameStat&&state.nameStat.mode==='wbs'?' within the same WBS element':''} (as-built ID ${esc(r.abId)}, as-planned ID ${esc(r.apId)})</td></tr>`:''}
+  ${state.opts.strip&&dispName(r.name)!==r.name?`<tr><td class="l">Full name</td><td>${esc(r.name)}</td></tr>`:''}
+  ${r.group?`<tr><td class="l">WBS</td><td>${esc(r.group)}</td></tr>`:''}
+  <tr><td class="l">Type</td><td>${r.kind==='WBS'?'WBS element':esc(ATYPE[r.atype]||r.atype||'Activity')}${r.kind!=='WBS'&&r.apAtype&&r.apAtype!==r.atype?` <span class="mut">(as-planned: ${esc(ATYPE[r.apAtype]||r.apAtype)})</span>`:''}</td></tr>
+  ${r.wbsCode&&r.kind!=='WBS'?`<tr><td class="l">WBS code</td><td>${esc(r.wbsCode)}</td></tr>`:''}
+  ${r.path?`<tr><td class="l">WBS path</td><td>${esc(r.path)} (level ${r.lvl??'—'})</td></tr>`:''}
+  ${r.abStat?`<tr><td class="l">P6 status (update)</td><td>${esc(PSTAT[r.abStat]||r.abStat)}</td></tr>`:''}
+  ${r.cal&&r.kind!=='WBS'?`<tr><td class="l">Calendar</td><td>${esc(r.cal.name)}</td></tr>`:''}
+  ${r.tf!=null?`<tr><td class="l">Total float (update)</td><td>${r.tf} d</td></tr>`:''}
+  <tr><td class="l">As-planned${(()=>{const F=fieldNames(),p=srcPair(F.apS,F.apF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.apMs?fDL(r.aS)+' (milestone)':fDL(r.aS)+' – '+fDL(r.aF)+durTxt(r.apDur)}</td></tr>
+  <tr><td class="l">As-built${(()=>{const F=fieldNames(),p=srcPair(F.abS,F.abF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.state==='nc'?'No actual dates recorded':r.state==='open'?'Started '+fDL(r.bS)+'; no actual finish':r.abMs?fDL(r.bS)+(r.fc?' (forecast milestone)':' (milestone)'):fDL(r.bS)+(r.fcS?' (forecast)':'')+' – '+fDL(r.bF)+(r.fc?' (forecast)':'')+durTxt(r.abDur)}</td></tr>
+  <tr><td class="l">Start variance</td><td class="${cls(r.dS)}">${sg(r.dS)}${r.dS?' '+U:''}</td></tr>
+  <tr><td class="l">Finish variance</td><td class="${cls(r.dF)}">${sg(r.dF)}${r.dF?' '+U:''}${r.fc?' (forecast)':''}</td></tr>
+  <tr><td class="l">Duration variance</td><td class="${cls(r.dD)}">${sg(r.dD)}${r.dD?' '+U:''}</td></tr>
+  ${r.apName&&r.apName!==r.name?`<tr><td class="l">As-planned name</td><td>${esc(r.apName)}</td></tr>`:''}
+  ${relRows(r)}</table>`;
+}
+const gridEl=$('#grid');
+gridEl.addEventListener('mousemove',e=>{
+  const g=e.target.closest('[data-r]');
+  if(!g){tip.hidden=true;return}
+  const it=state.items[+g.dataset.r];if(!it){tip.hidden=true;return}
+  tip.innerHTML=tipHTML(it);tip.hidden=false;
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  let lx=e.clientX+16,ly=e.clientY+16;
+  if(lx+w>innerWidth-8)lx=e.clientX-w-12;if(ly+h>innerHeight-8)ly=e.clientY-h-12;
+  tip.style.left=Math.max(8,lx)+'px';tip.style.top=Math.max(8,ly)+'px';
+});
+gridEl.addEventListener('mouseleave',()=>tip.hidden=true);
+function toggleCb(v,shift){
+  const vis=state.items.filter(t=>t.t==='a');
+  if(v==='all'){
+    const allIn=vis.every(t=>!state.excl.has(t.r.key));
+    vis.forEach(t=>allIn?state.excl.add(t.r.key):state.excl.delete(t.r.key));state.lastCb=null;
+  }else{
+    const i=+v,it=state.items[i];if(!it)return;
+    if(it.t==='g'){
+      const keys=it.g.rows.map(r=>r.key),allIn=keys.every(k=>!state.excl.has(k));
+      keys.forEach(k=>allIn?state.excl.add(k):state.excl.delete(k));state.lastCb=null;
+    }else{
+      const inc=state.excl.has(it.r.key);   // true = will include
+      let a=i,b=i;
+      if(shift&&state.lastCb!=null&&state.items[state.lastCb]){a=Math.min(i,state.lastCb);b=Math.max(i,state.lastCb)}
+      for(let j=a;j<=b;j++){const t=state.items[j];if(t&&t.t==='a')inc?state.excl.delete(t.r.key):state.excl.add(t.r.key)}
+      state.lastCb=i;
+    }
+  }
+  const sc=$('#scroller'),l=sc.scrollLeft,tp=sc.scrollTop;render();sc.scrollLeft=l;sc.scrollTop=tp;
+}
+gridEl.addEventListener('mousedown',e=>{if(e.shiftKey&&e.target.closest('[data-cb]'))e.preventDefault()});
+gridEl.addEventListener('click',e=>{
+  const tw=e.target.closest('[data-tw]');if(tw){toggleNode(tw.dataset.tw);return}
+  const cb=e.target.closest('[data-cb]');if(cb){toggleCb(cb.dataset.cb,e.shiftKey);return}
+  const g=e.target.closest('[data-r]');if(!g)return;
+  const i=+g.dataset.r,it=state.items[i];if(!it||it.t!=='a')return;
+  const id=it.r.id,on=!state.sel.has(id);
+  on?state.sel.add(id):state.sel.delete(id);
+  gridEl.querySelectorAll(`g[data-r="${i}"]`).forEach(n=>n.classList.toggle('sel',on));
+  if(state.opts.logicScope!=='all'&&state.opts.logic!=='off'){const sc=$('#scroller'),l=sc.scrollLeft,t=sc.scrollTop;render();sc.scrollLeft=l;sc.scrollTop=t}
+});
+$('#scroller').addEventListener('scroll',()=>tip.hidden=true,{passive:true});
+
+/* ---------- export / copy ---------- */
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function copyText(txt,msg){
+  const fallback=()=>{
+    const box=document.createElement('div');box.className='copybox';
+    box.innerHTML=`<div><b>Copy the text below</b><span class="mut" style="font-size:13px">Press Ctrl+C (or ⌘C), then paste into Excel or Word.</span><textarea readonly id="copyArea"></textarea><div style="display:flex;justify-content:flex-end"><button class="btn" type="button">Close</button></div></div>`;
+    document.body.appendChild(box);const ta=box.querySelector('textarea');ta.value=txt;ta.focus();ta.select();
+    box.querySelector('button').onclick=()=>box.remove();
+  };
+  try{navigator.clipboard.writeText(txt).then(()=>toast(msg),fallback)}catch(e){fallback()}
+}
+function tableSpec(){
+  const U=unit();
+  const head=['Activity ID / WBS Code','Activity Name (as-built; as-planned where as-built blank)','As-Planned Name (where different)','WBS','WBS Code','WBS Path','WBS Level','Row Type','Activity Type',...(()=>{const F=fieldNames(),h=(l,f)=>f?`${l} [${f}]`:l;return [h('AP Start',F.apS),h('AP Finish',F.apF)]})(),`AP Duration (${U})`,...(()=>{const F=fieldNames(),h=(l,f)=>f?`${l} [${f}]`:l;return [h('AB Start',F.abS),h('AB Finish',F.abF)]})(),`AB Duration (${U})`,`Start Variance (${U})`,`Finish Variance (${U})`,`Duration Variance (${U})`,'Status','AB Date Basis','P6 Status (update)','Calendar (update)','Total Float (update, d)','Match Basis','AP Activity ID (where different)'];
+  const st={late:'Finished late',early:'Finished early',ontime:'Finished as planned',fclate:'Forecast to finish late',fcearly:'Forecast to finish early',fcontime:'Forecast to finish as planned',open:'No actual finish',nc:'No actual dates'};
+  const rows=[];
+  for(const it of exportRows()){const r=it.r;
+    const basis=r.state==='nc'?'':r.fc?(r.fcS?'Forecast':'Actual start; forecast finish'):r.state==='open'?'Actual start':'Actual';
+    rows.push([r.abId||r.id,r.name,r.apName&&r.apName!==r.name?r.apName:'',r.group||'',r.wbsCode||'',r.path||'',r.lvl??'',r.kind==='WBS'?'WBS':'Activity',r.kind==='WBS'?'':ATYPE[r.atype]||r.atype||'',r.aS,r.aF,r.apDur??'',r.bS,r.bF,r.abDur??'',r.dS??'',r.dF??'',r.dD??'',st[r.status]||'',state.fcMode?basis:(r.state==='nc'?'':'Actual'),PSTAT[r.abStat]||r.abStat||'',r.cal&&r.kind!=='WBS'?r.cal.name:'',r.tf??'',r.kind==='WBS'?'WBS code':r.match==='name'?'Activity name':'Activity ID',r.apId||'']);}
+  return {head,rows,dateCols:[9,10,12,13]};
+}
+function tableRows(){
+  const t=tableSpec();
+  return [t.head,...t.rows.map(r=>r.map((v,i)=>t.dateCols.includes(i)?fDN(v):v))];
+}
+let DL=null,dlReady=null;
+if(framed){try{if(window.claude&&window.claude.use)dlReady=window.claude.use('downloads').then(ns=>{DL=ns;return ns}).catch(()=>null)}catch(e){}}
+async function download(blob,name){
+  if(framed){
+    if(!DL&&dlReady)await dlReady;
+    if(!DL){toast('Saving files is not available in this view. Use the standalone copy of the tool.');return}
+    try{await DL.save({filename:name,data:blob});toast('Saved '+name)}
+    catch(e){if(e&&e.code==='declined')return;toast(e&&e.code==='rate_limited'?'A save is already waiting for confirmation.':'This file could not be saved here.')}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+function exportRows(){return state.items.filter(t=>t.t==='a'&&!state.excl.has(t.r.key))}
+/* ---------- report-sized figure export ---------- */
+const PT_MM=25.4/72,MINF=11;
+const REP_PRESETS={p150:{w:150,h:230,label:'A4 portrait, 150 mm wide'},p160:{w:160,h:240,label:'A4 portrait, full text width (160 mm)'},l247:{w:247,h:160,label:'A4 landscape, 247 mm wide'}};
+state.rep=Object.assign({on:true,title:true,w:150,pt:8,h:230,preset:'p150'},store.get('xerab-rep',{})||{});
+function saveRep(){store.set('xerab-rep',state.rep)}
+function buildExport(){
+  const o=state.opts,keep={ppd:o.ppd,idW:state.idW};
+  state._rp=state.rep.on?{V0:MINF*state.rep.w/(state.rep.pt*PT_MM)}:null;
+  state.exporting=true;state.expOut=null;
+  try{render()}finally{state.exporting=false}
+  const out=state.expOut,ls=state.linkStat;
+  state._rp=null;o.ppd=keep.ppd;
+  render();
+  if(out)out.linkStat=ls;
+  return out;
+}
+function exportCaption(){
+  const o=state.opts,Ut=o.basis==='wd'?'working days (Mon–Fri)':o.basis==='p6'?'working days (P6 activity calendars)':'calendar days';
+  const flt=filterDesc(),nx=state.items.filter(t=>t.t==='a'&&state.excl.has(t.r.key)).length,shown=exportRows().length;
+  const R=state.res,src=state.prov&&R?`As-planned: ${state.prov.ap.fileName} [${R.ap.proj.code}${R.ap.dd!=null?', DD '+fD(R.ap.dd):''}]    As-built: ${state.prov.ab.fileName} [${R.ab.proj.code}${R.ab.dd!=null?', DD '+fD(R.ab.dd):''}]`:'Illustrative example data';
+  const R2=state.res,bt=R2?` AP dates: ${BASES.ap[R2.ap.basis].label}. AB dates: ${BASES.ab[R2.ab.basis].label}.`:'';
+  return {
+    title:'As-planned v as-built programme comparison',
+    desc:`${shown} of ${state.rows.length} matched rows${flt?' ('+flt+')':''}${nx?`; ${nx} further row${nx===1?'':'s'} omitted by selection`:''}. Variances in ${Ut}.`,
+    src,
+    foot:`Variance (Δ) = as-built less as-planned. Durations inclusive of start and finish dates. Dates shown dd-mmm-yy.${bt} Produced ${fD(Math.floor(Date.now()/864e5))}.`
+  };
+}
+function legendItems(){
+  const F=fieldNames(),a=srcPair(F.apS,F.apF),b=srcPair(F.abS,F.abF),L=[];
+  L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="8" fill="${C['planned-tint']}" stroke="${C.planned}" stroke-width="1.2"/>`,w:22,t:a?`As-planned (${a})`:'As-planned'});
+  L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="9" fill="${C.built}"/>`,w:22,t:b?`As-built (${b})`:'As-built'});
+  L.push({sw:(x,y)=>`<path d="M${x+5} ${y-5}L${x+10} ${y}L${x+5} ${y+5}L${x} ${y}Z" fill="${C.built}"/>`,w:10,t:'Milestone'});
+  if(state.items.some(it=>it.t==='a'&&it.r.fc))L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="9" fill="${C.built}" opacity=".42"/>`,w:22,t:'Forecast (fcst)'});
+  if(state.ddShown)L.push({sw:(x,y)=>`<path d="M${x+4} ${y-7}v14" stroke="${C.dd}" stroke-width="1.5" stroke-dasharray="4 2"/>`,w:8,t:'Data date '+fD(state.dataDate)});
+  if(state.rows.some(r=>r.kind==='WBS'))L.push({sw:(x,y)=>`<rect x="${x}" y="${y-5}" width="22" height="4" fill="${C.planned}"/><rect x="${x}" y="${y+1}" width="22" height="5" fill="${C.summary}"/>`,w:22,t:'WBS component'});
+  if(state.linkStat&&state.linkStat.shown)L.push({sw:(x,y)=>`<path d="M${x} ${y}h16" stroke="${C.logic}" stroke-width="1.5"/><path d="M${x+20} ${y}l-5 -3v6z" fill="${C.logic}"/>`,w:20,t:state.linkStat.side==='ap'?'Logic link (as-planned)':'Logic link (as-built)'});
+  if(state.rows.some(r=>r.match==='name'))L.push({sw:()=>'',w:0,t:'≈ matched on activity name'});
+  L.push({sw:()=>'',w:0,t:'Figure at bar end: finish variance (+ later, − earlier)'});
+  return L;
+}
+function exportSvg(){
+  const e=buildExport();if(!e)return null;
+  return state.rep.on?reportPages(e):screenSvg(e);
+}
+function screenSvg(e){
+  const cap=exportCaption();
+  const SH=state.rep.title!==false,w=Math.max(e.lw+e.W+e.rw,760),BH=SH?78:0,LF0=`11px ${FB}`;
+  const legPos=[];{let x=16,row=0;for(const it of legendItems()){const wi=(it.w?it.w+6:0)+tw(it.t,LF0)+22;if(x+wi>w-8&&x>16){row++;x=16}legPos.push({it,x,row});x+=wi}}
+  const legRows=legPos.length?legPos[legPos.length-1].row+1:0,fl=wrapText(cap.foot,w-32,`10.5px ${FB}`);
+  const FH=12+legRows*18+6+fl.length*15+8,h=BH+HEAD+e.H+FH;
+  const t=[];
+  if(SH){
+    t.push(`<text x="16" y="30" font-family="${FB}" font-size="18" font-weight="700" fill="${C.ink}">${esc(cap.title)}</text>`);
+    t.push(`<text x="16" y="50" font-family="${FB}" font-size="12" fill="${C.ink}">${esc(cap.desc)}</text>`);
+    t.push(`<text x="16" y="67" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(cap.src)}</text>`);
+  }
+  const fy=BH+HEAD+e.H;
+  for(const g of legPos){const ly=fy+20+g.row*18;let lx=g.x;if(g.it.w){t.push(g.it.sw(lx,ly));lx+=g.it.w+6}t.push(`<text x="${lx}" y="${ly+4}" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(g.it.t)}</text>`)}
+  const fy2=fy+12+legRows*18+6;
+  const foot=fl.map((l,j)=>`<text x="16" y="${fy2+12+j*15}" font-family="${FB}" font-size="10.5" fill="${C.muted}">${esc(l)}</text>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${C.surface}"/>${t.join('')}<line x1="0" x2="${w}" y1="${Math.max(.5,BH-.5)}" y2="${Math.max(.5,BH-.5)}" stroke="${C.rule}"/><g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g><g transform="translate(${e.lw},${BH+HEAD})">${e.bars}</g><g transform="translate(0,${BH+HEAD})">${e.left}</g><line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g><g transform="translate(${e.lw+e.W},${BH+HEAD})">${e.right}</g><line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${w}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/>${foot}</svg>`;
+  return {pages:[{svg,w,h,wMm:null,hMm:null}],screen:true,w,h,minUnits:9.5};
+}
+function toReportFonts(str){
+  return str.split(`font-family="${FB}"`).join(`font-family="${RFONT}"`).split(`font-family="${FM}"`).join(`font-family="${RFONT}"`)
+    .replace(/font-size="([\d.]+)"/g,(m,v)=>`font-size="${Math.max(MINF,+v)}"`);
+}
+function reportPages(e){
+  const R=state.rep,V=e.lw+e.W+e.rw,k=R.w/V,cap=exportCaption(),PAD=8,TW=V-2*PAD;
+  const LF='11px '+RFONT,LHh=14;
+  // caption blocks (wrapped to the figure width)
+  const lines=(txt,font,w)=>wrapText(txt,w,font);
+  const tl=lines(cap.title,'700 13px '+RFONT,TW-70),dl=lines(cap.desc,LF,TW),sl=lines(cap.src,LF,TW),fl=lines(cap.foot,LF,TW);
+  // legend flow
+  const leg=[];let lx=PAD,lrow=0;
+  for(const it of legendItems()){
+    const wItem=(it.w?it.w+5:0)+tw(it.t,LF)+14;
+    if(lx+wItem>V-PAD&&lx>PAD){lrow++;lx=PAD}
+    leg.push({it,x:lx,row:lrow});lx+=wItem;
+  }
+  const legRows=lrow+1;
+  const SH=R.title!==false,BH=SH?PAD+tl.length*16+dl.length*LHh+sl.length*LHh+2:0;
+  const LG=8+legRows*16,FH0=LG+fl.length*LHh+8,FH=FH0+(SH?0:LHh);
+  const pageUnits=R.h/k,avail=Math.max(60,pageUnits-BH-HEAD-FH);
+  // split rows at row boundaries
+  const pages=[];let cur={y0:0,y1:0};
+  for(const L of e.lay){
+    if(L.y+L.h-cur.y0>avail&&cur.y1>cur.y0){pages.push(cur);cur={y0:L.y,y1:L.y}}
+    cur.y1=L.y+L.h;
+  }
+  pages.push(cur);
+  const n=pages.length,txt=(x,y,str,size,ink,wt)=>`<text x="${x}" y="${y}" font-family="${RFONT}" font-size="${size}"${wt?` font-weight="${wt}"`:''} fill="${ink}">${esc(str)}</text>`;
+  const out=pages.map((pg,i)=>{
+    const hU=BH+HEAD+(pg.y1-pg.y0)+FH,bodyH=pg.y1-pg.y0,t=[];
+    if(SH){
+      let y=PAD+12;
+      tl.forEach(l=>{t.push(txt(PAD,y,l,13,C.ink,700));y+=16});
+      if(n>1)t.push(`<text x="${V-PAD}" y="${PAD+12}" font-family="${RFONT}" font-size="11" fill="${C.muted}" text-anchor="end">Page ${i+1} of ${n}</text>`);
+      dl.forEach(l=>{t.push(txt(PAD,y,l,11,C.ink));y+=LHh});
+      sl.forEach(l=>{t.push(txt(PAD,y,l,11,C.muted));y+=LHh});
+    }
+    const fy=BH+HEAD+bodyH,ly0=fy+16;
+    for(const g of leg){const ly=ly0+g.row*16;let x=g.x;if(g.it.w){t.push(g.it.sw(x,ly));x+=g.it.w+5}t.push(txt(x,ly+4,g.it.t,11,C.muted))}
+    const fy2=fy+LG;
+    let foot=fl.map((l,j)=>txt(PAD,fy2+12+j*LHh,l,11,C.muted)).join('');
+    if(!SH&&n>1)foot+=`<text x="${V-PAD}" y="${fy2+12+fl.length*LHh}" font-family="${RFONT}" font-size="11" fill="${C.muted}" text-anchor="end">Page ${i+1} of ${n}</text>`;
+    const body=`<clipPath id="cp${i}"><rect x="0" y="0" width="${V}" height="${bodyH}"/></clipPath><g transform="translate(0,${BH+HEAD})" clip-path="url(#cp${i})"><g transform="translate(0,${-pg.y0})"><g transform="translate(${e.lw},0)">${e.bars}</g>${e.left}${e.rw?`<g transform="translate(${e.lw+e.W},0)">${e.right}</g>`:''}</g></g>`;
+    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${(R.w).toFixed(2)}mm" height="${(hU*k).toFixed(2)}mm" viewBox="0 0 ${V} ${hU}"><rect width="${V}" height="${hU}" fill="${C.surface}"/>${t.join('')}${SH?`<line x1="0" x2="${V}" y1="${BH-.5}" y2="${BH-.5}" stroke="${C.rule}"/>`:`<line x1="0" x2="${V}" y1=".5" y2=".5" stroke="${C.rule}"/>`}<g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g>`:''}${body}<line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${V}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/><line x1="${PAD}" x2="${V-PAD}" y1="${fy2-.5}" y2="${fy2-.5}" stroke="${C['rule-soft']}"/>${foot}</svg>`;
+    svg=toReportFonts(svg);
+    return {svg,w:V,h:hU,wMm:R.w,hMm:hU*k};
+  });
+  return {pages:out,screen:false,w:V,k,pt:MINF*k/PT_MM,tight:e.tight,fixedMm:(e.lw+e.rw)*k,rows:e.n};
+}
+/* PNG with resolution metadata */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function withPhys(buf,dpi){
+  const u=new Uint8Array(buf),ppm=Math.round(dpi/0.0254),ch=new Uint8Array(21),dv=new DataView(ch.buffer);
+  dv.setUint32(0,9);ch.set([112,72,89,115],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);ch[16]=1;dv.setUint32(17,crc32(ch.subarray(4,17)));
+  const out=new Uint8Array(u.length+21);out.set(u.subarray(0,33),0);out.set(ch,33);out.set(u.subarray(33),54);return out;
+}
+function pageCanvas(pg,pxW){
+  return new Promise((res,rej)=>{
+    const sc=pxW/pg.w,cw=Math.round(pg.w*sc),chh=Math.round(pg.h*sc);
+    if(cw*chh>2.6e8||Math.max(cw,chh)>32000){rej(new Error('large'));return}
+    const img=new Image();
+    img.onload=()=>{const c=document.createElement('canvas');c.width=cw;c.height=chh;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cw,chh);g.drawImage(img,0,0,cw,chh);res(c)};
+    img.onerror=()=>rej(new Error('render'));
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pg.svg);
+  });
+}
+const canvasBlob=(c,t)=>new Promise(r=>c.toBlob(r,t||'image/png'));
+function repCheckText(){
+  const el=$('#repCheck');if(!el)return;
+  if(!state.items.some(t=>t.t==='a')){el.textContent='';return}
+  try{
+    const x=exportSvg();if(!x){el.textContent='No rows are ticked for export.';el.className='expnote';return}
+    if(x.screen){
+      const pt=x.minUnits*(state.rep.w/x.w)/PT_MM;
+      el.textContent=`Screen-size image (${x.w} px wide). If scaled to ${state.rep.w} mm, the smallest text would print at ${pt.toFixed(1)} pt.`;
+      el.className='expnote'+(pt<state.rep.pt-0.05?' bad':'');return;
+    }
+    const ok=x.pt>=state.rep.pt-0.05,n=x.pages.length;
+    el.innerHTML=`${state.rep.w} mm wide · smallest text <b>${x.pt.toFixed(1)} pt</b> · ${n} page${n===1?'':'s'} (each up to ${state.rep.h} mm high) · ${x.rows} row${x.rows===1?'':'s'}`+
+      (ok?'':`<br>Text is below ${state.rep.pt} pt because the columns beside the timeline take ${Math.round(x.fixedMm)} mm of the ${state.rep.w} mm. Untick columns, set the name column to Narrow, choose “None” as the first column, or use a wider figure.`)+
+      (ok&&x.fixedMm>state.rep.w*0.6?`<br>The timeline is ${Math.round(state.rep.w-x.fixedMm)} mm wide. For more room, untick columns, set the name column to Narrow, or use the landscape preset.`:'');
+    el.className='expnote'+(ok?'':' bad');
+  }catch(err){el.textContent=''}
+}
+function svgCanvas(x,maxDim){
+  return new Promise((res,rej)=>{
+    const sc=Math.min(2,maxDim/Math.max(x.w,x.h));
+    if(sc<0.4){rej(new Error('large'));return}
+    const img=new Image();
+    img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(x.w*sc);c.height=Math.round(x.h*sc);const g=c.getContext('2d');g.scale(sc,sc);g.drawImage(img,0,0);res(c)};
+    img.onerror=()=>rej(new Error('render'));
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.svg);
+  });
+}
+const BASE='as-planned-v-as-built-xer';
+async function doExport(kind){
+  try{
+    if((kind==='csv'||kind==='xlsx')&&!exportRows().length){toast('No rows are ticked for export.');return}
+    if(kind==='csv'){
+      const q=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+      return download(new Blob(['﻿'+tableRows().map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),BASE+'.csv');
+    }
+    if(kind==='xlsx'){
+      if(typeof XLSX==='undefined'){toast('The Excel library failed to load. Use CSV instead.');return}
+      const t=tableSpec();
+      const ws=XLSX.utils.aoa_to_sheet([t.head,...t.rows.map(r=>r.map((v,i)=>t.dateCols.includes(i)?null:v))]);
+      t.rows.forEach((r,ri)=>t.dateCols.forEach(ci=>{if(r[ci]!=null)ws[XLSX.utils.encode_cell({r:ri+1,c:ci})]={t:'n',v:r[ci]+25569,z:'dd-mmm-yy'}}));
+      ws['!cols']=[16,44,36,22,16,12,9,10,18,11,11,12,11,11,12,12,12,12,24,26,14,22,12,14,16].map(wch=>({wch}));
+      ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:t.rows.length,c:t.head.length-1}})};
+      const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Comparison');
+      const bs=XLSX.utils.aoa_to_sheet([['Basis of comparison'],...basisItems().map((s,i)=>[`${i+1}. ${s}`]),[''],...(state.prov?provLine().split('\n').map(l=>[l]):[['Illustrative example data']]),...(filterDesc()?[[''],['Filters applied: '+filterDesc()]]:[])]);
+      bs['!cols']=[{wch:140}];XLSX.utils.book_append_sheet(wb,bs,'Basis');
+      return download(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),BASE+'.xlsx');
+    }
+    const x=exportSvg();if(!x){toast(state.items.some(t=>t.t==='a')?'No rows are ticked for export. Tick at least one row in the Export column.':'There is no chart to export.');return}
+    const P=x.pages,n=P.length,nm=(i,ext)=>BASE+(x.screen?'':`-${state.rep.w}mm`)+(n>1?`-p${i+1}of${n}`:'')+'.'+ext;
+    if(kind==='svg'){for(let i=0;i<n;i++)await download(new Blob([P[i].svg],{type:'image/svg+xml'}),nm(i,'svg'));return}
+    if(kind==='png'){
+      for(let i=0;i<n;i++){
+        const pg=P[i];
+        if(x.screen){const c=await svgCanvas(pg,16000);const b=await canvasBlob(c);b&&await download(b,nm(i,'png'));continue}
+        const c=await pageCanvas(pg,Math.round(pg.wMm/25.4*300));
+        const b=await canvasBlob(c);await download(new Blob([withPhys(await b.arrayBuffer(),300)],{type:'image/png'}),nm(i,'png'));
+      }
+      return;
+    }
+    if(kind==='pdf'){
+      if(!window.jspdf){toast('The PDF library failed to load. Use PNG or SVG instead.');return}
+      let doc;
+      if(x.screen){
+        const c=await svgCanvas(P[0],14000);
+        let pw=x.w*0.75,ph=x.h*0.75;const k=Math.min(1,14000/Math.max(pw,ph));pw*=k;ph*=k;
+        doc=new window.jspdf.jsPDF({orientation:pw>=ph?'landscape':'portrait',unit:'pt',format:[pw,ph],compress:true});
+        doc.addImage(c,'PNG',0,0,pw,ph);
+      }else{
+        const land=state.rep.w>190,pw=land?297:210,ph=land?210:297;
+        doc=new window.jspdf.jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4',compress:true});
+        for(let i=0;i<n;i++){
+          if(i)doc.addPage('a4',land?'landscape':'portrait');
+          const pg=P[i],c=await pageCanvas(pg,Math.round(pg.wMm/25.4*300));
+          doc.addImage(c,'PNG',Math.max(0,(pw-pg.wMm)/2),Math.min(20,Math.max(0,(ph-pg.hMm)/2)),pg.wMm,pg.hMm,undefined,'FAST');
+        }
+      }
+      doc.setProperties({title:'As-planned v as-built programme comparison (P6 XER)'});
+      return download(doc.output('blob'),nm(0,'pdf').replace(/-p1of\d+/,''));
+    }
+  }catch(err){
+    toast(err&&err.message==='large'?'The chart is too large for an image. Use SVG, or filter or narrow the timescale.':'Export failed. Try SVG instead.');
+  }
+}
+$('#btnCopy').onclick=()=>{const rows=tableRows();copyText(rows.map(r=>r.join('\t')).join('\n'),`Copied ${rows.length-1} rows`)};
+
+/* menus */
+function menu(btn,pop){
+  const close=()=>{pop.hidden=true;btn.setAttribute('aria-expanded','false')};
+  btn.addEventListener('click',e=>{e.stopPropagation();const open=pop.hidden;document.querySelectorAll('.menu').forEach(m=>{m.hidden=true});document.querySelectorAll('[aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','false'));if(open){pop.hidden=false;btn.setAttribute('aria-expanded','true');const f=pop.querySelector('button,select,input');f&&f.focus()}});
+  pop.addEventListener('click',e=>e.stopPropagation());
+  document.addEventListener('click',close);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){close();btn.focus()}});
+  return close;
+}
+function syncRep(){
+  const R=state.rep;$('#rep-on').checked=!!R.on;$('#rep-title').checked=R.title!==false;$('#rep-w').value=R.w;$('#rep-pt').value=R.pt;$('#rep-h').value=R.h;$('#rep-preset').value=R.preset||'custom';
+  $('#repFields').style.opacity=R.on?1:.5;
+}
+function repChanged(){saveRep();syncRep();clearTimeout(repT);repT=setTimeout(repCheckText,120)}
+let repT;
+$('#rep-on').addEventListener('change',e=>{state.rep.on=e.target.checked;repChanged()});
+$('#rep-title').addEventListener('change',e=>{state.rep.title=e.target.checked;repChanged()});
+$('#rep-preset').addEventListener('change',e=>{const p=REP_PRESETS[e.target.value];state.rep.preset=e.target.value;if(p){state.rep.w=p.w;state.rep.h=p.h}repChanged()});
+[['rep-w','w',60,400],['rep-pt','pt',5,14],['rep-h','h',60,400]].forEach(([id,k,lo,hi])=>$('#'+id).addEventListener('change',e=>{
+  const v=+e.target.value;if(!(v>0)){syncRep();return}
+  state.rep[k]=Math.max(lo,Math.min(hi,v));
+  if(k!=='pt'){const p=REP_PRESETS[state.rep.preset];if(!p||p.w!==state.rep.w||p.h!==state.rep.h)state.rep.preset=Object.keys(REP_PRESETS).find(q=>REP_PRESETS[q].w===state.rep.w&&REP_PRESETS[q].h===state.rep.h)||'custom'}
+  repChanged();
+}));
+syncRep();
+$('#btnExport').addEventListener('click',()=>{
+  setTimeout(repCheckText,0);
+  const vis=state.items.filter(t=>t.t==='a').length,n=exportRows().length;
+  $('#expNote').textContent=n===vis?`Exports include all ${vis} rows shown.`:`Exports include ${n} of the ${vis} rows shown (ticked in the Export column).`;
+});
+const closeExp=menu($('#btnExport'),$('#expMenu'));
+menu($('#btnColours'),$('#colMenu'));
+$('#expMenu').querySelectorAll('button[data-x]').forEach(b=>b.addEventListener('click',()=>{closeExp();doExport(b.dataset.x)}));
+
+/* colours */
+function saveColours(){store.set('xerab-colours',state.colours);store.set('xerab-preset',state.preset)}
+Object.keys(COLKEYS).forEach(k=>$('#col-'+k).addEventListener('input',e=>{state.colours[k]=e.target.value;state.preset='';saveColours();render()}));
+$('#colPreset').addEventListener('change',e=>{const v=e.target.value;state.colours=v&&PRESETS[v]?{...PRESETS[v]}:{};state.preset=v;saveColours();render()});
+$('#opt-band').addEventListener('change',e=>{state.opts.band=e.target.value;saveOpts();render()});
+$('#colReset').onclick=()=>{state.colours={};state.preset='';saveColours();render()};
+
+/* ---------- setup UI ---------- */
+function cardHTML(side){
+  const t=side==='ap'?'As-planned programme (baseline)':'As-built programme (update)';
+  const hint=side==='ap'?'Baseline or target programme exported from P6 as an .xer file.':'Update or as-built programme exported from P6 as an .xer file, holding actual dates.';
+  return `<div class="src-head"><span class="tag ${side}"></span><div><h3>${t}</h3><p class="hint">${hint}</p></div></div>
+  ${side==='ab'?`<label class="chk"><input type="checkbox" id="same-ab"> Same XER file as the as-planned programme (choose a different project)</label>`:''}
+  <label class="file" id="filelbl-${side}"><input type="file" id="file-${side}" accept=".xer,.XER,.txt"><span class="filebtn">Choose XER file…</span><span class="fname" id="fname-${side}">No file selected</span></label>
+  <div class="maps"><label>Project<select id="proj-${side}"></select></label><label>Dates to compare<select id="basis-${side}">${Object.entries(BASES[side]).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select></label></div>
+  <p class="preview" id="prev-${side}"></p>`;
+}
+$('#src-ap').innerHTML=cardHTML('ap');$('#src-ab').innerHTML=cardHTML('ab');
+$('#opt-case').checked=state.opts.ci;$('#opt-wbsrows').checked=state.opts.wbsrows!==false;$('#opt-namematch').value=state.opts.namematch||'off';
+const remBasis=Object.assign({ap:'cur',ab:'act'},store.get('xerab-basis',{})||{});
+if(!BASES.ap[remBasis.ap])remBasis.ap='cur';if(!BASES.ab[remBasis.ab])remBasis.ab='act';
+$('#basis-ap').value=remBasis.ap;$('#basis-ab').value=remBasis.ab;
+
+function projLabel(p){return `${p.code}${p.name?' — '+p.name:''} (${p.n} activit${p.n===1?'y':'ies'}${p.dd!=null?', data date '+fD(p.dd):''})`}
+function fillCard(side){
+  const s=state.src[side];
+  $('#fname-'+side).textContent=s?s.fileName:'No file selected';
+  const sel=$('#proj-'+side);
+  sel.innerHTML=s?s.data.projs.map(p=>`<option value="${esc(p.id)}">${esc(projLabel(p))}</option>`).join(''):'';
+  sel.disabled=!s||s.data.projs.length<2;
+  if(s)sel.value=s.proj;
+  $('#basis-'+side).value=s?s.basis:remBasis[side];
+  preview(side);
+}
+function preview(side){
+  const s=state.src[side],p=$('#prev-'+side);
+  if(!s){p.textContent='';p.className='preview';return}
+  const res=extractXER(s,$('#opt-case').checked,$('#opt-wbsrows').checked);
+  const acts=[...res.recs.values()].filter(r=>r.kind!=='WBS');
+  const withS=acts.filter(r=>r.s!=null).length,withF=acts.filter(r=>r.f!=null).length,A=s.basis==='act'?'actual ':'';
+  const ncal=new Set(acts.map(r=>r.cal).filter(Boolean)).size;
+  p.textContent=`${acts.length} activities · ${res.st.wbs} WBS rows · ${res.st.rels} relationships · ${ncal} calendar${ncal===1?'':'s'} in use · ${withS} with ${A}start · ${withF} with ${A}finish`+(res.st.dupes.length?` · ${res.st.dupes.length} duplicate IDs`:'');
+  p.className='preview'+((acts.length===0||(side==='ap'&&withS===0&&withF===0))?' bad':'');
+}
+function initSrc(side,data){
+  const other=side==='ab'?state.src.ap:null;
+  let P=data.projs.slice();
+  if(side==='ab'&&state.same&&other&&P.length>1)P=P.filter(p=>p.id!==other.proj);
+  if(side==='ap')P.sort((a,b)=>nz(a.dd,1e9)-nz(b.dd,1e9)||b.n-a.n);
+  else P.sort((a,b)=>nz(b.dd,-1e9)-nz(a.dd,-1e9)||b.n-a.n);
+  const pick=P[0]||data.projs[0];
+  state.src[side]={data,fileName:data.fileName,proj:pick?pick.id:'',basis:$('#basis-'+side).value||remBasis[side]};
+  fillCard(side);
+}
+function xerErr(f,err){
+  const m=err&&err.message;
+  return m==='notxer'?`${f} is not a Primavera P6 XER file (it does not begin with an ERMHDR header).`:m==='notask'?`${f} contains no activities (no TASK table).`:`Could not read ${f}.`;
+}
+async function takeFile(side,f){
+  if(!f)return;
+  $('#fname-'+side).textContent='Reading '+f.name+'…';
+  try{const d=await readXER(f);if(!d.projs.length)throw new Error('notask');initSrc(side,d);if(side==='ap'&&state.same)initSrc('ab',d)}
+  catch(err){$('#fname-'+side).textContent=xerErr(f.name,err)}
+}
+['ap','ab'].forEach(side=>{
+  $('#file-'+side).addEventListener('change',async e=>{await takeFile(side,e.target.files[0]);e.target.value=''});
+  $('#proj-'+side).addEventListener('change',e=>{const s=state.src[side];if(!s)return;s.proj=e.target.value;preview(side)});
+  $('#basis-'+side).addEventListener('change',e=>{remBasis[side]=e.target.value;store.set('xerab-basis',remBasis);const s=state.src[side];if(s){s.basis=e.target.value;preview(side)}});
+  const box=$('#src-'+side);
+  box.addEventListener('dragover',e=>{if(side==='ab'&&state.same)return;e.preventDefault();box.classList.add('drop')});
+  box.addEventListener('dragleave',e=>{if(!box.contains(e.relatedTarget))box.classList.remove('drop')});
+  box.addEventListener('drop',e=>{e.preventDefault();box.classList.remove('drop');if(side==='ab'&&state.same)return;const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)takeFile(side,f)});
+});
+function setSame(on){
+  state.same=on;$('#same-ab').checked=on;
+  $('#filelbl-ab').style.opacity=on?.45:1;$('#file-ab').disabled=on;
+}
+$('#same-ab').addEventListener('change',e=>{
+  setSame(e.target.checked);
+  if(state.same&&state.src.ap)initSrc('ab',state.src.ap.data);
+});
+['#opt-case','#opt-wbsrows'].forEach(s=>$(s).addEventListener('change',()=>{preview('ap');preview('ab')}));
+
+function openSetup(){
+  if(state.example){state.src={ap:null,ab:null};setSame(false);fillCard('ap');fillCard('ab')}
+  $('#setup').hidden=false;$('#setup').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#btnSetup').onclick=openSetup;$('#btnSetup2').onclick=openSetup;
+$('#btnCancel').onclick=()=>{$('#setup').hidden=true};
+function runCompare(ap,ab){
+  const apR=extractXER(ap,state.opts.ci,state.opts.wbsrows),abR=extractXER(ab,state.opts.ci,state.opts.wbsrows);
+  compare(apR,abR);
+  return [apR,abR];
+}
+$('#btnCompare').onclick=()=>{
+  const msg=$('#setupMsg');msg.textContent='';
+  const ap=state.src.ap,ab=state.src.ab;
+  if(!ap||!ab){msg.textContent='Select both an as-planned and an as-built XER file.';return}
+  if(ap.data===ab.data&&ap.proj===ab.proj&&!state.sameOk){state.sameOk=true;msg.textContent='The same project is selected for both programmes. Press Compare programmes again to proceed regardless.';return}
+  state.sameOk=false;
+  state.opts.ci=$('#opt-case').checked;state.opts.wbsrows=$('#opt-wbsrows').checked;state.opts.namematch=$('#opt-namematch').value;
+  const [apR,abR]=runCompare(ap,ab);
+  if(![...apR.recs.values()].some(r=>r.kind!=='WBS')||![...abR.recs.values()].some(r=>r.kind!=='WBS')){msg.textContent='No activities were found in one of the selected projects.';return}
+  saveOpts();
+  const pv=s=>({fileName:s.fileName,version:s.data.version,exported:s.data.exported});
+  state.prov={ap:pv(ap),ab:pv(ab)};
+  state.example=false;$('#exampleNote').hidden=true;$('#setup').hidden=true;
+  render();
+  $('#summary').scrollIntoView({behavior:'smooth',block:'start'});
+  if(!state.rows.length)toast('No Activity IDs matched between the two programmes.');
+};
+
+/* ---------- toolbar ---------- */
+function applyPageW(){
+  const r=document.documentElement.style;
+  r.setProperty('--pagew',(+state.opts.pagew||96)+'%');
+  r.setProperty('--treew',Math.max(160,Math.min(700,+state.opts.treew||280))+'px');
+}
+(function(){
+  const h=document.getElementById('wtRz');if(!h)return;
+  let d=null;
+  const set=w=>{state.opts.treew=Math.round(Math.max(160,Math.min(700,w)));applyPageW()};
+  const done=()=>{saveOpts();const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t};
+  h.addEventListener('pointerdown',e=>{e.preventDefault();h.setPointerCapture(e.pointerId);d={x:e.clientX,w:$('#wbsTree').getBoundingClientRect().width};h.classList.add('on')});
+  h.addEventListener('pointermove',e=>{if(d)set(d.w+e.clientX-d.x)});
+  const end=()=>{if(!d)return;d=null;h.classList.remove('on');done()};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+  h.addEventListener('dblclick',()=>{set(280);done()});
+  h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
+})();
+function saveOpts(){const o=state.opts;store.set('xerab-opts',{band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
+function syncToolbar(){const o=state.opts;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-q').value=o.q;$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
+$('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
+$('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
+$('#opt-logic').addEventListener('change',e=>{state.opts.logic=e.target.value;saveOpts();render()});
+$('#opt-logicscope').addEventListener('change',e=>{state.opts.logicScope=e.target.value;saveOpts();render()});
+$('#opt-trailonly').addEventListener('change',e=>{state.opts.trailOnly=e.target.checked;saveOpts();render()});
+$('#opt-first').addEventListener('change',e=>{state.opts.first=e.target.value;state.fit=true;saveOpts();render()});
+$('#opt-namew').addEventListener('change',e=>{state.opts.namew=+e.target.value;delete state.colW.name;saveColW();saveOpts();render()});
+
+/* column resizing */
+(function(){
+  const sc=$('#scroller');let drag=null;
+  const guide=document.createElement('div');guide.className='rzguide';guide.hidden=true;sc.appendChild(guide);
+  const place=x=>{const r=sc.getBoundingClientRect();guide.style.left=(x-r.left+sc.scrollLeft)+'px';guide.style.top=sc.scrollTop+'px';guide.style.height=sc.clientHeight+'px'};
+  const commit=(k,w)=>{state.colW[k]=Math.round(w);saveColW();render()};
+  $('#grid').addEventListener('pointerdown',e=>{
+    const h=e.target.closest('.rz');if(!h)return;
+    e.preventDefault();h.setPointerCapture(e.pointerId);
+    const right=!!h.closest('.rcorner');
+    drag={h,k:h.dataset.k,x:e.clientX,w:+h.dataset.w,min:+h.dataset.min,right};
+    h.classList.add('on');guide.hidden=false;place(e.clientX);tip.hidden=true;
+  });
+  $('#grid').addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const w=Math.max(drag.min,Math.min(900,drag.w+(e.clientX-drag.x)));
+    place(drag.x+(w-drag.w));drag.nw=w;
+  });
+  const end=e=>{
+    if(!drag)return;const d=drag;drag=null;guide.hidden=true;d.h.classList.remove('on');
+    if(d.nw!=null&&Math.round(d.nw)!==Math.round(d.w))commit(d.k,d.nw);
+  };
+  $('#grid').addEventListener('pointerup',end);$('#grid').addEventListener('pointercancel',end);
+  $('#grid').addEventListener('dblclick',e=>{const h=e.target.closest('.rz');if(!h)return;delete state.colW[h.dataset.k];saveColW();render()});
+  $('#grid').addEventListener('keydown',e=>{
+    const h=e.target.closest('.rz');if(!h||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;
+    e.preventDefault();const k=h.dataset.k;
+    commit(k,Math.max(+h.dataset.min,Math.min(900,+h.dataset.w+(e.key==='ArrowRight'?10:-10))));
+    const n=$('#grid').querySelector(`.rz[data-k="${k}"]`);n&&n.focus();
+  });
+})();
+$('#opt-kind').addEventListener('change',e=>{state.opts.kind=e.target.value;render()});
+$('#opt-lvl').addEventListener('change',e=>{state.opts.lvl=+e.target.value;render()});
+$('#opt-lvlmode').addEventListener('change',e=>{state.opts.lvlmode=e.target.value;saveOpts();render()});
+syncToolbar();
+let qT;
+$('#opt-qmode').addEventListener('change',e=>{state.opts.qmode=e.target.value;saveOpts();if(state.opts.q)render()});
+$('#opt-indent').addEventListener('change',e=>{state.opts.indent=e.target.checked;saveOpts();render()});
+$('#btnTree').addEventListener('click',()=>{state.opts.tree=state.opts.tree===false;saveOpts();render()});
+$('#wtExpand').addEventListener('click',()=>setCollapsed(new Set()));
+$('#wtCollapse').addEventListener('click',()=>{if(state.tree)setCollapsed(new Set(state.tree.roots.filter(nodeHasKids).map(n=>n.path)))});
+$('#wtLevel').addEventListener('change',e=>{
+  const L=+e.target.value;if(!L||!state.tree)return;
+  setCollapsed(new Set([...state.tree.nodes.values()].filter(n=>n.lvl===L&&nodeHasKids(n)).map(n=>n.path)));
+});
+function subtree(n,out=[]){out.push(n.path);n.children.forEach(c=>subtree(c,out));return out}
+$('#wbsTree').addEventListener('change',e=>{
+  const cb=e.target.closest('[data-wt-cb]');if(!cb||!state.tree)return;
+  const n=state.tree.nodes.get(cb.dataset.wtCb);if(!n)return;
+  const W=new Set(state.wsel),paths=subtree(n),all=paths.every(p=>W.has(p));
+  if(all)paths.forEach(p=>W.delete(p));else paths.forEach(p=>W.add(p));
+  state.wsel=W;state.fit=!!state.spanShown;
+  const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t;
+});
+$('#wbsTree').addEventListener('click',e=>{
+  const t=e.target.closest('[data-wt-tw]');if(t){if(!t.classList.contains('leaf'))toggleNode(t.dataset.wtTw);return}
+  const f=e.target.closest('[data-wt-f]');if(f){const p=f.dataset.wtF;state.focus=state.focus===p?null:p;state.fit=!!state.spanShown;render();return}
+  if(e.target.id==='wtClear'){state.focus=null;state.wsel=new Set();state.fit=!!state.spanShown;render()}
+});
+$('#opt-q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{state.opts.q=e.target.value.trim();render()},150)});
+$('#opt-sort').addEventListener('change',e=>{state.opts.sort=e.target.value;saveOpts();render()});
+$('#opt-filter').addEventListener('change',e=>{state.opts.filter=e.target.value;render()});
+$('#opt-thr').addEventListener('change',e=>{state.opts.thr=Math.max(0,+e.target.value||0);render()});
+$('#opt-basis').addEventListener('change',e=>{state.opts.basis=e.target.value;saveOpts();render()});
+var COLNAMES={aS:'AP start',aF:'AP finish',bS:'AB start',bF:'AB finish',apDur:'AP dur',abDur:'AB dur',dS:'Δ start',dF:'Δ finish',dD:'Δ dur'};
+var COLORDER=['aS','aF','bS','bF','apDur','abDur','dS','dF','dD'];
+function syncCols(){
+  const on=new Set(state.opts.cols);
+  document.querySelectorAll('#colsMenu input[data-col]').forEach(cb=>{cb.checked=on.has(cb.dataset.col)});
+  const sel=COLORDER.filter(k=>on.has(k));
+  const sum=!sel.length?'None':sel.length===COLORDER.length?'All columns':sel.length<=2?sel.map(k=>COLNAMES[k]).join(', '):sel.length+' columns';
+  $('#colsSummary').textContent=sum;
+  $('#btnCols').title=sel.length?sel.map(k=>COLNAMES[k]).join(', '):'No optional columns shown';
+}
+function setCols(next){
+  state.opts.cols=COLORDER.filter(k=>next.has(k));
+  syncCols();state.fit=true;saveOpts();render();
+}
+document.querySelectorAll('#colsMenu input[data-col]').forEach(cb=>cb.addEventListener('change',()=>{
+  const on=new Set(state.opts.cols);cb.checked?on.add(cb.dataset.col):on.delete(cb.dataset.col);setCols(on);
+}));
+document.querySelectorAll('#colsMenu .lnk').forEach(b=>b.addEventListener('click',()=>{
+  const on=new Set(state.opts.cols),keys=(b.dataset.grp==='L'?LCOLS:RCOLS).map(c=>c.k);
+  keys.forEach(k=>b.dataset.v==='1'?on.add(k):on.delete(k));setCols(on);
+}));
+menu($('#btnCols'),$('#colsMenu'));
+$('#btnRzReset').addEventListener('click',()=>{state.colW={};saveColW();state.fit=true;render();toast('Column widths reset')});
+syncCols();
+$('#opt-group').addEventListener('change',e=>{state.opts.group=e.target.checked;saveOpts();render()});
+$('#opt-dd').addEventListener('change',e=>{state.opts.dd=e.target.checked;saveOpts();render()});
+let zT;
+$('#opt-zoom').addEventListener('input',e=>{
+  const sc=$('#scroller'),lw=state.exp?state.exp.lw:0,old=state.opts.ppd;
+  const centre=(sc.scrollLeft+(sc.clientWidth-lw)/2)/old;
+  state.opts.ppd=ppdFromSlider(+e.target.value);state.targetW=null;state.autoShown=false;state.fitLock=false;
+  cancelAnimationFrame(zT);zT=requestAnimationFrame(()=>{render();sc.scrollLeft=Math.max(0,centre*state.opts.ppd-(sc.clientWidth-lw)/2)});
+});
+function syncFitBtn(){const b=$('#btnFitShown'),on=!!state.spanShown;b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}
+$('#btnFit').onclick=()=>{state.spanShown=false;state.autoShown=false;state.fitLock=true;syncFitBtn();state.fit=true;render();$('#scroller').scrollLeft=0};
+$('#btnFitShown').onclick=()=>{state.spanShown=true;state.autoShown=true;state.fitLock=false;state.targetW=null;syncFitBtn();state.fit=true;render();$('#scroller').scrollLeft=0};
+$('#opt-width').addEventListener('change',e=>{
+  const v=Math.round(+e.target.value);
+  if(!(v>=200)){e.target.value=state.exp?state.exp.W:'';toast('Enter a width of at least 200 pixels.');return}
+  state.targetW=Math.min(20000,v);state.autoShown=false;state.fitLock=false;render();
+});
+$('#opt-width').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+
+/* ---------- example ---------- */
+function xerText(tables,hdrDate){
+  const L=[`ERMHDR\t19.12\t${hdrDate}\tProject\tadmin\tExample User\tdbxDatabaseNoName\tProject Management\tAUD`];
+  for(const [name,rows] of tables){
+    const f=Object.keys(rows[0]||{});L.push('%T\t'+name,'%F\t'+f.join('\t'));
+    for(const r of rows)L.push('%R\t'+f.map(k=>r[k]==null?'':String(r[k])).join('\t'));
+  }
+  L.push('%E');return L.join('\r\n');
+}
+function exampleXER(side){
+  const base=Math.round(Date.UTC(2025,1,3)/864e5);
+  const iso=(d,t)=>{if(d==null)return '';const [y,m,dd]=ymd(d);return `${y}-${String(m+1).padStart(2,'0')}-${String(dd).padStart(2,'0')} ${t}`};
+  const hol=[[2025,3,10],[2025,4,18],[2025,4,21],[2025,4,25],[2025,6,9]].map(([y,m,d])=>Math.round(Date.UTC(y,m-1,d)/864e5));
+  const cd=(days)=>'(0||CalendarData()(\x7f\x7f  (0||DaysOfWeek()(\x7f\x7f'+[1,2,3,4,5,6,7].map(d=>days.includes(d)?`    (0||${d}()(\x7f\x7f      (0||0(s|07:00|f|15:00)())))\x7f\x7f`:`    (0||${d}()())\x7f\x7f`).join('')+'  ))\x7f\x7f  (0||VIEW(ShowTotal|Y)())\x7f\x7f  (0||Exceptions()(\x7f\x7f'+hol.map((h,i)=>`    (0||${i}(d|${h+25569})())\x7f\x7f`).join('')+'  ))))';
+  const pid=side==='ap'?'101':'202',code=side==='ap'?'EX-RD-BL01':'EX-RD-U08',dd=side==='ap'?base:base+158;
+  const cals=[{clndr_id:'11',default_flag:'Y',clndr_name:'Standard 5 Day (VIC holidays)',proj_id:'',base_clndr_id:'',clndr_type:'CA_Base',day_hr_cnt:8,week_hr_cnt:40,clndr_data:cd([2,3,4,5,6])},
+              {clndr_id:'12',default_flag:'N',clndr_name:'6 Day Earthworks (VIC holidays)',proj_id:'',base_clndr_id:'',clndr_type:'CA_Base',day_hr_cnt:8,week_hr_cnt:48,clndr_data:cd([2,3,4,5,6,7])}];
+  const W=[['ROOT','',`Example Road Upgrade — Stage 2`,null],['SE','SE','Site Establishment','ROOT'],['SE.MOB','MOB','Mobilisation','SE'],['SE.ENV','ENV','Survey and environmental controls','SE'],
+    ['EW','EW','Earthworks','ROOT'],['EW.CUT','CUT','Clearing and cut','EW'],['EW.FILL','FILL','Fill and subgrade','EW'],
+    ['DR','DR','Drainage','ROOT'],['DR.CUL','CUL','Culverts','DR'],['DR.SUB','SUB','Subsoil drainage','DR'],
+    ['PV','PV','Pavements','ROOT'],['PV.LAY','LAY','Pavement layers','PV'],['PV.FIN','FIN','Line marking, signage and barriers','PV'],['CO','CO','Completion','ROOT']];
+  const wid=k=>String(W.findIndex(w=>w[0]===k)+1+(side==='ap'?1000:2000));
+  const wbs=W.map((w,i)=>({wbs_id:wid(w[0]),proj_id:pid,obs_id:'1',seq_num:i*10,proj_node_flag:w[3]?'N':'Y',status_code:'WS_Open',wbs_short_name:w[0]==='ROOT'?code:w[1],wbs_name:w[2],parent_wbs_id:w[3]?wid(w[3]):''}));
+  // [id, name, wbs, AP start, AP dur ('S' start / 'F' finish milestone), AB start, AB dur, AB state]
+  const A=[
+    ['A1000','Possession of site','SE.MOB',0,'S',0,'S'],['A1010','Site establishment and compound','SE.MOB',0,10,0,10],
+    ['A1020','Survey set-out and service location','SE.ENV',7,8,9,11],['A1030','Erosion and sediment controls','SE.ENV',10,5,9,4],
+    ['A2000','Clear and grub','EW.CUT',15,10,19,13],['A2010','Topsoil strip and stockpile','EW.CUT',22,12,28,18],['A2020','Bulk excavation, cut to fill','EW.CUT',32,35,44,52],
+    ['A2040','Embankment construction and compaction','EW.FILL',50,40,66,48],['A2050','Subgrade proof roll and testing','EW.FILL',88,6,112,9],
+    ['A3000','Culvert excavation and bedding','DR.CUL',40,12,50,14],['A3010','Precast box culvert installation','DR.CUL',52,10,64,8],['A3020','Culvert backfill and headwalls','DR.CUL',62,14,72,20],
+    ['A3030','Subsoil drainage','DR.SUB',94,10,118,10],['A4000','Subbase placement','PV.LAY',100,14,126,16],['A4010','Base course and primer seal','PV.LAY',114,12,140,11],
+    ['A4020','Line marking and signage','PV.FIN',126,5,150,14,'active'],['A4030','Safety barrier installation','PV.FIN',128,6,160,5,'ns'],
+    ['A5000','Landscaping and rehabilitation','CO',120,18,138,15],['A5010','Defects inspection','CO',138,3,152,4],['A5020','Practical completion','CO',141,'F',156,'F']
+  ];
+  if(side==='ab')A.splice(7,0,['A2035','Rock breaking, unforeseen ground conditions','EW.CUT',null,null,58,24]);
+  const PRED={A1010:'A1000',A1020:'A1010:SS:7',A1030:'A1020:SS:3',A2000:'A1030',A2010:'A2000:SS:5',A2020:'A2010:SS:7',A2040:'A2020:SS:14',A2050:'A2040',A3000:'A2020:SS:5',A3010:'A3000',A3020:'A3010',A3030:'A2050',A4000:'A3030',A4010:'A4000',A4020:'A4010',A4030:'A4010',A5000:'A4000:SS:6',A5010:'A5000,A4010',A5020:'A5010'};
+  if(side==='ab'){PRED.A2035='A2020:SS:10';PRED.A2040='A2035'}
+  const tasks=[],tid=id=>String((side==='ap'?5000:7000)+A.findIndex(a=>a[0]===id));
+  for(const [id,name,w,s,d,bs,bd,stt] of A){
+    if(side==='ap'&&s==null)continue;
+    const ty=d==='S'?'TT_Mile':d==='F'?'TT_FinMile':'TT_Task',cal=w.startsWith('EW')?'12':'11';
+    const fin=(st,du)=>du==='S'||du==='F'?st:st+du-1,dn=(du)=>du==='S'||du==='F'?0:du*8;
+    const t={task_id:tid(id),proj_id:pid,wbs_id:wid(w),clndr_id:cal,phys_complete_pct:0,task_type:ty,status_code:'TK_NotStart',task_code:side==='ab'&&id==='A3030'?'A3035':id,task_name:name,total_float_hr_cnt:'',
+      target_drtn_hr_cnt:dn(d??bd),remain_drtn_hr_cnt:0,act_start_date:'',act_end_date:'',restart_date:'',reend_date:'',target_start_date:'',target_end_date:'',early_start_date:'',early_end_date:'',late_start_date:'',late_end_date:''};
+    if(side==='ap'){
+      const S=base+s,F=base+fin(s,d);
+      Object.assign(t,{target_start_date:iso(S,'07:00'),target_end_date:iso(F,'15:00'),early_start_date:iso(S,'07:00'),early_end_date:iso(F,'15:00'),restart_date:iso(S,'07:00'),reend_date:iso(F,'15:00'),
+        late_start_date:iso(S+4,'07:00'),late_end_date:iso(F+4,'15:00'),total_float_hr_cnt:32,remain_drtn_hr_cnt:dn(d)});
+    }else{
+      const S=base+bs,F=base+fin(bs,bd);
+      Object.assign(t,{target_start_date:iso(s!=null?base+s:S,'07:00'),target_end_date:iso(s!=null?base+fin(s,d):F,'15:00')});
+      if(stt==='active')Object.assign(t,{status_code:'TK_Active',act_start_date:iso(S,'07:00'),early_start_date:iso(dd,'07:00'),early_end_date:iso(F,'15:00'),restart_date:iso(dd,'07:00'),reend_date:iso(F,'15:00'),remain_drtn_hr_cnt:40,total_float_hr_cnt:16,phys_complete_pct:60});
+      else if(stt==='ns')Object.assign(t,{early_start_date:iso(S,'07:00'),early_end_date:iso(F,'15:00'),restart_date:iso(S,'07:00'),reend_date:iso(F,'15:00'),late_start_date:iso(S+3,'07:00'),late_end_date:iso(F+3,'15:00'),remain_drtn_hr_cnt:dn(bd),total_float_hr_cnt:24});
+      else Object.assign(t,{status_code:'TK_Complete',phys_complete_pct:100,act_start_date:ty==='TT_FinMile'?'':iso(S,'07:00'),act_end_date:ty==='TT_Mile'?'':iso(F,'15:00')});
+    }
+    tasks.push(t);
+  }
+  const preds=[];let n=0;
+  for(const [id,pp] of Object.entries(PRED)){
+    if(!tasks.some(t=>t.task_code===id))continue;
+    for(const e of pp.split(',')){const [p,ty,lag]=e.split(':');preds.push({task_pred_id:String(9000+(n++)),task_id:tid(id),pred_task_id:tid(p),proj_id:pid,pred_proj_id:pid,pred_type:'PR_'+(ty||'FS'),lag_hr_cnt:(+lag||0)*8})}
+  }
+  const proj=[{proj_id:pid,proj_short_name:code,clndr_id:'11',plan_start_date:iso(base,'07:00'),last_recalc_date:iso(dd,'00:00'),scd_end_date:''}];
+  const so=[{schedoptions_id:pid,proj_id:pid,sched_calendar_on_relationship_lag:'rcal_Predecessor'}];
+  return xerText([['CALENDAR',cals],['PROJECT',proj],['SCHEDOPTIONS',so],['PROJWBS',wbs],['TASK',tasks],['TASKPRED',preds]],iso(side==='ap'?base-3:base+158,'').trim());
+}
+function loadExample(){
+  const ap=loadXERText(exampleXER('ap'),'EX-RD-BL01 (illustrative).xer'),ab=loadXERText(exampleXER('ab'),'EX-RD-U08 (illustrative).xer');
+  setSame(false);
+  const sa={data:ap,fileName:ap.fileName,proj:ap.projs[0].id,basis:'cur'},sb={data:ab,fileName:ab.fileName,proj:ab.projs[0].id,basis:remBasis.ab};
+  state.opts.ci=true;state.opts.wbsrows=true;
+  runCompare(sa,sb);
+  state.src={ap:sa,ab:sb};fillCard('ap');fillCard('ab');
+  state.prov={ap:{fileName:ap.fileName,version:ap.version,exported:ap.exported},ab:{fileName:ab.fileName,version:ab.version,exported:ab.exported}};
+  state.example=true;$('#exampleNote').hidden=false;
+  render();
+}
+$('#btnExample').onclick=()=>{loadExample();$('#scroller').scrollLeft=0};
+
+/* ---------- theme ---------- */
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
+new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+let rT,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(innerWidth===lastW&&state.exp)return;lastW=innerWidth;const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t},150)});
+$('#opt-pagew').addEventListener('change',e=>{state.opts.pagew=+e.target.value;applyPageW();saveOpts();render()});
+
+if(typeof XLSX==='undefined'){$('#setupMsg').textContent='The Excel library failed to load, so Excel export is unavailable. XER reading and the other exports are unaffected.'}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
+loadExample();
+})();
+</script>
+
+</body></html>

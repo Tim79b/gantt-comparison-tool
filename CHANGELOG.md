@@ -1,6 +1,12 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v6`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v7`) and kept as a standalone file in [`versions/`](versions/).
+
+## v7 — 10-Nov-26
+
+**Export header and legend.** Option to omit the title, row/filter summary and source block from image exports. Legend moved below the chart; legend and footnote wrap in screen-size exports. Page numbers move to the footer when the header is off.
+
+_File rebuilt from the nearest saved copy by reversing later changes; the original was not retained by the artifact host._
 
 ## v6 — 10-Nov-26
 

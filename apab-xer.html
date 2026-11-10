@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v6</title>
+<title>As-Planned v As-Built (P6 XER) — v7</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -458,6 +458,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
             <p class="expnote" id="expNote"></p>
             <div class="repbox">
               <label class="chk"><input type="checkbox" id="rep-on"> Size images for a report page</label>
+              <label class="chk" style="font-weight:500" title="The title, row count and filters, and source files and data dates shown above the chart"><input type="checkbox" id="rep-title"> Include title and source details</label>
               <div class="reprow" id="repFields">
                 <select id="rep-preset" aria-label="Report page preset"><option value="p150">A4 portrait, 150 mm wide</option><option value="p160">A4 portrait, full text width (160 mm)</option><option value="l247">A4 landscape, 247 mm wide</option><option value="custom">Custom</option></select>
                 <label>Width <input type="number" id="rep-w" min="60" max="400" step="5"> mm</label>
@@ -1768,7 +1769,7 @@ function exportRows(){return state.items.filter(t=>t.t==='a'&&!state.excl.has(t.
 /* ---------- report-sized figure export ---------- */
 const PT_MM=25.4/72,MINF=11;
 const REP_PRESETS={p150:{w:150,h:230,label:'A4 portrait, 150 mm wide'},p160:{w:160,h:240,label:'A4 portrait, full text width (160 mm)'},l247:{w:247,h:160,label:'A4 landscape, 247 mm wide'}};
-state.rep=Object.assign({on:true,w:150,pt:8,h:230,preset:'p150'},store.get('xerab-rep',{})||{});
+state.rep=Object.assign({on:true,title:true,w:150,pt:8,h:230,preset:'p150'},store.get('xerab-rep',{})||{});
 function saveRep(){store.set('xerab-rep',state.rep)}
 function buildExport(){
   const o=state.opts,keep={ppd:o.ppd,idW:state.idW};
@@ -1812,16 +1813,21 @@ function exportSvg(){
 }
 function screenSvg(e){
   const cap=exportCaption();
-  const w=Math.max(e.lw+e.W+e.rw,760),BH=100,FH=30,h=BH+HEAD+e.H+FH;
+  const SH=state.rep.title!==false,w=Math.max(e.lw+e.W+e.rw,760),BH=SH?78:0,LF0=`11px ${FB}`;
+  const legPos=[];{let x=16,row=0;for(const it of legendItems()){const wi=(it.w?it.w+6:0)+tw(it.t,LF0)+22;if(x+wi>w-8&&x>16){row++;x=16}legPos.push({it,x,row});x+=wi}}
+  const legRows=legPos.length?legPos[legPos.length-1].row+1:0,fl=wrapText(cap.foot,w-32,`10.5px ${FB}`);
+  const FH=12+legRows*18+6+fl.length*15+8,h=BH+HEAD+e.H+FH;
   const t=[];
-  t.push(`<text x="16" y="30" font-family="${FB}" font-size="18" font-weight="700" fill="${C.ink}">${esc(cap.title)}</text>`);
-  t.push(`<text x="16" y="50" font-family="${FB}" font-size="12" fill="${C.ink}">${esc(cap.desc)}</text>`);
-  t.push(`<text x="16" y="67" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(cap.src)}</text>`);
-  let lx=16;const ly=86,LF=`11px ${FB}`;
-  for(const it of legendItems()){if(it.w){t.push(it.sw(lx,ly));lx+=it.w+6}t.push(`<text x="${lx}" y="${ly+4}" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(it.t)}</text>`);lx+=tw(it.t,LF)+22}
+  if(SH){
+    t.push(`<text x="16" y="30" font-family="${FB}" font-size="18" font-weight="700" fill="${C.ink}">${esc(cap.title)}</text>`);
+    t.push(`<text x="16" y="50" font-family="${FB}" font-size="12" fill="${C.ink}">${esc(cap.desc)}</text>`);
+    t.push(`<text x="16" y="67" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(cap.src)}</text>`);
+  }
   const fy=BH+HEAD+e.H;
-  const foot=`<text x="16" y="${fy+20}" font-family="${FB}" font-size="10.5" fill="${C.muted}">${esc(cap.foot)}</text>`;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${C.surface}"/>${t.join('')}<line x1="0" x2="${w}" y1="${BH-.5}" y2="${BH-.5}" stroke="${C.rule}"/><g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g><g transform="translate(${e.lw},${BH+HEAD})">${e.bars}</g><g transform="translate(0,${BH+HEAD})">${e.left}</g><line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g><g transform="translate(${e.lw+e.W},${BH+HEAD})">${e.right}</g><line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${w}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/>${foot}</svg>`;
+  for(const g of legPos){const ly=fy+20+g.row*18;let lx=g.x;if(g.it.w){t.push(g.it.sw(lx,ly));lx+=g.it.w+6}t.push(`<text x="${lx}" y="${ly+4}" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(g.it.t)}</text>`)}
+  const fy2=fy+12+legRows*18+6;
+  const foot=fl.map((l,j)=>`<text x="16" y="${fy2+12+j*15}" font-family="${FB}" font-size="10.5" fill="${C.muted}">${esc(l)}</text>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${C.surface}"/>${t.join('')}<line x1="0" x2="${w}" y1="${Math.max(.5,BH-.5)}" y2="${Math.max(.5,BH-.5)}" stroke="${C.rule}"/><g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g><g transform="translate(${e.lw},${BH+HEAD})">${e.bars}</g><g transform="translate(0,${BH+HEAD})">${e.left}</g><line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g><g transform="translate(${e.lw+e.W},${BH+HEAD})">${e.right}</g><line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${w}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/>${foot}</svg>`;
   return {pages:[{svg,w,h,wMm:null,hMm:null}],screen:true,w,h,minUnits:9.5};
 }
 function toReportFonts(str){
@@ -1842,8 +1848,8 @@ function reportPages(e){
     leg.push({it,x:lx,row:lrow});lx+=wItem;
   }
   const legRows=lrow+1;
-  const BH=PAD+tl.length*16+dl.length*LHh+sl.length*LHh+6+legRows*16+4;
-  const FH=fl.length*LHh+10;
+  const SH=R.title!==false,BH=SH?PAD+tl.length*16+dl.length*LHh+sl.length*LHh+2:0;
+  const LG=8+legRows*16,FH0=LG+fl.length*LHh+8,FH=FH0+(SH?0:LHh);
   const pageUnits=R.h/k,avail=Math.max(60,pageUnits-BH-HEAD-FH);
   // split rows at row boundaries
   const pages=[];let cur={y0:0,y1:0};
@@ -1854,18 +1860,21 @@ function reportPages(e){
   pages.push(cur);
   const n=pages.length,txt=(x,y,str,size,ink,wt)=>`<text x="${x}" y="${y}" font-family="${RFONT}" font-size="${size}"${wt?` font-weight="${wt}"`:''} fill="${ink}">${esc(str)}</text>`;
   const out=pages.map((pg,i)=>{
-    const bodyH=pg.y1-pg.y0,hU=BH+HEAD+bodyH+FH,t=[];
-    let y=PAD+12;
-    tl.forEach((l,j)=>{t.push(txt(PAD,y,l,13,C.ink,700));y+=16});
-    if(n>1)t.push(`<text x="${V-PAD}" y="${PAD+12}" font-family="${RFONT}" font-size="11" fill="${C.muted}" text-anchor="end">Page ${i+1} of ${n}</text>`);
-    dl.forEach(l=>{t.push(txt(PAD,y,l,11,C.ink));y+=LHh});
-    sl.forEach(l=>{t.push(txt(PAD,y,l,11,C.muted));y+=LHh});
-    y+=6;
-    for(const g of leg){const ly=y+g.row*16+2;let x=g.x;if(g.it.w){t.push(g.it.sw(x,ly));x+=g.it.w+5}t.push(txt(x,ly+4,g.it.t,11,C.muted))}
-    const fy=BH+HEAD+bodyH;
-    const foot=fl.map((l,j)=>txt(PAD,fy+14+j*LHh,l,11,C.muted)).join('');
+    const hU=BH+HEAD+(pg.y1-pg.y0)+FH,bodyH=pg.y1-pg.y0,t=[];
+    if(SH){
+      let y=PAD+12;
+      tl.forEach(l=>{t.push(txt(PAD,y,l,13,C.ink,700));y+=16});
+      if(n>1)t.push(`<text x="${V-PAD}" y="${PAD+12}" font-family="${RFONT}" font-size="11" fill="${C.muted}" text-anchor="end">Page ${i+1} of ${n}</text>`);
+      dl.forEach(l=>{t.push(txt(PAD,y,l,11,C.ink));y+=LHh});
+      sl.forEach(l=>{t.push(txt(PAD,y,l,11,C.muted));y+=LHh});
+    }
+    const fy=BH+HEAD+bodyH,ly0=fy+16;
+    for(const g of leg){const ly=ly0+g.row*16;let x=g.x;if(g.it.w){t.push(g.it.sw(x,ly));x+=g.it.w+5}t.push(txt(x,ly+4,g.it.t,11,C.muted))}
+    const fy2=fy+LG;
+    let foot=fl.map((l,j)=>txt(PAD,fy2+12+j*LHh,l,11,C.muted)).join('');
+    if(!SH&&n>1)foot+=`<text x="${V-PAD}" y="${fy2+12+fl.length*LHh}" font-family="${RFONT}" font-size="11" fill="${C.muted}" text-anchor="end">Page ${i+1} of ${n}</text>`;
     const body=`<clipPath id="cp${i}"><rect x="0" y="0" width="${V}" height="${bodyH}"/></clipPath><g transform="translate(0,${BH+HEAD})" clip-path="url(#cp${i})"><g transform="translate(0,${-pg.y0})"><g transform="translate(${e.lw},0)">${e.bars}</g>${e.left}${e.rw?`<g transform="translate(${e.lw+e.W},0)">${e.right}</g>`:''}</g></g>`;
-    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${(R.w).toFixed(2)}mm" height="${(hU*k).toFixed(2)}mm" viewBox="0 0 ${V} ${hU}"><rect width="${V}" height="${hU}" fill="${C.surface}"/>${t.join('')}<line x1="0" x2="${V}" y1="${BH-.5}" y2="${BH-.5}" stroke="${C.rule}"/><g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g>`:''}${body}<line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${V}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/>${foot}</svg>`;
+    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${(R.w).toFixed(2)}mm" height="${(hU*k).toFixed(2)}mm" viewBox="0 0 ${V} ${hU}"><rect width="${V}" height="${hU}" fill="${C.surface}"/>${t.join('')}${SH?`<line x1="0" x2="${V}" y1="${BH-.5}" y2="${BH-.5}" stroke="${C.rule}"/>`:`<line x1="0" x2="${V}" y1=".5" y2=".5" stroke="${C.rule}"/>`}<g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g>`:''}${body}<line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${V}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/><line x1="${PAD}" x2="${V-PAD}" y1="${fy2-.5}" y2="${fy2-.5}" stroke="${C['rule-soft']}"/>${foot}</svg>`;
     svg=toReportFonts(svg);
     return {svg,w:V,h:hU,wMm:R.w,hMm:hU*k};
   });
@@ -1985,12 +1994,13 @@ function menu(btn,pop){
   return close;
 }
 function syncRep(){
-  const R=state.rep;$('#rep-on').checked=!!R.on;$('#rep-w').value=R.w;$('#rep-pt').value=R.pt;$('#rep-h').value=R.h;$('#rep-preset').value=R.preset||'custom';
+  const R=state.rep;$('#rep-on').checked=!!R.on;$('#rep-title').checked=R.title!==false;$('#rep-w').value=R.w;$('#rep-pt').value=R.pt;$('#rep-h').value=R.h;$('#rep-preset').value=R.preset||'custom';
   $('#repFields').style.opacity=R.on?1:.5;
 }
 function repChanged(){saveRep();syncRep();clearTimeout(repT);repT=setTimeout(repCheckText,120)}
 let repT;
 $('#rep-on').addEventListener('change',e=>{state.rep.on=e.target.checked;repChanged()});
+$('#rep-title').addEventListener('change',e=>{state.rep.title=e.target.checked;repChanged()});
 $('#rep-preset').addEventListener('change',e=>{const p=REP_PRESETS[e.target.value];state.rep.preset=e.target.value;if(p){state.rep.w=p.w;state.rep.h=p.h}repChanged()});
 [['rep-w','w',60,400],['rep-pt','pt',5,14],['rep-h','h',60,400]].forEach(([id,k,lo,hi])=>$('#'+id).addEventListener('change',e=>{
   const v=+e.target.value;if(!(v>0)){syncRep();return}
