@@ -2,7 +2,7 @@
 
 A standalone HTML tool that compares a baseline (as-planned) and an update or as-built Primavera P6 programme, read directly from `.xer` files. Activities are matched on Activity ID and shown on a comparative Gantt with start, finish and duration variances, WBS bands, logic tracing, critical path, a delay curve, report-sized exports and a Basis of comparison statement in Australian legal register.
 
-**Current version: v5 (10-Nov-26)**
+**Current version: v6 (10-Nov-26)**
 
 ## Using it
 
@@ -17,4 +17,4 @@ Open [`apab-xer.html`](apab-xer.html) in a browser (Chrome or Edge recommended).
 | `versions/apab-xer-version-history.html` | Version history page linking the version files |
 | `CHANGELOG.md` | Changes in each version, newest first |
 
-Each version is also a tagged commit (`v1` … `v5`), dated to its release, so `git checkout v8` restores the tool as it stood at v8.
+Each version is also a tagged commit (`v1` … `v6`), dated to its release, so `git checkout v8` restores the tool as it stood at v8.

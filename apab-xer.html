@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v5</title>
+<title>As-Planned v As-Built (P6 XER) — v6</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -165,7 +165,15 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .grid g.sel > .rb{fill:var(--sel)}
 .grid g.ex{opacity:.36}
 .grid [data-cb]{cursor:pointer}
-.menu .expnote{margin:2px 10px 6px;font-size:12px;color:var(--muted)}
+.menu .expnote{margin:2px 10px 6px;font-size:12px;color:var(--muted);max-width:420px}
+.menu .expnote.bad{color:var(--late)}
+.repbox{display:flex;flex-direction:column;gap:6px;padding:6px 10px 2px}
+.repbox .chk{font-size:13px;font-weight:600}
+.reprow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--muted)}
+.reprow label{display:flex;align-items:center;gap:4px}
+.reprow input[type=number]{width:62px;padding:3px 5px;font-size:12.5px}
+.reprow select{padding:3px 5px;font-size:12.5px}
+.repbox .expnote{margin:0}
 .empty{padding:40px 20px;text-align:center;color:var(--muted)}
 @media (max-width:760px){ .lbody,.rbody{position:static} .corner{left:auto} .rcorner{right:auto} }
 
@@ -448,9 +456,20 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
           <button class="btn primary export" type="button" id="btnExport" aria-haspopup="menu" aria-expanded="false" aria-controls="expMenu">Export as…</button>
           <div class="menu" id="expMenu" role="menu" hidden>
             <p class="expnote" id="expNote"></p>
-            <button type="button" role="menuitem" data-x="png"><b>PNG image</b><span>High resolution, for reports and slides</span></button>
-            <button type="button" role="menuitem" data-x="pdf"><b>PDF document</b><span>Single page sized to the chart</span></button>
-            <button type="button" role="menuitem" data-x="svg"><b>SVG vector graphic</b><span>Scales without loss; editable in Illustrator or Inkscape</span></button>
+            <div class="repbox">
+              <label class="chk"><input type="checkbox" id="rep-on"> Size images for a report page</label>
+              <div class="reprow" id="repFields">
+                <select id="rep-preset" aria-label="Report page preset"><option value="p150">A4 portrait, 150 mm wide</option><option value="p160">A4 portrait, full text width (160 mm)</option><option value="l247">A4 landscape, 247 mm wide</option><option value="custom">Custom</option></select>
+                <label>Width <input type="number" id="rep-w" min="60" max="400" step="5"> mm</label>
+                <label>Smallest text <input type="number" id="rep-pt" min="5" max="14" step="0.5"> pt</label>
+                <label title="Long charts are split into pages no taller than this, with the column headings repeated">Page height <input type="number" id="rep-h" min="60" max="400" step="5"> mm</label>
+              </div>
+              <p class="expnote" id="repCheck"></p>
+            </div>
+            <hr>
+            <button type="button" role="menuitem" data-x="png"><b>PNG image</b><span>300 dpi at the report size; one file per page</span></button>
+            <button type="button" role="menuitem" data-x="pdf"><b>PDF document</b><span>A4 pages at the report size (or one page sized to the chart)</span></button>
+            <button type="button" role="menuitem" data-x="svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text; one file per page</span></button>
             <hr>
             <button type="button" role="menuitem" data-x="xlsx"><b>Variance table (Excel)</b><span>Displayed activities with dates, durations and variances</span></button>
             <button type="button" role="menuitem" data-x="csv"><b>Variance table (CSV)</b><span>Same table as plain text</span></button>
@@ -486,7 +505,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
 const $=s=>document.querySelector(s);
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const ROW=30, HEAD=48;
+let ROW=30;const HEAD=48;
 const FB='Work Sans, Segoe UI, Helvetica, Arial, sans-serif';
 const FM='JetBrains Mono, Consolas, Courier New, monospace';
 const COLKEYS={dd:'--dd',planned:'--planned',plannedFill:'--planned-tint',built:'--built',late:'--late',early:'--early',summary:'--summary',logic:'--logic',lvl1:'--lvl1',lvl2:'--lvl2',lvl3:'--lvl3',lvl4:'--lvl4',lvl5:'--lvl5',lvl1i:'--lvl1i',lvl2i:'--lvl2i',lvl3i:'--lvl3i',lvl4i:'--lvl4i',lvl5i:'--lvl5i'};
@@ -495,9 +514,10 @@ const PRESETS={
   cb:{logic:'#cc79a7',planned:'#4d4d4d',plannedFill:'#e6e6e6',built:'#0072b2',late:'#d55e00',early:'#009e73',summary:'#1a1a1a',lvl1:'#f0c987',lvl2:'#f5d9a8',lvl3:'#f9e7c6',lvl4:'#fcf1de',lvl5:'#fef8ef',lvl1i:'#17202b',lvl2i:'#17202b',lvl3i:'#17202b',lvl4i:'#17202b',lvl5i:'#17202b'},
   grey:{logic:'#555555',planned:'#4a4a4a',plannedFill:'#ffffff',built:'#9a9a9a',late:'#1a1a1a',early:'#6b6b6b',summary:'#000000',lvl1:'#c8c8c8',lvl2:'#d6d6d6',lvl3:'#e3e3e3',lvl4:'#eeeeee',lvl5:'#f6f6f6',lvl1i:'#000000',lvl2i:'#000000',lvl3i:'#000000',lvl4i:'#000000',lvl5i:'#000000'}
 };
-const LH=15;
-const NAMEFONT='12px Work Sans, Segoe UI, Helvetica, Arial, sans-serif';
-const GFONT='700 12px Work Sans, Segoe UI, Helvetica, Arial, sans-serif';
+let LH=15;
+const SCRFONTS=['12px Work Sans, Segoe UI, Helvetica, Arial, sans-serif','700 12px Work Sans, Segoe UI, Helvetica, Arial, sans-serif'];
+const RFONT='Arial, Helvetica, sans-serif';
+let NAMEFONT=SCRFONTS[0],GFONT=SCRFONTS[1];
 let framed=true; try{framed=window.self!==window.top}catch(e){framed=true}
 
 const store={
@@ -1034,11 +1054,12 @@ const RCOLS=[{k:'apDur',w:60,label:'AP DUR',n:1,plain:1,g:'d'},{k:'abDur',w:60,l
 function cols(){
   const o=state.opts;
   const f=o.first||'id',c=[];
-  if(f!=='none')c.push({k:f,w:state.idW||92,label:f==='path'?'WBS PATH':'ACTIVITY ID',min:50,first:1});
-  c.push({k:'name',w:+o.namew||280,label:'ACTIVITY NAME',min:90});
+  const RP=state.exporting?state._rp:null;
+  if(f!=='none')c.push({k:f,w:state.idW||92,label:f==='path'?'WBS PATH':(RP?'ID':'ACTIVITY ID'),min:50,first:1});
+  c.push({k:'name',w:RP?Math.round(RP.V0*({200:.24,280:.3,380:.38}[+o.namew]||.3)):(+o.namew||280),label:RP?'NAME':'ACTIVITY NAME',min:90});
   const on=new Set(o.cols);let first=true;
-  for(const d of LCOLS)if(on.has(d.k)){c.push({...d,min:64,div:first?1:0});first=false}
-  return c.map(applyW);
+  for(const d of LCOLS)if(on.has(d.k)){c.push({...d,...(RP?{w:66,label:d.label.replace('START','ST').replace('FINISH','FIN')}:{}),min:64,div:first?1:0});first=false}
+  return RP?c:c.map(applyW);
 }
 function applyW(c){const w=state.colW[c.k];return w?{...c,w:Math.max(c.min||40,w),user:1}:c}
 function saveColW(){store.set('xerab-colw',state.colW)}
@@ -1056,8 +1077,9 @@ function rzHandles(host,cs,x0){
 function rcols(){
   const o=state.opts,c=[];
   const on=new Set(o.cols);let prevG=null;
-  for(const d of RCOLS)if(on.has(d.k)){c.push({...d,min:40,div:prevG!=null&&prevG!==d.g?1:0});prevG=d.g}
-  return c.map(applyW);
+  const RP=state.exporting?state._rp:null,RL={apDur:['AP DUR',46],abDur:['AB DUR',46],dS:['ΔS',36],dF:['ΔF',36],dD:['ΔD',36]};
+  for(const d of RCOLS)if(on.has(d.k)){c.push({...d,...(RP?{label:RL[d.k][0],w:RL[d.k][1]}:{}),min:40,div:prevG!=null&&prevG!==d.g?1:0});prevG=d.g}
+  return RP?c:c.map(applyW);
 }
 function lvlKey(it){
   if(it.t==='g')return 'lvl1';
@@ -1229,7 +1251,8 @@ function render(){
   applyColours();readColors();
   const o=state.opts,U=unit();
   state.rows.forEach(calcRow);
-  const EX=!!state.exporting,CBW=EX?0:26,X0=8+CBW;
+  const EX=!!state.exporting,CBW=EX?0:26,X0=8+CBW,RP=EX?state._rp:null;
+  ROW=RP?22:30;LH=RP?13.5:15;NAMEFONT=RP?'12px '+RFONT:SCRFONTS[0];GFONT=RP?'700 12px '+RFONT:SCRFONTS[1];
   if(!EX){renderSummary();renderLower();renderTree();}
   const grid=$('#grid');
   const trail=computeTrail(o);state.trail=trail;
@@ -1268,20 +1291,26 @@ function render(){
     grid.innerHTML=`<div class="empty">${state.rows.length?'No activities meet the current filter.':'No activities could be matched between the two programmes. Check the Activity ID columns and the sheets selected.'}</div>`;
     state.exp=null;return;
   }
-  const tEnd=hi+1,RPAD=120,LPAD=28,span=Math.max(1,tEnd-lo);
-  {const fk=o.first==='path'?'path':'id';let m=0;for(const it of items)if(it.t==='a')m=Math.max(m,tw(it.r[fk]||'','11.5px '+FM));state.idW=Math.round(Math.min(260,Math.max(fk==='path'?84:92,m+22)))}
+  let RPAD=120,LPAD=28;const tEnd=hi+1,span=Math.max(1,tEnd-lo);
+  {const fk=o.first==='path'?'path':'id';let m=0;for(const it of items)if(it.t==='a')m=Math.max(m,tw(it.r[fk]||'',RP?'11.5px '+RFONT:'11.5px '+FM));state.idW=RP?Math.round(Math.min(200,Math.max(48,m+16))):Math.round(Math.min(260,Math.max(fk==='path'?84:92,m+22)))}
+  if(RP){
+    LPAD=8;let m=40;const U0=unit();
+    for(const it of items){const d=it.t==='g'?it.g:it.r;const txt=d.dF!=null?sg(d.dF)+(d.dF?U0:'')+(d.fc?' fcst':''):(it.t==='a'&&d.state==='open'?'no actual finish':it.t==='a'&&d.state==='nc'?'no actual dates':'');if(txt)m=Math.max(m,tw(txt,'600 11px '+RFONT))}
+    RPAD=Math.ceil(m+14);
+  }
   const cl=cols(),lw=cl.reduce((s,c)=>s+c.w,0)+X0;
   const rc=rcols(),rw=rc.length?rc.reduce((s,c)=>s+c.w,0)+10:0;
   const nameCol=cl.find(c=>c.k==='name'),firstCol=cl.find(c=>c.first);
+  if(RP){let Wt=RP.V0-lw-rw;const minW=Math.round(RP.V0*0.3);RP.tight=Wt<minW;if(Wt<minW)Wt=minW;let q=Math.max(0.02,(Wt-LPAD-RPAD)/span);for(let i=0;i<6;i++){const days=span+Math.ceil(LPAD/q)+Math.ceil(RPAD/q);q=Math.max(0.02,(Wt-1)/days)}o.ppd=q}
   $('#lvLegend').hidden=!state.rows.some(r=>r.kind==='WBS');
-  if(state.fit||(state.fitLock&&!EX)||(state.spanShown&&state.autoShown&&!EX)){
+  if(!RP&&(state.fit||(state.fitLock&&!EX)||(state.spanShown&&state.autoShown&&!EX))){
     const avail=Math.max(300,$('#scroller').clientWidth-(window.innerWidth>760?lw+rw:0)-4);
     o.ppd=Math.min(24,Math.max(0.3,(avail-RPAD-LPAD-state.rpadExtra-12)/span));
     state.fit=false;state.targetW=null;
   }
-  if(state.targetW)o.ppd=Math.max(0.02,(state.targetW-LPAD-RPAD-state.rpadExtra)/span);
+  if(state.targetW&&!RP)o.ppd=Math.max(0.02,(state.targetW-LPAD-RPAD-state.rpadExtra)/span);
   $('#opt-zoom').value=Math.max(0,Math.min(100,sliderFromPpd(o.ppd)));
-  const ppd=o.ppd,t0=lo-Math.ceil(LPAD/ppd),t1=tEnd+Math.ceil((RPAD+state.rpadExtra)/ppd),W=Math.ceil((t1-t0)*ppd);
+  const ppd=o.ppd,t0=lo-Math.ceil(LPAD/ppd),t1=tEnd+Math.ceil((RPAD+(RP?0:state.rpadExtra))/ppd),W=Math.ceil((t1-t0)*ppd);
   if(!EX&&document.activeElement!==$('#opt-width'))$('#opt-width').value=W;
   // row layout (variable heights when names wrap)
   const lay=[];let yy=0;
@@ -1298,7 +1327,7 @@ function render(){
     const ind=indentOf(it)+(isG?0:TW);
     const w=isG?(firstCol?firstCol.w:0)+nameCol.w-14:nameCol.w-14-ind;
     const txt=isG?it.g.name:dispName(it.r.name);
-    const lines=o.wrap?wrapText(txt,w,font):[fitText(txt,w,font)];
+    const lines=(o.wrap||RP)?wrapText(txt,w,font):[fitText(txt,w,font)];
     const h=Math.max(ROW,lines.length*LH+12);
     lay.push({y:yy,h,lines,ind});yy+=h;
   }
@@ -1316,7 +1345,7 @@ function render(){
     const anchor=c.n?'end':'start',tx=c.n?cx+c.w-8:cx;
     cn.push(`<text x="${tx}" y="${HEAD-12}" font-family="${FB}" font-size="10" font-weight="600" letter-spacing=".6" fill="${C.muted}" text-anchor="${anchor}">${c.label}</text>`);
     if(c.d){const fk={aS:'apS',aF:'apF',bS:'abS',bF:'abF'}[c.k],src=FN[fk];
-      if(src)cn.push(`<text x="${tx}" y="${HEAD-26}" font-family="${FB}" font-size="9.5" ${isLate(src)?'font-weight="700"':''} fill="${isLate(src)?C.late:C.muted}"><title>Source field: ${esc(src)}</title>${esc(fitText(src,c.w-8,'9.5px '+FB))}</text>`)}
+      if(src)cn.push(`<text x="${tx}" y="${HEAD-26}" font-family="${FB}" font-size="9.5" ${isLate(src)?'font-weight="700"':''} fill="${isLate(src)?C.late:C.muted}"><title>Source field: ${esc(src)}</title>${esc(fitText(src,c.w-8,RP?'11px '+RFONT:'9.5px '+FB))}</text>`)}
     cx+=c.w;
   }
   cn.push(`<line x1="0" x2="${lw}" y1="${HEAD-.5}" y2="${HEAD-.5}" stroke="${C.rule}"/>`);
@@ -1332,7 +1361,7 @@ function render(){
     rn.push(`<rect width="${rw}" height="${HEAD}" fill="${C.surface}"/>`);
     let rx=2;
     for(const c of rc){rn.push(`<text x="${rx+c.w-8}" y="${HEAD-12}" font-family="${FB}" font-size="10" font-weight="600" letter-spacing=".6" fill="${C.muted}" text-anchor="end">${c.label}</text>`);rx+=c.w}
-    rn.push(`<text x="${rw-8}" y="16" font-family="${FB}" font-size="10" fill="${C.muted}" text-anchor="end">${o.cols.some(k=>k[0]==='d'&&k.length===2)?(o.basis!=='cal'?'Working days · Δ = AB − AP':'Calendar days · Δ = AB − AP'):(o.basis!=='cal'?'Working days':'Calendar days')}</text>`);
+    rn.push(`<text x="${rw-8}" y="16" font-family="${FB}" font-size="10" fill="${C.muted}" text-anchor="end">${RP?(o.basis!=='cal'?'Working days':'Calendar days'):o.cols.some(k=>k[0]==='d'&&k.length===2)?(o.basis!=='cal'?'Working days · Δ = AB − AP':'Calendar days · Δ = AB − AP'):(o.basis!=='cal'?'Working days':'Calendar days')}</text>`);
     rn.push(`<line x1="0" x2="${rw}" y1="${HEAD-.5}" y2="${HEAD-.5}" stroke="${C.rule}"/>`);
   }
 
@@ -1521,7 +1550,7 @@ function render(){
   if(rw){let rx=2;const rd=[];for(const c of rc){if(c.div&&rx>2)rd.push(`<line x1="${rx+2}" x2="${rx+2}" y1="0" y2="${H}" stroke="${C.rule}"/>`);rx+=c.w}rb.push(rd.join(''))}
 
   const corner=cn.join(''),head=th.join(''),left=lb.join(''),bars=bb.join(''),rhead=rn.join(''),right=rb.join('');
-  if(EX){state.expOut={lw,W,H,rw,corner,head,left,bars,rhead,right,n:items.filter(t=>t.t==='a').length};return}
+  if(EX){state.expOut={lw,W,H,rw,corner,head,left,bars,rhead,right,lay:lay.map(L=>({y:L.y,h:L.h})),tight:RP?RP.tight:false,n:items.filter(t=>t.t==='a').length};return}
   {const nx=state.rows.filter(r=>state.excl.has(r.key)).length;if(nx)$('#countNote').textContent+=` · ${nx} excluded from export`}
   grid.style.gridTemplateColumns=`${lw}px ${W}px`+(rw?` ${rw}px`:'');
   grid.innerHTML=
@@ -1735,43 +1764,148 @@ async function download(blob,name){
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
+function exportRows(){return state.items.filter(t=>t.t==='a'&&!state.excl.has(t.r.key))}
+/* ---------- report-sized figure export ---------- */
+const PT_MM=25.4/72,MINF=11;
+const REP_PRESETS={p150:{w:150,h:230,label:'A4 portrait, 150 mm wide'},p160:{w:160,h:240,label:'A4 portrait, full text width (160 mm)'},l247:{w:247,h:160,label:'A4 landscape, 247 mm wide'}};
+state.rep=Object.assign({on:true,w:150,pt:8,h:230,preset:'p150'},store.get('xerab-rep',{})||{});
+function saveRep(){store.set('xerab-rep',state.rep)}
 function buildExport(){
+  const o=state.opts,keep={ppd:o.ppd,idW:state.idW};
+  state._rp=state.rep.on?{V0:MINF*state.rep.w/(state.rep.pt*PT_MM)}:null;
   state.exporting=true;state.expOut=null;
   try{render()}finally{state.exporting=false}
   const out=state.expOut,ls=state.linkStat;
+  state._rp=null;o.ppd=keep.ppd;
   render();
   if(out)out.linkStat=ls;
   return out;
 }
-function exportRows(){return state.items.filter(t=>t.t==='a'&&!state.excl.has(t.r.key))}
+function exportCaption(){
+  const o=state.opts,Ut=o.basis==='wd'?'working days (Mon–Fri)':o.basis==='p6'?'working days (P6 activity calendars)':'calendar days';
+  const flt=filterDesc(),nx=state.items.filter(t=>t.t==='a'&&state.excl.has(t.r.key)).length,shown=exportRows().length;
+  const R=state.res,src=state.prov&&R?`As-planned: ${state.prov.ap.fileName} [${R.ap.proj.code}${R.ap.dd!=null?', DD '+fD(R.ap.dd):''}]    As-built: ${state.prov.ab.fileName} [${R.ab.proj.code}${R.ab.dd!=null?', DD '+fD(R.ab.dd):''}]`:'Illustrative example data';
+  const R2=state.res,bt=R2?` AP dates: ${BASES.ap[R2.ap.basis].label}. AB dates: ${BASES.ab[R2.ab.basis].label}.`:'';
+  return {
+    title:'As-planned v as-built programme comparison',
+    desc:`${shown} of ${state.rows.length} matched rows${flt?' ('+flt+')':''}${nx?`; ${nx} further row${nx===1?'':'s'} omitted by selection`:''}. Variances in ${Ut}.`,
+    src,
+    foot:`Variance (Δ) = as-built less as-planned. Durations inclusive of start and finish dates. Dates shown dd-mmm-yy.${bt} Produced ${fD(Math.floor(Date.now()/864e5))}.`
+  };
+}
+function legendItems(){
+  const F=fieldNames(),a=srcPair(F.apS,F.apF),b=srcPair(F.abS,F.abF),L=[];
+  L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="8" fill="${C['planned-tint']}" stroke="${C.planned}" stroke-width="1.2"/>`,w:22,t:a?`As-planned (${a})`:'As-planned'});
+  L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="9" fill="${C.built}"/>`,w:22,t:b?`As-built (${b})`:'As-built'});
+  L.push({sw:(x,y)=>`<path d="M${x+5} ${y-5}L${x+10} ${y}L${x+5} ${y+5}L${x} ${y}Z" fill="${C.built}"/>`,w:10,t:'Milestone'});
+  if(state.items.some(it=>it.t==='a'&&it.r.fc))L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="9" fill="${C.built}" opacity=".42"/>`,w:22,t:'Forecast (fcst)'});
+  if(state.ddShown)L.push({sw:(x,y)=>`<path d="M${x+4} ${y-7}v14" stroke="${C.dd}" stroke-width="1.5" stroke-dasharray="4 2"/>`,w:8,t:'Data date '+fD(state.dataDate)});
+  if(state.rows.some(r=>r.kind==='WBS'))L.push({sw:(x,y)=>`<rect x="${x}" y="${y-5}" width="22" height="4" fill="${C.planned}"/><rect x="${x}" y="${y+1}" width="22" height="5" fill="${C.summary}"/>`,w:22,t:'WBS component'});
+  if(state.linkStat&&state.linkStat.shown)L.push({sw:(x,y)=>`<path d="M${x} ${y}h16" stroke="${C.logic}" stroke-width="1.5"/><path d="M${x+20} ${y}l-5 -3v6z" fill="${C.logic}"/>`,w:20,t:state.linkStat.side==='ap'?'Logic link (as-planned)':'Logic link (as-built)'});
+  if(state.rows.some(r=>r.match==='name'))L.push({sw:()=>'',w:0,t:'≈ matched on activity name'});
+  L.push({sw:()=>'',w:0,t:'Figure at bar end: finish variance (+ later, − earlier)'});
+  return L;
+}
 function exportSvg(){
   const e=buildExport();if(!e)return null;
-  const o=state.opts,Ut=o.basis==='wd'?'working days (Mon–Fri)':o.basis==='p6'?'working days (P6 activity calendars)':'calendar days';
+  return state.rep.on?reportPages(e):screenSvg(e);
+}
+function screenSvg(e){
+  const cap=exportCaption();
   const w=Math.max(e.lw+e.W+e.rw,760),BH=100,FH=30,h=BH+HEAD+e.H+FH;
-  const shown=e.n,flt=filterDesc(),nx=state.items.filter(t=>t.t==='a'&&state.excl.has(t.r.key)).length;
-  const R=state.res,src=state.prov&&R?`As-planned: ${state.prov.ap.fileName} [${R.ap.proj.code}${R.ap.dd!=null?', DD '+fD(R.ap.dd):''}]    As-built: ${state.prov.ab.fileName} [${R.ab.proj.code}${R.ab.dd!=null?', DD '+fD(R.ab.dd):''}]`:'Illustrative example data';
-  const today=Math.floor(Date.now()/864e5);
   const t=[];
-  t.push(`<text x="16" y="30" font-family="${FB}" font-size="18" font-weight="700" fill="${C.ink}">As-planned v as-built programme comparison</text>`);
-  t.push(`<text x="16" y="50" font-family="${FB}" font-size="12" fill="${C.ink}">${esc(`${shown} of ${state.rows.length} matched rows${flt?' ('+flt+')':''}${nx?`; ${nx} further row${nx===1?'':'s'} omitted by selection`:''}. Variances in ${Ut}.`)}</text>`);
-  t.push(`<text x="16" y="67" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(src)}</text>`);
-  // legend
+  t.push(`<text x="16" y="30" font-family="${FB}" font-size="18" font-weight="700" fill="${C.ink}">${esc(cap.title)}</text>`);
+  t.push(`<text x="16" y="50" font-family="${FB}" font-size="12" fill="${C.ink}">${esc(cap.desc)}</text>`);
+  t.push(`<text x="16" y="67" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(cap.src)}</text>`);
   let lx=16;const ly=86,LF=`11px ${FB}`;
-  const lab=s=>{const out=`<text x="${lx}" y="${ly+4}" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(s)}</text>`;lx+=tw(s,LF)+22;return out};
-  t.push(`<rect x="${lx}" y="${ly-4}" width="22" height="8" fill="${C['planned-tint']}" stroke="${C.planned}" stroke-width="1.2"/>`);lx+=28;{const F=fieldNames(),p=srcPair(F.apS,F.apF);t.push(lab(p?`As-planned (${p})`:'As-planned'))}
-  t.push(`<rect x="${lx}" y="${ly-4}" width="22" height="9" fill="${C.built}"/>`);lx+=28;{const F=fieldNames(),p=srcPair(F.abS,F.abF);t.push(lab(p?`As-built (${p})`:'As-built'))}
-  t.push(`<path d="M${lx+5} ${ly-5}L${lx+10} ${ly}L${lx+5} ${ly+5}L${lx} ${ly}Z" fill="${C.built}"/>`);lx+=16;t.push(lab('Milestone'));
-  if(state.items.some(it=>it.t==='a'&&it.r.fc)){t.push(`<rect x="${lx}" y="${ly-4}" width="22" height="9" fill="${C.built}" opacity=".42"/>`);lx+=28;t.push(lab('Forecast (fcst)'))}
-  if(state.ddShown){t.push(`<path d="M${lx+4} ${ly-7}v14" stroke="${C.dd}" stroke-width="1.5" stroke-dasharray="4 2"/>`);lx+=12;t.push(lab('Data date '+fD(state.dataDate)))}
-  if(state.rows.some(r=>r.kind==='WBS')){t.push(`<rect x="${lx}" y="${ly-5}" width="22" height="4" fill="${C.planned}"/><rect x="${lx}" y="${ly+1}" width="22" height="5" fill="${C.summary}"/>`);lx+=28;t.push(lab('WBS component'));
-    for(let k=1;k<=5;k++)t.push(`<rect x="${lx+(k-1)*11}" y="${ly-5}" width="9" height="11" fill="${C['lvl'+k]}" stroke="${C.rule}"/>`);lx+=61;t.push(lab('WBS level 1 → 5+'))}
-  if(state.linkStat&&state.linkStat.shown){t.push(`<path d="M${lx} ${ly}h20" stroke="${C.logic}" stroke-width="1.5"/><path d="M${lx+24} ${ly}l-5 -3v6z" fill="${C.logic}"/>`);lx+=30;t.push(lab(state.linkStat.side==='ap'?'Logic link (as-planned)':'Logic link (as-built)'))}
-  t.push(lab('Figure at bar end: finish variance (+ later, − earlier)'));
+  for(const it of legendItems()){if(it.w){t.push(it.sw(lx,ly));lx+=it.w+6}t.push(`<text x="${lx}" y="${ly+4}" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(it.t)}</text>`);lx+=tw(it.t,LF)+22}
   const fy=BH+HEAD+e.H;
-  const R2=state.res,bt=R2?` AP dates: ${BASES.ap[R2.ap.basis].label}. AB dates: ${BASES.ab[R2.ab.basis].label}.`:'';
-  const foot=`<text x="16" y="${fy+20}" font-family="${FB}" font-size="10.5" fill="${C.muted}">${esc(`Variance = as-built less as-planned. Durations inclusive of start and finish dates. Dates shown dd-mmm-yy.${bt} Produced ${fD(today)}.`)}</text>`;
+  const foot=`<text x="16" y="${fy+20}" font-family="${FB}" font-size="10.5" fill="${C.muted}">${esc(cap.foot)}</text>`;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${C.surface}"/>${t.join('')}<line x1="0" x2="${w}" y1="${BH-.5}" y2="${BH-.5}" stroke="${C.rule}"/><g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g><g transform="translate(${e.lw},${BH+HEAD})">${e.bars}</g><g transform="translate(0,${BH+HEAD})">${e.left}</g><line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g><g transform="translate(${e.lw+e.W},${BH+HEAD})">${e.right}</g><line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${w}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/>${foot}</svg>`;
-  return {svg,w,h};
+  return {pages:[{svg,w,h,wMm:null,hMm:null}],screen:true,w,h,minUnits:9.5};
+}
+function toReportFonts(str){
+  return str.split(`font-family="${FB}"`).join(`font-family="${RFONT}"`).split(`font-family="${FM}"`).join(`font-family="${RFONT}"`)
+    .replace(/font-size="([\d.]+)"/g,(m,v)=>`font-size="${Math.max(MINF,+v)}"`);
+}
+function reportPages(e){
+  const R=state.rep,V=e.lw+e.W+e.rw,k=R.w/V,cap=exportCaption(),PAD=8,TW=V-2*PAD;
+  const LF='11px '+RFONT,LHh=14;
+  // caption blocks (wrapped to the figure width)
+  const lines=(txt,font,w)=>wrapText(txt,w,font);
+  const tl=lines(cap.title,'700 13px '+RFONT,TW-70),dl=lines(cap.desc,LF,TW),sl=lines(cap.src,LF,TW),fl=lines(cap.foot,LF,TW);
+  // legend flow
+  const leg=[];let lx=PAD,lrow=0;
+  for(const it of legendItems()){
+    const wItem=(it.w?it.w+5:0)+tw(it.t,LF)+14;
+    if(lx+wItem>V-PAD&&lx>PAD){lrow++;lx=PAD}
+    leg.push({it,x:lx,row:lrow});lx+=wItem;
+  }
+  const legRows=lrow+1;
+  const BH=PAD+tl.length*16+dl.length*LHh+sl.length*LHh+6+legRows*16+4;
+  const FH=fl.length*LHh+10;
+  const pageUnits=R.h/k,avail=Math.max(60,pageUnits-BH-HEAD-FH);
+  // split rows at row boundaries
+  const pages=[];let cur={y0:0,y1:0};
+  for(const L of e.lay){
+    if(L.y+L.h-cur.y0>avail&&cur.y1>cur.y0){pages.push(cur);cur={y0:L.y,y1:L.y}}
+    cur.y1=L.y+L.h;
+  }
+  pages.push(cur);
+  const n=pages.length,txt=(x,y,str,size,ink,wt)=>`<text x="${x}" y="${y}" font-family="${RFONT}" font-size="${size}"${wt?` font-weight="${wt}"`:''} fill="${ink}">${esc(str)}</text>`;
+  const out=pages.map((pg,i)=>{
+    const bodyH=pg.y1-pg.y0,hU=BH+HEAD+bodyH+FH,t=[];
+    let y=PAD+12;
+    tl.forEach((l,j)=>{t.push(txt(PAD,y,l,13,C.ink,700));y+=16});
+    if(n>1)t.push(`<text x="${V-PAD}" y="${PAD+12}" font-family="${RFONT}" font-size="11" fill="${C.muted}" text-anchor="end">Page ${i+1} of ${n}</text>`);
+    dl.forEach(l=>{t.push(txt(PAD,y,l,11,C.ink));y+=LHh});
+    sl.forEach(l=>{t.push(txt(PAD,y,l,11,C.muted));y+=LHh});
+    y+=6;
+    for(const g of leg){const ly=y+g.row*16+2;let x=g.x;if(g.it.w){t.push(g.it.sw(x,ly));x+=g.it.w+5}t.push(txt(x,ly+4,g.it.t,11,C.muted))}
+    const fy=BH+HEAD+bodyH;
+    const foot=fl.map((l,j)=>txt(PAD,fy+14+j*LHh,l,11,C.muted)).join('');
+    const body=`<clipPath id="cp${i}"><rect x="0" y="0" width="${V}" height="${bodyH}"/></clipPath><g transform="translate(0,${BH+HEAD})" clip-path="url(#cp${i})"><g transform="translate(0,${-pg.y0})"><g transform="translate(${e.lw},0)">${e.bars}</g>${e.left}${e.rw?`<g transform="translate(${e.lw+e.W},0)">${e.right}</g>`:''}</g></g>`;
+    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${(R.w).toFixed(2)}mm" height="${(hU*k).toFixed(2)}mm" viewBox="0 0 ${V} ${hU}"><rect width="${V}" height="${hU}" fill="${C.surface}"/>${t.join('')}<line x1="0" x2="${V}" y1="${BH-.5}" y2="${BH-.5}" stroke="${C.rule}"/><g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g>`:''}${body}<line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${V}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/>${foot}</svg>`;
+    svg=toReportFonts(svg);
+    return {svg,w:V,h:hU,wMm:R.w,hMm:hU*k};
+  });
+  return {pages:out,screen:false,w:V,k,pt:MINF*k/PT_MM,tight:e.tight,fixedMm:(e.lw+e.rw)*k,rows:e.n};
+}
+/* PNG with resolution metadata */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function withPhys(buf,dpi){
+  const u=new Uint8Array(buf),ppm=Math.round(dpi/0.0254),ch=new Uint8Array(21),dv=new DataView(ch.buffer);
+  dv.setUint32(0,9);ch.set([112,72,89,115],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);ch[16]=1;dv.setUint32(17,crc32(ch.subarray(4,17)));
+  const out=new Uint8Array(u.length+21);out.set(u.subarray(0,33),0);out.set(ch,33);out.set(u.subarray(33),54);return out;
+}
+function pageCanvas(pg,pxW){
+  return new Promise((res,rej)=>{
+    const sc=pxW/pg.w,cw=Math.round(pg.w*sc),chh=Math.round(pg.h*sc);
+    if(cw*chh>2.6e8||Math.max(cw,chh)>32000){rej(new Error('large'));return}
+    const img=new Image();
+    img.onload=()=>{const c=document.createElement('canvas');c.width=cw;c.height=chh;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cw,chh);g.drawImage(img,0,0,cw,chh);res(c)};
+    img.onerror=()=>rej(new Error('render'));
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pg.svg);
+  });
+}
+const canvasBlob=(c,t)=>new Promise(r=>c.toBlob(r,t||'image/png'));
+function repCheckText(){
+  const el=$('#repCheck');if(!el)return;
+  if(!state.items.some(t=>t.t==='a')){el.textContent='';return}
+  try{
+    const x=exportSvg();if(!x){el.textContent='No rows are ticked for export.';el.className='expnote';return}
+    if(x.screen){
+      const pt=x.minUnits*(state.rep.w/x.w)/PT_MM;
+      el.textContent=`Screen-size image (${x.w} px wide). If scaled to ${state.rep.w} mm, the smallest text would print at ${pt.toFixed(1)} pt.`;
+      el.className='expnote'+(pt<state.rep.pt-0.05?' bad':'');return;
+    }
+    const ok=x.pt>=state.rep.pt-0.05,n=x.pages.length;
+    el.innerHTML=`${state.rep.w} mm wide · smallest text <b>${x.pt.toFixed(1)} pt</b> · ${n} page${n===1?'':'s'} (each up to ${state.rep.h} mm high) · ${x.rows} row${x.rows===1?'':'s'}`+
+      (ok?'':`<br>Text is below ${state.rep.pt} pt because the columns beside the timeline take ${Math.round(x.fixedMm)} mm of the ${state.rep.w} mm. Untick columns, set the name column to Narrow, choose “None” as the first column, or use a wider figure.`)+
+      (ok&&x.fixedMm>state.rep.w*0.6?`<br>The timeline is ${Math.round(state.rep.w-x.fixedMm)} mm wide. For more room, untick columns, set the name column to Narrow, or use the landscape preset.`:'');
+    el.className='expnote'+(ok?'':' bad');
+  }catch(err){el.textContent=''}
 }
 function svgCanvas(x,maxDim){
   return new Promise((res,rej)=>{
@@ -1804,16 +1938,36 @@ async function doExport(kind){
       return download(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),BASE+'.xlsx');
     }
     const x=exportSvg();if(!x){toast(state.items.some(t=>t.t==='a')?'No rows are ticked for export. Tick at least one row in the Export column.':'There is no chart to export.');return}
-    if(kind==='svg')return download(new Blob([x.svg],{type:'image/svg+xml'}),BASE+'.svg');
-    if(kind==='png'){const c=await svgCanvas(x,16000);c.toBlob(b=>b&&download(b,BASE+'.png'),'image/png');return}
+    const P=x.pages,n=P.length,nm=(i,ext)=>BASE+(x.screen?'':`-${state.rep.w}mm`)+(n>1?`-p${i+1}of${n}`:'')+'.'+ext;
+    if(kind==='svg'){for(let i=0;i<n;i++)await download(new Blob([P[i].svg],{type:'image/svg+xml'}),nm(i,'svg'));return}
+    if(kind==='png'){
+      for(let i=0;i<n;i++){
+        const pg=P[i];
+        if(x.screen){const c=await svgCanvas(pg,16000);const b=await canvasBlob(c);b&&await download(b,nm(i,'png'));continue}
+        const c=await pageCanvas(pg,Math.round(pg.wMm/25.4*300));
+        const b=await canvasBlob(c);await download(new Blob([withPhys(await b.arrayBuffer(),300)],{type:'image/png'}),nm(i,'png'));
+      }
+      return;
+    }
     if(kind==='pdf'){
       if(!window.jspdf){toast('The PDF library failed to load. Use PNG or SVG instead.');return}
-      const c=await svgCanvas(x,14000);
-      let pw=x.w*0.75,ph=x.h*0.75;const k=Math.min(1,14000/Math.max(pw,ph));pw*=k;ph*=k;
-      const doc=new window.jspdf.jsPDF({orientation:pw>=ph?'landscape':'portrait',unit:'pt',format:[pw,ph],compress:true});
-      doc.addImage(c,'PNG',0,0,pw,ph);
+      let doc;
+      if(x.screen){
+        const c=await svgCanvas(P[0],14000);
+        let pw=x.w*0.75,ph=x.h*0.75;const k=Math.min(1,14000/Math.max(pw,ph));pw*=k;ph*=k;
+        doc=new window.jspdf.jsPDF({orientation:pw>=ph?'landscape':'portrait',unit:'pt',format:[pw,ph],compress:true});
+        doc.addImage(c,'PNG',0,0,pw,ph);
+      }else{
+        const land=state.rep.w>190,pw=land?297:210,ph=land?210:297;
+        doc=new window.jspdf.jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4',compress:true});
+        for(let i=0;i<n;i++){
+          if(i)doc.addPage('a4',land?'landscape':'portrait');
+          const pg=P[i],c=await pageCanvas(pg,Math.round(pg.wMm/25.4*300));
+          doc.addImage(c,'PNG',Math.max(0,(pw-pg.wMm)/2),Math.min(20,Math.max(0,(ph-pg.hMm)/2)),pg.wMm,pg.hMm,undefined,'FAST');
+        }
+      }
       doc.setProperties({title:'As-planned v as-built programme comparison (P6 XER)'});
-      return download(doc.output('blob'),BASE+'.pdf');
+      return download(doc.output('blob'),nm(0,'pdf').replace(/-p1of\d+/,''));
     }
   }catch(err){
     toast(err&&err.message==='large'?'The chart is too large for an image. Use SVG, or filter or narrow the timescale.':'Export failed. Try SVG instead.');
@@ -1830,7 +1984,23 @@ function menu(btn,pop){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){close();btn.focus()}});
   return close;
 }
+function syncRep(){
+  const R=state.rep;$('#rep-on').checked=!!R.on;$('#rep-w').value=R.w;$('#rep-pt').value=R.pt;$('#rep-h').value=R.h;$('#rep-preset').value=R.preset||'custom';
+  $('#repFields').style.opacity=R.on?1:.5;
+}
+function repChanged(){saveRep();syncRep();clearTimeout(repT);repT=setTimeout(repCheckText,120)}
+let repT;
+$('#rep-on').addEventListener('change',e=>{state.rep.on=e.target.checked;repChanged()});
+$('#rep-preset').addEventListener('change',e=>{const p=REP_PRESETS[e.target.value];state.rep.preset=e.target.value;if(p){state.rep.w=p.w;state.rep.h=p.h}repChanged()});
+[['rep-w','w',60,400],['rep-pt','pt',5,14],['rep-h','h',60,400]].forEach(([id,k,lo,hi])=>$('#'+id).addEventListener('change',e=>{
+  const v=+e.target.value;if(!(v>0)){syncRep();return}
+  state.rep[k]=Math.max(lo,Math.min(hi,v));
+  if(k!=='pt'){const p=REP_PRESETS[state.rep.preset];if(!p||p.w!==state.rep.w||p.h!==state.rep.h)state.rep.preset=Object.keys(REP_PRESETS).find(q=>REP_PRESETS[q].w===state.rep.w&&REP_PRESETS[q].h===state.rep.h)||'custom'}
+  repChanged();
+}));
+syncRep();
 $('#btnExport').addEventListener('click',()=>{
+  setTimeout(repCheckText,0);
   const vis=state.items.filter(t=>t.t==='a').length,n=exportRows().length;
   $('#expNote').textContent=n===vis?`Exports include all ${vis} rows shown.`:`Exports include ${n} of the ${vis} rows shown (ticked in the Export column).`;
 });

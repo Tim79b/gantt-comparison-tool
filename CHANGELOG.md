@@ -1,6 +1,12 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v5`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v6`) and kept as a standalone file in [`versions/`](versions/).
+
+## v6 — 10-Nov-26
+
+**Report-sized figures.** PNG/SVG/PDF laid out for a set printed width (A4 portrait 150 mm or 160 mm, A4 landscape 247 mm) and minimum text size (default 8 pt), in Arial. Readability check in the Export menu. SVG sized in mm; PNG at 300 dpi with resolution metadata; long charts split into pages with repeated headings; PDF on A4.
+
+_File rebuilt from the nearest saved copy by reversing later changes; the original was not retained by the artifact host._
 
 ## v5 — 10-Nov-26
 
