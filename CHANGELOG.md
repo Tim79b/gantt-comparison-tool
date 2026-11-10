@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v4`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v5`) and kept as a standalone file in [`versions/`](versions/).
+
+## v5 — 10-Nov-26
+
+**WBS tree tick boxes.** Tri-state tick boxes display only ticked WBS elements and their activities; “Show all” clears. Selection is stated in export headers.
 
 ## v4 — 10-Nov-26
 

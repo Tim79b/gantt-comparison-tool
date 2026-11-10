@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v4</title>
+<title>As-Planned v As-Built (P6 XER) — v5</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,6 +140,8 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .wt-row{display:flex;align-items:flex-start;gap:2px;padding:1px 6px 1px calc(6px + var(--d,0) * 14px)}
 .wt-row:hover{background:var(--band)}
 .wt-row.on{background:var(--sel)}
+.wt-cb{flex:none;width:14px;height:14px;margin:3px 3px 0 0;accent-color:var(--accent);cursor:pointer}
+.wt-row.unsel .wt-lab{color:var(--muted)}
 .wt-tw{flex:none;width:18px;height:20px;border:0;background:none;padding:0;color:var(--muted);cursor:pointer;font-size:10px;line-height:20px;border-radius:3px}
 .wt-tw:hover{color:var(--ink);background:var(--rule-soft)}
 .wt-tw.leaf{visibility:hidden}
@@ -507,7 +509,7 @@ const state={
   src:{ap:null,ab:null}, same:false,
   rows:[], apOnly:[], abOnly:[], warn:[], hasGroup:false, example:true, prov:null,
   opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
-  fit:true, fitLock:true, rpadExtra:0, idW:92, colW:store.get('xerab-colw',{})||{}, items:[], exp:null, collapsed:new Set(), focus:null, tree:null, sel:new Set(), excl:new Set(), lastCb:null, maxLvl:0,
+  fit:true, fitLock:true, rpadExtra:0, idW:92, colW:store.get('xerab-colw',{})||{}, items:[], exp:null, collapsed:new Set(), wsel:new Set(), focus:null, tree:null, sel:new Set(), excl:new Set(), lastCb:null, maxLvl:0,
   colours:store.get('xerab-colours',{})||{}, preset:store.get('xerab-preset','')||''
 };
 state.opts.q=''; state.opts.thr=0; state.opts.filter='all'; state.opts.lvl=0; state.opts.kind='all';
@@ -807,7 +809,7 @@ function compare(apRes,abRes){
   }
   if(state.nameStat&&state.nameStat.amb)w.push(`Name matching: ${state.nameStat.amb} activity name${state.nameStat.amb>1?'s':''} (${state.nameStat.ambActs} activities) occur more than once among the unmatched activities of one or both programmes and ${state.nameStat.amb>1?'were':'was'} not used for matching.`);
   if(state.fcMode&&state.dataDate==null)w.push('The update programme has no data date recorded, so forecast bars are not divided at the data date.');
-  state.warn=w;state.fitLock=true;state.collapsed=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
+  state.warn=w;state.fitLock=true;state.collapsed=new Set();state.wsel=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
 }
 function calcRow(r){
   CUR=r.cal||null;
@@ -832,6 +834,7 @@ function passes(r){
   const o=state.opts;
   if(o.q&&!matchQ(r,o.q))return false;
   if(state.focus&&!inBranch(r.path,state.focus))return false;
+  if(state.wsel.size){const p=pathKey(r.path);if(!p||!state.wsel.has(p))return false}
   if(hiddenByCollapse(r))return false;
   switch(o.filter){
     case 'late':if(!/late$/.test(r.status))return false;break;
@@ -907,9 +910,12 @@ function renderTree(){
   $('#btnTree').setAttribute('aria-pressed',on);$('#btnTree').classList.toggle('on',on);
   if(!on)return;
   const kidsCache=new Map(),kids=n=>{if(!kidsCache.has(n.path))kidsCache.set(n.path,nodeHasKids(n));return kidsCache.get(n.path)};
+  const W=state.wsel,stM=new Map();
+  const stOf=n=>{if(stM.has(n.path))return stM.get(n.path);let all=W.has(n.path),any=all;for(const c of n.children){const x=stOf(c);all=all&&x.all;any=any||x.any}const r={all,any};stM.set(n.path,r);return r};
   const row=n=>{
-    const k=kids(n),col=state.collapsed.has(n.path),foc=state.focus===n.path;
-    let h=`<li><div class="wt-row${foc?' on':''}${col?' col':''}" style="--d:${n.lvl-1}">`+
+    const k=kids(n),col=state.collapsed.has(n.path),foc=state.focus===n.path,cs=stOf(n);
+    let h=`<li><div class="wt-row${foc?' on':''}${col?' col':''}${W.size&&!cs.any?' unsel':''}" style="--d:${n.lvl-1}">`+
+      `<input type="checkbox" class="wt-cb" data-wt-cb="${esc(n.path)}"${cs.all?' checked':''}${cs.any&&!cs.all?' data-ind="1"':''} aria-label="Display WBS ${esc(n.path)}" title="${cs.all?'Untick to hide this WBS element and everything beneath it':'Tick to display this WBS element and everything beneath it'}">`+
       `<button type="button" class="wt-tw${k?'':' leaf'}" data-wt-tw="${esc(n.path)}" aria-label="${col?'Expand':'Collapse'} ${esc(n.path)}" aria-expanded="${!col}">${col?'▶':'▼'}</button>`+
       `<button type="button" class="wt-lab" data-wt-f="${esc(n.path)}" title="${foc?'Show the whole programme':'Show only this WBS element'}"><span class="c">${esc(n.path)}</span><span class="n">${esc(nodeLabel(n)||'')}</span><span class="k">${n.count}</span></button></div>`;
     if(n.children.length&&!col)h+=`<ul>${n.children.map(row).join('')}</ul>`;
@@ -917,11 +923,15 @@ function renderTree(){
   };
   const list=$('#wtList'),st=list.scrollTop;
   list.innerHTML=`<ul>${T.roots.map(row).join('')}</ul>`;list.scrollTop=st;
+  list.querySelectorAll('input[data-ind]').forEach(i=>{i.indeterminate=true});
   const sel=$('#wtLevel');
   if(sel.options.length!==T.maxL+1){let o='<option value="">Level…</option>';for(let i=1;i<=T.maxL;i++)o+=`<option value="${i}">Down to level ${i}</option>`;sel.innerHTML=o}
   sel.value='';
   const f=$('#wtFocus');
-  if(state.focus){const n=T.nodes.get(state.focus);f.hidden=false;f.innerHTML=`Showing <b>${esc(state.focus)}</b>${n&&nodeLabel(n)?' '+esc(nodeLabel(n)):''} only <button type="button" class="btn small" id="wtClear">Show all</button>`}
+  const parts=[];
+  if(state.focus){const n=T.nodes.get(state.focus);parts.push(`Showing <b>${esc(state.focus)}</b>${n&&nodeLabel(n)?' '+esc(nodeLabel(n)):''} only`)}
+  if(W.size){parts.push(`<b>${W.size}</b> of ${T.size} WBS elements ticked`)}
+  if(parts.length){f.hidden=false;f.innerHTML=parts.join(' · ')+` <button type="button" class="btn small" id="wtClear">Show all</button>`}
   else{f.hidden=true;f.innerHTML=''}
 }
 function setCollapsed(next){
@@ -966,6 +976,7 @@ function filterDesc(){
     if(pos.length)p.push(`search: ${pos.length>1?(o.qmode==='all'?'all of ':'any of '):''}${pos.join(', ')}`);
     if(neg.length)p.push(`excluding ${neg.join(', ')}`);}
   if(state.focus)p.push(`WBS ${state.focus} only`);
+  if(state.wsel.size){const T=state.tree,top=[...state.wsel].filter(x=>{const n=T&&T.nodes.get(x);return !(n&&n.parent&&state.wsel.has(n.parent))}).sort(pathCmp);p.push(`selected WBS element${top.length===1?'':'s'} ${top.slice(0,6).join(', ')}${top.length>6?` and ${top.length-6} more`:''}`)}
   if(state.collapsed.size)p.push(`${state.collapsed.size} WBS element${state.collapsed.size===1?'':'s'} collapsed`);
   if(o.filter!=='all')p.push($('#opt-filter').selectedOptions[0].textContent.toLowerCase());
   if(o.thr>0)p.push(`finish variance of ${o.thr} or more`);
@@ -2012,10 +2023,19 @@ $('#wtLevel').addEventListener('change',e=>{
   const L=+e.target.value;if(!L||!state.tree)return;
   setCollapsed(new Set([...state.tree.nodes.values()].filter(n=>n.lvl===L&&nodeHasKids(n)).map(n=>n.path)));
 });
+function subtree(n,out=[]){out.push(n.path);n.children.forEach(c=>subtree(c,out));return out}
+$('#wbsTree').addEventListener('change',e=>{
+  const cb=e.target.closest('[data-wt-cb]');if(!cb||!state.tree)return;
+  const n=state.tree.nodes.get(cb.dataset.wtCb);if(!n)return;
+  const W=new Set(state.wsel),paths=subtree(n),all=paths.every(p=>W.has(p));
+  if(all)paths.forEach(p=>W.delete(p));else paths.forEach(p=>W.add(p));
+  state.wsel=W;state.fit=!!state.spanShown;
+  const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t;
+});
 $('#wbsTree').addEventListener('click',e=>{
   const t=e.target.closest('[data-wt-tw]');if(t){if(!t.classList.contains('leaf'))toggleNode(t.dataset.wtTw);return}
   const f=e.target.closest('[data-wt-f]');if(f){const p=f.dataset.wtF;state.focus=state.focus===p?null:p;state.fit=!!state.spanShown;render();return}
-  if(e.target.id==='wtClear'){state.focus=null;render()}
+  if(e.target.id==='wtClear'){state.focus=null;state.wsel=new Set();state.fit=!!state.spanShown;render()}
 });
 $('#opt-q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{state.opts.q=e.target.value.trim();render()},150)});
 $('#opt-sort').addEventListener('change',e=>{state.opts.sort=e.target.value;saveOpts();render()});
