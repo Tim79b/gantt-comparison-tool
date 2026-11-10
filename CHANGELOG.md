@@ -1,6 +1,12 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v2`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v3`) and kept as a standalone file in [`versions/`](versions/).
+
+## v3 — 10-Nov-26
+
+**Display aligned with Excel tool v11.** Work Sans font, page-width selector, resizable WBS tree, chart re-fits on resize. P6 date field names shown on date columns, legend, tooltip and table headers; late-date sentence in basis statement. Data date moved into the Latest finish tile.
+
+_File rebuilt from the nearest saved copy by reversing later changes; the original was not retained by the artifact host._
 
 ## v2 — 10-Nov-26
 

@@ -1,9 +1,9 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v2</title>
+<title>As-Planned v As-Built (P6 XER) — v3</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
 /* Layout: working tool — header, collapsible source-mapping panel, summary strip, toolbar, frozen-pane Gantt, then unmatched activities and basis statement */
 :root{
@@ -13,7 +13,7 @@
   --lvl1:#0000ff; --lvl2:#80ff80; --lvl3:#ffff00; --lvl4:#0000ff; --lvl5:#ff0000;
   --lvl1i:#ffff00; --lvl2i:#000000; --lvl3i:#0000ff; --lvl4i:#ffffff; --lvl5i:#ffffff;
   --f-display:"Source Serif 4", Georgia, "Times New Roman", serif;
-  --f-body:"Public Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-body:"Work Sans", "Segoe UI", Helvetica, Arial, sans-serif;
   --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
@@ -28,7 +28,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
-.wrap{max-width:1480px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{width:var(--pagew,96%);max-width:100%;min-width:min(100%,960px);margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -37,7 +37,9 @@ button,select,input{font:inherit;color:inherit}
 h1{font-family:var(--f-display);font-weight:600;font-size:1.65rem;line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
 h1 .v{font-style:italic;font-weight:500;color:var(--muted);padding:0 .1em}
 .top p{margin:4px 0 0;color:var(--muted);max-width:62ch}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pagew{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.pagew select{padding:6px 8px}
 
 .btn{border:1px solid var(--rule);background:var(--surface);padding:7px 13px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:var(--muted)}
@@ -118,7 +120,12 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 #countNote{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .scroller{overflow:auto;max-height:74vh;position:relative;overscroll-behavior:contain;flex:1 1 0;min-width:0}
 .chartbody{display:flex;align-items:stretch;min-width:0}
-.wbstree{flex:0 0 var(--treew,280px);max-height:74vh;display:flex;flex-direction:column;border-right:1px solid var(--rule);background:var(--surface);min-width:0}
+.wbstree{flex:0 0 var(--treew,280px);max-height:74vh;display:flex;flex-direction:column;border-right:1px solid var(--rule);background:var(--surface);min-width:0;position:relative}
+.wt-rz{position:absolute;top:0;bottom:0;right:-5px;width:10px;cursor:col-resize;z-index:5;touch-action:none}
+.wt-rz::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:transparent;transition:background .12s}
+.wt-rz:hover::after,.wt-rz.on::after,.wt-rz:focus-visible::after{background:var(--accent)}
+.wt-rz:focus-visible{outline:none}
+@media (max-width:760px){.wt-rz{display:none}}
 .wbstree[hidden]{display:none}
 .wt-head{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-bottom:1px solid var(--rule-soft)}
 .wt-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -242,6 +249,9 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
       <p>Activity-by-activity comparison of a baseline and an update or as-built Primavera P6 programme, read directly from .xer files and matched on Activity ID, with start, finish and duration variances.</p>
     </div>
     <div class="actions">
+      <label class="pagew" title="Width of the page as a share of the window. The chart re-fits as the window is resized.">Page width
+        <select id="opt-pagew"><option value="80">80%</option><option value="90">90%</option><option value="96">96%</option><option value="100">100%</option></select>
+      </label>
       <button class="btn primary" id="btnSetup" type="button">Load programmes</button>
       <button class="btn" id="btnExample" type="button">Reload example</button>
     </div>
@@ -380,8 +390,8 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
   <section class="chartwrap" aria-label="Comparative Gantt chart">
     <div class="chart-head">
       <div class="legend">
-        <span><i class="sw ap"></i>As-planned</span>
-        <span><i class="sw ab"></i>As-built</span>
+        <span><i class="sw ap"></i><span id="lgAp">As-planned</span></span>
+        <span><i class="sw ab"></i><span id="lgAb">As-built</span></span>
         <span><i class="sw ms"></i>Milestone</span>
         <span id="fcLegend" hidden><i class="sw fc"></i>Forecast (not yet actual)</span>
         <span id="nmLegend" hidden title="Activity IDs differ; matched on activity name. Shown as as-built ID ≈ as-planned ID">≈ Matched on name</span>
@@ -457,6 +467,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
           <div class="wt-focus" id="wtFocus" hidden></div>
         </div>
         <div class="wt-list" id="wtList"></div>
+        <div class="wt-rz" id="wtRz" role="separator" aria-orientation="vertical" aria-label="Resize the WBS tree" tabindex="0" title="Drag to resize the WBS tree. Double-click to reset."></div>
       </aside>
       <div class="scroller" id="scroller"><div class="grid" id="grid"></div></div>
     </div>
@@ -473,7 +484,7 @@ const $=s=>document.querySelector(s);
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const ROW=30, HEAD=48;
-const FB='Public Sans, Segoe UI, Helvetica, Arial, sans-serif';
+const FB='Work Sans, Segoe UI, Helvetica, Arial, sans-serif';
 const FM='JetBrains Mono, Consolas, Courier New, monospace';
 const COLKEYS={dd:'--dd',planned:'--planned',plannedFill:'--planned-tint',built:'--built',late:'--late',early:'--early',summary:'--summary',logic:'--logic',lvl1:'--lvl1',lvl2:'--lvl2',lvl3:'--lvl3',lvl4:'--lvl4',lvl5:'--lvl5',lvl1i:'--lvl1i',lvl2i:'--lvl2i',lvl3i:'--lvl3i',lvl4i:'--lvl4i',lvl5i:'--lvl5i'};
 const PRESETS={
@@ -482,8 +493,8 @@ const PRESETS={
   grey:{logic:'#555555',planned:'#4a4a4a',plannedFill:'#ffffff',built:'#9a9a9a',late:'#1a1a1a',early:'#6b6b6b',summary:'#000000',lvl1:'#c8c8c8',lvl2:'#d6d6d6',lvl3:'#e3e3e3',lvl4:'#eeeeee',lvl5:'#f6f6f6',lvl1i:'#000000',lvl2i:'#000000',lvl3i:'#000000',lvl4i:'#000000',lvl5i:'#000000'}
 };
 const LH=15;
-const NAMEFONT='12px Public Sans, Segoe UI, Helvetica, Arial, sans-serif';
-const GFONT='700 12px Public Sans, Segoe UI, Helvetica, Arial, sans-serif';
+const NAMEFONT='12px Work Sans, Segoe UI, Helvetica, Arial, sans-serif';
+const GFONT='700 12px Work Sans, Segoe UI, Helvetica, Arial, sans-serif';
 let framed=true; try{framed=window.self!==window.top}catch(e){framed=true}
 
 const store={
@@ -494,8 +505,8 @@ const store={
 const state={
   src:{ap:null,ab:null}, same:false,
   rows:[], apOnly:[], abOnly:[], warn:[], hasGroup:false, example:true, prov:null,
-  opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
-  fit:true, rpadExtra:0, idW:92, colW:store.get('xerab-colw',{})||{}, items:[], exp:null, collapsed:new Set(), focus:null, tree:null, sel:new Set(), excl:new Set(), lastCb:null, maxLvl:0,
+  opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
+  fit:true, fitLock:true, rpadExtra:0, idW:92, colW:store.get('xerab-colw',{})||{}, items:[], exp:null, collapsed:new Set(), focus:null, tree:null, sel:new Set(), excl:new Set(), lastCb:null, maxLvl:0,
   colours:store.get('xerab-colours',{})||{}, preset:store.get('xerab-preset','')||''
 };
 state.opts.q=''; state.opts.thr=0; state.opts.filter='all'; state.opts.lvl=0; state.opts.kind='all';
@@ -795,7 +806,7 @@ function compare(apRes,abRes){
   }
   if(state.nameStat&&state.nameStat.amb)w.push(`Name matching: ${state.nameStat.amb} activity name${state.nameStat.amb>1?'s':''} (${state.nameStat.ambActs} activities) occur more than once among the unmatched activities of one or both programmes and ${state.nameStat.amb>1?'were':'was'} not used for matching.`);
   if(state.fcMode&&state.dataDate==null)w.push('The update programme has no data date recorded, so forecast bars are not divided at the data date.');
-  state.warn=w;state.collapsed=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
+  state.warn=w;state.fitLock=true;state.collapsed=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
 }
 function calcRow(r){
   CUR=r.cal||null;
@@ -1251,9 +1262,9 @@ function render(){
   const rc=rcols(),rw=rc.length?rc.reduce((s,c)=>s+c.w,0)+10:0;
   const nameCol=cl.find(c=>c.k==='name'),firstCol=cl.find(c=>c.first);
   $('#lvLegend').hidden=!state.rows.some(r=>r.kind==='WBS');
-  if(state.fit||(state.spanShown&&state.autoShown&&!EX)){
+  if(state.fit||(state.fitLock&&!EX)||(state.spanShown&&state.autoShown&&!EX)){
     const avail=Math.max(300,$('#scroller').clientWidth-(window.innerWidth>760?lw+rw:0)-4);
-    o.ppd=Math.min(24,Math.max(0.3,(avail-RPAD-LPAD)/span));
+    o.ppd=Math.min(24,Math.max(0.3,(avail-RPAD-LPAD-state.rpadExtra-12)/span));
     state.fit=false;state.targetW=null;
   }
   if(state.targetW)o.ppd=Math.max(0.02,(state.targetW-LPAD-RPAD-state.rpadExtra)/span);
@@ -1284,12 +1295,16 @@ function render(){
   const T=timeTiers(t0,t1,ppd);
 
   /* corner (left header) */
+  const FN=fieldNames();
+  if(!EX){$('#lgAp').textContent=srcPair(FN.apS,FN.apF)?`As-planned (${srcPair(FN.apS,FN.apF)})`:'As-planned';$('#lgAb').textContent=srcPair(FN.abS,FN.abF)?`As-built (${srcPair(FN.abS,FN.abF)})`:'As-built'}
   const cn=[];
   cn.push(`<rect width="${lw}" height="${HEAD}" fill="${C.surface}"/>`);
   let cx=X0;
   for(const c of cl){
     const anchor=c.n?'end':'start',tx=c.n?cx+c.w-8:cx;
     cn.push(`<text x="${tx}" y="${HEAD-12}" font-family="${FB}" font-size="10" font-weight="600" letter-spacing=".6" fill="${C.muted}" text-anchor="${anchor}">${c.label}</text>`);
+    if(c.d){const fk={aS:'apS',aF:'apF',bS:'abS',bF:'abF'}[c.k],src=FN[fk];
+      if(src)cn.push(`<text x="${tx}" y="${HEAD-26}" font-family="${FB}" font-size="9.5" ${isLate(src)?'font-weight="700"':''} fill="${isLate(src)?C.late:C.muted}"><title>Source field: ${esc(src)}</title>${esc(fitText(src,c.w-8,'9.5px '+FB))}</text>`)}
     cx+=c.w;
   }
   cn.push(`<line x1="0" x2="${lw}" y1="${HEAD-.5}" y2="${HEAD-.5}" stroke="${C.rule}"/>`);
@@ -1534,14 +1549,21 @@ function renderSummary(){
     t('Finished later than planned',late,late?'late':'',`${early} earlier · ${ont} as planned${open?` · ${open} without actual finish`:''}${fcs.length?` (${fcl} forecast late)`:''}`)+
     t('Median finish variance',med==null?'—':sg(med)+' '+U,cls(med),`across ${fin.length} completed activit${fin.length===1?'y':'ies'}`)+
     t('Greatest finish delay',worst&&worst.dF>0?sg(worst.dF)+' '+U:'—',worst&&worst.dF>0?'late':'',worst&&worst.dF>0?esc(worst.id+' · '+dispName(worst.name)):'No activity finished late',worst?worst.id+' '+worst.name:'')+
-    t('Latest finish',ov==null?'—':sg(ov)+' '+U+(bFfc?' fcst':''),cls(ov),`AP ${fD(aF)} → AB ${fD(bF)}${bFfc?' (forecast)':''}`)+
-    (state.dataDate!=null?t('Update data date',fD(state.dataDate),'',`${state.res&&state.res.ab.proj?esc(state.res.ab.proj.code):''}${state.res&&state.res.ap.dd!=null?` · baseline ${fD(state.res.ap.dd)}`:''}`):'');
+    t('Latest finish',ov==null?'—':sg(ov)+' '+U+(bFfc?' fcst':''),cls(ov),`AP ${fD(aF)} → AB ${fD(bF)}${bFfc?' (forecast)':''}${state.dataDate!=null?` · data date ${fD(state.dataDate)}`:''}`,`Latest as-planned and as-built finish dates${state.dataDate!=null?`; data date of the as-built programme ${fD(state.dataDate)}`:''}`);
 }
 function listTable(arr){
   if(!arr.length)return '<p class="none">None.</p>';
   const shown=arr.slice(0,500);
   return `<div class="tbl"><table><thead><tr><th>Activity ID</th><th>Activity name</th><th>Type</th><th>Start</th><th>Finish</th></tr></thead><tbody>${shown.map(r=>`<tr><td class="m">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.kind==='WBS'?'WBS':ATYPE[r.atype]||r.atype||'')}</td><td class="m">${fD(r.s)}</td><td class="m">${fD(r.f)}</td></tr>`).join('')}</tbody></table></div>${arr.length>500?`<p class="none">and ${arr.length-500} more.</p>`:''}`;
 }
+const FIELDNAMES={ap:{cur:['Start','Finish'],tgt:['Planned Start','Planned Finish'],early:['Early Start','Early Finish'],late:['Late Start','Late Finish']},ab:{act:['Actual Start','Actual Finish'],cur:['Start','Finish']}};
+function fieldNames(){
+  const R=state.res,pick=side=>{const x=R&&R[side];const f=x&&FIELDNAMES[side][x.basis];return f||[null,null]};
+  const [apS,apF]=pick('ap'),[abS,abF]=pick('ab');
+  return {apS,apF,abS,abF};
+}
+const isLate=h=>!!h&&/\blate\b|^l[\s_]*(start|finish)|late_/i.test(h);
+function srcPair(a,b){return a&&b?`${a} – ${b}`:(a||b||'')}
 function basisItems(){
   const o=state.opts,R=state.res||{},ap=R.ap,ab=R.ab,ex=state.example;
   const pj=x=>x&&x.proj?`project ${x.proj.code}${x.proj.name?` (${x.proj.name})`:''}`:'the project';
@@ -1552,7 +1574,7 @@ function basisItems(){
   const a=[
     ex?`The programmes depicted are illustrative example data generated within this tool in Primavera P6 XER format. They do not relate to any actual project.`
       :`The as-planned programme comprises ${src('ap')}. The as-built programme comprises ${src('ab')}. The data have been read directly from the activity (TASK), work breakdown structure (PROJWBS), relationship (TASKPRED) and calendar (CALENDAR) tables of those files, without modification.`,
-    `The as-planned dates are taken from the as-planned programme and are ${ap?BASES.ap[ap.basis].desc:'—'}. The as-built dates are taken from the as-built programme and are ${ab?BASES.ab[ab.basis].desc:'—'}.`,
+    `The as-planned dates are taken from the as-planned programme and are ${ap?BASES.ap[ap.basis].desc:'—'}. The as-built dates are taken from the as-built programme and are ${ab?BASES.ab[ab.basis].desc:'—'}.${ap&&ap.basis==='late'?` The as-planned start and finish dates adopted are late dates. The corresponding variances therefore measure the as-built dates against the latest dates permitted by the as-planned programme's logic without delay to its completion, rather than against its early dates.`:''}`,
     `Activities have been matched on Activity ID${o.ci?', disregarding differences in letter case and surrounding white space':', on an exact (case-sensitive) basis after removal of surrounding white space'}. Activities appearing in only one of the two programmes are identified separately and are excluded from the variance figures. Where the activity name, activity type or WBS assignment differs between the two programmes, the as-built description has been adopted. Where the as-built programme gives no activity name, the as-planned name has been used.`,
     ...(state.nameStat?[`Activities not matched on Activity ID have then been matched on activity name${state.nameStat.mode==='wbs'?', but only where the activity is assigned to a WBS element with the same WBS code in both programmes':''}. For that purpose, names have been compared disregarding letter case, punctuation and white space, and a milestone has been matched only with a milestone. A name has been used only where it identifies exactly one unmatched activity in each programme; names occurring more than once among the unmatched activities of either programme have not been used. ${state.nameStat.n?`${state.nameStat.n} activit${state.nameStat.n===1?'y has':'ies have'} been matched in this way. ${state.nameStat.n===1?'It is':'They are'} identified by both Activity IDs (as-built ID ≈ as-planned ID) and ${state.nameStat.n===1?'has':'have'} been included in the variance figures; the correspondence so established rests on the activity name alone and has not otherwise been verified.`:'No activities were matched in this way.'}${state.nameStat.amb?` ${state.nameStat.amb} name${state.nameStat.amb>1?'s were':' was'} not used because ${state.nameStat.amb>1?'they were':'it was'} not unique.`:''}`]:[]),
     ...(o.wbsrows?[`WBS summary rows have been derived from the WBS hierarchy recorded in each programme. WBS elements have been matched on their WBS code, being the WBS short names beneath the project node joined by full stops; the project node itself has been matched irrespective of its project code. The dates shown for each WBS element are the earliest start and the latest finish of the activities assigned to that element and to the elements beneath it.${ab&&ab.basis==='act'?' An as-built finish is shown for a WBS element only where every activity within it has an actual finish (or, in the case of a start milestone, an actual start).':''} The outline numbering (WBS path) follows the WBS sequence recorded in the as-built programme.`]:[]),
@@ -1611,8 +1633,8 @@ function tipHTML(it){
   ${r.abStat?`<tr><td class="l">P6 status (update)</td><td>${esc(PSTAT[r.abStat]||r.abStat)}</td></tr>`:''}
   ${r.cal&&r.kind!=='WBS'?`<tr><td class="l">Calendar</td><td>${esc(r.cal.name)}</td></tr>`:''}
   ${r.tf!=null?`<tr><td class="l">Total float (update)</td><td>${r.tf} d</td></tr>`:''}
-  <tr><td class="l">As-planned</td><td>${r.apMs?fDL(r.aS)+' (milestone)':fDL(r.aS)+' – '+fDL(r.aF)+durTxt(r.apDur)}</td></tr>
-  <tr><td class="l">As-built</td><td>${r.state==='nc'?'No actual dates recorded':r.state==='open'?'Started '+fDL(r.bS)+'; no actual finish':r.abMs?fDL(r.bS)+(r.fc?' (forecast milestone)':' (milestone)'):fDL(r.bS)+(r.fcS?' (forecast)':'')+' – '+fDL(r.bF)+(r.fc?' (forecast)':'')+durTxt(r.abDur)}</td></tr>
+  <tr><td class="l">As-planned${(()=>{const F=fieldNames(),p=srcPair(F.apS,F.apF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.apMs?fDL(r.aS)+' (milestone)':fDL(r.aS)+' – '+fDL(r.aF)+durTxt(r.apDur)}</td></tr>
+  <tr><td class="l">As-built${(()=>{const F=fieldNames(),p=srcPair(F.abS,F.abF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.state==='nc'?'No actual dates recorded':r.state==='open'?'Started '+fDL(r.bS)+'; no actual finish':r.abMs?fDL(r.bS)+(r.fc?' (forecast milestone)':' (milestone)'):fDL(r.bS)+(r.fcS?' (forecast)':'')+' – '+fDL(r.bF)+(r.fc?' (forecast)':'')+durTxt(r.abDur)}</td></tr>
   <tr><td class="l">Start variance</td><td class="${cls(r.dS)}">${sg(r.dS)}${r.dS?' '+U:''}</td></tr>
   <tr><td class="l">Finish variance</td><td class="${cls(r.dF)}">${sg(r.dF)}${r.dF?' '+U:''}${r.fc?' (forecast)':''}</td></tr>
   <tr><td class="l">Duration variance</td><td class="${cls(r.dD)}">${sg(r.dD)}${r.dD?' '+U:''}</td></tr>
@@ -1677,7 +1699,7 @@ function copyText(txt,msg){
 }
 function tableSpec(){
   const U=unit();
-  const head=['Activity ID / WBS Code','Activity Name (as-built; as-planned where as-built blank)','As-Planned Name (where different)','WBS','WBS Code','WBS Path','WBS Level','Row Type','Activity Type','AP Start','AP Finish',`AP Duration (${U})`,'AB Start','AB Finish',`AB Duration (${U})`,`Start Variance (${U})`,`Finish Variance (${U})`,`Duration Variance (${U})`,'Status','AB Date Basis','P6 Status (update)','Calendar (update)','Total Float (update, d)','Match Basis','AP Activity ID (where different)'];
+  const head=['Activity ID / WBS Code','Activity Name (as-built; as-planned where as-built blank)','As-Planned Name (where different)','WBS','WBS Code','WBS Path','WBS Level','Row Type','Activity Type',...(()=>{const F=fieldNames(),h=(l,f)=>f?`${l} [${f}]`:l;return [h('AP Start',F.apS),h('AP Finish',F.apF)]})(),`AP Duration (${U})`,...(()=>{const F=fieldNames(),h=(l,f)=>f?`${l} [${f}]`:l;return [h('AB Start',F.abS),h('AB Finish',F.abF)]})(),`AB Duration (${U})`,`Start Variance (${U})`,`Finish Variance (${U})`,`Duration Variance (${U})`,'Status','AB Date Basis','P6 Status (update)','Calendar (update)','Total Float (update, d)','Match Basis','AP Activity ID (where different)'];
   const st={late:'Finished late',early:'Finished early',ontime:'Finished as planned',fclate:'Forecast to finish late',fcearly:'Forecast to finish early',fcontime:'Forecast to finish as planned',open:'No actual finish',nc:'No actual dates'};
   const rows=[];
   for(const it of exportRows()){const r=it.r;
@@ -1724,8 +1746,8 @@ function exportSvg(){
   // legend
   let lx=16;const ly=86,LF=`11px ${FB}`;
   const lab=s=>{const out=`<text x="${lx}" y="${ly+4}" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(s)}</text>`;lx+=tw(s,LF)+22;return out};
-  t.push(`<rect x="${lx}" y="${ly-4}" width="22" height="8" fill="${C['planned-tint']}" stroke="${C.planned}" stroke-width="1.2"/>`);lx+=28;t.push(lab('As-planned'));
-  t.push(`<rect x="${lx}" y="${ly-4}" width="22" height="9" fill="${C.built}"/>`);lx+=28;t.push(lab('As-built'));
+  t.push(`<rect x="${lx}" y="${ly-4}" width="22" height="8" fill="${C['planned-tint']}" stroke="${C.planned}" stroke-width="1.2"/>`);lx+=28;{const F=fieldNames(),p=srcPair(F.apS,F.apF);t.push(lab(p?`As-planned (${p})`:'As-planned'))}
+  t.push(`<rect x="${lx}" y="${ly-4}" width="22" height="9" fill="${C.built}"/>`);lx+=28;{const F=fieldNames(),p=srcPair(F.abS,F.abF);t.push(lab(p?`As-built (${p})`:'As-built'))}
   t.push(`<path d="M${lx+5} ${ly-5}L${lx+10} ${ly}L${lx+5} ${ly+5}L${lx} ${ly}Z" fill="${C.built}"/>`);lx+=16;t.push(lab('Milestone'));
   if(state.items.some(it=>it.t==='a'&&it.r.fc)){t.push(`<rect x="${lx}" y="${ly-4}" width="22" height="9" fill="${C.built}" opacity=".42"/>`);lx+=28;t.push(lab('Forecast (fcst)'))}
   if(state.ddShown){t.push(`<path d="M${lx+4} ${ly-7}v14" stroke="${C.dd}" stroke-width="1.5" stroke-dasharray="4 2"/>`);lx+=12;t.push(lab('Data date '+fD(state.dataDate)))}
@@ -1917,8 +1939,25 @@ $('#btnCompare').onclick=()=>{
 };
 
 /* ---------- toolbar ---------- */
-function saveOpts(){const o=state.opts;store.set('xerab-opts',{band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
-function syncToolbar(){const o=state.opts;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-q').value=o.q;$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
+function applyPageW(){
+  const r=document.documentElement.style;
+  r.setProperty('--pagew',(+state.opts.pagew||96)+'%');
+  r.setProperty('--treew',Math.max(160,Math.min(700,+state.opts.treew||280))+'px');
+}
+(function(){
+  const h=document.getElementById('wtRz');if(!h)return;
+  let d=null;
+  const set=w=>{state.opts.treew=Math.round(Math.max(160,Math.min(700,w)));applyPageW()};
+  const done=()=>{saveOpts();const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t};
+  h.addEventListener('pointerdown',e=>{e.preventDefault();h.setPointerCapture(e.pointerId);d={x:e.clientX,w:$('#wbsTree').getBoundingClientRect().width};h.classList.add('on')});
+  h.addEventListener('pointermove',e=>{if(d)set(d.w+e.clientX-d.x)});
+  const end=()=>{if(!d)return;d=null;h.classList.remove('on');done()};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+  h.addEventListener('dblclick',()=>{set(280);done()});
+  h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
+})();
+function saveOpts(){const o=state.opts;store.set('xerab-opts',{band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
+function syncToolbar(){const o=state.opts;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-q').value=o.q;$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
 $('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
 $('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
 $('#opt-logic').addEventListener('change',e=>{state.opts.logic=e.target.value;saveOpts();render()});
@@ -2012,16 +2051,16 @@ let zT;
 $('#opt-zoom').addEventListener('input',e=>{
   const sc=$('#scroller'),lw=state.exp?state.exp.lw:0,old=state.opts.ppd;
   const centre=(sc.scrollLeft+(sc.clientWidth-lw)/2)/old;
-  state.opts.ppd=ppdFromSlider(+e.target.value);state.targetW=null;state.autoShown=false;
+  state.opts.ppd=ppdFromSlider(+e.target.value);state.targetW=null;state.autoShown=false;state.fitLock=false;
   cancelAnimationFrame(zT);zT=requestAnimationFrame(()=>{render();sc.scrollLeft=Math.max(0,centre*state.opts.ppd-(sc.clientWidth-lw)/2)});
 });
 function syncFitBtn(){const b=$('#btnFitShown'),on=!!state.spanShown;b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}
-$('#btnFit').onclick=()=>{state.spanShown=false;state.autoShown=false;syncFitBtn();state.fit=true;render();$('#scroller').scrollLeft=0};
-$('#btnFitShown').onclick=()=>{state.spanShown=true;state.autoShown=true;state.targetW=null;syncFitBtn();state.fit=true;render();$('#scroller').scrollLeft=0};
+$('#btnFit').onclick=()=>{state.spanShown=false;state.autoShown=false;state.fitLock=true;syncFitBtn();state.fit=true;render();$('#scroller').scrollLeft=0};
+$('#btnFitShown').onclick=()=>{state.spanShown=true;state.autoShown=true;state.fitLock=false;state.targetW=null;syncFitBtn();state.fit=true;render();$('#scroller').scrollLeft=0};
 $('#opt-width').addEventListener('change',e=>{
   const v=Math.round(+e.target.value);
   if(!(v>=200)){e.target.value=state.exp?state.exp.W:'';toast('Enter a width of at least 200 pixels.');return}
-  state.targetW=Math.min(20000,v);state.autoShown=false;render();
+  state.targetW=Math.min(20000,v);state.autoShown=false;state.fitLock=false;render();
 });
 $('#opt-width').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 
@@ -2107,7 +2146,8 @@ $('#btnExample').onclick=()=>{loadExample();$('#scroller').scrollLeft=0};
 /* ---------- theme ---------- */
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(!state.exp)render()},200)});
+let rT,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(innerWidth===lastW&&state.exp)return;lastW=innerWidth;const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t},150)});
+$('#opt-pagew').addEventListener('change',e=>{state.opts.pagew=+e.target.value;applyPageW();saveOpts();render()});
 
 if(typeof XLSX==='undefined'){$('#setupMsg').textContent='The Excel library failed to load, so Excel export is unavailable. XER reading and the other exports are unaffected.'}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
