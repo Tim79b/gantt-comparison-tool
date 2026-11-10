@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v7`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v8`) and kept as a standalone file in [`versions/`](versions/).
+
+## v8 — 11-Nov-26
+
+**Lowest float path.** New logic option traces through selected activities by stepping to the lowest-total-float predecessor and successor, using float recorded in the XER. Ties and completed activities follow driving dates. Status line shows the float range; tooltip shows baseline and update float; basis statement describes the method and notes it is not P6 multiple float path.
 
 ## v7 — 10-Nov-26
 

@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v7</title>
+<title>As-Planned v As-Built (P6 XER) — v8</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -378,6 +378,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
           <option value="succ">Selected rows: successor trail</option>
           <option value="path">Selected rows: shortest path through project</option>
           <option value="long">Selected rows: longest path through project</option>
+          <option value="float">Selected rows: lowest float path through project</option>
         </select>
         <label class="chk" title="Show only the selected rows and the activities on their traced logic"><input type="checkbox" id="opt-trailonly"> <span id="trailOnlyLbl">Trail rows only</span></label>
       </span>
@@ -781,7 +782,7 @@ function compare(apRes,abRes){
     const b=abRes.recs.get(k);
     if(!b){apOnly.push(a);continue}
     const path=b.path||a.path;
-    rows.push({key:k,id:b.id||a.id,kind:b.kind||a.kind,atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:b.name?'ab':a.name?'ap':'',group:b.group||a.group,path,wbsCode:b.kind==='WBS'?b.wbsCode:(b.wbsCode||a.wbsCode),lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal||a.cal,tf:b.tf,ord:a.ord,apName:a.name});
+    rows.push({key:k,id:b.id||a.id,kind:b.kind||a.kind,atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:b.name?'ab':a.name?'ap':'',group:b.group||a.group,path,wbsCode:b.kind==='WBS'?b.wbsCode:(b.wbsCode||a.wbsCode),lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,ord:a.ord,apName:a.name});
   }
   for(const [k,b] of abRes.recs)if(!apRes.recs.has(k))abOnly.push(b);
   /* fallback: match remaining activities on activity name */
@@ -796,7 +797,7 @@ function compare(apRes,abRes){
       const bs=GB.get(k);if(!bs)continue;
       if(as.length!==1||bs.length!==1){amb++;ambActs+=as.length+bs.length;continue}
       const a=as[0],b=bs[0],path=b.path||a.path;used.add(a);used.add(b);apMap.set(a.key,b.key);
-      rows.push({key:b.key,id:b.id+' \u2248 '+a.id,abId:b.id,apId:a.id,match:'name',kind:'Act',atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:'ab',group:b.group||a.group,path,wbsCode:b.wbsCode||a.wbsCode,lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:null,cal:b.cal||a.cal,tf:b.tf,ord:a.ord,apName:a.name});
+      rows.push({key:b.key,id:b.id+' \u2248 '+a.id,abId:b.id,apId:a.id,match:'name',kind:'Act',atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:'ab',group:b.group||a.group,path,wbsCode:b.wbsCode||a.wbsCode,lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,ord:a.ord,apName:a.name});
     }
     if(used.size){for(const arr of [apOnly,abOnly]){const keep=arr.filter(r=>!used.has(r));arr.length=0;arr.push(...keep)}}
     state.nameStat={n:apMap.size,amb,ambActs,mode:nm};
@@ -804,7 +805,7 @@ function compare(apRes,abRes){
   state.rows=rows;state.apOnly=apOnly;state.abOnly=abOnly;
   const remap=k=>apMap.get(k)||k;
   state.links={ap:buildLinks(apRes).map(l=>({...l,f:remap(l.f),t:remap(l.t)})),ab:buildLinks(abRes)};
-  state.nodeDates={ap:new Map([...apRes.recs].map(([k,r])=>[remap(k),{s:r.s,f:r.f,cal:r.cal}])),ab:new Map([...abRes.recs].map(([k,r])=>[k,{s:r.s,f:r.f,cal:r.cal}]))};
+  state.nodeDates={ap:new Map([...apRes.recs].map(([k,r])=>[remap(k),{s:r.s,f:r.f,cal:r.cal,tf:r.tf,id:r.id}])),ab:new Map([...abRes.recs].map(([k,r])=>[k,{s:r.s,f:r.f,cal:r.cal,tf:r.tf,id:r.id}]))};
   state.res={ap:apRes,ab:abRes};state.dataDate=abRes.dd??null;state.defCal=abRes.projCal||apRes.projCal||null;state.fcMode=abRes.basis==='cur';
   {const cs=new Set();for(const R of [apRes,abRes]){if(R.projCal)cs.add(R.projCal);for(const r of R.recs.values())if(r.cal)cs.add(r.cal)}
    let lo=Infinity,hi=-Infinity;for(const R of [apRes,abRes])for(const r of R.recs.values())for(const d of [r.s,r.f])if(d!=null){if(d<lo)lo=d;if(d>hi)hi=d}
@@ -1218,6 +1219,38 @@ function computeTrail(o){
     T.allow=l=>edges.has(l.f+'\u0000'+l.t);
     return T;
   }
+  if(scope==='float'){
+    // lowest total float chain: from each selected activity, step to the predecessor (and successor) with the lowest recorded total float
+    const nd=(state.nodeDates||{})[side]||new Map(),wd=o.basis!=='cal';
+    const TF=k=>{const d=nd.get(k);return d&&d.tf!=null&&isFinite(d.tf)?d.tf:null};
+    const rank=k=>{const v=TF(k);return v==null?Infinity:v};
+    const linkOf=new Map(links.map(l=>[l.f+'\u0000'+l.t,l]));
+    // date at which a predecessor link bears on its successor (later = more driving); successor link date (earlier = more driven)
+    const pDate=(p,k)=>{const l=linkOf.get(p+'\u0000'+k),d=nd.get(p);if(!d)return -1e9;const lag=lagDays(l&&l.lag,wd);const ty=(l&&l.type)||'FS';const base=/^S/.test(ty)?(d.s??d.f):(d.f??d.s);return base==null?-1e9:base+lag};
+    const sDate=(k,n)=>{const d=nd.get(n);if(!d)return 1e9;const v=d.s??d.f;return v==null?1e9:v};
+    const pick=(cands,cmp)=>cands.slice().sort(cmp)[0];
+    const edges=new Set();T.paths=[];T.floats=[];
+    for(const k of sel){
+      const up=[k],seenU=new Set([k]);
+      for(let c=k;;){
+        const ps=(inA.get(c)||[]).filter(p=>!seenU.has(p));if(!ps.length)break;
+        const n=pick(ps,(a,b)=>(rank(a)-rank(b))||(pDate(b,c)-pDate(a,c))||String(a).localeCompare(String(b)));
+        up.unshift(n);seenU.add(n);c=n;
+      }
+      const down=[],seenD=new Set([k,...up]);
+      for(let c=k;;){
+        const ss=(outA.get(c)||[]).filter(n=>!seenD.has(n));if(!ss.length)break;
+        const n=pick(ss,(a,b)=>(rank(a)-rank(b))||(sDate(c,a)-sDate(c,b))||String(a).localeCompare(String(b)));
+        down.push(n);seenD.add(n);c=n;
+      }
+      const path=[...up,...down];
+      for(let j=0;j<path.length;j++){T.nodes.add(path[j]);if(j)edges.add(path[j-1]+'\u0000'+path[j])}
+      const fl=path.map(TF).filter(v=>v!=null);
+      T.paths.push(path);T.floats.push({sel:TF(k),min:fl.length?Math.min(...fl):null,max:fl.length?Math.max(...fl):null,none:path.length-fl.length});
+    }
+    T.allow=l=>edges.has(l.f+'\u0000'+l.t);
+    return T;
+  }
   if(scope==='path'){
     // fewest-link chain from a start activity (no predecessors), through each selected activity, to an end activity (no successors)
     const shown=new Set(state.rows.map(r=>r.key)),dateOf=new Map(state.rows.map(r=>[r.key,side==='ap'?r.aS:r.bS]));
@@ -1532,17 +1565,17 @@ function render(){
     if(trail&&!trail.sel.size)t+='select rows to trace their logic';
     else{
       t+=`${ls.shown} logic link${ls.shown===1?'':'s'}${ls.hidden?` (${ls.hidden} to rows not shown)`:''}`;
-      if(trail&&(trail.scope==='path'||trail.scope==='long')){
+      if(trail&&(trail.scope==='path'||trail.scope==='long'||trail.scope==='float')){
         const idOf=k=>{const x=state.rows.find(q=>q.key===k);return x?x.id:k};
-        const p=trail.paths[0],n=trail.nodes.size,lg=trail.scope==='long';
-        t+=` · ${lg?'longest':'shortest'} path of ${n} activit${n===1?'y':'ies'}`+(lg&&trail.lengths.length===1?`, ${trail.lengths[0]} ${unit()}`:'')+(trail.paths.length===1&&p.length>1?` (${idOf(p[0])} → ${idOf(p[p.length-1])})`:'');
+        const p=trail.paths[0],n=trail.nodes.size,lg=trail.scope==='long',fl=trail.scope==='float',F=fl&&trail.floats.length===1?trail.floats[0]:null;
+        t+=` · ${fl?'lowest float':lg?'longest':'shortest'} path of ${n} activit${n===1?'y':'ies'}`+(lg&&trail.lengths.length===1?`, ${trail.lengths[0]} ${unit()}`:'')+(F?(F.min!=null?`, total float ${F.min===F.max?F.min:F.min+'–'+F.max} d${F.none?` (${F.none} without float recorded)`:''}`:', no total float recorded on this path (completed activities)'):'')+(trail.paths.length===1&&p.length>1?` (${idOf(p[0])} → ${idOf(p[p.length-1])})`:'');
       }
       else if(trail&&trail.scope!=='direct'){const n=[...trail.nodes].filter(k=>!trail.sel.has(k)).length;t+=` · trail of ${n} activit${n===1?'y':'ies'}`}
     }
     $('#countNote').textContent=t;
   }}
   $('#opt-logic').disabled=!state.hasLogic;$('#opt-logicscope').disabled=!state.hasLogic;$('#opt-trailonly').disabled=!state.hasLogic||state.opts.logicScope==='all'||state.opts.logic==='off';
-  $('#trailOnlyLbl').textContent=/^(path|long)$/.test(state.opts.logicScope)?'Path rows only':'Trail rows only';
+  $('#trailOnlyLbl').textContent=/^(path|long|float)$/.test(state.opts.logicScope)?'Path rows only':'Trail rows only';
   $('#opt-logic').title=state.hasLogic?'':'Map a predecessors or successors column to enable';
   let dx=X0;const divs=[];
   if(!EX)divs.push(`<line x1="${CBW+1.5}" x2="${CBW+1.5}" y1="0" y2="${H}" stroke="${C['rule-soft']}"/>`);
@@ -1626,7 +1659,7 @@ function basisItems(){
       :o.basis==='p6'
       ?`Variances and durations are expressed in working days, counted using the P6 calendar assigned to each activity in the as-built programme (or, where none is assigned, the project default calendar), having regard to the working days of the week and the holiday and exception dates recorded in that calendar. Variances for WBS summary rows, group rows, the overall finish and path lengths are counted on the calendar of the relevant row or, failing that, the project default calendar of the as-built programme${state.defCal?` ("${state.defCal.name}")`:''}. A day is treated as a working day if any working hours are assigned to it, and the number of working hours in the day has been disregarded. Durations are measured inclusive of both the start and finish dates and accordingly differ from the P6 Original and At Completion durations, which are recorded in hours.`
       :`Variances and durations are expressed in calendar days. Durations are measured inclusive of both the start and finish dates.`,
-    ...(ls&&ls.shown?[`Logic links are drawn from the relationships recorded in the ${ls.side==='ap'?'as-planned':'as-built'} programme and are drawn between the ${ls.side==='ap'?'as-planned':'as-built'} bars. Relationships to activities not displayed in the chart, and to activities in other projects, are omitted. Relationship lags, which P6 records in hours, have been converted to days at the working hours per day of ${lagTxt(R[ls.side]?R[ls.side].lagCal:'')}, consistent with the scheduling option recorded in the programme; lags are stated in the activity details but are not depicted graphically.${tr&&tr.sel.size?` The links shown are limited to the ${({direct:'direct predecessors and successors',trail:'complete predecessor and successor logic chains',pred:'complete predecessor logic chain',succ:'complete successor logic chain',path:`shortest logic path${tr.sel.size>1?'s':''} (fewest relationships) from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,long:`longest logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`})[tr.scope]} ${/^(path|long)$/.test(tr.scope)?'':'of '}the ${tr.sel.size>1?tr.sel.size+' ':''}selected activit${tr.sel.size===1?'y':'ies'}${/^(path|long)$/.test(tr.scope)&&tr.sel.size>1?' (one path for each)':''}${o.trailOnly?', and only activities on that logic are displayed':''}.${tr.scope==='long'?` Path length is measured as the sum of the ${tr.side==='ap'?'as-planned':'as-built'} durations of the activities on the path plus any relationship lags, in ${o.basis==='cal'?'calendar days':'working days'}; activities without both a start and finish date in that programme, and milestones, contribute no duration, and overlaps arising from start-to-start and finish-to-finish relationships are not deducted. This is not the P6 longest path, which is determined by the scheduler from total float and driving relationships.`:''}`:''}`]:[]),
+    ...(ls&&ls.shown?[`Logic links are drawn from the relationships recorded in the ${ls.side==='ap'?'as-planned':'as-built'} programme and are drawn between the ${ls.side==='ap'?'as-planned':'as-built'} bars. Relationships to activities not displayed in the chart, and to activities in other projects, are omitted. Relationship lags, which P6 records in hours, have been converted to days at the working hours per day of ${lagTxt(R[ls.side]?R[ls.side].lagCal:'')}, consistent with the scheduling option recorded in the programme; lags are stated in the activity details but are not depicted graphically.${tr&&tr.sel.size?` The links shown are limited to the ${({direct:'direct predecessors and successors',trail:'complete predecessor and successor logic chains',pred:'complete predecessor logic chain',succ:'complete successor logic chain',path:`shortest logic path${tr.sel.size>1?'s':''} (fewest relationships) from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,long:`longest logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,float:`lowest float logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`})[tr.scope]} ${/^(path|long|float)$/.test(tr.scope)?'':'of '}the ${tr.sel.size>1?tr.sel.size+' ':''}selected activit${tr.sel.size===1?'y':'ies'}${/^(path|long|float)$/.test(tr.scope)&&tr.sel.size>1?' (one path for each)':''}${o.trailOnly?', and only activities on that logic are displayed':''}.${tr.scope==='long'?` Path length is measured as the sum of the ${tr.side==='ap'?'as-planned':'as-built'} durations of the activities on the path plus any relationship lags, in ${o.basis==='cal'?'calendar days':'working days'}; activities without both a start and finish date in that programme, and milestones, contribute no duration, and overlaps arising from start-to-start and finish-to-finish relationships are not deducted. This is not the P6 longest path, which is determined by the scheduler from total float and driving relationships.`:''}${tr.scope==='float'?` The lowest float path has been traced from the selected activit${tr.sel.size===1?'y':'ies'} backwards, at each step to the predecessor having the lowest total float recorded in the ${tr.side==='ap'?'as-planned':'as-built'} programme, until an activity without predecessors is reached, and forwards in the same manner through successors until an activity without successors is reached. Total float has been taken as recorded in the programme at its data date and converted from hours to days at the working hours per day of each activity’s calendar. Where two or more predecessors have equal total float, or no total float is recorded (as is the case for completed activities), the predecessor whose relationship bears latest on the activity's dates has been taken; where successors are tied, the successor with the earliest start has been taken. The path so traced follows the recorded float values; it is not the P6 "multiple float path" analysis, which is calculated by the scheduler from free float or relationship float, and it has not been verified against that analysis.`:''}`:''}`]:[]),
     ...(state.fcMode?[`Where an activity in the as-built programme has no actual start or actual finish, the corresponding forecast (remaining early) date calculated by the scheduler as at the data date${state.dataDate!=null?` of ${fD(state.dataDate)}`:''} has been used. Forecast dates are shown as pale bars, and variances calculated on them are marked "fcst". They are excluded from the counts of activities finished later or earlier than planned and from the median finish variance. Forecast dates depend on the logic, durations and progress recorded in the update and are not records of actual progress.`]:[]),
     `Any time of day recorded against a date has been disregarded. Activities have been treated as milestones according to their P6 activity type (start milestone or finish milestone), and compared on their single date; no duration variance is reported for them. Activities without an as-built finish date are shown, but no finish or duration variance is reported for them.`,
     ...(state.ddShown?[`The dashed vertical line marks the data date of the as-built programme${state.dataDate!=null?`, ${fD(state.dataDate)}`:''}.`]:[])
@@ -1674,6 +1707,7 @@ function tipHTML(it){
   ${r.path?`<tr><td class="l">WBS path</td><td>${esc(r.path)} (level ${r.lvl??'—'})</td></tr>`:''}
   ${r.abStat?`<tr><td class="l">P6 status (update)</td><td>${esc(PSTAT[r.abStat]||r.abStat)}</td></tr>`:''}
   ${r.cal&&r.kind!=='WBS'?`<tr><td class="l">Calendar</td><td>${esc(r.cal.name)}</td></tr>`:''}
+  ${r.apTf!=null?`<tr><td class="l">Total float (baseline)</td><td>${r.apTf} d</td></tr>`:''}
   ${r.tf!=null?`<tr><td class="l">Total float (update)</td><td>${r.tf} d</td></tr>`:''}
   <tr><td class="l">As-planned${(()=>{const F=fieldNames(),p=srcPair(F.apS,F.apF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.apMs?fDL(r.aS)+' (milestone)':fDL(r.aS)+' – '+fDL(r.aF)+durTxt(r.apDur)}</td></tr>
   <tr><td class="l">As-built${(()=>{const F=fieldNames(),p=srcPair(F.abS,F.abF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.state==='nc'?'No actual dates recorded':r.state==='open'?'Started '+fDL(r.bS)+'; no actual finish':r.abMs?fDL(r.bS)+(r.fc?' (forecast milestone)':' (milestone)'):fDL(r.bS)+(r.fcS?' (forecast)':'')+' – '+fDL(r.bF)+(r.fc?' (forecast)':'')+durTxt(r.abDur)}</td></tr>
