@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v8`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v9`) and kept as a standalone file in [`versions/`](versions/).
+
+## v9 — 12-Nov-26
+
+**As-built-only activities.** New “As-built-only activities” option shows activities (and WBS elements) that exist only in the as-built programme, with their as-built bars, logic links and an “as-built only” label. No variance is calculated for them and they are excluded from the summary figures. New filter for as-built-only rows; WBS tree counts, tooltip, Excel/CSV status and match basis, export legend and basis statement updated.
 
 ## v8 — 11-Nov-26
 

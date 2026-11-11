@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v8</title>
+<title>As-Planned v As-Built (P6 XER) — v9</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -320,7 +320,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
     </label>
     <label>Show
       <select id="opt-filter">
-        <option value="all">All matched activities</option>
+        <option value="all">All activities</option>
         <option value="late">Finish later than planned</option>
         <option value="early">Finish earlier than planned</option>
         <option value="ontime">Finish as planned</option>
@@ -328,6 +328,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
         <option value="dext">Duration extended</option>
         <option value="open">No actual finish recorded</option>
         <option value="byname">Matched on activity name (no common ID)</option>
+        <option value="abonly">As-built only (not in as-planned)</option>
       </select>
     </label>
     <label title="Hide activities whose finish variance is smaller than this">Min. finish var.<input type="number" id="opt-thr" min="0" value="0"></label>
@@ -394,6 +395,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
       <label class="chk"><input type="checkbox" id="opt-wrap"> Wrap names</label>
       <label class="chk"><input type="checkbox" id="opt-group"> Group by WBS</label>
       <label class="chk" title="Draw a vertical line at the data date of the update programme"><input type="checkbox" id="opt-dd"> Data date line</label>
+      <label class="chk" title="Show activities that appear only in the as-built programme, with their as-built dates. No variance is calculated for them."><input type="checkbox" id="opt-abonly"> As-built-only activities</label>
     </span>
     <span class="sp"></span>
     <button class="btn small" type="button" id="btnCopy" title="Copy the displayed rows as a table for pasting into Excel or Word">Copy table</button>
@@ -530,7 +532,7 @@ const store={
 const state={
   src:{ap:null,ab:null}, same:false,
   rows:[], apOnly:[], abOnly:[], warn:[], hasGroup:false, example:true, prov:null,
-  opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
+  opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',abonly:false,wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
   fit:true, fitLock:true, rpadExtra:0, idW:92, colW:store.get('xerab-colw',{})||{}, items:[], exp:null, collapsed:new Set(), wsel:new Set(), focus:null, tree:null, sel:new Set(), excl:new Set(), lastCb:null, maxLvl:0,
   colours:store.get('xerab-colours',{})||{}, preset:store.get('xerab-preset','')||''
 };
@@ -802,7 +804,9 @@ function compare(apRes,abRes){
     if(used.size){for(const arr of [apOnly,abOnly]){const keep=arr.filter(r=>!used.has(r));arr.length=0;arr.push(...keep)}}
     state.nameStat={n:apMap.size,amb,ambActs,mode:nm};
   }
-  state.rows=rows;state.apOnly=apOnly;state.abOnly=abOnly;
+  state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;
+  state.abRows=abOnly.map(b=>{const path=b.path||'';return {key:b.key,id:b.id,abId:b.id,abOnly:true,match:'abonly',kind:b.kind||'Act',atype:b.atype,apAtype:null,abStat:b.stat,name:b.name,nameSrc:'ab',group:b.group,path,wbsCode:b.wbsCode,lvl:lvlOf(path),apS:null,apF:null,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal,tf:b.tf,apTf:null,ord:1e6+(b.ord||0),apName:''}});
+  syncRows();
   const remap=k=>apMap.get(k)||k;
   state.links={ap:buildLinks(apRes).map(l=>({...l,f:remap(l.f),t:remap(l.t)})),ab:buildLinks(abRes)};
   state.nodeDates={ap:new Map([...apRes.recs].map(([k,r])=>[remap(k),{s:r.s,f:r.f,cal:r.cal,tf:r.tf,id:r.id}])),ab:new Map([...abRes.recs].map(([k,r])=>[k,{s:r.s,f:r.f,cal:r.cal,tf:r.tf,id:r.id}]))};
@@ -814,9 +818,7 @@ function compare(apRes,abRes){
   if(!state.hasCal&&state.opts.basis==='p6')state.opts.basis='wd';
   {const op=$('#opt-basis').querySelector('option[value="p6"]');op.disabled=!state.hasCal;op.title=state.hasCal?'':'Neither file contains calendar work-week definitions'}
   state.hasLogic=state.links.ap.length>0||state.links.ab.length>0;
-  state.hasGroup=rows.some(r=>r.group);
-  state.maxLvl=rows.reduce((m,r)=>Math.max(m,r.lvl||0),0);
-  state.tree=buildTree(rows);
+  treeFromRows();
   fillLvl();fillKind();
   const w=[];
   const note=(lbl,st)=>{
@@ -833,6 +835,8 @@ function compare(apRes,abRes){
   if(state.fcMode&&state.dataDate==null)w.push('The update programme has no data date recorded, so forecast bars are not divided at the data date.');
   state.warn=w;state.fitLock=true;state.collapsed=new Set();state.wsel=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
 }
+function syncRows(){const m=state.matched||[];state.rows=state.opts.abonly&&state.abRows?m.concat(state.abRows):m;if(state.links)treeFromRows()}
+function treeFromRows(){const rs=state.rows;state.hasGroup=rs.some(r=>r.group);state.maxLvl=rs.reduce((m,r)=>Math.max(m,r.lvl||0),0);state.tree=buildTree(rs)}
 function calcRow(r){
   CUR=r.cal||null;
   r.apMs=(r.apS==null)!==(r.apF==null);
@@ -849,7 +853,7 @@ function calcRow(r){
   r.dD=(r.apDur!=null&&r.abDur!=null)?r.abDur-r.apDur:null;
   r.fc=state.fcMode&&r.state==='done'&&(r.abMs?!(r.abSA||r.abFA):(r.abF!=null&&!r.abFA));
   r.fcS=state.fcMode&&r.bS!=null&&!(r.abMs?(r.abSA||r.abFA):r.abSA);
-  r.status=r.state!=='done'?r.state:(r.fc?'fc':'')+(r.dF>0?'late':r.dF<0?'early':'ontime');
+  r.status=r.abOnly?'abonly':r.state!=='done'?r.state:(r.fc?'fc':'')+(r.dF>0?'late':r.dF<0?'early':'ontime');
   CUR=null;
 }
 function passes(r){
@@ -866,6 +870,7 @@ function passes(r){
     case 'dext':if(!(r.dD>0))return false;break;
     case 'open':if(r.state==='done'&&!r.fc)return false;break;
     case 'byname':if(r.match!=='name')return false;break;
+    case 'abonly':if(!r.abOnly)return false;break;
   }
   if(o.thr>0&&!(r.dF!=null&&Math.abs(r.dF)>=o.thr))return false;
   if(o.kind!=='all'){if(o.kind.startsWith('T:')){const K=KINDS.find(x=>x[0]===o.kind);if(r.kind==='WBS'||!K||!K[2](r.atype))return false}else if(r.kind!==o.kind)return false}
@@ -1314,7 +1319,8 @@ function render(){
     if(!items.length){state.expOut=null;return}
   }
   state.items=items;
-  if(!EX)$('#countNote').textContent=state.rows.length?`${list.length} of ${state.rows.length} matched rows shown`:'';
+  const nAB=state.rows.filter(r=>r.abOnly).length,nM=state.rows.length-nAB,rowsTxt=nAB?`${state.rows.length} rows (${nM} matched, ${nAB} as-built only)`:`${nM} matched rows`;
+  if(!EX)$('#countNote').textContent=state.rows.length?`${list.length} of ${rowsTxt} shown`:'';
 
   let lo=Infinity,hi=-Infinity;
   for(const r of (state.spanShown&&list.length?list:state.rows))for(const d of [r.aS,r.aF,r.bS,r.bF])if(d!=null){if(d<lo)lo=d;if(d>hi)hi=d}
@@ -1517,7 +1523,7 @@ function render(){
           const pa=x(d.aF+1),pb=x(d.bF+1);
           B.push(`<line x1="${pa}" y1="${yA+hA}" x2="${pb}" y2="${yB}" stroke="${d.dF>0?C.late:C.early}" stroke-width="1.2" stroke-dasharray="2 2"/>`);
         }
-        B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${d.dF==null||d.dF===0?C.muted:d.dF>0?C.late:C.early}"${d.fc?' font-style="italic"':''}>${sg(d.dF)}${d.dF?U:''}${d.fc?' fcst':''}</text>`);
+        B.push(d.abOnly?`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">as-built only${d.fc?' (fcst)':''}</text>`:`<text x="${endX+6}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${d.dF==null||d.dF===0?C.muted:d.dF>0?C.late:C.early}"${d.fc?' font-style="italic"':''}>${sg(d.dF)}${d.dF?U:''}${d.fc?' fcst':''}</text>`);
       }else if(d.state==='open'){
         const a=x(d.bS),bw=wb&&d.abLast!=null&&d.abLast>=d.bS?Math.max(6,x(d.abLast+1)-a):Math.max(6,3*ppd);B.push(`<rect x="${a}" y="${yB}" width="${bw}" height="${hB}" fill="${wb?C.summary:C.built}" opacity=".55"/>`);
         endX=Math.max(endX,a+bw);
@@ -1561,7 +1567,7 @@ function render(){
   if(!EX){$('#nmLegend').hidden=!state.rows.some(r=>r.match==='name');$('#ddLegend').hidden=!state.ddShown;$('#fcLegend').hidden=!state.rows.some(r=>r.fc)}
   $('#lgLegend').hidden=!(state.linkStat&&state.linkStat.shown);
   {const ls=state.linkStat;if(ls){
-    let t=`${list.length} of ${state.rows.length} matched rows shown · `;
+    let t=`${list.length} of ${rowsTxt} shown · `;
     if(trail&&!trail.sel.size)t+='select rows to trace their logic';
     else{
       t+=`${ls.shown} logic link${ls.shown===1?'':'s'}${ls.hidden?` (${ls.hidden} to rows not shown)`:''}`;
@@ -1608,7 +1614,7 @@ function render(){
 
 function median(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)}
 function renderSummary(){
-  const rs=state.rows,U=unit(),el=$('#summary');
+  const rs=state.rows.filter(r=>!r.abOnly),U=unit(),el=$('#summary');
   if(!rs.length&&!state.apOnly.length){el.innerHTML='';return}
   const nW=rs.filter(r=>r.kind==='WBS').length;
   const act=nW?rs.filter(r=>r.kind!=='WBS'):rs;
@@ -1653,6 +1659,7 @@ function basisItems(){
     `Activities have been matched on Activity ID${o.ci?', disregarding differences in letter case and surrounding white space':', on an exact (case-sensitive) basis after removal of surrounding white space'}. Activities appearing in only one of the two programmes are identified separately and are excluded from the variance figures. Where the activity name, activity type or WBS assignment differs between the two programmes, the as-built description has been adopted. Where the as-built programme gives no activity name, the as-planned name has been used.`,
     ...(state.nameStat?[`Activities not matched on Activity ID have then been matched on activity name${state.nameStat.mode==='wbs'?', but only where the activity is assigned to a WBS element with the same WBS code in both programmes':''}. For that purpose, names have been compared disregarding letter case, punctuation and white space, and a milestone has been matched only with a milestone. A name has been used only where it identifies exactly one unmatched activity in each programme; names occurring more than once among the unmatched activities of either programme have not been used. ${state.nameStat.n?`${state.nameStat.n} activit${state.nameStat.n===1?'y has':'ies have'} been matched in this way. ${state.nameStat.n===1?'It is':'They are'} identified by both Activity IDs (as-built ID ≈ as-planned ID) and ${state.nameStat.n===1?'has':'have'} been included in the variance figures; the correspondence so established rests on the activity name alone and has not otherwise been verified.`:'No activities were matched in this way.'}${state.nameStat.amb?` ${state.nameStat.amb} name${state.nameStat.amb>1?'s were':' was'} not used because ${state.nameStat.amb>1?'they were':'it was'} not unique.`:''}`]:[]),
     ...(o.wbsrows?[`WBS summary rows have been derived from the WBS hierarchy recorded in each programme. WBS elements have been matched on their WBS code, being the WBS short names beneath the project node joined by full stops; the project node itself has been matched irrespective of its project code. The dates shown for each WBS element are the earliest start and the latest finish of the activities assigned to that element and to the elements beneath it.${ab&&ab.basis==='act'?' An as-built finish is shown for a WBS element only where every activity within it has an actual finish (or, in the case of a start milestone, an actual start).':''} The outline numbering (WBS path) follows the WBS sequence recorded in the as-built programme.`]:[]),
+    ...(o.abonly&&state.abRows&&state.abRows.length?[`Activities${o.wbsrows?' and WBS elements':''} appearing only in the as-built programme are also shown, identified as "as-built only", with their as-built dates. No variance is reported for them, and they are excluded from the summary figures.`]:[]),
     `Each variance is expressed as the as-built value less the corresponding as-planned value. A positive figure indicates that the as-built date occurred later than, or the as-built duration was longer than, the as-planned figure. A negative figure indicates the converse.`,
     o.basis==='wd'
       ?`Variances and durations are expressed in working days, counting Monday to Friday only. No allowance has been made for public holidays, rostered days off, inclement weather or the calendars recorded in the programmes. Durations are measured inclusive of both the start and finish dates.`
@@ -1709,7 +1716,7 @@ function tipHTML(it){
   ${r.cal&&r.kind!=='WBS'?`<tr><td class="l">Calendar</td><td>${esc(r.cal.name)}</td></tr>`:''}
   ${r.apTf!=null?`<tr><td class="l">Total float (baseline)</td><td>${r.apTf} d</td></tr>`:''}
   ${r.tf!=null?`<tr><td class="l">Total float (update)</td><td>${r.tf} d</td></tr>`:''}
-  <tr><td class="l">As-planned${(()=>{const F=fieldNames(),p=srcPair(F.apS,F.apF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.apMs?fDL(r.aS)+' (milestone)':fDL(r.aS)+' – '+fDL(r.aF)+durTxt(r.apDur)}</td></tr>
+  <tr><td class="l">As-planned${(()=>{const F=fieldNames(),p=srcPair(F.apS,F.apF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.abOnly?'<i>Not in the as-planned programme</i>':r.apMs?fDL(r.aS)+' (milestone)':fDL(r.aS)+' – '+fDL(r.aF)+durTxt(r.apDur)}</td></tr>
   <tr><td class="l">As-built${(()=>{const F=fieldNames(),p=srcPair(F.abS,F.abF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.state==='nc'?'No actual dates recorded':r.state==='open'?'Started '+fDL(r.bS)+'; no actual finish':r.abMs?fDL(r.bS)+(r.fc?' (forecast milestone)':' (milestone)'):fDL(r.bS)+(r.fcS?' (forecast)':'')+' – '+fDL(r.bF)+(r.fc?' (forecast)':'')+durTxt(r.abDur)}</td></tr>
   <tr><td class="l">Start variance</td><td class="${cls(r.dS)}">${sg(r.dS)}${r.dS?' '+U:''}</td></tr>
   <tr><td class="l">Finish variance</td><td class="${cls(r.dF)}">${sg(r.dF)}${r.dF?' '+U:''}${r.fc?' (forecast)':''}</td></tr>
@@ -1776,11 +1783,11 @@ function copyText(txt,msg){
 function tableSpec(){
   const U=unit();
   const head=['Activity ID / WBS Code','Activity Name (as-built; as-planned where as-built blank)','As-Planned Name (where different)','WBS','WBS Code','WBS Path','WBS Level','Row Type','Activity Type',...(()=>{const F=fieldNames(),h=(l,f)=>f?`${l} [${f}]`:l;return [h('AP Start',F.apS),h('AP Finish',F.apF)]})(),`AP Duration (${U})`,...(()=>{const F=fieldNames(),h=(l,f)=>f?`${l} [${f}]`:l;return [h('AB Start',F.abS),h('AB Finish',F.abF)]})(),`AB Duration (${U})`,`Start Variance (${U})`,`Finish Variance (${U})`,`Duration Variance (${U})`,'Status','AB Date Basis','P6 Status (update)','Calendar (update)','Total Float (update, d)','Match Basis','AP Activity ID (where different)'];
-  const st={late:'Finished late',early:'Finished early',ontime:'Finished as planned',fclate:'Forecast to finish late',fcearly:'Forecast to finish early',fcontime:'Forecast to finish as planned',open:'No actual finish',nc:'No actual dates'};
+  const st={late:'Finished late',early:'Finished early',ontime:'Finished as planned',fclate:'Forecast to finish late',fcearly:'Forecast to finish early',fcontime:'Forecast to finish as planned',open:'No actual finish',nc:'No actual dates',abonly:'As-built only'};
   const rows=[];
   for(const it of exportRows()){const r=it.r;
     const basis=r.state==='nc'?'':r.fc?(r.fcS?'Forecast':'Actual start; forecast finish'):r.state==='open'?'Actual start':'Actual';
-    rows.push([r.abId||r.id,r.name,r.apName&&r.apName!==r.name?r.apName:'',r.group||'',r.wbsCode||'',r.path||'',r.lvl??'',r.kind==='WBS'?'WBS':'Activity',r.kind==='WBS'?'':ATYPE[r.atype]||r.atype||'',r.aS,r.aF,r.apDur??'',r.bS,r.bF,r.abDur??'',r.dS??'',r.dF??'',r.dD??'',st[r.status]||'',state.fcMode?basis:(r.state==='nc'?'':'Actual'),PSTAT[r.abStat]||r.abStat||'',r.cal&&r.kind!=='WBS'?r.cal.name:'',r.tf??'',r.kind==='WBS'?'WBS code':r.match==='name'?'Activity name':'Activity ID',r.apId||'']);}
+    rows.push([r.abId||r.id,r.name,r.apName&&r.apName!==r.name?r.apName:'',r.group||'',r.wbsCode||'',r.path||'',r.lvl??'',r.kind==='WBS'?'WBS':'Activity',r.kind==='WBS'?'':ATYPE[r.atype]||r.atype||'',r.aS,r.aF,r.apDur??'',r.bS,r.bF,r.abDur??'',r.dS??'',r.dF??'',r.dD??'',st[r.status]||'',state.fcMode?basis:(r.state==='nc'?'':'Actual'),PSTAT[r.abStat]||r.abStat||'',r.cal&&r.kind!=='WBS'?r.cal.name:'',r.tf??'',r.abOnly?'As-built only (no match)':r.kind==='WBS'?'WBS code':r.match==='name'?'Activity name':'Activity ID',r.apId||'']);}
   return {head,rows,dateCols:[9,10,12,13]};
 }
 function tableRows(){
@@ -1823,7 +1830,7 @@ function exportCaption(){
   const R2=state.res,bt=R2?` AP dates: ${BASES.ap[R2.ap.basis].label}. AB dates: ${BASES.ab[R2.ab.basis].label}.`:'';
   return {
     title:'As-planned v as-built programme comparison',
-    desc:`${shown} of ${state.rows.length} matched rows${flt?' ('+flt+')':''}${nx?`; ${nx} further row${nx===1?'':'s'} omitted by selection`:''}. Variances in ${Ut}.`,
+    desc:`${shown} of ${(()=>{const a=state.rows.filter(r=>r.abOnly).length;return `${state.rows.length-a} matched rows${a?` and ${a} as-built-only rows`:''}`})()}${flt?' ('+flt+')':''}${nx?`; ${nx} further row${nx===1?'':'s'} omitted by selection`:''}. Variances in ${Ut}.`,
     src,
     foot:`Variance (Δ) = as-built less as-planned. Durations inclusive of start and finish dates. Dates shown dd-mmm-yy.${bt} Produced ${fD(Math.floor(Date.now()/864e5))}.`
   };
@@ -1838,6 +1845,7 @@ function legendItems(){
   if(state.rows.some(r=>r.kind==='WBS'))L.push({sw:(x,y)=>`<rect x="${x}" y="${y-5}" width="22" height="4" fill="${C.planned}"/><rect x="${x}" y="${y+1}" width="22" height="5" fill="${C.summary}"/>`,w:22,t:'WBS component'});
   if(state.linkStat&&state.linkStat.shown)L.push({sw:(x,y)=>`<path d="M${x} ${y}h16" stroke="${C.logic}" stroke-width="1.5"/><path d="M${x+20} ${y}l-5 -3v6z" fill="${C.logic}"/>`,w:20,t:state.linkStat.side==='ap'?'Logic link (as-planned)':'Logic link (as-built)'});
   if(state.rows.some(r=>r.match==='name'))L.push({sw:()=>'',w:0,t:'≈ matched on activity name'});
+  if(state.items.some(it=>it.t==='a'&&it.r.abOnly))L.push({sw:()=>'',w:0,t:'“as-built only”: not in the as-planned programme; no variance'});
   L.push({sw:()=>'',w:0,t:'Figure at bar end: finish variance (+ later, − earlier)'});
   return L;
 }
@@ -2182,8 +2190,8 @@ function applyPageW(){
   h.addEventListener('dblclick',()=>{set(280);done()});
   h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
 })();
-function saveOpts(){const o=state.opts;store.set('xerab-opts',{band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
-function syncToolbar(){const o=state.opts;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-q').value=o.q;$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
+function saveOpts(){const o=state.opts;store.set('xerab-opts',{band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
+function syncToolbar(){const o=state.opts;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-q').value=o.q;$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
 $('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
 $('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
 $('#opt-logic').addEventListener('change',e=>{state.opts.logic=e.target.value;saveOpts();render()});
@@ -2282,6 +2290,7 @@ $('#btnRzReset').addEventListener('click',()=>{state.colW={};saveColW();state.fi
 syncCols();
 $('#opt-group').addEventListener('change',e=>{state.opts.group=e.target.checked;saveOpts();render()});
 $('#opt-dd').addEventListener('change',e=>{state.opts.dd=e.target.checked;saveOpts();render()});
+$('#opt-abonly').addEventListener('change',e=>{state.opts.abonly=e.target.checked;syncRows();if(!e.target.checked&&state.opts.filter==='abonly')state.opts.filter='all';saveOpts();fillLvl();fillKind();syncToolbar();render()});
 let zT;
 $('#opt-zoom').addEventListener('input',e=>{
   const sc=$('#scroller'),lw=state.exp?state.exp.lw:0,old=state.opts.ppd;
