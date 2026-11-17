@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v11</title>
+<title>As-Planned v As-Built (P6 XER) — v12</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1058,6 +1058,8 @@ function readColors(){
 }
 const LCOLS=[{k:'aS',w:78,label:'AP START',d:1},{k:'aF',w:78,label:'AP FINISH',d:1},{k:'bS',w:78,label:'AB START',d:1},{k:'bF',w:78,label:'AB FINISH',d:1}];
 const RCOLS=[{k:'apDur',w:60,label:'AP DUR',n:1,plain:1,g:'d'},{k:'abDur',w:60,label:'AB DUR',n:1,plain:1,g:'d'},{k:'dS',w:58,label:'Δ START',n:1,g:'v'},{k:'dF',w:62,label:'Δ FINISH',n:1,g:'v'},{k:'dD',w:56,label:'Δ DUR',n:1,g:'v'}];
+// report exports: widen a column to its heading as printed (bold, letter-spaced, at the report minimum size)
+function fitHead(c){if(c.k==='name')return c;const need=Math.ceil(tw(c.label,'600 '+MINF+'px '+RFONT)+c.label.length*0.6+16);return need>c.w?{...c,w:need}:c}
 function cols(){
   const o=state.opts;
   const f=o.first||'id',c=[];
@@ -1066,7 +1068,7 @@ function cols(){
   c.push({k:'name',w:RP?Math.round(RP.V0*({200:.24,280:.3,380:.38}[+o.namew]||.3)):(+o.namew||280),label:RP?'NAME':'ACTIVITY NAME',min:90});
   const on=new Set(o.cols);let first=true;
   for(const d of LCOLS)if(on.has(d.k)){c.push({...d,...(RP?{w:66,label:d.label.replace('START','ST').replace('FINISH','FIN')}:{}),min:64,div:first?1:0});first=false}
-  return RP?c:c.map(applyW);
+  return RP?c.map(fitHead):c.map(applyW);
 }
 function applyW(c){const w=state.colW[c.k];return w?{...c,w:Math.max(c.min||40,w),user:1}:c}
 function saveColW(){store.set('xerab-colw',state.colW)}
@@ -1086,7 +1088,7 @@ function rcols(){
   const on=new Set(o.cols);let prevG=null;
   const RP=state.exporting?state._rp:null,RL={apDur:['AP DUR',46],abDur:['AB DUR',46],dS:['ΔS',36],dF:['ΔF',36],dD:['ΔD',36]};
   for(const d of RCOLS)if(on.has(d.k)){c.push({...d,...(RP?{label:RL[d.k][0],w:RL[d.k][1]}:{}),min:40,div:prevG!=null&&prevG!==d.g?1:0});prevG=d.g}
-  return RP?c:c.map(applyW);
+  return RP?c.map(fitHead):c.map(applyW);
 }
 function lvlKey(it){
   if(it.t==='g')return 'lvl1';
@@ -1827,7 +1829,7 @@ function buildExport(){
 function exportCaption(){
   const o=state.opts,Ut=o.basis==='wd'?'working days (Mon–Fri)':o.basis==='p6'?'working days (P6 activity calendars)':'calendar days';
   const flt=filterDesc(),nx=state.items.filter(t=>t.t==='a'&&state.excl.has(t.r.key)).length,shown=exportRows().length;
-  const R=state.res,src=state.prov&&R?`As-planned: ${state.prov.ap.fileName} [${R.ap.proj.code}${R.ap.dd!=null?', DD '+fD(R.ap.dd):''}]    As-built: ${state.prov.ab.fileName} [${R.ab.proj.code}${R.ab.dd!=null?', DD '+fD(R.ab.dd):''}]`:'Illustrative example data';
+  const R=state.res,src=state.prov&&R?`As-planned: ${state.prov.ap.fileName} [${R.ap.proj.code}${R.ap.dd!=null?', DD '+fD(R.ap.dd):''}] · As-built: ${state.prov.ab.fileName} [${R.ab.proj.code}${R.ab.dd!=null?', DD '+fD(R.ab.dd):''}]`:'Illustrative example data';
   const R2=state.res,bt=R2?` AP dates: ${BASES.ap[R2.ap.basis].label}. AB dates: ${BASES.ab[R2.ab.basis].label}.`:'';
   return {
     title:'As-planned v as-built programme comparison',
@@ -1917,7 +1919,7 @@ function reportPages(e){
     let foot=fl.map((l,j)=>txt(PAD,fy2+12+j*LHh,l,11,C.muted)).join('');
     if(!SH&&n>1)foot+=`<text x="${V-PAD}" y="${fy2+12+fl.length*LHh}" font-family="${RFONT}" font-size="11" fill="${C.muted}" text-anchor="end">Page ${i+1} of ${n}</text>`;
     const body=`<clipPath id="cp${i}"><rect x="0" y="0" width="${V}" height="${bodyH}"/></clipPath><g transform="translate(0,${BH+HEAD})" clip-path="url(#cp${i})"><g transform="translate(0,${-pg.y0})"><g transform="translate(${e.lw},0)">${e.bars}</g>${e.left}${e.rw?`<g transform="translate(${e.lw+e.W},0)">${e.right}</g>`:''}</g></g>`;
-    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${(R.w).toFixed(2)}mm" height="${(hU*k).toFixed(2)}mm" viewBox="0 0 ${V} ${hU}"><rect width="${V}" height="${hU}" fill="${C.surface}"/>${t.join('')}${SH?`<line x1="0" x2="${V}" y1="${BH-.5}" y2="${BH-.5}" stroke="${C.rule}"/>`:`<line x1="0" x2="${V}" y1=".5" y2=".5" stroke="${C.rule}"/>`}<g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g>`:''}${body}<line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${V}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/><line x1="${PAD}" x2="${V-PAD}" y1="${fy2-.5}" y2="${fy2-.5}" stroke="${C['rule-soft']}"/>${foot}</svg>`;
+    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${(R.w).toFixed(2)}mm" height="${(hU*k).toFixed(2)}mm" viewBox="0 0 ${V} ${hU}"><rect width="${V}" height="${hU}" fill="${C.surface}"/>${t.join('')}${SH?`<line x1="0" x2="${V}" y1="${BH-.5}" y2="${BH-.5}" stroke="${C.rule}"/>`:`<line x1="0" x2="${V}" y1=".5" y2=".5" stroke="${C.rule}"/>`}<g transform="translate(0,${BH})">${e.corner}</g><clipPath id="hc${i}"><rect x="0" y="0" width="${e.W}" height="${HEAD}"/></clipPath><g transform="translate(${e.lw},${BH})" clip-path="url(#hc${i})">${e.head}</g>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g>`:''}${body}<line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${V}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/><line x1="${PAD}" x2="${V-PAD}" y1="${fy2-.5}" y2="${fy2-.5}" stroke="${C['rule-soft']}"/>${foot}</svg>`;
     svg=toReportFonts(svg);
     return {svg,w:V,h:hU,wMm:R.w,hMm:hU*k};
   });

@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v11`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v12`) and kept as a standalone file in [`versions/`](versions/).
+
+## v12 — 17-Nov-26
+
+**Report export column headings fit.** In report-sized exports, column headings are printed at the minimum text size, but the column widths were fixed, so headings such as “AP DUR” and “AB DUR” ran together. Each column is now widened to its heading as printed, and the timescale header is clipped to the timeline width. The source line now separates the as-planned and as-built files with “ · ”.
 
 ## v11 — 17-Nov-26
 
