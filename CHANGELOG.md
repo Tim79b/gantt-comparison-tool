@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v12`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v13`) and kept as a standalone file in [`versions/`](versions/).
+
+## v13 — 17-Nov-26
+
+**Delay curve; export heading and layout.** New “Delay curve” option plots delay (finish variance, in the current measure) against as-built finish date for each activity on the traced logic path (shortest, longest or lowest float) up to the selected activity, optionally including successors. Points are joined by straight lines, forecast finishes are hollow, labels avoid overlaps, and the panel has an editable heading, a points table (Copy table) and its own SVG/PNG exports at the report size. Basis statement describes the method. Image exports now show only a customisable heading above the chart; the legend, rows/filters, source files, data dates and notes appear once, under the chart on the last page. Example data: restored the renumbered activity’s predecessor link.
 
 ## v12 — 17-Nov-26
 

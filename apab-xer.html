@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v12</title>
+<title>As-Planned v As-Built (P6 XER) — v13</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -174,6 +174,7 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .reprow input[type=number]{width:62px;padding:3px 5px;font-size:12.5px}
 .reprow select{padding:3px 5px;font-size:12.5px}
 .repbox .expnote{margin:0}
+.rephead{width:100%;padding:5px 7px;font-size:12.5px}
 .empty{padding:40px 20px;text-align:center;color:var(--muted)}
 @media (max-width:760px){ .lbody,.rbody{position:static} .corner{left:auto} .rcorner{right:auto} }
 
@@ -181,6 +182,16 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media (max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;min-width:0}
+.curvecard{margin-top:16px}
+.cv-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.cv-top h2{margin:0;font-size:16px;color:var(--ink)}
+.cv-head{flex:1 1 320px;min-width:200px;padding:6px 8px;font-size:13px}
+.cv-top label{display:flex;align-items:center;gap:6px}
+.cv-act{display:flex;gap:6px;margin-left:auto}
+.cv-plot{width:100%;overflow-x:auto}
+.cv-plot svg{display:block}
+.cv-note{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+#cvTable .tbl{max-height:320px}
 .card h2{font-family:var(--f-display);font-weight:600;font-size:1.1rem;margin:0 0 4px}
 .card .sub{margin:0 0 10px;color:var(--muted);font-size:13px}
 .tbl{overflow-x:auto;max-height:320px;overflow-y:auto;border:1px solid var(--rule-soft);border-radius:4px}
@@ -382,6 +393,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
           <option value="float">Selected rows: lowest float path through project</option>
         </select>
         <label class="chk" title="Show only the selected rows and the activities on their traced logic"><input type="checkbox" id="opt-trailonly"> <span id="trailOnlyLbl">Trail rows only</span></label>
+        <label class="chk" title="Plot delay against date for the activities on the traced path to the selected activity"><input type="checkbox" id="opt-curve"> Delay curve</label>
       </span>
     </label>
     <label>First column
@@ -461,7 +473,8 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
             <p class="expnote" id="expNote"></p>
             <div class="repbox">
               <label class="chk"><input type="checkbox" id="rep-on"> Size images for a report page</label>
-              <label class="chk" style="font-weight:500" title="The title, row count and filters, and source files and data dates shown above the chart"><input type="checkbox" id="rep-title"> Include title and source details</label>
+              <label class="chk" style="font-weight:500" title="The only text above the chart. Legend, rows and filters, source files and notes appear once, under the chart (on the last page)."><input type="checkbox" id="rep-title"> Heading above the chart</label>
+              <input type="text" id="rep-heading" class="rephead" aria-label="Export heading" placeholder="As-planned v as-built programme comparison">
               <div class="reprow" id="repFields">
                 <select id="rep-preset" aria-label="Report page preset"><option value="p150">A4 portrait, 150 mm wide</option><option value="p160">A4 portrait, full text width (160 mm)</option><option value="l247">A4 landscape, 247 mm wide</option><option value="custom">Custom</option></select>
                 <label>Width <input type="number" id="rep-w" min="60" max="400" step="5"> mm</label>
@@ -499,6 +512,19 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
     </div>
   </section>
 
+  <section class="card curvecard" id="curveCard" hidden>
+    <div class="cv-top">
+      <h2>Delay curve</h2>
+      <input type="text" id="cv-head" class="cv-head" aria-label="Delay curve heading">
+      <label>Labels <select id="cv-lab"><option value="changes">Where delay changes</option><option value="all">All points</option><option value="none">Selected activity only</option></select></label>
+      <label class="chk" title="Also plot the activities after the selected activity on the path"><input type="checkbox" id="cv-succ"> Include successors</label>
+      <span class="cv-act"><button class="btn" type="button" data-cv="copy">Copy table</button><button class="btn" type="button" data-cv="svg">SVG</button><button class="btn" type="button" data-cv="png">PNG</button></span>
+    </div>
+    <div id="cvPlot" class="cv-plot"></div>
+    <p class="cv-note" id="cvNote"></p>
+    <div id="cvTable"></div>
+  </section>
+
   <section class="lower" id="lower"></section>
 </main>
 <div class="tip" id="tip" hidden></div>
@@ -532,7 +558,7 @@ const store={
 const state={
   src:{ap:null,ab:null}, same:false,
   rows:[], apOnly:[], abOnly:[], warn:[], hasGroup:false, example:true, prov:null,
-  opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',abonly:false,wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
+  opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',abonly:false,curve:false,curveLab:'changes',curveSucc:false,curveHead:'',wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
   fit:true, fitLock:true, rpadExtra:0, idW:92, colW:store.get('xerab-colw',{})||{}, items:[], exp:null, collapsed:new Set(), wsel:new Set(), focus:null, tree:null, sel:new Set(), excl:new Set(), lastCb:null, maxLvl:0,
   colours:store.get('xerab-colours',{})||{}, preset:store.get('xerab-preset','')||''
 };
@@ -1606,6 +1632,7 @@ function render(){
   state.exp={lw,W,H,rw,corner,head,left,bars,rhead,right};
   rzHandles(grid.querySelector('.corner'),cl,X0);
   if(rw)rzHandles(grid.querySelector('.rcorner'),rc,2);
+  if(!state.inGuard)renderCurve();
   // guard: if any label still extends past the drawing, widen the right margin and redraw once
   if(!state.inGuard){
     try{
@@ -1670,6 +1697,7 @@ function basisItems(){
       ?`Variances and durations are expressed in working days, counted using the P6 calendar assigned to each activity in the as-built programme (or, where none is assigned, the project default calendar), having regard to the working days of the week and the holiday and exception dates recorded in that calendar. Variances for WBS summary rows, group rows, the overall finish and path lengths are counted on the calendar of the relevant row or, failing that, the project default calendar of the as-built programme${state.defCal?` ("${state.defCal.name}")`:''}. A day is treated as a working day if any working hours are assigned to it, and the number of working hours in the day has been disregarded. Durations are measured inclusive of both the start and finish dates and accordingly differ from the P6 Original and At Completion durations, which are recorded in hours.`
       :`Variances and durations are expressed in calendar days. Durations are measured inclusive of both the start and finish dates.`,
     ...(ls&&ls.shown?[`Logic links are drawn from the relationships recorded in the ${ls.side==='ap'?'as-planned':'as-built'} programme and are drawn between the ${ls.side==='ap'?'as-planned':'as-built'} bars. Relationships to activities not displayed in the chart, and to activities in other projects, are omitted. Relationship lags, which P6 records in hours, have been converted to days at the working hours per day of ${lagTxt(R[ls.side]?R[ls.side].lagCal:'')}, consistent with the scheduling option recorded in the programme; lags are stated in the activity details but are not depicted graphically.${tr&&tr.sel.size?` The links shown are limited to the ${({direct:'direct predecessors and successors',trail:'complete predecessor and successor logic chains',pred:'complete predecessor logic chain',succ:'complete successor logic chain',path:`shortest logic path${tr.sel.size>1?'s':''} (fewest relationships) from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,long:`longest logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,float:`lowest float logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`})[tr.scope]} ${/^(path|long|float)$/.test(tr.scope)?'':'of '}the ${tr.sel.size>1?tr.sel.size+' ':''}selected activit${tr.sel.size===1?'y':'ies'}${/^(path|long|float)$/.test(tr.scope)&&tr.sel.size>1?' (one path for each)':''}${o.trailOnly?', and only activities on that logic are displayed':''}.${tr.scope==='long'?` Path length is measured as the sum of the ${tr.side==='ap'?'as-planned':'as-built'} durations of the activities on the path plus any relationship lags, in ${o.basis==='cal'?'calendar days':'working days'}; activities without both a start and finish date in that programme, and milestones, contribute no duration, and overlaps arising from start-to-start and finish-to-finish relationships are not deducted. This is not the P6 longest path, which is determined by the scheduler from total float and driving relationships.`:''}${tr.scope==='float'?` The lowest float path has been traced from the selected activit${tr.sel.size===1?'y':'ies'} backwards, at each step to the predecessor having the lowest total float recorded in the ${tr.side==='ap'?'as-planned':'as-built'} programme, until an activity without predecessors is reached, and forwards in the same manner through successors until an activity without successors is reached. Total float has been taken as recorded in the programme at its data date and converted from hours to days at the working hours per day of each activity’s calendar. Where two or more predecessors have equal total float, or no total float is recorded (as is the case for completed activities), the predecessor whose relationship bears latest on the activity's dates has been taken; where successors are tied, the successor with the earliest start has been taken. The path so traced follows the recorded float values; it is not the P6 "multiple float path" analysis, which is calculated by the scheduler from free float or relationship float, and it has not been verified against that analysis.`:''}`:''}`]:[]),
+    ...(o.curve&&state.curve&&state.curve.pts&&state.curve.pts.length?[(()=>{const cd=state.curve,sc={path:'shortest',long:'longest',float:'lowest float'}[cd.scope],om=cd.omit.length;return `The delay curve plots, for each activity on the ${sc} logic path ${cd.succ?'through':'to and including'} activity ${cd.sel.abId||cd.sel.id} (${dispName(cd.sel.name)}), traced on the ${cd.side==='ap'?'as-planned':'as-built'} logic as described above, its finish variance (as-built finish less as-planned finish) in ${o.basis==='cal'?'calendar days':'working days'} against its as-built finish date${state.fcMode?', or its forecast finish date where marked':''}. The points are joined by straight lines in date order; the line between two points is drawn for legibility and does not represent the delay at intermediate dates. ${om?`${om} activit${om===1?'y':'ies'} on the path ${om===1?'was':'were'} omitted because ${om===1?'it has':'they have'} no as-built finish or ${om===1?'does':'do'} not appear in both programmes.`:'No activity on the path was omitted.'}`})()]:[]),
     ...(state.fcMode?[`Where an activity in the as-built programme has no actual start or actual finish, the corresponding forecast (remaining early) date calculated by the scheduler as at the data date${state.dataDate!=null?` of ${fD(state.dataDate)}`:''} has been used. Forecast dates are shown as pale bars, and variances calculated on them are marked "fcst". They are excluded from the counts of activities finished later or earlier than planned and from the median finish variance. Forecast dates depend on the logic, durations and progress recorded in the update and are not records of actual progress.`]:[]),
     `Any time of day recorded against a date has been disregarded. Activities have been treated as milestones according to their P6 activity type (start milestone or finish milestone), and compared on their single date; no duration variance is reported for them. Activities without an as-built finish date are shown, but no finish or duration variance is reported for them.`,
     ...(state.ddShown?[`The dashed vertical line marks the data date of the as-built programme${state.dataDate!=null?`, ${fD(state.dataDate)}`:''}.`]:[])
@@ -1813,7 +1841,7 @@ function exportRows(){return state.items.filter(t=>t.t==='a'&&!state.excl.has(t.
 /* ---------- report-sized figure export ---------- */
 const PT_MM=25.4/72,MINF=11;
 const REP_PRESETS={p150:{w:150,h:230,label:'A4 portrait, 150 mm wide'},p160:{w:160,h:240,label:'A4 portrait, full text width (160 mm)'},l247:{w:247,h:160,label:'A4 landscape, 247 mm wide'}};
-state.rep=Object.assign({on:true,title:true,w:150,pt:8,h:230,preset:'p150'},store.get('xerab-rep',{})||{});
+state.rep=Object.assign({on:true,title:true,heading:'As-planned v as-built programme comparison',w:150,pt:8,h:230,preset:'p150'},store.get('xerab-rep',{})||{});
 function saveRep(){store.set('xerab-rep',state.rep)}
 function buildExport(){
   const o=state.opts,keep={ppd:o.ppd,idW:state.idW};
@@ -1832,7 +1860,7 @@ function exportCaption(){
   const R=state.res,src=state.prov&&R?`As-planned: ${state.prov.ap.fileName} [${R.ap.proj.code}${R.ap.dd!=null?', DD '+fD(R.ap.dd):''}] · As-built: ${state.prov.ab.fileName} [${R.ab.proj.code}${R.ab.dd!=null?', DD '+fD(R.ab.dd):''}]`:'Illustrative example data';
   const R2=state.res,bt=R2?` AP dates: ${BASES.ap[R2.ap.basis].label}. AB dates: ${BASES.ab[R2.ab.basis].label}.`:'';
   return {
-    title:'As-planned v as-built programme comparison',
+    title:(state.rep.heading??'').trim(),
     desc:`${shown} of ${(()=>{const a=state.rows.filter(r=>r.abOnly).length;return `${state.rows.length-a} matched rows${a?` and ${a} as-built-only rows`:''}`})()}${flt?' ('+flt+')':''}${nx?`; ${nx} further row${nx===1?'':'s'} omitted by selection`:''}. Variances in ${Ut}.`,
     src,
     foot:`Variance (Δ) = as-built less as-planned. Durations inclusive of start and finish dates. Dates shown dd-mmm-yy.${bt} Produced ${fD(Math.floor(Date.now()/864e5))}.`
@@ -1856,74 +1884,198 @@ function exportSvg(){
   const e=buildExport();if(!e)return null;
   return state.rep.on?reportPages(e):screenSvg(e);
 }
-function screenSvg(e){
-  const cap=exportCaption();
-  const SH=state.rep.title!==false,w=Math.max(e.lw+e.W+e.rw,760),BH=SH?78:0,LF0=`11px ${FB}`;
-  const legPos=[];{let x=16,row=0;for(const it of legendItems()){const wi=(it.w?it.w+6:0)+tw(it.t,LF0)+22;if(x+wi>w-8&&x>16){row++;x=16}legPos.push({it,x,row});x+=wi}}
-  const legRows=legPos.length?legPos[legPos.length-1].row+1:0,fl=wrapText(cap.foot,w-32,`10.5px ${FB}`);
-  const FH=12+legRows*18+6+fl.length*15+8,h=BH+HEAD+e.H+FH;
-  const t=[];
-  if(SH){
-    t.push(`<text x="16" y="30" font-family="${FB}" font-size="18" font-weight="700" fill="${C.ink}">${esc(cap.title)}</text>`);
-    t.push(`<text x="16" y="50" font-family="${FB}" font-size="12" fill="${C.ink}">${esc(cap.desc)}</text>`);
-    t.push(`<text x="16" y="67" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(cap.src)}</text>`);
-  }
-  const fy=BH+HEAD+e.H;
-  for(const g of legPos){const ly=fy+20+g.row*18;let lx=g.x;if(g.it.w){t.push(g.it.sw(lx,ly));lx+=g.it.w+6}t.push(`<text x="${lx}" y="${ly+4}" font-family="${FB}" font-size="11" fill="${C.muted}">${esc(g.it.t)}</text>`)}
-  const fy2=fy+12+legRows*18+6;
-  const foot=fl.map((l,j)=>`<text x="16" y="${fy2+12+j*15}" font-family="${FB}" font-size="10.5" fill="${C.muted}">${esc(l)}</text>`).join('');
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${C.surface}"/>${t.join('')}<line x1="0" x2="${w}" y1="${Math.max(.5,BH-.5)}" y2="${Math.max(.5,BH-.5)}" stroke="${C.rule}"/><g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g><g transform="translate(${e.lw},${BH+HEAD})">${e.bars}</g><g transform="translate(0,${BH+HEAD})">${e.left}</g><line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g><g transform="translate(${e.lw+e.W},${BH+HEAD})">${e.right}</g><line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${w}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/>${foot}</svg>`;
-  return {pages:[{svg,w,h,wMm:null,hMm:null}],screen:true,w,h,minUnits:9.5};
-}
 function toReportFonts(str){
   return str.split(`font-family="${FB}"`).join(`font-family="${RFONT}"`).split(`font-family="${FM}"`).join(`font-family="${RFONT}"`)
     .replace(/font-size="([\d.]+)"/g,(m,v)=>`font-size="${Math.max(MINF,+v)}"`);
 }
-function reportPages(e){
-  const R=state.rep,V=e.lw+e.W+e.rw,k=R.w/V,cap=exportCaption(),PAD=8,TW=V-2*PAD;
-  const LF='11px '+RFONT,LHh=14;
-  // caption blocks (wrapped to the figure width)
-  const lines=(txt,font,w)=>wrapText(txt,w,font);
-  const tl=lines(cap.title,'700 13px '+RFONT,TW-70),dl=lines(cap.desc,LF,TW),sl=lines(cap.src,LF,TW),fl=lines(cap.foot,LF,TW);
-  // legend flow
+function supportBlock(V,PAD,LF,LHh,cap){
+  // supporting information shown once, under the chart: legend, rows/filters, sources, variance note
+  const TW=V-2*PAD,wl=t=>wrapText(t,TW,LF);
   const leg=[];let lx=PAD,lrow=0;
   for(const it of legendItems()){
     const wItem=(it.w?it.w+5:0)+tw(it.t,LF)+14;
     if(lx+wItem>V-PAD&&lx>PAD){lrow++;lx=PAD}
     leg.push({it,x:lx,row:lrow});lx+=wItem;
   }
-  const legRows=lrow+1;
-  const SH=R.title!==false,BH=SH?PAD+tl.length*16+dl.length*LHh+sl.length*LHh+2:0;
-  const LG=8+legRows*16,FH0=LG+fl.length*LHh+8,FH=FH0+(SH?0:LHh);
-  const pageUnits=R.h/k,avail=Math.max(60,pageUnits-BH-HEAD-FH);
-  // split rows at row boundaries
-  const pages=[];let cur={y0:0,y1:0};
-  for(const L of e.lay){
-    if(L.y+L.h-cur.y0>avail&&cur.y1>cur.y0){pages.push(cur);cur={y0:L.y,y1:L.y}}
-    cur.y1=L.y+L.h;
+  const legRows=leg.length?lrow+1:0,dl=wl(cap.desc),sl=wl(cap.src),fl=wl(cap.foot);
+  const H=10+legRows*16+6+(dl.length+sl.length+fl.length)*LHh+8;
+  const draw=(y0,txt)=>{
+    const t=[];let y=y0+16;
+    for(const g of leg){const ly=y0+16+g.row*16;let x=g.x;if(g.it.w){t.push(g.it.sw(x,ly));x+=g.it.w+5}t.push(txt(x,ly+4,g.it.t,11,C.muted))}
+    y=y0+10+legRows*16+6+11;
+    t.push(`<line x1="${PAD}" x2="${V-PAD}" y1="${y0+10+legRows*16-1.5}" y2="${y0+10+legRows*16-1.5}" stroke="${C['rule-soft']}"/>`);
+    dl.forEach(l=>{t.push(txt(PAD,y,l,11,C.ink));y+=LHh});
+    sl.forEach(l=>{t.push(txt(PAD,y,l,11,C.muted));y+=LHh});
+    fl.forEach(l=>{t.push(txt(PAD,y,l,11,C.muted));y+=LHh});
+    return t.join('');
+  };
+  return {H,draw};
+}
+function reportPages(e){
+  const R=state.rep,V=e.lw+e.W+e.rw,k=R.w/V,cap=exportCaption(),PAD=8,TW=V-2*PAD;
+  const LF='11px '+RFONT,LHh=14;
+  const txt=(x,y,str,size,ink,wt,anchor)=>`<text x="${x}" y="${y}" font-family="${RFONT}" font-size="${size}"${wt?` font-weight="${wt}"`:''}${anchor?` text-anchor="${anchor}"`:''} fill="${ink}">${esc(str)}</text>`;
+  const SH=R.title!==false&&!!cap.title,tl=SH?wrapText(cap.title,TW,'700 13px '+RFONT):[];
+  const BH=SH?PAD+tl.length*16+2:0;
+  const sup=supportBlock(V,PAD,LF,LHh,cap),PN=LHh+8;
+  const pageUnits=R.h/k,avail=Math.max(60,pageUnits-BH-HEAD-PN),lastAvail=Math.max(60,pageUnits-BH-HEAD-sup.H-PN);
+  // split rows at row boundaries; the last page must leave room for the supporting information
+  const L=e.lay,N=L.length,end=N?L[N-1].y+L[N-1].h:0,pages=[];
+  for(let i=0;i<N;){
+    const y0=L[i].y;
+    if(end-y0<=lastAvail){pages.push({y0,y1:end});break}
+    let j=i;while(j<N&&L[j].y+L[j].h-y0<=avail)j++;
+    if(j===i)j=i+1;
+    if(j>=N)j=Math.max(i+1,N-1);
+    pages.push({y0,y1:L[j-1].y+L[j-1].h});i=j;
   }
-  pages.push(cur);
-  const n=pages.length,txt=(x,y,str,size,ink,wt)=>`<text x="${x}" y="${y}" font-family="${RFONT}" font-size="${size}"${wt?` font-weight="${wt}"`:''} fill="${ink}">${esc(str)}</text>`;
+  if(!pages.length)pages.push({y0:0,y1:0});
+  const n=pages.length;
   const out=pages.map((pg,i)=>{
-    const hU=BH+HEAD+(pg.y1-pg.y0)+FH,bodyH=pg.y1-pg.y0,t=[];
-    if(SH){
-      let y=PAD+12;
-      tl.forEach(l=>{t.push(txt(PAD,y,l,13,C.ink,700));y+=16});
-      if(n>1)t.push(`<text x="${V-PAD}" y="${PAD+12}" font-family="${RFONT}" font-size="11" fill="${C.muted}" text-anchor="end">Page ${i+1} of ${n}</text>`);
-      dl.forEach(l=>{t.push(txt(PAD,y,l,11,C.ink));y+=LHh});
-      sl.forEach(l=>{t.push(txt(PAD,y,l,11,C.muted));y+=LHh});
-    }
-    const fy=BH+HEAD+bodyH,ly0=fy+16;
-    for(const g of leg){const ly=ly0+g.row*16;let x=g.x;if(g.it.w){t.push(g.it.sw(x,ly));x+=g.it.w+5}t.push(txt(x,ly+4,g.it.t,11,C.muted))}
-    const fy2=fy+LG;
-    let foot=fl.map((l,j)=>txt(PAD,fy2+12+j*LHh,l,11,C.muted)).join('');
-    if(!SH&&n>1)foot+=`<text x="${V-PAD}" y="${fy2+12+fl.length*LHh}" font-family="${RFONT}" font-size="11" fill="${C.muted}" text-anchor="end">Page ${i+1} of ${n}</text>`;
+    const last=i===n-1,bodyH=pg.y1-pg.y0,fy=BH+HEAD+bodyH,supH=last?sup.H:0,hU=fy+supH+(n>1?PN:4),t=[];
+    if(SH){let y=PAD+12;tl.forEach(l=>{t.push(txt(PAD,y,l,13,C.ink,700));y+=16})}
+    if(last)t.push(sup.draw(fy,txt));
+    if(n>1)t.push(txt(V-PAD,fy+supH+LHh,`Page ${i+1} of ${n}`,11,C.muted,null,'end'));
     const body=`<clipPath id="cp${i}"><rect x="0" y="0" width="${V}" height="${bodyH}"/></clipPath><g transform="translate(0,${BH+HEAD})" clip-path="url(#cp${i})"><g transform="translate(0,${-pg.y0})"><g transform="translate(${e.lw},0)">${e.bars}</g>${e.left}${e.rw?`<g transform="translate(${e.lw+e.W},0)">${e.right}</g>`:''}</g></g>`;
-    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${(R.w).toFixed(2)}mm" height="${(hU*k).toFixed(2)}mm" viewBox="0 0 ${V} ${hU}"><rect width="${V}" height="${hU}" fill="${C.surface}"/>${t.join('')}${SH?`<line x1="0" x2="${V}" y1="${BH-.5}" y2="${BH-.5}" stroke="${C.rule}"/>`:`<line x1="0" x2="${V}" y1=".5" y2=".5" stroke="${C.rule}"/>`}<g transform="translate(0,${BH})">${e.corner}</g><clipPath id="hc${i}"><rect x="0" y="0" width="${e.W}" height="${HEAD}"/></clipPath><g transform="translate(${e.lw},${BH})" clip-path="url(#hc${i})">${e.head}</g>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g>`:''}${body}<line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${V}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/><line x1="${PAD}" x2="${V-PAD}" y1="${fy2-.5}" y2="${fy2-.5}" stroke="${C['rule-soft']}"/>${foot}</svg>`;
+    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${(R.w).toFixed(2)}mm" height="${(hU*k).toFixed(2)}mm" viewBox="0 0 ${V} ${hU}"><rect width="${V}" height="${hU}" fill="${C.surface}"/>${t.join('')}<line x1="0" x2="${V}" y1="${Math.max(.5,BH-.5)}" y2="${Math.max(.5,BH-.5)}" stroke="${C.rule}"/><g transform="translate(0,${BH})">${e.corner}</g><clipPath id="hc${i}"><rect x="0" y="0" width="${e.W}" height="${HEAD}"/></clipPath><g transform="translate(${e.lw},${BH})" clip-path="url(#hc${i})">${e.head}</g>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g>`:''}${body}<line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${V}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/></svg>`;
     svg=toReportFonts(svg);
     return {svg,w:V,h:hU,wMm:R.w,hMm:hU*k};
   });
   return {pages:out,screen:false,w:V,k,pt:MINF*k/PT_MM,tight:e.tight,fixedMm:(e.lw+e.rw)*k,rows:e.n};
+}
+function screenSvg(e){
+  const cap=exportCaption(),w=Math.max(e.lw+e.W+e.rw,760),PAD=16,LF=`11px ${FB}`,LHh=15;
+  const SH=state.rep.title!==false&&!!cap.title,tl=SH?wrapText(cap.title,w-2*PAD,`700 18px ${FB}`):[];
+  const BH=SH?14+tl.length*24:0;
+  const txt=(x,y,str,size,ink,wt,anchor)=>`<text x="${x}" y="${y}" font-family="${FB}" font-size="${size}"${wt?` font-weight="${wt}"`:''}${anchor?` text-anchor="${anchor}"`:''} fill="${ink}">${esc(str)}</text>`;
+  const sup=supportBlock(w,PAD,LF,LHh,cap),fy=BH+HEAD+e.H,h=fy+sup.H+6,t=[];
+  if(SH){let y=30;tl.forEach(l=>{t.push(txt(PAD,y,l,18,C.ink,700));y+=24})}
+  t.push(sup.draw(fy,txt));
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${C.surface}"/>${t.join('')}<line x1="0" x2="${w}" y1="${Math.max(.5,BH-.5)}" y2="${Math.max(.5,BH-.5)}" stroke="${C.rule}"/><g transform="translate(0,${BH})">${e.corner}</g><g transform="translate(${e.lw},${BH})">${e.head}</g><g transform="translate(${e.lw},${BH+HEAD})">${e.bars}</g><g transform="translate(0,${BH+HEAD})">${e.left}</g><line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g><g transform="translate(${e.lw+e.W},${BH+HEAD})">${e.right}</g><line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${w}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/></svg>`;
+  return {pages:[{svg,w,h,wMm:null,hMm:null}],screen:true,w,h,minUnits:9.5};
+}
+/* ---------- delay curve ---------- */
+function curveData(){
+  const T=state.trail,o=state.opts;
+  if(o.logic==='off'||!T)return {msg:'Turn on Logic links and choose a “Selected rows: … path through project” option to draw the delay curve.'};
+  if(!T.sel||!T.sel.size)return {msg:'Click an activity row to select it. The curve follows the logic path through that activity.'};
+  if(!/^(path|long|float)$/.test(T.scope)||!T.paths||!T.paths.length)return {msg:'Choose a “Selected rows: shortest, longest or lowest float path through project” option under Logic links. The curve follows that path.'};
+  const selKeys=[...T.sel],k=selKeys[0],path=T.paths[0],idx=path.indexOf(k);
+  const keys=o.curveSucc?path:path.slice(0,idx+1);
+  const all=new Map();for(const r of state.rows)all.set(r.key,r);
+  const pts=[],omit=[];
+  keys.forEach((key,i)=>{
+    const r=all.get(key);
+    if(!r){omit.push({key,why:'not in both programmes'});return}
+    if(r.kind==='WBS')return;
+    if(r.abOnly||r.aF==null){omit.push({key,r,why:'not in the as-planned programme'});return}
+    if(r.dF==null||r.bF==null){omit.push({key,r,why:'no as-built finish'});return}
+    pts.push({r,x:r.bF,y:r.dF,fc:!!r.fc,sel:key===k,seq:i});
+  });
+  pts.sort((a,b)=>a.x-b.x||a.seq-b.seq);
+  const selRow=all.get(k);
+  return {pts,omit,sel:selRow,multi:selKeys.length>1,scope:T.scope,side:T.side,succ:!!o.curveSucc};
+}
+function curveTitle(cd){
+  const h=(state.opts.curveHead||'').trim();
+  return h||(cd&&cd.sel?`Delay to ${dispName(cd.sel.name)} (${cd.sel.abId||cd.sel.id})`:'Delay curve');
+}
+function niceStep(range,maxTicks){
+  const raw=range/Math.max(1,maxTicks),p=Math.pow(10,Math.floor(Math.log10(Math.max(raw,1e-9))));
+  for(const m of [1,2,2.5,5,10])if(m*p>=raw)return m*p;return 10*p;
+}
+function drawCurve(cd,opt){
+  const {W,H,FF,fs,report}=opt,U=unit(),pts=cd.pts;
+  const ttl=wrapText(curveTitle(cd),W-24,`700 ${fs+2}px ${FF}`);
+  const TT=10+ttl.length*(fs+6),PL=fs*4.6,PR=fs*1.6,PB=fs*5.4,PT=TT+fs*1.2;
+  const px0=PL,px1=W-PR,py0=PT,py1=H-PB;
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  let x0=Math.min(...xs),x1=Math.max(...xs);const xpad=Math.max(10,Math.round((x1-x0)*0.05));x0-=xpad;x1+=xpad;
+  const yMinD=Math.min(0,...ys),yMaxD=Math.max(0,...ys),st=niceStep((yMaxD-yMinD)||10,7);
+  const y0=Math.floor(yMinD/st)*st,y1=Math.max(st,Math.ceil(yMaxD/st)*st+(yMaxD%st===0&&yMaxD>0?st:0));
+  const X=d=>px0+(d-x0)/(x1-x0)*(px1-px0),Y=v=>py1-(v-y0)/(y1-y0)*(py1-py0);
+  const t=[],T=(x,y,s,size,ink,extra)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="${FF}" font-size="${size}" fill="${ink}"${extra||''}>${esc(s)}</text>`;
+  t.push(`<rect width="${W}" height="${H}" fill="${C.surface}"/>`);
+  ttl.forEach((l,i)=>t.push(T(W/2,10+fs+2+i*(fs+6),l,fs+2,C.ink,' font-weight="700" text-anchor="middle"')));
+  // y grid and labels
+  for(let v=y0;v<=y1+1e-9;v+=st){const y=Y(v);t.push(`<line x1="${px0}" x2="${px1}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${v===0?C.muted:C['rule-soft']}" stroke-width="${v===0?1:0.8}"/>`);t.push(T(px0-6,y+fs*0.35,String(+v.toFixed(2)),fs,C.muted,' text-anchor="end"'))}
+  // x ticks: first of month, step chosen so labels fit
+  const span=x1-x0,need=fs*5.2,mo=[1,2,3,6,12,24].find(m=>(px1-px0)/(span/(30.44*m))>=need)||24;
+  let [yy,mm]=ymd(x0);mm=Math.ceil((mm+(ymd(x0)[2]>1?1:0))/1)-0;let cur=Math.round(Date.UTC(yy,mm,1)/864e5);if(cur<x0){mm++;cur=Math.round(Date.UTC(yy,mm,1)/864e5)}
+  {const a=ymd(cur);yy=a[0];mm=a[1];while(mm%mo!==0&&mo<=12){mm++;if(mm>11){mm=0;yy++}}if(mo===24&&yy%2)yy++}
+  for(;;){const d=Math.round(Date.UTC(yy,mm,1)/864e5);if(d>x1)break;const x=X(d);
+    t.push(`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${py0}" y2="${py1}" stroke="${C['rule-soft']}" stroke-width="0.8"/>`);
+    t.push(T(x,py1+fs*1.4,MON[mm]+'-'+String(yy).slice(2),fs,C.muted,' text-anchor="middle"'));
+    mm+=mo;while(mm>11){mm-=12;yy++}}
+  t.push(`<rect x="${px0}" y="${py0}" width="${px1-px0}" height="${py1-py0}" fill="none" stroke="${C.rule}"/>`);
+  t.push(T(px0+(px1-px0)/2,py1+fs*2.9,'Date (as-built finish; forecast where marked)',fs,C.muted,' text-anchor="middle"'));
+  const ul=state.opts.basis==='cal'?'calendar days':'working days';
+  t.push(T(fs*1.1,py0+(py1-py0)/2,`Delay (${ul})`,fs,C.muted,` text-anchor="middle" transform="rotate(-90 ${fs*1.1} ${(py0+(py1-py0)/2).toFixed(1)})"`));
+  // line and points
+  const col=C.built;
+  t.push(`<polyline points="${pts.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${report?1.6:2}" stroke-linejoin="round"/>`);
+  for(const p of pts){const x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33;
+    t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${p.fc?C.surface:col}" stroke="${col}" stroke-width="1.5"/>`);
+    if(p.sel)t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+3).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1"/>`);}
+  // labels: avoid overlaps, leader lines when moved off the point
+  const mode=state.opts.curveLab||'changes',placed=[];
+  const want=pts.filter((p,i)=>mode==='all'||(mode==='changes'&&(i===0||i===pts.length-1||p.sel||p.y!==pts[i-1].y))||(mode==='none'&&p.sel));
+  const maxW=(px1-px0)*0.34,LHt=fs*1.15;
+  for(const p of want){
+    const px=X(p.x),py=Y(p.y),l1=fitText(dispName(p.r.name),maxW,`${fs}px ${FF}`),l2=`${p.r.abId||p.r.id} · ${sg(p.y)} ${U}${p.fc?' (fcst)':''}`;
+    const w=Math.max(tw(l1,`${fs}px ${FF}`),tw(l2,`600 ${fs}px ${FF}`))+6,h=LHt*2+2;
+    let best=null;
+    for(const off of [-1,1,-2,2,-3,3,-4,4]){
+      const by=off<0?py-10-h+(off+1)*h:py+10+(off-1)*h;let bx=Math.min(px1-w-2,Math.max(px0+2,px-w/2));
+      if(by<py0+2||by+h>py1-2)continue;
+      const box={x:bx,y:by,w,h};
+      if(!placed.some(b=>b.x<box.x+box.w&&box.x<b.x+b.w&&b.y<box.y+box.h&&box.y<b.y+b.h)&&!pts.some(q=>{const qx=X(q.x),qy=Y(q.y);return qx>box.x&&qx<box.x+box.w&&qy>box.y&&qy<box.y+box.h})){best={box,off};break}
+    }
+    if(!best)continue;
+    placed.push(best.box);const b=best.box,cx=b.x+b.w/2;
+    if(Math.abs(best.off)>1)t.push(`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(best.off<0?b.y+b.h:b.y).toFixed(1)}" stroke="${C.muted}" stroke-width="0.7"/>`);
+    const halo=` stroke="${C.surface}" stroke-width="${(fs*0.32).toFixed(1)}" stroke-linejoin="round" paint-order="stroke"`;
+    t.push(T(cx,b.y+LHt-1,l1,fs,C.ink,' text-anchor="middle"'+halo));
+    t.push(T(cx,b.y+LHt*2-1,l2,fs,p.y>0?C.late:p.y<0?C.early:C.muted,' text-anchor="middle" font-weight="600"'+halo));
+  }
+  // legend
+  const ly=H-fs*1.0,lx=px0;
+  t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ly-fs*0.35}" y2="${ly-fs*0.35}" stroke="${col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ly-fs*0.35}" r="${fs*0.33}" fill="${col}"/>`);
+  const scopeTxt={path:'shortest',long:'longest',float:'lowest float'}[cd.scope]||'';
+  const lt=`Finish variance of activities on the ${scopeTxt} path ${cd.succ?'through':'to'} ${cd.sel.abId||cd.sel.id} (${cd.side==='ap'?'as-planned':'as-built'} logic)`;
+  t.push(T(lx+28,ly,lt,fs,C.muted));
+  if(pts.some(p=>p.fc)){const x2=lx+28+tw(lt,`${fs}px ${FF}`)+16;t.push(`<circle cx="${x2+5}" cy="${ly-fs*0.35}" r="${fs*0.33}" fill="${C.surface}" stroke="${col}" stroke-width="1.5"/>`);t.push(T(x2+14,ly,'forecast',fs,C.muted))}
+  return t.join('');
+}
+function curveSvg(cd,report){
+  if(report){
+    const R=state.rep,V=MINF*R.w/(R.pt*PT_MM),Hh=Math.round(V*0.62),k=R.w/V;
+    const body=toReportFonts(drawCurve(cd,{W:V,H:Hh,FF:RFONT,fs:MINF,report:true}));
+    return {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${R.w.toFixed(2)}mm" height="${(Hh*k).toFixed(2)}mm" viewBox="0 0 ${V.toFixed(1)} ${Hh}">${body}</svg>`,w:V,h:Hh,wMm:R.w,hMm:Hh*k};
+  }
+  const W=Math.max(640,($('#cvPlot').clientWidth||900)),Hh=Math.round(Math.min(520,Math.max(360,W*0.42)));
+  return {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">${drawCurve(cd,{W,H:Hh,FF:FB,fs:12})}</svg>`,w:W,h:Hh};
+}
+function curveRows(cd){
+  const U=unit();let prev=null;
+  return cd.pts.map((p,i)=>{const r=p.r,ch=prev==null?null:p.y-prev;prev=p.y;return [i+1,r.abId||r.id,dispName(r.name),fD(r.aF),fD(r.bF)+(p.fc?' (fcst)':''),p.y,ch==null?'':ch]});
+}
+function renderCurve(){
+  const card=$('#curveCard');if(!card)return;
+  const on=!!state.opts.curve&&state.rows.length>0;card.hidden=!on;
+  const had=!!(state.curve&&state.curve.pts&&state.curve.pts.length);
+  if(!on){state.curve=null;if(had)renderLower();return}
+  const cd=curveData();state.curve=cd;renderLower();
+  const note=$('#cvNote'),plot=$('#cvPlot'),tbl=$('#cvTable');
+  $('#cv-head').placeholder=curveTitle(Object.assign({},cd,{})).replace(/^$/,'Delay curve');
+  if(cd.msg){plot.innerHTML=`<div class="empty">${esc(cd.msg)}</div>`;tbl.innerHTML='';note.textContent='';card.querySelectorAll('[data-cv]').forEach(b=>b.disabled=true);return}
+  card.querySelectorAll('[data-cv]').forEach(b=>b.disabled=!cd.pts.length);
+  if(!cd.pts.length){plot.innerHTML=`<div class="empty">None of the activities on this path has both an as-planned and an as-built finish.</div>`;tbl.innerHTML='';note.textContent='';return}
+  plot.innerHTML=curveSvg(cd,false).svg;
+  const U=unit(),rows=curveRows(cd);
+  tbl.innerHTML=`<div class="tbl"><table><thead><tr><th>#</th><th>Activity ID</th><th>Activity name</th><th>AP finish</th><th>AB finish</th><th>Delay (${U})</th><th>Change (${U})</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="m">${r[0]}</td><td class="m">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="m">${r[3]}</td><td class="m">${esc(r[4])}</td><td class="m ${cls(r[5])}">${sg(r[5])}</td><td class="m ${r[6]===''?'':cls(r[6])}">${r[6]===''?'—':sg(r[6])}</td></tr>`).join('')}</tbody></table></div>`;
+  const om=cd.omit.length;
+  note.textContent=`${cd.pts.length} point${cd.pts.length===1?'':'s'} from ${cd.succ?'the whole path':'the path up to and including the selected activity'}${om?`; ${om} activit${om===1?'y':'ies'} on the path omitted (${[...new Set(cd.omit.map(x=>x.why))].join('; ')})`:''}${cd.multi?'. Several rows are selected; the curve uses the first.':'.'}`;
 }
 /* PNG with resolution metadata */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -2020,7 +2172,7 @@ async function doExport(kind){
           doc.addImage(c,'PNG',Math.max(0,(pw-pg.wMm)/2),Math.min(20,Math.max(0,(ph-pg.hMm)/2)),pg.wMm,pg.hMm,undefined,'FAST');
         }
       }
-      doc.setProperties({title:'As-planned v as-built programme comparison (P6 XER)'});
+      doc.setProperties({title:(state.rep.heading||'').trim()||'As-planned v as-built programme comparison (P6 XER)'});
       return download(doc.output('blob'),nm(0,'pdf').replace(/-p1of\d+/,''));
     }
   }catch(err){
@@ -2039,13 +2191,14 @@ function menu(btn,pop){
   return close;
 }
 function syncRep(){
-  const R=state.rep;$('#rep-on').checked=!!R.on;$('#rep-title').checked=R.title!==false;$('#rep-w').value=R.w;$('#rep-pt').value=R.pt;$('#rep-h').value=R.h;$('#rep-preset').value=R.preset||'custom';
+  const R=state.rep;$('#rep-on').checked=!!R.on;$('#rep-title').checked=R.title!==false;$('#rep-heading').value=R.heading??'';$('#rep-heading').disabled=R.title===false;$('#rep-w').value=R.w;$('#rep-pt').value=R.pt;$('#rep-h').value=R.h;$('#rep-preset').value=R.preset||'custom';
   $('#repFields').style.opacity=R.on?1:.5;
 }
 function repChanged(){saveRep();syncRep();clearTimeout(repT);repT=setTimeout(repCheckText,120)}
 let repT;
 $('#rep-on').addEventListener('change',e=>{state.rep.on=e.target.checked;repChanged()});
 $('#rep-title').addEventListener('change',e=>{state.rep.title=e.target.checked;repChanged()});
+$('#rep-heading').addEventListener('input',e=>{state.rep.heading=e.target.value;saveRep();clearTimeout(repT);repT=setTimeout(repCheckText,400)});
 $('#rep-preset').addEventListener('change',e=>{const p=REP_PRESETS[e.target.value];state.rep.preset=e.target.value;if(p){state.rep.w=p.w;state.rep.h=p.h}repChanged()});
 [['rep-w','w',60,400],['rep-pt','pt',5,14],['rep-h','h',60,400]].forEach(([id,k,lo,hi])=>$('#'+id).addEventListener('change',e=>{
   const v=+e.target.value;if(!(v>0)){syncRep();return}
@@ -2193,13 +2346,28 @@ function applyPageW(){
   h.addEventListener('dblclick',()=>{set(280);done()});
   h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
 })();
-function saveOpts(){const o=state.opts;store.set('xerab-opts',{band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
-function syncToolbar(){const o=state.opts;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-q').value=o.q;$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
+function saveOpts(){const o=state.opts;store.set('xerab-opts',{band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
+function syncToolbar(){const o=state.opts;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
 $('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
 $('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
 $('#opt-logic').addEventListener('change',e=>{state.opts.logic=e.target.value;saveOpts();render()});
 $('#opt-logicscope').addEventListener('change',e=>{state.opts.logicScope=e.target.value;saveOpts();render()});
 $('#opt-trailonly').addEventListener('change',e=>{state.opts.trailOnly=e.target.checked;saveOpts();render()});
+$('#opt-curve').addEventListener('change',e=>{state.opts.curve=e.target.checked;saveOpts();renderCurve();if(e.target.checked)$('#curveCard').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('#cv-lab').addEventListener('change',e=>{state.opts.curveLab=e.target.value;saveOpts();renderCurve()});
+$('#cv-succ').addEventListener('change',e=>{state.opts.curveSucc=e.target.checked;saveOpts();renderCurve()});
+{let hT;$('#cv-head').addEventListener('input',e=>{state.opts.curveHead=e.target.value;clearTimeout(hT);hT=setTimeout(()=>{saveOpts();renderCurve()},300)})}
+$('#curveCard').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-cv]');if(!b||b.disabled)return;const cd=state.curve;if(!cd||!cd.pts||!cd.pts.length)return;
+  const U=unit(),nm=BASE+'-delay-curve'+(state.rep.on?`-${state.rep.w}mm`:'');
+  try{
+    if(b.dataset.cv==='copy'){const rows=curveRows(cd);copyText([['#','Activity ID','Activity name','AP finish','AB finish',`Delay (${U})`,`Change (${U})`].join('\t'),...rows.map(r=>r.join('\t'))].join('\n'),'Delay curve table copied');return}
+    const x=curveSvg(cd,state.rep.on);
+    if(b.dataset.cv==='svg'){await download(new Blob([x.svg],{type:'image/svg+xml'}),nm+'.svg');return}
+    if(state.rep.on){const c=await pageCanvas(x,Math.round(x.wMm/25.4*300));const bl=await canvasBlob(c);await download(new Blob([withPhys(await bl.arrayBuffer(),300)],{type:'image/png'}),nm+'.png')}
+    else{const c=await pageCanvas(x,x.w*2);const bl=await canvasBlob(c);await download(bl,nm+'.png')}
+  }catch(err){toast('The delay curve could not be exported.')}
+});
 $('#opt-first').addEventListener('change',e=>{state.opts.first=e.target.value;state.fit=true;saveOpts();render()});
 $('#opt-namew').addEventListener('change',e=>{state.opts.namew=+e.target.value;delete state.colW.name;saveColW();saveOpts();render()});
 
@@ -2370,7 +2538,7 @@ function exampleXER(side){
   }
   const preds=[];let n=0;
   for(const [id,pp] of Object.entries(PRED)){
-    if(!tasks.some(t=>t.task_code===id))continue;
+    if(!tasks.some(t=>t.task_id===tid(id)))continue;
     for(const e of pp.split(',')){const [p,ty,lag]=e.split(':');preds.push({task_pred_id:String(9000+(n++)),task_id:tid(id),pred_task_id:tid(p),proj_id:pid,pred_proj_id:pid,pred_type:'PR_'+(ty||'FS'),lag_hr_cnt:(+lag||0)*8})}
   }
   const proj=[{proj_id:pid,proj_short_name:code,clndr_id:'11',plan_start_date:iso(base,'07:00'),last_recalc_date:iso(dd,'00:00'),scd_end_date:''}];
