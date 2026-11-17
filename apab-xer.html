@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v10</title>
+<title>As-Planned v As-Built (P6 XER) — v11</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1143,7 +1143,7 @@ function timeTiers(t0,t1,ppd){
   if(ppd>=14){
     months.forEach(o=>top.push(mlab(o)));
     for(let d=t0;d<t1;d++){const dd=ymd(d)[2];bot.push({a:d,b:d+1,lab:String(dd),s:String(dd),we:!isWd(d)})}
-  }else if(ppd>=2.2){
+  }else if(ppd>=3.2){
     months.forEach(o=>top.push(mlab(o)));
     let d=t0;while(dow(d)!==1)d++;
     if(d>t0)bot.push({a:t0,b:d,lab:'',s:''});
@@ -1287,6 +1287,7 @@ function computeTrail(o){
   return T;
 }
 function render(){
+  if(!state.inGuard&&!state.exporting)state.rpadExtra=0; // label margin is re-measured for what is drawn now
   applyColours();readColors();
   const o=state.opts,U=unit();
   state.rows.forEach(calcRow);
@@ -1606,7 +1607,7 @@ function render(){
   // guard: if any label still extends past the drawing, widen the right margin and redraw once
   if(!state.inGuard){
     try{
-      const bx=grid.querySelector('.tbody svg').getBBox(),over=Math.ceil(bx.x+bx.width+12-W);
+      let m=0;grid.querySelectorAll('.tbody svg text').forEach(t=>{const b=t.getBBox();if(b.x+b.width>m)m=b.x+b.width});const over=Math.ceil(m+12-W);
       if(over>0){state.rpadExtra+=over;state.inGuard=true;render();state.inGuard=false}
     }catch(e){state.inGuard=false}
   }

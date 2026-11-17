@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v10`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v11`) and kept as a standalone file in [`versions/`](versions/).
+
+## v11 — 17-Nov-26
+
+**Fit to rows shown: stale label margin removed.** Completes the v10 fix. The right-hand margin kept clear for bar-end labels only ever grew, so after zooming or viewing the whole programme, “Fit to rows shown” could still pad the timeline by years. The margin is now re-measured on every redraw, from the labels alone (not gridlines). The week timescale now starts at 3.2 px per day (previously 2.2), so week labels are only used when they fit.
 
 ## v10 — 17-Nov-26
 
