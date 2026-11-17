@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v9</title>
+<title>As-Planned v As-Built (P6 XER) — v10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1325,7 +1325,7 @@ function render(){
   let lo=Infinity,hi=-Infinity;
   for(const r of (state.spanShown&&list.length?list:state.rows))for(const d of [r.aS,r.aF,r.bS,r.bF])if(d!=null){if(d<lo)lo=d;if(d>hi)hi=d}
   const DD=o.dd&&state.dataDate!=null?state.dataDate:null;
-  if(DD!=null&&isFinite(lo)&&DD>=lo-3650&&DD<=hi+3650){if(DD<lo)lo=DD;if(DD>hi)hi=DD}
+  if(DD!=null&&!(state.spanShown&&list.length)&&isFinite(lo)&&DD>=lo-3650&&DD<=hi+3650){if(DD<lo)lo=DD;if(DD>hi)hi=DD}
   if(!isFinite(lo)||!items.length){
     grid.style.gridTemplateColumns='1fr';
     grid.innerHTML=`<div class="empty">${state.rows.length?'No activities meet the current filter.':'No activities could be matched between the two programmes. Check the Activity ID columns and the sheets selected.'}</div>`;

@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v9`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v10`) and kept as a standalone file in [`versions/`](versions/).
+
+## v10 — 17-Nov-26
+
+**Fit to rows shown follows the WBS selection.** “Fit to rows shown” now sizes the timeline to the dates of the rows displayed after WBS tree ticks, WBS focus and other filters. Previously the data date line was always kept in view, which stretched the timeline beyond the selected rows. The data date line is still drawn when it falls within the fitted range, and “Fit to window” still includes it.
 
 ## v9 — 12-Nov-26
 
