@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v14</title>
+<title>As-Planned v As-Built (P6 XER) — v15</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9,7 +9,7 @@
 :root{
   --paper:#f3f5f8; --surface:#ffffff; --ink:#17202b; --muted:#586475; --rule:#d6dce4; --rule-soft:#e8ecf1;
   --planned:#64748b; --planned-tint:#e1e7ef; --built:#1d5b78; --late:#b23b2a; --early:#2c7a4b;
-  --accent:#1d5b78; --accent-ink:#ffffff; --band:#f7f9fb; --weekend:#eef1f5; --sel:#fff1cc; --summary:var(--ink); --logic:#7b5ea7; --dd:#c2185b;
+  --accent:#1d5b78; --accent-ink:#ffffff; --band:#f7f9fb; --weekend:#eef1f5; --sel:#fff1cc; --summary:var(--ink); --logic:#7b5ea7; --dd:#c2185b; --crit:#d0021b;
   --lvl1:#0000ff; --lvl2:#80ff80; --lvl3:#ffff00; --lvl4:#0000ff; --lvl5:#ff0000;
   --lvl1i:#ffff00; --lvl2i:#000000; --lvl3i:#0000ff; --lvl4i:#ffffff; --lvl5i:#ffffff;
   --f-display:"Source Serif 4", Georgia, "Times New Roman", serif;
@@ -18,10 +18,12 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --paper:#10151b; --surface:#161c24; --ink:#e3e8ee; --muted:#97a2b1; --rule:#2b3542; --rule-soft:#212934;
+  --crit:#ff6b6b;
   --planned:#8c9aae; --planned-tint:#243041; --built:#4b9fc3; --late:#e46c58; --early:#58bd84;
   --accent:#4b9fc3; --accent-ink:#0b1218; --band:#1a212a; --weekend:#1c2430; --sel:#3b3420; --logic:#b39ddb; color-scheme:dark } }
 :root[data-theme="dark"]{
   --paper:#10151b; --surface:#161c24; --ink:#e3e8ee; --muted:#97a2b1; --rule:#2b3542; --rule-soft:#212934;
+  --crit:#ff6b6b;
   --planned:#8c9aae; --planned-tint:#243041; --built:#4b9fc3; --late:#e46c58; --early:#58bd84;
   --accent:#4b9fc3; --accent-ink:#0b1218; --band:#1a212a; --weekend:#1c2430; --sel:#3b3420; --logic:#b39ddb; color-scheme:dark }
 
@@ -260,6 +262,8 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
 .src.drop{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--band)}
 .sw.dd{width:0;height:12px;border-left:2px dashed var(--dd)}
 .sw.fc{background:var(--built);opacity:.4}
+.sw.crit{background:var(--crit)}
+.sw.critap{background:var(--planned-tint);border:2px solid var(--crit)}
 .copybox{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:20px}
 .copybox > div{background:var(--surface);border-radius:8px;padding:16px;width:min(720px,100%);display:flex;flex-direction:column;gap:10px}
 .copybox textarea{width:100%;height:260px;font-family:var(--f-mono);font-size:12px;background:var(--band);color:var(--ink);border:1px solid var(--rule);border-radius:4px}
@@ -344,6 +348,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
         <option value="open">No actual finish recorded</option>
         <option value="byname">Matched on activity name (no common ID)</option>
         <option value="abonly">As-built only (not in as-planned)</option>
+        <option value="crit">Critical activities (per Critical path setting)</option>
       </select>
     </label>
     <label title="Hide activities whose finish variance is smaller than this">Min. finish var.<input type="number" id="opt-thr" min="0" value="0"></label>
@@ -400,6 +405,13 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
         <label class="chk" title="Plot delay against date for the activities on the traced path to the selected activity"><input type="checkbox" id="opt-curve"> Delay curve</label>
       </span>
     </label>
+    <label title="Highlight critical activities. P6 records the definition of a critical activity in each programme (total float at or below a threshold, or the longest path).">Critical path
+      <span class="grp">
+        <select id="opt-crit"><option value="off">Off</option><option value="ap">As-planned</option><option value="ab">As-built</option><option value="both">Both</option></select>
+        <select id="opt-critby"><option value="prog">As defined in the programme</option><option value="tf">Total float ≤</option><option value="lp">P6 longest path flag</option></select>
+        <input type="number" id="opt-crittf" min="-999" max="999" step="1" style="width:64px" title="Total float threshold, in days" hidden>
+      </span>
+    </label>
     <label>First column
       <select id="opt-first"><option value="id">Activity ID</option><option value="path">WBS path</option><option value="none">None</option></select>
     </label>
@@ -425,6 +437,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
         <span><i class="sw ms"></i>Milestone</span>
         <span id="fcLegend" hidden><i class="sw fc"></i>Forecast (not yet actual)</span>
         <span id="nmLegend" hidden title="Activity IDs differ; matched on activity name. Shown as as-built ID ≈ as-planned ID">≈ Matched on name</span>
+        <span id="critLegend" hidden><i class="sw critap"></i><i class="sw crit"></i><span id="critLegendTxt">Critical</span></span>
         <span id="ddLegend" hidden><i class="sw dd"></i>Data date (update)</span>
         <span><i class="sw wb"></i>WBS component</span>
         <span id="lgLegend" hidden><i class="sw lg"></i>Logic link</span>
@@ -454,6 +467,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
             <div class="crow"><label for="col-summary">WBS summary bars</label><input type="color" id="col-summary"></div>
             <div class="crow"><label for="col-logic">Logic links</label><input type="color" id="col-logic"></div>
             <div class="crow"><label for="col-dd">Data date line</label><input type="color" id="col-dd"></div>
+            <div class="crow"><label for="col-crit">Critical activities</label><input type="color" id="col-crit"></div>
             <div class="crow note"><span></span><span class="pair"><span>Band</span><span>Text</span></span></div>
             <div class="crow"><span>WBS level 1</span><span class="pair"><input type="color" id="col-lvl1" title="Level 1 band colour" aria-label="Level 1 band colour"><input type="color" id="col-lvl1i" title="Level 1 text colour" aria-label="Level 1 text colour"></span></div>
             <div class="crow"><span>WBS level 2</span><span class="pair"><input type="color" id="col-lvl2" title="Level 2 band colour" aria-label="Level 2 band colour"><input type="color" id="col-lvl2i" title="Level 2 text colour" aria-label="Level 2 text colour"></span></div>
@@ -542,7 +556,7 @@ const MONL=['January','February','March','April','May','June','July','August','S
 let ROW=30;const HEAD=48;
 const FB='Work Sans, Segoe UI, Helvetica, Arial, sans-serif';
 const FM='JetBrains Mono, Consolas, Courier New, monospace';
-const COLKEYS={dd:'--dd',planned:'--planned',plannedFill:'--planned-tint',built:'--built',late:'--late',early:'--early',summary:'--summary',logic:'--logic',lvl1:'--lvl1',lvl2:'--lvl2',lvl3:'--lvl3',lvl4:'--lvl4',lvl5:'--lvl5',lvl1i:'--lvl1i',lvl2i:'--lvl2i',lvl3i:'--lvl3i',lvl4i:'--lvl4i',lvl5i:'--lvl5i'};
+const COLKEYS={crit:'--crit',dd:'--dd',planned:'--planned',plannedFill:'--planned-tint',built:'--built',late:'--late',early:'--early',summary:'--summary',logic:'--logic',lvl1:'--lvl1',lvl2:'--lvl2',lvl3:'--lvl3',lvl4:'--lvl4',lvl5:'--lvl5',lvl1i:'--lvl1i',lvl2i:'--lvl2i',lvl3i:'--lvl3i',lvl4i:'--lvl4i',lvl5i:'--lvl5i'};
 const PRESETS={
   soft:{lvl1:'#c5d3e2',lvl2:'#d3dfeb',lvl3:'#e0e8f1',lvl4:'#ebf0f6',lvl5:'#f3f6fa',lvl1i:'#17202b',lvl2i:'#17202b',lvl3i:'#17202b',lvl4i:'#17202b',lvl5i:'#17202b'},
   cb:{logic:'#cc79a7',planned:'#4d4d4d',plannedFill:'#e6e6e6',built:'#0072b2',late:'#d55e00',early:'#009e73',summary:'#1a1a1a',lvl1:'#f0c987',lvl2:'#f5d9a8',lvl3:'#f9e7c6',lvl4:'#fcf1de',lvl5:'#fef8ef',lvl1i:'#17202b',lvl2i:'#17202b',lvl3i:'#17202b',lvl4i:'#17202b',lvl5i:'#17202b'},
@@ -562,7 +576,7 @@ const store={
 const state={
   src:{ap:null,ab:null}, same:false,
   rows:[], apOnly:[], abOnly:[], warn:[], hasGroup:false, example:true, prov:null,
-  opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',abonly:false,curve:false,curveLab:'changes',curveSucc:false,curveHead:'',wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
+  opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',abonly:false,crit:'off',critBy:'prog',critTf:0,curve:false,curveLab:'changes',curveSucc:false,curveHead:'',wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
   fit:true, fitLock:true, rpadExtra:0, idW:92, colW:store.get('xerab-colw',{})||{}, items:[], exp:null, collapsed:new Set(), wsel:new Set(), focus:null, tree:null, sel:new Set(), excl:new Set(), lastCb:null, maxLvl:0,
   colours:store.get('xerab-colours',{})||{}, preset:store.get('xerab-preset','')||''
 };
@@ -700,7 +714,7 @@ function loadXERText(text,fileName){
   const tasks=rowsOf(X,'TASK'),wbs=rowsOf(X,'PROJWBS');
   const cnt={};tasks.forEach(t=>{cnt[t.proj_id]=(cnt[t.proj_id]||0)+1});
   const rootName={};wbs.forEach(w=>{if(w.proj_node_flag==='Y')rootName[w.proj_id]=w.wbs_name});
-  const projs=rowsOf(X,'PROJECT').map(p=>({id:p.proj_id,code:(p.proj_short_name||'').trim()||('Project '+p.proj_id),name:(rootName[p.proj_id]||'').trim(),dd:parseDate(p.last_recalc_date),ddRaw:p.last_recalc_date||'',n:cnt[p.proj_id]||0,clndr:p.clndr_id}));
+  const projs=rowsOf(X,'PROJECT').map(p=>({id:p.proj_id,code:(p.proj_short_name||'').trim()||('Project '+p.proj_id),name:(rootName[p.proj_id]||'').trim(),dd:parseDate(p.last_recalc_date),ddRaw:p.last_recalc_date||'',critType:p.critical_path_type||'',critHrs:p.critical_drtn_hr_cnt===''||p.critical_drtn_hr_cnt==null?0:+p.critical_drtn_hr_cnt,n:cnt[p.proj_id]||0,clndr:p.clndr_id}));
   for(const id of Object.keys(cnt))if(!projs.some(p=>p.id===id))projs.push({id,code:'Project '+id,name:rootName[id]||'',dd:null,ddRaw:'',n:cnt[id],clndr:''});
   const cals=new Map();for(const c of rowsOf(X,'CALENDAR'))cals.set(c.clndr_id,parseCal(c));
   return {fileName,tasks,wbs,preds:rowsOf(X,'TASKPRED'),projs:projs.filter(p=>p.n>0),cals,sched:rowsOf(X,'SCHEDOPTIONS'),version:X.version,exported:X.exported};
@@ -759,7 +773,7 @@ function extractXER(src,ci,wbsRows){
     const cal=D.cals.get(t.clndr_id)||projCal;
     const tfh=t.total_float_hr_cnt;
     const rec={id,key,kind:'Act',atype:t.task_type||'',stat:t.status_code||'',name:String(t.task_name||'').trim(),group:n===root?'':String(n.w.wbs_name||'').trim(),path:n.path,wbsCode:n.code,s:d.s,f:d.f,sA:d.sA,fA:d.fA,cal,
-      tf:tfh!==''&&tfh!=null&&t.status_code!=='TK_Complete'?Math.round((+tfh)/(cal?cal.hpd:8)*10)/10:null,preds:[],succs:[],ord:ord++};
+      tf:tfh!==''&&tfh!=null&&t.status_code!=='TK_Complete'?Math.round((+tfh)/(cal?cal.hpd:8)*10)/10:null,tfh:tfh!==''&&tfh!=null&&t.status_code!=='TK_Complete'?+tfh:null,dp:t.driving_path_flag==='Y',preds:[],succs:[],ord:ord++};
     out.set(key,rec);n.acts.push(rec);
   }
   /* relationships */
@@ -814,7 +828,7 @@ function compare(apRes,abRes){
     const b=abRes.recs.get(k);
     if(!b){apOnly.push(a);continue}
     const path=b.path||a.path;
-    rows.push({key:k,id:b.id||a.id,kind:b.kind||a.kind,atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:b.name?'ab':a.name?'ap':'',group:b.group||a.group,path,wbsCode:b.kind==='WBS'?b.wbsCode:(b.wbsCode||a.wbsCode),lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,ord:a.ord,apName:a.name});
+    rows.push({key:k,id:b.id||a.id,kind:b.kind||a.kind,atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:b.name?'ab':a.name?'ap':'',group:b.group||a.group,path,wbsCode:b.kind==='WBS'?b.wbsCode:(b.wbsCode||a.wbsCode),lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,apTfh:a.tfh,apDp:!!a.dp,abTfh:b.tfh,abDp:!!b.dp,apHpd:a.cal?a.cal.hpd:8,abHpd:b.cal?b.cal.hpd:8,ord:a.ord,apName:a.name});
   }
   for(const [k,b] of abRes.recs)if(!apRes.recs.has(k))abOnly.push(b);
   /* fallback: match remaining activities on activity name */
@@ -829,13 +843,13 @@ function compare(apRes,abRes){
       const bs=GB.get(k);if(!bs)continue;
       if(as.length!==1||bs.length!==1){amb++;ambActs+=as.length+bs.length;continue}
       const a=as[0],b=bs[0],path=b.path||a.path;used.add(a);used.add(b);apMap.set(a.key,b.key);
-      rows.push({key:b.key,id:b.id+' \u2248 '+a.id,abId:b.id,apId:a.id,match:'name',kind:'Act',atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:'ab',group:b.group||a.group,path,wbsCode:b.wbsCode||a.wbsCode,lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,ord:a.ord,apName:a.name});
+      rows.push({key:b.key,id:b.id+' \u2248 '+a.id,abId:b.id,apId:a.id,match:'name',kind:'Act',atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:'ab',group:b.group||a.group,path,wbsCode:b.wbsCode||a.wbsCode,lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,apTfh:a.tfh,apDp:!!a.dp,abTfh:b.tfh,abDp:!!b.dp,apHpd:a.cal?a.cal.hpd:8,abHpd:b.cal?b.cal.hpd:8,ord:a.ord,apName:a.name});
     }
     if(used.size){for(const arr of [apOnly,abOnly]){const keep=arr.filter(r=>!used.has(r));arr.length=0;arr.push(...keep)}}
     state.nameStat={n:apMap.size,amb,ambActs,mode:nm};
   }
   state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;state.curveExcl=new Set();
-  state.abRows=abOnly.map(b=>{const path=b.path||'';return {key:b.key,id:b.id,abId:b.id,abOnly:true,match:'abonly',kind:b.kind||'Act',atype:b.atype,apAtype:null,abStat:b.stat,name:b.name,nameSrc:'ab',group:b.group,path,wbsCode:b.wbsCode,lvl:lvlOf(path),apS:null,apF:null,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal,tf:b.tf,apTf:null,ord:1e6+(b.ord||0),apName:''}});
+  state.abRows=abOnly.map(b=>{const path=b.path||'';return {key:b.key,id:b.id,abId:b.id,abOnly:true,match:'abonly',kind:b.kind||'Act',atype:b.atype,apAtype:null,abStat:b.stat,name:b.name,nameSrc:'ab',group:b.group,path,wbsCode:b.wbsCode,lvl:lvlOf(path),apS:null,apF:null,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal,tf:b.tf,apTf:null,apTfh:null,apDp:false,abTfh:b.tfh,abDp:!!b.dp,apHpd:8,abHpd:b.cal?b.cal.hpd:8,ord:1e6+(b.ord||0),apName:''}});
   syncRows();
   const remap=k=>apMap.get(k)||k;
   state.links={ap:buildLinks(apRes).map(l=>({...l,f:remap(l.f),t:remap(l.t)})),ab:buildLinks(abRes)};
@@ -865,6 +879,24 @@ function compare(apRes,abRes){
   if(state.fcMode&&state.dataDate==null)w.push('The update programme has no data date recorded, so forecast bars are not divided at the data date.');
   state.warn=w;state.fitLock=true;state.collapsed=new Set();state.wsel=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
 }
+function critOf(side,r){
+  if(r.kind==='WBS')return false;
+  const o=state.opts,tfh=side==='ap'?r.apTfh:r.abTfh,dp=side==='ap'?r.apDp:r.abDp,hpd=(side==='ap'?r.apHpd:r.abHpd)||8;
+  if(side==='ap'&&r.abOnly)return false;
+  if(o.critBy==='lp')return !!dp;
+  if(o.critBy==='tf')return tfh!=null&&tfh/hpd<=(+o.critTf||0)+1e-9;
+  const P=state.res&&state.res[side]&&state.res[side].proj||{};
+  if(/DrivPath/i.test(P.critType||''))return !!dp;
+  return tfh!=null&&tfh<=(+P.critHrs||0)+1e-9;
+}
+function critDesc(side){
+  const o=state.opts,P=state.res&&state.res[side]&&state.res[side].proj||{};
+  if(o.critBy==='lp')return 'flagged by P6 as on the longest path';
+  if(o.critBy==='tf')return `with total float of ${+o.critTf||0} day${(+o.critTf||0)===1?'':'s'} or less`;
+  if(/DrivPath/i.test(P.critType||''))return 'flagged by P6 as on the longest path (the definition of critical activities recorded in that programme)';
+  const d=(+P.critHrs||0);return `with total float of ${d?`${d} hours`:'zero'} or less (the definition of critical activities recorded in that programme)`;
+}
+const critShow=()=>{const c=state.opts.crit||'off';return {ap:c==='ap'||c==='both',ab:c==='ab'||c==='both'}};
 function syncRows(){const m=state.matched||[];state.rows=state.opts.abonly&&state.abRows?m.concat(state.abRows):m;if(state.links)treeFromRows()}
 function treeFromRows(){const rs=state.rows;state.hasGroup=rs.some(r=>r.group);state.maxLvl=rs.reduce((m,r)=>Math.max(m,r.lvl||0),0);state.tree=buildTree(rs)}
 function calcRow(r){
@@ -881,6 +913,7 @@ function calcRow(r){
   r.apDur=r.apMs?null:dur(r.aS,r.aF);
   r.abDur=(r.state==='done'&&!r.abMs)?dur(r.bS,r.bF):null;
   r.dD=(r.apDur!=null&&r.abDur!=null)?r.abDur-r.apDur:null;
+  r.critAP=critOf('ap',r);r.critAB=critOf('ab',r);
   r.fc=state.fcMode&&r.state==='done'&&(r.abMs?!(r.abSA||r.abFA):(r.abF!=null&&!r.abFA));
   r.fcS=state.fcMode&&r.bS!=null&&!(r.abMs?(r.abSA||r.abFA):r.abSA);
   r.status=r.abOnly?'abonly':r.state!=='done'?r.state:(r.fc?'fc':'')+(r.dF>0?'late':r.dF<0?'early':'ontime');
@@ -901,6 +934,7 @@ function passes(r){
     case 'open':if(r.state==='done'&&!r.fc)return false;break;
     case 'byname':if(r.match!=='name')return false;break;
     case 'abonly':if(!r.abOnly)return false;break;
+    case 'crit':{const cs=critShow();if(!((cs.ap&&r.critAP)||(cs.ab&&r.critAB)||((state.opts.crit||'off')==='off'&&(r.critAP||r.critAB))))return false;break}
   }
   if(o.thr>0&&!(r.dF!=null&&Math.abs(r.dF)>=o.thr))return false;
   if(o.kind!=='all'){if(o.kind.startsWith('T:')){const K=KINDS.find(x=>x[0]===o.kind);if(r.kind==='WBS'||!K||!K[2](r.atype))return false}else if(r.kind!==o.kind)return false}
@@ -1081,8 +1115,8 @@ function applyColours(){
 }
 function readColors(){
   const cs=getComputedStyle(document.documentElement);
-  for(const k of ['accent','paper','surface','ink','muted','rule','rule-soft','planned','planned-tint','built','late','early','band','weekend','summary','logic','dd','lvl1','lvl2','lvl3','lvl4','lvl5','lvl1i','lvl2i','lvl3i','lvl4i','lvl5i'])C[k]=cs.getPropertyValue('--'+k).trim();
-  const map={dd:'dd',planned:'planned',plannedFill:'planned-tint',built:'built',late:'late',early:'early',summary:'summary',logic:'logic',lvl1:'lvl1',lvl2:'lvl2',lvl3:'lvl3',lvl4:'lvl4',lvl5:'lvl5',lvl1i:'lvl1i',lvl2i:'lvl2i',lvl3i:'lvl3i',lvl4i:'lvl4i',lvl5i:'lvl5i'};
+  for(const k of ['accent','paper','surface','ink','muted','rule','rule-soft','planned','planned-tint','built','late','early','band','weekend','summary','logic','dd','crit','lvl1','lvl2','lvl3','lvl4','lvl5','lvl1i','lvl2i','lvl3i','lvl4i','lvl5i'])C[k]=cs.getPropertyValue('--'+k).trim();
+  const map={crit:'crit',dd:'dd',planned:'planned',plannedFill:'planned-tint',built:'built',late:'late',early:'early',summary:'summary',logic:'logic',lvl1:'lvl1',lvl2:'lvl2',lvl3:'lvl3',lvl4:'lvl4',lvl5:'lvl5',lvl1i:'lvl1i',lvl2i:'lvl2i',lvl3i:'lvl3i',lvl4i:'lvl4i',lvl5i:'lvl5i'};
   for(const [k,t] of Object.entries(map)){const el=$('#col-'+k);if(el&&/^#[0-9a-f]{6}$/i.test(C[t]))el.value=C[t]}
   const ps=$('#colPreset');if(ps)ps.value=state.preset||(Object.keys(state.colours).length?'custom':'');
 }
@@ -1323,7 +1357,7 @@ function render(){
   applyColours();readColors();
   const o=state.opts,U=unit();
   state.rows.forEach(calcRow);
-  const EX=!!state.exporting,CBW=EX?0:26,X0=8+CBW,RP=EX?state._rp:null;
+  const EX=!!state.exporting,CBW=EX?0:26,X0=8+CBW,RP=EX?state._rp:null,CS=critShow();
   ROW=RP?22:30;LH=RP?13.5:15;NAMEFONT=RP?'12px '+RFONT:SCRFONTS[0];GFONT=RP?'700 12px '+RFONT:SCRFONTS[1];
   if(!EX){renderSummary();renderLower();renderTree();}
   const grid=$('#grid');
@@ -1353,7 +1387,8 @@ function render(){
   }
   state.items=items;
   const nAB=state.rows.filter(r=>r.abOnly).length,nM=state.rows.length-nAB,rowsTxt=nAB?`${state.rows.length} rows (${nM} matched, ${nAB} as-built only)`:`${nM} matched rows`;
-  if(!EX)$('#countNote').textContent=state.rows.length?`${list.length} of ${rowsTxt} shown`:'';
+  const critTxt=(CS.ap||CS.ab)?` · ${[CS.ap?`${list.filter(r=>r.critAP).length} critical as-planned`:'',CS.ab?`${list.filter(r=>r.critAB).length} critical as-built`:''].filter(Boolean).join(', ')}`:'';
+  if(!EX)$('#countNote').textContent=state.rows.length?`${list.length} of ${rowsTxt} shown${critTxt}`:'';
 
   let lo=Infinity,hi=-Infinity;
   for(const r of (state.spanShown&&list.length?list:state.rows))for(const d of [r.aS,r.aF,r.bS,r.bF])if(d!=null){if(d<lo)lo=d;if(d>hi)hi=d}
@@ -1480,6 +1515,7 @@ function render(){
     const exr=!EX&&(isG?d.rows.every(r=>state.excl.has(r.key)):state.excl.has(d.key));
     const selc=(!isG&&state.sel.has(d.id))||exr?` class="${[!isG&&state.sel.has(d.id)?'sel':'',exr?'ex':''].join(' ').trim()}"`:'';
     const L=[`<g data-r="${i}"${selc}><rect class="rb" x="0" y="${y}" width="${lw}" height="${h}" fill="${bg}"/>`];
+    if(!isG&&((CS.ap&&d.critAP)||(CS.ab&&d.critAB)))L.push(`<rect x="${X0-6}" y="${y+3}" width="3" height="${h-6}" fill="${C.crit}"><title>Critical${CS.ap&&d.critAP?' in the as-planned programme':''}${CS.ap&&d.critAP&&CS.ab&&d.critAB?' and':''}${CS.ab&&d.critAB?' in the as-built programme':''}</title></rect>`);
     let cx=X0;
     for(const c of cl){
       if(isG){
@@ -1537,11 +1573,12 @@ function render(){
       if(d.dF!=null)B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${d.dF===0?C.muted:d.dF>0?C.late:C.early}">${sg(d.dF)}${d.dF?U:''}${d.fc?' fcst':''}</text>`);
     }else{
       if(d.aS!=null){
-        if(d.apMs){const cxm=x(d.aS+.5);B.push(diamond(cxm,yA+4,5,C['planned-tint'],C.planned));endX=Math.max(endX,cxm+6)}
-        else{const a=x(d.aS),b=x(d.aF+1);B.push(wb?`<rect x="${a}" y="${yA}" width="${Math.max(2,b-a)}" height="${hA}" fill="${C.planned}"/>`:`<rect x="${a}" y="${yA}" width="${Math.max(2,b-a)}" height="${hA}" fill="${C['planned-tint']}" stroke="${C.planned}" stroke-width="1.2"/>`);endX=Math.max(endX,b)}
+        const cA=CS.ap&&d.critAP;
+        if(d.apMs){const cxm=x(d.aS+.5);B.push(diamond(cxm,yA+4,5,C['planned-tint'],cA?C.crit:C.planned));endX=Math.max(endX,cxm+6)}
+        else{const a=x(d.aS),b=x(d.aF+1);B.push(wb?`<rect x="${a}" y="${yA}" width="${Math.max(2,b-a)}" height="${hA}" fill="${C.planned}"/>`:`<rect x="${a}" y="${yA}" width="${Math.max(2,b-a)}" height="${hA}" fill="${C['planned-tint']}" stroke="${cA?C.crit:C.planned}" stroke-width="${cA?2:1.2}"/>`);endX=Math.max(endX,b)}
       }
       if(d.state==='done'){
-        const bc=wb?C.summary:C.built;
+        const bc=wb?C.summary:(CS.ab&&d.critAB?C.crit:C.built);
         if(d.abMs){const cxm=x(d.bS+.5);B.push(d.fc?`<g opacity=".42">${diamond(cxm,yB+4.5,5.5,bc)}</g>`:diamond(cxm,yB+4.5,5.5,bc));endX=Math.max(endX,cxm+6)}
         else{
           const a=x(Math.min(d.bS,d.bF)),b=x(Math.max(d.bS,d.bF)+1),bw=Math.max(2,b-a);
@@ -1558,7 +1595,7 @@ function render(){
         }
         B.push(d.abOnly?`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">as-built only${d.fc?' (fcst)':''}</text>`:`<text x="${endX+6}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${d.dF==null||d.dF===0?C.muted:d.dF>0?C.late:C.early}"${d.fc?' font-style="italic"':''}>${sg(d.dF)}${d.dF?U:''}${d.fc?' fcst':''}</text>`);
       }else if(d.state==='open'){
-        const a=x(d.bS),bw=wb&&d.abLast!=null&&d.abLast>=d.bS?Math.max(6,x(d.abLast+1)-a):Math.max(6,3*ppd);B.push(`<rect x="${a}" y="${yB}" width="${bw}" height="${hB}" fill="${wb?C.summary:C.built}" opacity=".55"/>`);
+        const a=x(d.bS),bw=wb&&d.abLast!=null&&d.abLast>=d.bS?Math.max(6,x(d.abLast+1)-a):Math.max(6,3*ppd);B.push(`<rect x="${a}" y="${yB}" width="${bw}" height="${hB}" fill="${wb?C.summary:(CS.ab&&d.critAB?C.crit:C.built)}" opacity=".55"/>`);
         endX=Math.max(endX,a+bw);
         B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">${wb?'incomplete':'no actual finish'}</text>`);
       }else{
@@ -1597,10 +1634,11 @@ function render(){
     th.push(`<path d="M${xd-5} ${HEAD}l5 -7l5 7z" fill="${C.dd}"><title>Data date ${fD(DD)}</title></path>`);
     state.ddShown=true;
   }else state.ddShown=false;
+  if(!EX){{const on=CS.ap||CS.ab;$('#critLegend').hidden=!on;if(on){$('#critLegend').querySelector('.critap').style.display=CS.ap?'':'none';$('#critLegend').querySelector('.crit').style.display=CS.ab?'':'none';$('#critLegendTxt').textContent=`Critical (${CS.ap&&CS.ab?'as-planned / as-built':CS.ap?'as-planned':'as-built'})`}}}
   if(!EX){$('#nmLegend').hidden=!state.rows.some(r=>r.match==='name');$('#ddLegend').hidden=!state.ddShown;$('#fcLegend').hidden=!state.rows.some(r=>r.fc)}
   $('#lgLegend').hidden=!(state.linkStat&&state.linkStat.shown);
   {const ls=state.linkStat;if(ls){
-    let t=`${list.length} of ${rowsTxt} shown · `;
+    let t=`${list.length} of ${rowsTxt} shown${critTxt} · `;
     if(trail&&!trail.sel.size)t+='select rows to trace their logic';
     else{
       t+=`${ls.shown} logic link${ls.shown===1?'':'s'}${ls.hidden?` (${ls.hidden} to rows not shown)`:''}`;
@@ -1702,6 +1740,8 @@ function basisItems(){
       :`Variances and durations are expressed in calendar days. Durations are measured inclusive of both the start and finish dates.`,
     ...(ls&&ls.shown?[`Logic links are drawn from the relationships recorded in the ${ls.side==='ap'?'as-planned':'as-built'} programme and are drawn between the ${ls.side==='ap'?'as-planned':'as-built'} bars. Relationships to activities not displayed in the chart, and to activities in other projects, are omitted. Relationship lags, which P6 records in hours, have been converted to days at the working hours per day of ${lagTxt(R[ls.side]?R[ls.side].lagCal:'')}, consistent with the scheduling option recorded in the programme; lags are stated in the activity details but are not depicted graphically.${tr&&tr.sel.size?` The links shown are limited to the ${({direct:'direct predecessors and successors',trail:'complete predecessor and successor logic chains',pred:'complete predecessor logic chain',succ:'complete successor logic chain',path:`shortest logic path${tr.sel.size>1?'s':''} (fewest relationships) from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,long:`longest logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,float:`lowest float logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`})[tr.scope]} ${/^(path|long|float)$/.test(tr.scope)?'':'of '}the ${tr.sel.size>1?tr.sel.size+' ':''}selected activit${tr.sel.size===1?'y':'ies'}${/^(path|long|float)$/.test(tr.scope)&&tr.sel.size>1?' (one path for each)':''}${o.trailOnly?', and only activities on that logic are displayed':''}.${tr.scope==='long'?` Path length is measured as the sum of the ${tr.side==='ap'?'as-planned':'as-built'} durations of the activities on the path plus any relationship lags, in ${o.basis==='cal'?'calendar days':'working days'}; activities without both a start and finish date in that programme, and milestones, contribute no duration, and overlaps arising from start-to-start and finish-to-finish relationships are not deducted. This is not the P6 longest path, which is determined by the scheduler from total float and driving relationships.`:''}${tr.scope==='float'?` The lowest float path has been traced from the selected activit${tr.sel.size===1?'y':'ies'} backwards, at each step to the predecessor having the lowest total float recorded in the ${tr.side==='ap'?'as-planned':'as-built'} programme, until an activity without predecessors is reached, and forwards in the same manner through successors until an activity without successors is reached. Total float has been taken as recorded in the programme at its data date and converted from hours to days at the working hours per day of each activity’s calendar. Where two or more predecessors have equal total float, or no total float is recorded (as is the case for completed activities), the predecessor whose relationship bears latest on the activity's dates has been taken; where successors are tied, the successor with the earliest start has been taken. The path so traced follows the recorded float values; it is not the P6 "multiple float path" analysis, which is calculated by the scheduler from free float or relationship float, and it has not been verified against that analysis.`:''}`:''}`]:[]),
     ...(o.curve&&state.curve&&state.curve.pts&&state.curve.pts.length?[(()=>{const cd=state.curve,sc={path:'shortest',long:'longest',float:'lowest float'}[cd.scope],om=cd.omit.length;return `The delay curve plots, for each activity on the ${sc} logic path ${cd.succ?'through':'to and including'} activity ${cd.sel.abId||cd.sel.id} (${dispName(cd.sel.name)}), traced on the ${cd.side==='ap'?'as-planned':'as-built'} logic as described above, its finish variance (as-built finish less as-planned finish) in ${o.basis==='cal'?'calendar days':'working days'} against its as-built finish date${state.fcMode?', or its forecast finish date where marked':''}. The points are joined by straight lines in date order; the line between two points is drawn for legibility and does not represent the delay at intermediate dates. ${(()=>{const off=cd.pts.filter(p=>!p.on);return off.length?`Of the ${cd.pts.length} activities on the path with both an as-planned and an as-built finish, ${off.length} ${off.length===1?'has':'have'} been excluded from the curve by selection (${off.map(p=>p.r.abId||p.r.id).join(', ')}); ${off.length===1?'it remains':'they remain'} listed in the table accompanying the curve. `:''})()}${om?`${om} activit${om===1?'y':'ies'} on the path ${om===1?'was':'were'} omitted because ${om===1?'it has':'they have'} no as-built finish or ${om===1?'does':'do'} not appear in both programmes.`:'No activity on the path was omitted.'}`})()]:[]),
+    ...((()=>{const cs=critShow();if(!cs.ap&&!cs.ab)return [];const sides=[cs.ap?'ap':null,cs.ab?'ab':null].filter(Boolean);
+      return [`Critical activities are highlighted${sides.map(sd=>` in the ${sd==='ap'?'as-planned':'as-built'} programme (${sd==='ap'?'as-planned bars outlined':'as-built bars filled'} in the critical colour, with a marker beside the activity name), being those ${critDesc(sd)}`).join(';')}.${o.critBy==='tf'?' Total float has been converted from hours to days at the working hours per day of each activity’s calendar.':''} Total float has been taken as recorded in each programme at its data date. ${cs.ab?'P6 records no total float for completed activities, so completed activities in the as-built programme are not identified as critical; the as-built critical path of completed work is not determinable from the programme alone. ':''}The identification of critical activities follows the values recorded by the scheduler and has not been independently verified.`]})()),
     ...(state.fcMode?[`Where an activity in the as-built programme has no actual start or actual finish, the corresponding forecast (remaining early) date calculated by the scheduler as at the data date${state.dataDate!=null?` of ${fD(state.dataDate)}`:''} has been used. Forecast dates are shown as pale bars, and variances calculated on them are marked "fcst". They are excluded from the counts of activities finished later or earlier than planned and from the median finish variance. Forecast dates depend on the logic, durations and progress recorded in the update and are not records of actual progress.`]:[]),
     `Any time of day recorded against a date has been disregarded. Activities have been treated as milestones according to their P6 activity type (start milestone or finish milestone), and compared on their single date; no duration variance is reported for them. Activities without an as-built finish date are shown, but no finish or duration variance is reported for them.`,
     ...(state.ddShown?[`The dashed vertical line marks the data date of the as-built programme${state.dataDate!=null?`, ${fD(state.dataDate)}`:''}.`]:[])
@@ -1750,6 +1790,7 @@ function tipHTML(it){
   ${r.abStat?`<tr><td class="l">P6 status (update)</td><td>${esc(PSTAT[r.abStat]||r.abStat)}</td></tr>`:''}
   ${r.cal&&r.kind!=='WBS'?`<tr><td class="l">Calendar</td><td>${esc(r.cal.name)}</td></tr>`:''}
   ${r.apTf!=null?`<tr><td class="l">Total float (baseline)</td><td>${r.apTf} d</td></tr>`:''}
+  ${(()=>{const cs=critShow();return r.kind==='WBS'?'':(cs.ap&&!r.abOnly?`<tr><td class="l">Critical (as-planned)</td><td${r.critAP?' class="late"':''}>${r.critAP?'Yes':'No'}${r.apDp?' · on P6 longest path':''}</td></tr>`:'')+(cs.ab?`<tr><td class="l">Critical (as-built)</td><td${r.critAB?' class="late"':''}>${r.critAB?'Yes':'No'}${r.abDp?' · on P6 longest path':''}${r.abTfh==null&&r.state==='done'&&!r.fc?' (complete; no float recorded)':''}</td></tr>`:'')})()}
   ${r.tf!=null?`<tr><td class="l">Total float (update)</td><td>${r.tf} d</td></tr>`:''}
   <tr><td class="l">As-planned${(()=>{const F=fieldNames(),p=srcPair(F.apS,F.apF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.abOnly?'<i>Not in the as-planned programme</i>':r.apMs?fDL(r.aS)+' (milestone)':fDL(r.aS)+' – '+fDL(r.aF)+durTxt(r.apDur)}</td></tr>
   <tr><td class="l">As-built${(()=>{const F=fieldNames(),p=srcPair(F.abS,F.abF);return p?`<br><span style="font-size:11px">${esc(p)}</span>`:''})()}</td><td>${r.state==='nc'?'No actual dates recorded':r.state==='open'?'Started '+fDL(r.bS)+'; no actual finish':r.abMs?fDL(r.bS)+(r.fc?' (forecast milestone)':' (milestone)'):fDL(r.bS)+(r.fcS?' (forecast)':'')+' – '+fDL(r.bF)+(r.fc?' (forecast)':'')+durTxt(r.abDur)}</td></tr>
@@ -1817,12 +1858,12 @@ function copyText(txt,msg){
 }
 function tableSpec(){
   const U=unit();
-  const head=['Activity ID / WBS Code','Activity Name (as-built; as-planned where as-built blank)','As-Planned Name (where different)','WBS','WBS Code','WBS Path','WBS Level','Row Type','Activity Type',...(()=>{const F=fieldNames(),h=(l,f)=>f?`${l} [${f}]`:l;return [h('AP Start',F.apS),h('AP Finish',F.apF)]})(),`AP Duration (${U})`,...(()=>{const F=fieldNames(),h=(l,f)=>f?`${l} [${f}]`:l;return [h('AB Start',F.abS),h('AB Finish',F.abF)]})(),`AB Duration (${U})`,`Start Variance (${U})`,`Finish Variance (${U})`,`Duration Variance (${U})`,'Status','AB Date Basis','P6 Status (update)','Calendar (update)','Total Float (update, d)','Match Basis','AP Activity ID (where different)'];
+  const head=['Activity ID / WBS Code','Activity Name (as-built; as-planned where as-built blank)','As-Planned Name (where different)','WBS','WBS Code','WBS Path','WBS Level','Row Type','Activity Type',...(()=>{const F=fieldNames(),h=(l,f)=>f?`${l} [${f}]`:l;return [h('AP Start',F.apS),h('AP Finish',F.apF)]})(),`AP Duration (${U})`,...(()=>{const F=fieldNames(),h=(l,f)=>f?`${l} [${f}]`:l;return [h('AB Start',F.abS),h('AB Finish',F.abF)]})(),`AB Duration (${U})`,`Start Variance (${U})`,`Finish Variance (${U})`,`Duration Variance (${U})`,'Status','AB Date Basis','P6 Status (update)','Calendar (update)','Total Float (update, d)','Match Basis','AP Activity ID (where different)','Critical (AP)','Critical (AB)','P6 Longest Path (AP)','P6 Longest Path (AB)'];
   const st={late:'Finished late',early:'Finished early',ontime:'Finished as planned',fclate:'Forecast to finish late',fcearly:'Forecast to finish early',fcontime:'Forecast to finish as planned',open:'No actual finish',nc:'No actual dates',abonly:'As-built only'};
   const rows=[];
   for(const it of exportRows()){const r=it.r;
     const basis=r.state==='nc'?'':r.fc?(r.fcS?'Forecast':'Actual start; forecast finish'):r.state==='open'?'Actual start':'Actual';
-    rows.push([r.abId||r.id,r.name,r.apName&&r.apName!==r.name?r.apName:'',r.group||'',r.wbsCode||'',r.path||'',r.lvl??'',r.kind==='WBS'?'WBS':'Activity',r.kind==='WBS'?'':ATYPE[r.atype]||r.atype||'',r.aS,r.aF,r.apDur??'',r.bS,r.bF,r.abDur??'',r.dS??'',r.dF??'',r.dD??'',st[r.status]||'',state.fcMode?basis:(r.state==='nc'?'':'Actual'),PSTAT[r.abStat]||r.abStat||'',r.cal&&r.kind!=='WBS'?r.cal.name:'',r.tf??'',r.abOnly?'As-built only (no match)':r.kind==='WBS'?'WBS code':r.match==='name'?'Activity name':'Activity ID',r.apId||'']);}
+    rows.push([r.abId||r.id,r.name,r.apName&&r.apName!==r.name?r.apName:'',r.group||'',r.wbsCode||'',r.path||'',r.lvl??'',r.kind==='WBS'?'WBS':'Activity',r.kind==='WBS'?'':ATYPE[r.atype]||r.atype||'',r.aS,r.aF,r.apDur??'',r.bS,r.bF,r.abDur??'',r.dS??'',r.dF??'',r.dD??'',st[r.status]||'',state.fcMode?basis:(r.state==='nc'?'':'Actual'),PSTAT[r.abStat]||r.abStat||'',r.cal&&r.kind!=='WBS'?r.cal.name:'',r.tf??'',r.abOnly?'As-built only (no match)':r.kind==='WBS'?'WBS code':r.match==='name'?'Activity name':'Activity ID',r.apId||'',...(r.kind==='WBS'?['','','','']:[r.abOnly?'':(r.critAP?'Yes':'No'),r.critAB?'Yes':'No',r.abOnly?'':(r.apDp?'Y':'N'),r.abDp?'Y':'N'])]);}
   return {head,rows,dateCols:[9,10,12,13]};
 }
 function tableRows(){
@@ -1879,6 +1920,9 @@ function legendItems(){
   if(state.ddShown)L.push({sw:(x,y)=>`<path d="M${x+4} ${y-7}v14" stroke="${C.dd}" stroke-width="1.5" stroke-dasharray="4 2"/>`,w:8,t:'Data date '+fD(state.dataDate)});
   if(state.rows.some(r=>r.kind==='WBS'))L.push({sw:(x,y)=>`<rect x="${x}" y="${y-5}" width="22" height="4" fill="${C.planned}"/><rect x="${x}" y="${y+1}" width="22" height="5" fill="${C.summary}"/>`,w:22,t:'WBS component'});
   if(state.linkStat&&state.linkStat.shown)L.push({sw:(x,y)=>`<path d="M${x} ${y}h16" stroke="${C.logic}" stroke-width="1.5"/><path d="M${x+20} ${y}l-5 -3v6z" fill="${C.logic}"/>`,w:20,t:state.linkStat.side==='ap'?'Logic link (as-planned)':'Logic link (as-built)'});
+  {const cs=critShow();
+    if(cs.ap)L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="8" fill="${C['planned-tint']}" stroke="${C.crit}" stroke-width="2"/>`,w:22,t:'Critical (as-planned)'});
+    if(cs.ab)L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="9" fill="${C.crit}"/>`,w:22,t:'Critical (as-built)'});}
   if(state.rows.some(r=>r.match==='name'))L.push({sw:()=>'',w:0,t:'≈ matched on activity name'});
   if(state.items.some(it=>it.t==='a'&&it.r.abOnly))L.push({sw:()=>'',w:0,t:'“as-built only”: not in the as-planned programme; no variance'});
   L.push({sw:()=>'',w:0,t:'Figure at bar end: finish variance (+ later, − earlier)'});
@@ -2143,7 +2187,7 @@ async function doExport(kind){
       const t=tableSpec();
       const ws=XLSX.utils.aoa_to_sheet([t.head,...t.rows.map(r=>r.map((v,i)=>t.dateCols.includes(i)?null:v))]);
       t.rows.forEach((r,ri)=>t.dateCols.forEach(ci=>{if(r[ci]!=null)ws[XLSX.utils.encode_cell({r:ri+1,c:ci})]={t:'n',v:r[ci]+25569,z:'dd-mmm-yy'}}));
-      ws['!cols']=[16,44,36,22,16,12,9,10,18,11,11,12,11,11,12,12,12,12,24,26,14,22,12,14,16].map(wch=>({wch}));
+      ws['!cols']=[16,44,36,22,16,12,9,10,18,11,11,12,11,11,12,12,12,12,24,26,14,22,12,14,16,12,12,14,14].map(wch=>({wch}));
       ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:t.rows.length,c:t.head.length-1}})};
       const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Comparison');
       const bs=XLSX.utils.aoa_to_sheet([['Basis of comparison'],...basisItems().map((s,i)=>[`${i+1}. ${s}`]),[''],...(state.prov?provLine().split('\n').map(l=>[l]):[['Illustrative example data']]),...(filterDesc()?[[''],['Filters applied: '+filterDesc()]]:[])]);
@@ -2353,13 +2397,16 @@ function applyPageW(){
   h.addEventListener('dblclick',()=>{set(280);done()});
   h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
 })();
-function saveOpts(){const o=state.opts;store.set('xerab-opts',{band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
-function syncToolbar(){const o=state.opts;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
+function saveOpts(){const o=state.opts;store.set('xerab-opts',{band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
+function syncToolbar(){const o=state.opts;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-crit').value=o.crit||'off';$('#opt-critby').value=o.critBy||'prog';$('#opt-crittf').value=+o.critTf||0;$('#opt-crittf').hidden=o.critBy!=='tf';$('#opt-critby').disabled=$('#opt-crittf').disabled=(o.crit||'off')==='off';$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
 $('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
 $('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
 $('#opt-logic').addEventListener('change',e=>{state.opts.logic=e.target.value;saveOpts();render()});
 $('#opt-logicscope').addEventListener('change',e=>{state.opts.logicScope=e.target.value;saveOpts();render()});
 $('#opt-trailonly').addEventListener('change',e=>{state.opts.trailOnly=e.target.checked;saveOpts();render()});
+$('#opt-crit').addEventListener('change',e=>{state.opts.crit=e.target.value;if(e.target.value==='off'&&state.opts.filter==='crit')state.opts.filter='all';saveOpts();syncToolbar();render()});
+$('#opt-critby').addEventListener('change',e=>{state.opts.critBy=e.target.value;saveOpts();syncToolbar();render()});
+$('#opt-crittf').addEventListener('change',e=>{const v=+e.target.value;state.opts.critTf=isFinite(v)?v:0;saveOpts();render()});
 $('#opt-curve').addEventListener('change',e=>{state.opts.curve=e.target.checked;saveOpts();renderCurve();if(e.target.checked)$('#curveCard').scrollIntoView({behavior:'smooth',block:'nearest'})});
 $('#cv-lab').addEventListener('change',e=>{state.opts.curveLab=e.target.value;saveOpts();renderCurve()});
 $('#cv-succ').addEventListener('change',e=>{state.opts.curveSucc=e.target.checked;saveOpts();renderCurve()});
@@ -2536,16 +2583,17 @@ function exampleXER(side){
     if(side==='ap'&&s==null)continue;
     const ty=d==='S'?'TT_Mile':d==='F'?'TT_FinMile':'TT_Task',cal=w.startsWith('EW')?'12':'11';
     const fin=(st,du)=>du==='S'||du==='F'?st:st+du-1,dn=(du)=>du==='S'||du==='F'?0:du*8;
-    const t={task_id:tid(id),proj_id:pid,wbs_id:wid(w),clndr_id:cal,phys_complete_pct:0,task_type:ty,status_code:'TK_NotStart',task_code:side==='ab'&&id==='A3030'?'A3035':id,task_name:name,total_float_hr_cnt:'',
+    const CRIT=['A1000','A1010','A1020','A2000','A2010','A2020','A2040','A2050','A3030','A4000','A4010','A5010','A5020'];
+    const t={task_id:tid(id),proj_id:pid,wbs_id:wid(w),clndr_id:cal,phys_complete_pct:0,driving_path_flag:'N',task_type:ty,status_code:'TK_NotStart',task_code:side==='ab'&&id==='A3030'?'A3035':id,task_name:name,total_float_hr_cnt:'',
       target_drtn_hr_cnt:dn(d??bd),remain_drtn_hr_cnt:0,act_start_date:'',act_end_date:'',restart_date:'',reend_date:'',target_start_date:'',target_end_date:'',early_start_date:'',early_end_date:'',late_start_date:'',late_end_date:''};
     if(side==='ap'){
       const S=base+s,F=base+fin(s,d);
       Object.assign(t,{target_start_date:iso(S,'07:00'),target_end_date:iso(F,'15:00'),early_start_date:iso(S,'07:00'),early_end_date:iso(F,'15:00'),restart_date:iso(S,'07:00'),reend_date:iso(F,'15:00'),
-        late_start_date:iso(S+4,'07:00'),late_end_date:iso(F+4,'15:00'),total_float_hr_cnt:32,remain_drtn_hr_cnt:dn(d)});
+        late_start_date:iso(S+4,'07:00'),late_end_date:iso(F+4,'15:00'),total_float_hr_cnt:CRIT.includes(id)?0:32,remain_drtn_hr_cnt:dn(d),driving_path_flag:CRIT.includes(id)?'Y':'N'});
     }else{
       const S=base+bs,F=base+fin(bs,bd);
       Object.assign(t,{target_start_date:iso(s!=null?base+s:S,'07:00'),target_end_date:iso(s!=null?base+fin(s,d):F,'15:00')});
-      if(stt==='active')Object.assign(t,{status_code:'TK_Active',act_start_date:iso(S,'07:00'),early_start_date:iso(dd,'07:00'),early_end_date:iso(F,'15:00'),restart_date:iso(dd,'07:00'),reend_date:iso(F,'15:00'),remain_drtn_hr_cnt:40,total_float_hr_cnt:16,phys_complete_pct:60});
+      if(stt==='active')Object.assign(t,{status_code:'TK_Active',act_start_date:iso(S,'07:00'),early_start_date:iso(dd,'07:00'),early_end_date:iso(F,'15:00'),restart_date:iso(dd,'07:00'),reend_date:iso(F,'15:00'),remain_drtn_hr_cnt:40,total_float_hr_cnt:0,driving_path_flag:'Y',phys_complete_pct:60});
       else if(stt==='ns')Object.assign(t,{early_start_date:iso(S,'07:00'),early_end_date:iso(F,'15:00'),restart_date:iso(S,'07:00'),reend_date:iso(F,'15:00'),late_start_date:iso(S+3,'07:00'),late_end_date:iso(F+3,'15:00'),remain_drtn_hr_cnt:dn(bd),total_float_hr_cnt:24});
       else Object.assign(t,{status_code:'TK_Complete',phys_complete_pct:100,act_start_date:ty==='TT_FinMile'?'':iso(S,'07:00'),act_end_date:ty==='TT_Mile'?'':iso(F,'15:00')});
     }
@@ -2556,7 +2604,7 @@ function exampleXER(side){
     if(!tasks.some(t=>t.task_id===tid(id)))continue;
     for(const e of pp.split(',')){const [p,ty,lag]=e.split(':');preds.push({task_pred_id:String(9000+(n++)),task_id:tid(id),pred_task_id:tid(p),proj_id:pid,pred_proj_id:pid,pred_type:'PR_'+(ty||'FS'),lag_hr_cnt:(+lag||0)*8})}
   }
-  const proj=[{proj_id:pid,proj_short_name:code,clndr_id:'11',plan_start_date:iso(base,'07:00'),last_recalc_date:iso(dd,'00:00'),scd_end_date:''}];
+  const proj=[{proj_id:pid,proj_short_name:code,clndr_id:'11',plan_start_date:iso(base,'07:00'),last_recalc_date:iso(dd,'00:00'),scd_end_date:'',critical_path_type:'CT_TotFloat',critical_drtn_hr_cnt:0}];
   const so=[{schedoptions_id:pid,proj_id:pid,sched_calendar_on_relationship_lag:'rcal_Predecessor'}];
   return xerText([['CALENDAR',cals],['PROJECT',proj],['SCHEDOPTIONS',so],['PROJWBS',wbs],['TASK',tasks],['TASKPRED',preds]],iso(side==='ap'?base-3:base+158,'').trim());
 }

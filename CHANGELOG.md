@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v14`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v15`) and kept as a standalone file in [`versions/`](versions/).
+
+## v15 — 30-Nov-26
+
+**Critical path highlight.** New Critical path option (as-planned, as-built or both) highlights critical activities: as-planned bars outlined and as-built bars filled in a critical colour, with a red marker beside the row. Critical is determined by the programme’s own P6 setting (total float threshold or longest path, read from the XER), or by a chosen total float threshold in days, or by the P6 longest path flag. Status line counts critical activities; new “Critical activities” filter; tooltip, legend, image exports, Excel/CSV (Critical and P6 Longest Path columns) and the basis statement updated. Critical colour added to Colours. Example programmes now carry a critical path.
 
 ## v14 — 30-Nov-26
 
