@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v15</title>
+<title>As-Planned v As-Built (P6 XER) — v16</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -198,6 +198,7 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 #cvTable .cv-cb input{accent-color:var(--accent);vertical-align:-2px}
 #cvTable tr.cv-off td{opacity:.45}
 #cvTable tr.cv-off td.cv-cb{opacity:1}
+#cvTable .cv-noroom{margin-left:4px;font-size:11px;color:var(--late);font-style:italic}
 .card h2{font-family:var(--f-display);font-weight:600;font-size:1.1rem;margin:0 0 4px}
 .card .sub{margin:0 0 10px;color:var(--muted);font-size:13px}
 .tbl{overflow-x:auto;max-height:320px;overflow-y:auto;border:1px solid var(--rule-soft);border-radius:4px}
@@ -534,7 +535,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
     <div class="cv-top">
       <h2>Delay curve</h2>
       <input type="text" id="cv-head" class="cv-head" aria-label="Delay curve heading">
-      <label>Labels <select id="cv-lab"><option value="changes">Where delay changes</option><option value="all">All points</option><option value="none">Selected activity only</option></select></label>
+      <label>Labels <select id="cv-lab"><option value="changes">Where delay changes</option><option value="all">All points</option><option value="none">Selected activity only</option><option value="custom">Chosen in table</option></select></label>
       <label class="chk" title="Also plot the activities after the selected activity on the path"><input type="checkbox" id="cv-succ"> Include successors</label>
       <span class="cv-act"><button class="btn" type="button" data-cv="copy">Copy table</button><button class="btn" type="button" data-cv="svg">SVG</button><button class="btn" type="button" data-cv="png">PNG</button></span>
     </div>
@@ -848,7 +849,7 @@ function compare(apRes,abRes){
     if(used.size){for(const arr of [apOnly,abOnly]){const keep=arr.filter(r=>!used.has(r));arr.length=0;arr.push(...keep)}}
     state.nameStat={n:apMap.size,amb,ambActs,mode:nm};
   }
-  state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;state.curveExcl=new Set();
+  state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;state.curveExcl=new Set();state.curveLabSet=new Set();if(state.opts.curveLab==='custom')state.opts.curveLab='changes';
   state.abRows=abOnly.map(b=>{const path=b.path||'';return {key:b.key,id:b.id,abId:b.id,abOnly:true,match:'abonly',kind:b.kind||'Act',atype:b.atype,apAtype:null,abStat:b.stat,name:b.name,nameSrc:'ab',group:b.group,path,wbsCode:b.wbsCode,lvl:lvlOf(path),apS:null,apF:null,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal,tf:b.tf,apTf:null,apTfh:null,apDp:false,abTfh:b.tfh,abDp:!!b.dp,apHpd:8,abHpd:b.cal?b.cal.hpd:8,ord:1e6+(b.ord||0),apName:''}});
   syncRows();
   const remap=k=>apMap.get(k)||k;
@@ -2025,6 +2026,11 @@ function curveData(){
   const selRow=all.get(k);
   return {pts,plot:pts.filter(p=>p.on),omit,sel:selRow,multi:selKeys.length>1,scope:T.scope,side:T.side,succ:!!o.curveSucc};
 }
+function curveLabelKeys(cd){
+  const mode=state.opts.curveLab||'changes',pts=cd.plot;
+  if(mode==='custom'){const L=state.curveLabSet||new Set();return new Set(pts.filter(p=>L.has(p.r.key)).map(p=>p.r.key))}
+  return new Set(pts.filter((p,i)=>mode==='all'||(mode==='changes'&&(i===0||i===pts.length-1||p.sel||p.y!==pts[i-1].y))||(mode==='none'&&p.sel)).map(p=>p.r.key));
+}
 function curveTitle(cd){
   const h=(state.opts.curveHead||'').trim();
   return h||(cd&&cd.sel?`Delay to ${dispName(cd.sel.name)} (${cd.sel.abId||cd.sel.id})`:'Delay curve');
@@ -2034,7 +2040,7 @@ function niceStep(range,maxTicks){
   for(const m of [1,2,2.5,5,10])if(m*p>=raw)return m*p;return 10*p;
 }
 function drawCurve(cd,opt){
-  const {W,H,FF,fs,report}=opt,U=unit(),pts=cd.plot;
+  const {W,H,FF,fs,report,screen}=opt,U=unit(),pts=cd.plot;
   const ttl=wrapText(curveTitle(cd),W-24,`700 ${fs+2}px ${FF}`);
   const TT=10+ttl.length*(fs+6),PL=fs*4.6,PR=fs*1.6,PB=fs*5.4,PT=TT+fs*1.2;
   const px0=PL,px1=W-PR,py0=PT,py1=H-PB;
@@ -2067,8 +2073,7 @@ function drawCurve(cd,opt){
     t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${p.fc?C.surface:col}" stroke="${col}" stroke-width="1.5"/>`);
     if(p.sel)t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+3).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1"/>`);}
   // labels: avoid overlaps, leader lines when moved off the point
-  const mode=state.opts.curveLab||'changes',placed=[];
-  const want=pts.filter((p,i)=>mode==='all'||(mode==='changes'&&(i===0||i===pts.length-1||p.sel||p.y!==pts[i-1].y))||(mode==='none'&&p.sel));
+  const placed=[],LK=curveLabelKeys(cd),want=pts.filter(p=>LK.has(p.r.key)),done=new Set();
   const maxW=(px1-px0)*0.34,LHt=fs*1.15;
   for(const p of want){
     const px=X(p.x),py=Y(p.y),l1=fitText(dispName(p.r.name),maxW,`${fs}px ${FF}`),l2=`${p.r.abId||p.r.id} · ${sg(p.y)} ${U}${p.fc?' (fcst)':''}`;
@@ -2081,12 +2086,13 @@ function drawCurve(cd,opt){
       if(!placed.some(b=>b.x<box.x+box.w&&box.x<b.x+b.w&&b.y<box.y+box.h&&box.y<b.y+b.h)&&!pts.some(q=>{const qx=X(q.x),qy=Y(q.y);return qx>box.x&&qx<box.x+box.w&&qy>box.y&&qy<box.y+box.h})){best={box,off};break}
     }
     if(!best)continue;
-    placed.push(best.box);const b=best.box,cx=b.x+b.w/2;
+    placed.push(best.box);done.add(p.r.key);const b=best.box,cx=b.x+b.w/2;
     if(Math.abs(best.off)>1)t.push(`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(best.off<0?b.y+b.h:b.y).toFixed(1)}" stroke="${C.muted}" stroke-width="0.7"/>`);
     const halo=` stroke="${C.surface}" stroke-width="${(fs*0.32).toFixed(1)}" stroke-linejoin="round" paint-order="stroke"`;
     t.push(T(cx,b.y+LHt-1,l1,fs,C.ink,' text-anchor="middle"'+halo));
     t.push(T(cx,b.y+LHt*2-1,l2,fs,p.y>0?C.late:p.y<0?C.early:C.muted,' text-anchor="middle" font-weight="600"'+halo));
   }
+  if(screen)state.cvDrawn={want:new Set(want.map(p=>p.r.key)),done};
   // legend
   const ly=H-fs*1.0,lx=px0;
   t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ly-fs*0.35}" y2="${ly-fs*0.35}" stroke="${col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ly-fs*0.35}" r="${fs*0.33}" fill="${col}"/>`);
@@ -2104,7 +2110,7 @@ function curveSvg(cd,report){
     return {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${R.w.toFixed(2)}mm" height="${(Hh*k).toFixed(2)}mm" viewBox="0 0 ${V.toFixed(1)} ${Hh}">${body}</svg>`,w:V,h:Hh,wMm:R.w,hMm:Hh*k};
   }
   const W=Math.max(640,($('#cvPlot').clientWidth||900)),Hh=Math.round(Math.min(520,Math.max(360,W*0.42)));
-  return {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">${drawCurve(cd,{W,H:Hh,FF:FB,fs:12})}</svg>`,w:W,h:Hh};
+  return {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">${drawCurve(cd,{W,H:Hh,FF:FB,fs:12,screen:true})}</svg>`,w:W,h:Hh};
 }
 function curveRows(cd){
   const U=unit();let prev=null;
@@ -2122,8 +2128,8 @@ function renderCurve(){
   card.querySelectorAll('[data-cv]').forEach(b=>b.disabled=!cd.plot.length&&b.dataset.cv!=='copy');
   if(!cd.pts.length){plot.innerHTML=`<div class="empty">None of the activities on this path has both an as-planned and an as-built finish.</div>`;tbl.innerHTML='';note.textContent='';return}
   plot.innerHTML=cd.plot.length?curveSvg(cd,false).svg:`<div class="empty">No activities are ticked to plot. Tick at least one in the Plot column below.</div>`;
-  const U=unit(),rows=curveRows(cd),nOn=cd.plot.length,nAll=cd.pts.length;
-  tbl.innerHTML=`<div class="tbl"><table><thead><tr><th class="cv-cb"><input type="checkbox" data-cvall="1" aria-label="Plot all activities"${nOn===nAll?' checked':''}${nOn&&nOn<nAll?' data-ind="1"':''} title="Tick or untick all"> Plot</th><th>#</th><th>Activity ID</th><th>Activity name</th><th>AP finish</th><th>AB finish</th><th>Delay (${U})</th><th>Change (${U})</th></tr></thead><tbody>${rows.map(({key,on,cells:r})=>`<tr class="${on?'':'cv-off'}"><td class="cv-cb"><input type="checkbox" data-cvk="${esc(key)}"${on?' checked':''} aria-label="Plot ${esc(r[1])}"></td><td class="m">${r[0]}</td><td class="m">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="m">${r[3]}</td><td class="m">${esc(r[4])}</td><td class="m ${cls(r[5])}">${sg(r[5])}</td><td class="m ${r[6]===''?'':cls(r[6])}">${r[6]===''?'—':sg(r[6])}</td></tr>`).join('')}</tbody></table></div>`;
+  const U=unit(),rows=curveRows(cd),nOn=cd.plot.length,nAll=cd.pts.length,LK=curveLabelKeys(cd),DR=state.cvDrawn;
+  tbl.innerHTML=`<div class="tbl"><table><thead><tr><th class="cv-cb"><input type="checkbox" data-cvall="1" aria-label="Plot all activities"${nOn===nAll?' checked':''}${nOn&&nOn<nAll?' data-ind="1"':''} title="Tick or untick all"> Plot</th><th class="cv-cb"><input type="checkbox" data-cvlaball="1" aria-label="Label all plotted points"${nOn&&LK.size===nOn?' checked':''}${LK.size&&LK.size<nOn?' data-ind="1"':''}${nOn?'':' disabled'} title="Label all or none of the plotted points"> Label</th><th>#</th><th>Activity ID</th><th>Activity name</th><th>AP finish</th><th>AB finish</th><th>Delay (${U})</th><th>Change (${U})</th></tr></thead><tbody>${rows.map(({key,on,cells:r})=>`<tr class="${on?'':'cv-off'}"><td class="cv-cb"><input type="checkbox" data-cvk="${esc(key)}"${on?' checked':''} aria-label="Plot ${esc(r[1])}"></td><td class="cv-cb"><input type="checkbox" data-cvl="${esc(key)}"${on&&LK.has(key)?' checked':''}${on?'':' disabled'} aria-label="Label ${esc(r[1])}">${on&&LK.has(key)&&DR&&!DR.done.has(key)?'<span class="cv-noroom" title="No clear space on the chart for this label">no room</span>':''}</td><td class="m">${r[0]}</td><td class="m">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="m">${r[3]}</td><td class="m">${esc(r[4])}</td><td class="m ${cls(r[5])}">${sg(r[5])}</td><td class="m ${r[6]===''?'':cls(r[6])}">${r[6]===''?'—':sg(r[6])}</td></tr>`).join('')}</tbody></table></div>`;
   tbl.querySelectorAll('input[data-ind]').forEach(i=>{i.indeterminate=true});
   const om=cd.omit.length;
   note.textContent=`${cd.plot.length} of ${cd.pts.length} point${cd.pts.length===1?'':'s'} plotted from ${cd.succ?'the whole path':'the path up to and including the selected activity'}${om?`; ${om} activit${om===1?'y':'ies'} on the path omitted (${[...new Set(cd.omit.map(x=>x.why))].join('; ')})`:''}${cd.multi?'. Several rows are selected; the curve uses the first.':'.'}`;
@@ -2408,11 +2414,19 @@ $('#opt-crit').addEventListener('change',e=>{state.opts.crit=e.target.value;if(e
 $('#opt-critby').addEventListener('change',e=>{state.opts.critBy=e.target.value;saveOpts();syncToolbar();render()});
 $('#opt-crittf').addEventListener('change',e=>{const v=+e.target.value;state.opts.critTf=isFinite(v)?v:0;saveOpts();render()});
 $('#opt-curve').addEventListener('change',e=>{state.opts.curve=e.target.checked;saveOpts();renderCurve();if(e.target.checked)$('#curveCard').scrollIntoView({behavior:'smooth',block:'nearest'})});
-$('#cv-lab').addEventListener('change',e=>{state.opts.curveLab=e.target.value;saveOpts();renderCurve()});
+$('#cv-lab').addEventListener('change',e=>{if(e.target.value==='custom'&&state.opts.curveLab!=='custom'&&state.curve&&state.curve.plot)state.curveLabSet=curveLabelKeys(state.curve);state.opts.curveLab=e.target.value;saveOpts();renderCurve()});
 $('#cv-succ').addEventListener('change',e=>{state.opts.curveSucc=e.target.checked;saveOpts();renderCurve()});
 {let hT;$('#cv-head').addEventListener('input',e=>{state.opts.curveHead=e.target.value;clearTimeout(hT);hT=setTimeout(()=>{saveOpts();renderCurve()},300)})}
 $('#cvTable').addEventListener('change',e=>{
   const cd=state.curve;if(!cd||!cd.pts)return;const ex=state.curveExcl||(state.curveExcl=new Set());
+  const lk=e.target.dataset.cvl,la=e.target.dataset.cvlaball;
+  if(lk!=null||la){
+    if(state.opts.curveLab!=='custom'){state.curveLabSet=curveLabelKeys(cd);state.opts.curveLab='custom';$('#cv-lab').value='custom';saveOpts()}
+    const L=state.curveLabSet||(state.curveLabSet=new Set());
+    if(lk!=null){if(e.target.checked)L.add(lk);else L.delete(lk)}
+    else for(const p of cd.plot){if(e.target.checked)L.add(p.r.key);else L.delete(p.r.key)}
+    const sc=$('#cvTable .tbl'),t=sc?sc.scrollTop:0;renderCurve();const sc2=$('#cvTable .tbl');if(sc2)sc2.scrollTop=t;return;
+  }
   const k=e.target.dataset.cvk;
   if(k!=null){if(e.target.checked)ex.delete(k);else ex.add(k)}
   else if(e.target.dataset.cvall){for(const p of cd.pts){if(e.target.checked)ex.delete(p.r.key);else ex.add(p.r.key)}}
@@ -2423,7 +2437,7 @@ $('#curveCard').addEventListener('click',async e=>{
   const b=e.target.closest('[data-cv]');if(!b||b.disabled)return;const cd=state.curve;if(!cd||!cd.pts||!cd.pts.length)return;if(b.dataset.cv!=='copy'&&!cd.plot.length)return;
   const U=unit(),nm=BASE+'-delay-curve'+(state.rep.on?`-${state.rep.w}mm`:'');
   try{
-    if(b.dataset.cv==='copy'){const rows=curveRows(cd);copyText([['Plotted','#','Activity ID','Activity name','AP finish','AB finish',`Delay (${U})`,`Change (${U})`].join('\t'),...rows.map(r=>[r.on?'Yes':'No',...r.cells].join('\t'))].join('\n'),'Delay curve table copied');return}
+    if(b.dataset.cv==='copy'){const rows=curveRows(cd);const LKc=curveLabelKeys(cd);copyText([['Plotted','Labelled','#','Activity ID','Activity name','AP finish','AB finish',`Delay (${U})`,`Change (${U})`].join('\t'),...rows.map(r=>[r.on?'Yes':'No',r.on&&LKc.has(r.key)?'Yes':'No',...r.cells].join('\t'))].join('\n'),'Delay curve table copied');return}
     const x=curveSvg(cd,state.rep.on);
     if(b.dataset.cv==='svg'){await download(new Blob([x.svg],{type:'image/svg+xml'}),nm+'.svg');return}
     if(state.rep.on){const c=await pageCanvas(x,Math.round(x.wMm/25.4*300));const bl=await canvasBlob(c);await download(new Blob([withPhys(await bl.arrayBuffer(),300)],{type:'image/png'}),nm+'.png')}

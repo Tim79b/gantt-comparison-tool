@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v15`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v16`) and kept as a standalone file in [`versions/`](versions/).
+
+## v16 — 01-Dec-26
+
+**Choose which delay curve points are labelled.** The delay curve table has a Label tick box per plotted activity, plus label all/none in the header. Changing a tick switches the Labels setting to the new “Chosen in table” option, starting from the labels already shown; choosing another Labels option restores that rule. Labels that cannot be placed without overlapping are flagged “no room” in the table. Copy table adds a Labelled column. The label selection resets when new programmes are loaded.
 
 ## v15 — 30-Nov-26
 
