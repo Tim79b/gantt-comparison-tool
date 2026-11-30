@@ -17,4 +17,4 @@ Open [`apab-xer.html`](apab-xer.html) in a browser (Chrome or Edge recommended).
 | `versions/apab-xer-version-history.html` | Version history page linking the version files |
 | `CHANGELOG.md` | Changes in each version, newest first |
 
-Each version is also a tagged commit (`v1` … `v17`), dated to its release, so `git checkout v8` restores the tool as it stood at v8.
+Each version is also a commit titled `vN: …` and dated to its release, so the commit history matches the changelog. Version tags (`v1` … `v17`) can be added from a local clone with `git tag vN <commit>` and `git push origin --tags`.
