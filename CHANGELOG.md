@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v13`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v14`) and kept as a standalone file in [`versions/`](versions/).
+
+## v14 — 30-Nov-26
+
+**Choose which delay curve activities are plotted.** The delay curve table has a Plot tick box per activity, plus tick/untick all in the header. Unticked activities stay in the table (dimmed) but are left off the curve; “Change” is measured from the previous plotted point. The curve legend notes how many were excluded, Copy table adds a Plotted column, and the basis statement lists the excluded Activity IDs. The selection resets when new programmes are loaded.
 
 ## v13 — 17-Nov-26
 
