@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER) — v16</title>
+<title>As-Planned v As-Built (P6 XER) — v17</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9,7 +9,7 @@
 :root{
   --paper:#f3f5f8; --surface:#ffffff; --ink:#17202b; --muted:#586475; --rule:#d6dce4; --rule-soft:#e8ecf1;
   --planned:#64748b; --planned-tint:#e1e7ef; --built:#1d5b78; --late:#b23b2a; --early:#2c7a4b;
-  --accent:#1d5b78; --accent-ink:#ffffff; --band:#f7f9fb; --weekend:#eef1f5; --sel:#fff1cc; --summary:var(--ink); --logic:#7b5ea7; --dd:#c2185b; --crit:#d0021b;
+  --accent:#1d5b78; --accent-ink:#ffffff; --band:#f7f9fb; --weekend:#eef1f5; --sel:#fff1cc; --summary:var(--ink); --logic:#7b5ea7; --dd:#c2185b; --crit:#d0021b; --fcst:#5b9bd5;
   --lvl1:#0000ff; --lvl2:#80ff80; --lvl3:#ffff00; --lvl4:#0000ff; --lvl5:#ff0000;
   --lvl1i:#ffff00; --lvl2i:#000000; --lvl3i:#0000ff; --lvl4i:#ffffff; --lvl5i:#ffffff;
   --f-display:"Source Serif 4", Georgia, "Times New Roman", serif;
@@ -18,12 +18,12 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --paper:#10151b; --surface:#161c24; --ink:#e3e8ee; --muted:#97a2b1; --rule:#2b3542; --rule-soft:#212934;
-  --crit:#ff6b6b;
+  --crit:#ff6b6b; --fcst:#7fb6e8;
   --planned:#8c9aae; --planned-tint:#243041; --built:#4b9fc3; --late:#e46c58; --early:#58bd84;
   --accent:#4b9fc3; --accent-ink:#0b1218; --band:#1a212a; --weekend:#1c2430; --sel:#3b3420; --logic:#b39ddb; color-scheme:dark } }
 :root[data-theme="dark"]{
   --paper:#10151b; --surface:#161c24; --ink:#e3e8ee; --muted:#97a2b1; --rule:#2b3542; --rule-soft:#212934;
-  --crit:#ff6b6b;
+  --crit:#ff6b6b; --fcst:#7fb6e8;
   --planned:#8c9aae; --planned-tint:#243041; --built:#4b9fc3; --late:#e46c58; --early:#58bd84;
   --accent:#4b9fc3; --accent-ink:#0b1218; --band:#1a212a; --weekend:#1c2430; --sel:#3b3420; --logic:#b39ddb; color-scheme:dark }
 
@@ -469,6 +469,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
             <div class="crow"><label for="col-logic">Logic links</label><input type="color" id="col-logic"></div>
             <div class="crow"><label for="col-dd">Data date line</label><input type="color" id="col-dd"></div>
             <div class="crow"><label for="col-crit">Critical activities</label><input type="color" id="col-crit"></div>
+            <div class="crow"><label for="col-fcst">Forecast delay (curve)</label><input type="color" id="col-fcst"></div>
             <div class="crow note"><span></span><span class="pair"><span>Band</span><span>Text</span></span></div>
             <div class="crow"><span>WBS level 1</span><span class="pair"><input type="color" id="col-lvl1" title="Level 1 band colour" aria-label="Level 1 band colour"><input type="color" id="col-lvl1i" title="Level 1 text colour" aria-label="Level 1 text colour"></span></div>
             <div class="crow"><span>WBS level 2</span><span class="pair"><input type="color" id="col-lvl2" title="Level 2 band colour" aria-label="Level 2 band colour"><input type="color" id="col-lvl2i" title="Level 2 text colour" aria-label="Level 2 text colour"></span></div>
@@ -557,7 +558,7 @@ const MONL=['January','February','March','April','May','June','July','August','S
 let ROW=30;const HEAD=48;
 const FB='Work Sans, Segoe UI, Helvetica, Arial, sans-serif';
 const FM='JetBrains Mono, Consolas, Courier New, monospace';
-const COLKEYS={crit:'--crit',dd:'--dd',planned:'--planned',plannedFill:'--planned-tint',built:'--built',late:'--late',early:'--early',summary:'--summary',logic:'--logic',lvl1:'--lvl1',lvl2:'--lvl2',lvl3:'--lvl3',lvl4:'--lvl4',lvl5:'--lvl5',lvl1i:'--lvl1i',lvl2i:'--lvl2i',lvl3i:'--lvl3i',lvl4i:'--lvl4i',lvl5i:'--lvl5i'};
+const COLKEYS={fcst:'--fcst',crit:'--crit',dd:'--dd',planned:'--planned',plannedFill:'--planned-tint',built:'--built',late:'--late',early:'--early',summary:'--summary',logic:'--logic',lvl1:'--lvl1',lvl2:'--lvl2',lvl3:'--lvl3',lvl4:'--lvl4',lvl5:'--lvl5',lvl1i:'--lvl1i',lvl2i:'--lvl2i',lvl3i:'--lvl3i',lvl4i:'--lvl4i',lvl5i:'--lvl5i'};
 const PRESETS={
   soft:{lvl1:'#c5d3e2',lvl2:'#d3dfeb',lvl3:'#e0e8f1',lvl4:'#ebf0f6',lvl5:'#f3f6fa',lvl1i:'#17202b',lvl2i:'#17202b',lvl3i:'#17202b',lvl4i:'#17202b',lvl5i:'#17202b'},
   cb:{logic:'#cc79a7',planned:'#4d4d4d',plannedFill:'#e6e6e6',built:'#0072b2',late:'#d55e00',early:'#009e73',summary:'#1a1a1a',lvl1:'#f0c987',lvl2:'#f5d9a8',lvl3:'#f9e7c6',lvl4:'#fcf1de',lvl5:'#fef8ef',lvl1i:'#17202b',lvl2i:'#17202b',lvl3i:'#17202b',lvl4i:'#17202b',lvl5i:'#17202b'},
@@ -1116,8 +1117,8 @@ function applyColours(){
 }
 function readColors(){
   const cs=getComputedStyle(document.documentElement);
-  for(const k of ['accent','paper','surface','ink','muted','rule','rule-soft','planned','planned-tint','built','late','early','band','weekend','summary','logic','dd','crit','lvl1','lvl2','lvl3','lvl4','lvl5','lvl1i','lvl2i','lvl3i','lvl4i','lvl5i'])C[k]=cs.getPropertyValue('--'+k).trim();
-  const map={crit:'crit',dd:'dd',planned:'planned',plannedFill:'planned-tint',built:'built',late:'late',early:'early',summary:'summary',logic:'logic',lvl1:'lvl1',lvl2:'lvl2',lvl3:'lvl3',lvl4:'lvl4',lvl5:'lvl5',lvl1i:'lvl1i',lvl2i:'lvl2i',lvl3i:'lvl3i',lvl4i:'lvl4i',lvl5i:'lvl5i'};
+  for(const k of ['accent','paper','surface','ink','muted','rule','rule-soft','planned','planned-tint','built','late','early','band','weekend','summary','logic','dd','crit','fcst','lvl1','lvl2','lvl3','lvl4','lvl5','lvl1i','lvl2i','lvl3i','lvl4i','lvl5i'])C[k]=cs.getPropertyValue('--'+k).trim();
+  const map={fcst:'fcst',crit:'crit',dd:'dd',planned:'planned',plannedFill:'planned-tint',built:'built',late:'late',early:'early',summary:'summary',logic:'logic',lvl1:'lvl1',lvl2:'lvl2',lvl3:'lvl3',lvl4:'lvl4',lvl5:'lvl5',lvl1i:'lvl1i',lvl2i:'lvl2i',lvl3i:'lvl3i',lvl4i:'lvl4i',lvl5i:'lvl5i'};
   for(const [k,t] of Object.entries(map)){const el=$('#col-'+k);if(el&&/^#[0-9a-f]{6}$/i.test(C[t]))el.value=C[t]}
   const ps=$('#colPreset');if(ps)ps.value=state.preset||(Object.keys(state.colours).length?'custom':'');
 }
@@ -1740,7 +1741,7 @@ function basisItems(){
       ?`Variances and durations are expressed in working days, counted using the P6 calendar assigned to each activity in the as-built programme (or, where none is assigned, the project default calendar), having regard to the working days of the week and the holiday and exception dates recorded in that calendar. Variances for WBS summary rows, group rows, the overall finish and path lengths are counted on the calendar of the relevant row or, failing that, the project default calendar of the as-built programme${state.defCal?` ("${state.defCal.name}")`:''}. A day is treated as a working day if any working hours are assigned to it, and the number of working hours in the day has been disregarded. Durations are measured inclusive of both the start and finish dates and accordingly differ from the P6 Original and At Completion durations, which are recorded in hours.`
       :`Variances and durations are expressed in calendar days. Durations are measured inclusive of both the start and finish dates.`,
     ...(ls&&ls.shown?[`Logic links are drawn from the relationships recorded in the ${ls.side==='ap'?'as-planned':'as-built'} programme and are drawn between the ${ls.side==='ap'?'as-planned':'as-built'} bars. Relationships to activities not displayed in the chart, and to activities in other projects, are omitted. Relationship lags, which P6 records in hours, have been converted to days at the working hours per day of ${lagTxt(R[ls.side]?R[ls.side].lagCal:'')}, consistent with the scheduling option recorded in the programme; lags are stated in the activity details but are not depicted graphically.${tr&&tr.sel.size?` The links shown are limited to the ${({direct:'direct predecessors and successors',trail:'complete predecessor and successor logic chains',pred:'complete predecessor logic chain',succ:'complete successor logic chain',path:`shortest logic path${tr.sel.size>1?'s':''} (fewest relationships) from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,long:`longest logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,float:`lowest float logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`})[tr.scope]} ${/^(path|long|float)$/.test(tr.scope)?'':'of '}the ${tr.sel.size>1?tr.sel.size+' ':''}selected activit${tr.sel.size===1?'y':'ies'}${/^(path|long|float)$/.test(tr.scope)&&tr.sel.size>1?' (one path for each)':''}${o.trailOnly?', and only activities on that logic are displayed':''}.${tr.scope==='long'?` Path length is measured as the sum of the ${tr.side==='ap'?'as-planned':'as-built'} durations of the activities on the path plus any relationship lags, in ${o.basis==='cal'?'calendar days':'working days'}; activities without both a start and finish date in that programme, and milestones, contribute no duration, and overlaps arising from start-to-start and finish-to-finish relationships are not deducted. This is not the P6 longest path, which is determined by the scheduler from total float and driving relationships.`:''}${tr.scope==='float'?` The lowest float path has been traced from the selected activit${tr.sel.size===1?'y':'ies'} backwards, at each step to the predecessor having the lowest total float recorded in the ${tr.side==='ap'?'as-planned':'as-built'} programme, until an activity without predecessors is reached, and forwards in the same manner through successors until an activity without successors is reached. Total float has been taken as recorded in the programme at its data date and converted from hours to days at the working hours per day of each activity’s calendar. Where two or more predecessors have equal total float, or no total float is recorded (as is the case for completed activities), the predecessor whose relationship bears latest on the activity's dates has been taken; where successors are tied, the successor with the earliest start has been taken. The path so traced follows the recorded float values; it is not the P6 "multiple float path" analysis, which is calculated by the scheduler from free float or relationship float, and it has not been verified against that analysis.`:''}`:''}`]:[]),
-    ...(o.curve&&state.curve&&state.curve.pts&&state.curve.pts.length?[(()=>{const cd=state.curve,sc={path:'shortest',long:'longest',float:'lowest float'}[cd.scope],om=cd.omit.length;return `The delay curve plots, for each activity on the ${sc} logic path ${cd.succ?'through':'to and including'} activity ${cd.sel.abId||cd.sel.id} (${dispName(cd.sel.name)}), traced on the ${cd.side==='ap'?'as-planned':'as-built'} logic as described above, its finish variance (as-built finish less as-planned finish) in ${o.basis==='cal'?'calendar days':'working days'} against its as-built finish date${state.fcMode?', or its forecast finish date where marked':''}. The points are joined by straight lines in date order; the line between two points is drawn for legibility and does not represent the delay at intermediate dates. ${(()=>{const off=cd.pts.filter(p=>!p.on);return off.length?`Of the ${cd.pts.length} activities on the path with both an as-planned and an as-built finish, ${off.length} ${off.length===1?'has':'have'} been excluded from the curve by selection (${off.map(p=>p.r.abId||p.r.id).join(', ')}); ${off.length===1?'it remains':'they remain'} listed in the table accompanying the curve. `:''})()}${om?`${om} activit${om===1?'y':'ies'} on the path ${om===1?'was':'were'} omitted because ${om===1?'it has':'they have'} no as-built finish or ${om===1?'does':'do'} not appear in both programmes.`:'No activity on the path was omitted.'}`})()]:[]),
+    ...(o.curve&&state.curve&&state.curve.pts&&state.curve.pts.length?[(()=>{const cd=state.curve,sc={path:'shortest',long:'longest',float:'lowest float'}[cd.scope],om=cd.omit.length;return `The delay curve plots, for each activity on the ${sc} logic path ${cd.succ?'through':'to and including'} activity ${cd.sel.abId||cd.sel.id} (${dispName(cd.sel.name)}), traced on the ${cd.side==='ap'?'as-planned':'as-built'} logic as described above, its finish variance (as-built finish less as-planned finish) in ${o.basis==='cal'?'calendar days':'working days'} against its as-built finish date${state.fcMode?', or its forecast finish date where marked':''}. The points are joined by straight lines in date order; the line between two points is drawn for legibility and does not represent the delay at intermediate dates. ${cd.plot.some(p=>p.fc)?`Delay calculated from actual finish dates is shown as a solid line ("calculated delay"); delay calculated from forecast finish dates is shown as a dashed line ("forecast delay"), continuing from the last calculated point. `:''}${state.dataDate!=null?`Where the data date of the as-built programme (${fD(state.dataDate)}) falls within the period plotted, it is marked by a dotted vertical line. `:''}${(()=>{const off=cd.pts.filter(p=>!p.on);return off.length?`Of the ${cd.pts.length} activities on the path with both an as-planned and an as-built finish, ${off.length} ${off.length===1?'has':'have'} been excluded from the curve by selection (${off.map(p=>p.r.abId||p.r.id).join(', ')}); ${off.length===1?'it remains':'they remain'} listed in the table accompanying the curve. `:''})()}${om?`${om} activit${om===1?'y':'ies'} on the path ${om===1?'was':'were'} omitted because ${om===1?'it has':'they have'} no as-built finish or ${om===1?'does':'do'} not appear in both programmes.`:'No activity on the path was omitted.'}`})()]:[]),
     ...((()=>{const cs=critShow();if(!cs.ap&&!cs.ab)return [];const sides=[cs.ap?'ap':null,cs.ab?'ab':null].filter(Boolean);
       return [`Critical activities are highlighted${sides.map(sd=>` in the ${sd==='ap'?'as-planned':'as-built'} programme (${sd==='ap'?'as-planned bars outlined':'as-built bars filled'} in the critical colour, with a marker beside the activity name), being those ${critDesc(sd)}`).join(';')}.${o.critBy==='tf'?' Total float has been converted from hours to days at the working hours per day of each activity’s calendar.':''} Total float has been taken as recorded in each programme at its data date. ${cs.ab?'P6 records no total float for completed activities, so completed activities in the as-built programme are not identified as critical; the as-built critical path of completed work is not determinable from the programme alone. ':''}The identification of critical activities follows the values recorded by the scheduler and has not been independently verified.`]})()),
     ...(state.fcMode?[`Where an activity in the as-built programme has no actual start or actual finish, the corresponding forecast (remaining early) date calculated by the scheduler as at the data date${state.dataDate!=null?` of ${fD(state.dataDate)}`:''} has been used. Forecast dates are shown as pale bars, and variances calculated on them are marked "fcst". They are excluded from the counts of activities finished later or earlier than planned and from the median finish variance. Forecast dates depend on the logic, durations and progress recorded in the update and are not records of actual progress.`]:[]),
@@ -2042,7 +2043,7 @@ function niceStep(range,maxTicks){
 function drawCurve(cd,opt){
   const {W,H,FF,fs,report,screen}=opt,U=unit(),pts=cd.plot;
   const ttl=wrapText(curveTitle(cd),W-24,`700 ${fs+2}px ${FF}`);
-  const TT=10+ttl.length*(fs+6),PL=fs*4.6,PR=fs*1.6,PB=fs*5.4,PT=TT+fs*1.2;
+  const TT=10+ttl.length*(fs+6),PL=fs*4.6,PR=fs*1.6,PB=fs*6.6,PT=TT+fs*1.2;
   const px0=PL,px1=W-PR,py0=PT,py1=H-PB;
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
   let x0=Math.min(...xs),x1=Math.max(...xs);const xpad=Math.max(10,Math.round((x1-x0)*0.05));x0-=xpad;x1+=xpad;
@@ -2066,42 +2067,67 @@ function drawCurve(cd,opt){
   t.push(T(px0+(px1-px0)/2,py1+fs*2.9,'Date (as-built finish; forecast where marked)',fs,C.muted,' text-anchor="middle"'));
   const ul=state.opts.basis==='cal'?'calendar days':'working days';
   t.push(T(fs*1.1,py0+(py1-py0)/2,`Delay (${ul})`,fs,C.muted,` text-anchor="middle" transform="rotate(-90 ${fs*1.1} ${(py0+(py1-py0)/2).toFixed(1)})"`));
-  // line and points
-  const col=C.built;
-  t.push(`<polyline points="${pts.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${report?1.6:2}" stroke-linejoin="round"/>`);
-  for(const p of pts){const x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33;
-    t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${p.fc?C.surface:col}" stroke="${col}" stroke-width="1.5"/>`);
-    if(p.sel)t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+3).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1"/>`);}
-  // labels: avoid overlaps, leader lines when moved off the point
+  // calculated (actual) and forecast series; data date
+  const col=C.built,fcol=C.fcst||mixHex(col,'#ffffff',0.38),lw=report?1.6:2;
+  const act=pts.filter(p=>!p.fc),fcs=pts.filter(p=>p.fc),DD=state.dataDate,ddOn=DD!=null&&DD>=x0&&DD<=x1;
+  if(ddOn){const xd=X(DD);t.push(`<line x1="${xd.toFixed(1)}" x2="${xd.toFixed(1)}" y1="${py0}" y2="${py1}" stroke="${C.dd}" stroke-width="${report?1.4:1.8}" stroke-dasharray="2 3"/>`)}
+  const poly=(arr,stroke,dash)=>arr.length>1?`<polyline points="${arr.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${stroke}" stroke-width="${lw}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`:'';
+  t.push(poly(act,col));
+  if(fcs.length)t.push(poly(act.length?[act[act.length-1],...fcs]:fcs,fcol,report?'5 3':'7 4'));
+  for(const p of pts){const x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,c=p.fc?fcol:col;
+    t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${p.fc?mixHex(fcol,'#ffffff',0.55):col}" stroke="${c}" stroke-width="1.5"/>`);
+    if(p.sel)t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+3).toFixed(1)}" fill="none" stroke="${c}" stroke-width="1"/>`);}
+  // labels: boxed callouts with leader lines, placed clear of each other and of the points
   const placed=[],LK=curveLabelKeys(cd),want=pts.filter(p=>LK.has(p.r.key)),done=new Set();
-  const maxW=(px1-px0)*0.34,LHt=fs*1.15;
+  const maxW=(px1-px0)*0.36,LHt=fs*1.2,PADX=fs*0.45,PADY=fs*0.3;
   for(const p of want){
-    const px=X(p.x),py=Y(p.y),l1=fitText(dispName(p.r.name),maxW,`${fs}px ${FF}`),l2=`${p.r.abId||p.r.id} · ${sg(p.y)} ${U}${p.fc?' (fcst)':''}`;
-    const w=Math.max(tw(l1,`${fs}px ${FF}`),tw(l2,`600 ${fs}px ${FF}`))+6,h=LHt*2+2;
+    const px=X(p.x),py=Y(p.y);
+    const l1=fitText(`${p.r.abId||p.r.id}, ${dispName(p.r.name)}`,maxW,`${fs}px ${FF}`);
+    const l2=`${p.fc?'Forecast':'Calculated'} delay ${fD(p.x)}, ${sg(p.y)} ${U}`;
+    const w=Math.max(tw(l1,`${fs}px ${FF}`),tw(l2,`${fs}px ${FF}`))+PADX*2,h=LHt*2+PADY*2;
     let best=null;
-    for(const off of [-1,1,-2,2,-3,3,-4,4]){
-      const by=off<0?py-10-h+(off+1)*h:py+10+(off-1)*h;let bx=Math.min(px1-w-2,Math.max(px0+2,px-w/2));
-      if(by<py0+2||by+h>py1-2)continue;
-      const box={x:bx,y:by,w,h};
-      if(!placed.some(b=>b.x<box.x+box.w&&box.x<b.x+b.w&&b.y<box.y+box.h&&box.y<b.y+b.h)&&!pts.some(q=>{const qx=X(q.x),qy=Y(q.y);return qx>box.x&&qx<box.x+box.w&&qy>box.y&&qy<box.y+box.h})){best={box,off};break}
+    for(const off of [-1,1,-2,2,-3,3,-4,4,-5,5]){
+      const by=off<0?py-12-h+(off+1)*(h+4):py+12+(off-1)*(h+4);
+      for(const dx of [0,-0.5,0.5]){
+        const bx=Math.min(px1-w-2,Math.max(px0+2,px-w/2+dx*w));
+        if(by<py0+2||by+h>py1-2)continue;
+        const box={x:bx,y:by,w,h};
+        if(!placed.some(b=>b.x<box.x+box.w+3&&box.x<b.x+b.w+3&&b.y<box.y+box.h+3&&box.y<b.y+b.h+3)&&!pts.some(q=>{const qx=X(q.x),qy=Y(q.y);return qx>box.x-4&&qx<box.x+box.w+4&&qy>box.y-4&&qy<box.y+box.h+4})){best={box,off};break}
+      }
+      if(best)break;
     }
     if(!best)continue;
-    placed.push(best.box);done.add(p.r.key);const b=best.box,cx=b.x+b.w/2;
-    if(Math.abs(best.off)>1)t.push(`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(best.off<0?b.y+b.h:b.y).toFixed(1)}" stroke="${C.muted}" stroke-width="0.7"/>`);
-    const halo=` stroke="${C.surface}" stroke-width="${(fs*0.32).toFixed(1)}" stroke-linejoin="round" paint-order="stroke"`;
-    t.push(T(cx,b.y+LHt-1,l1,fs,C.ink,' text-anchor="middle"'+halo));
-    t.push(T(cx,b.y+LHt*2-1,l2,fs,p.y>0?C.late:p.y<0?C.early:C.muted,' text-anchor="middle" font-weight="600"'+halo));
+    placed.push(best.box);done.add(p.r.key);const b=best.box;
+    const ex=Math.min(b.x+b.w,Math.max(b.x,px)),ey=best.off<0?b.y+b.h:b.y;
+    t.push(`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${C.muted}" stroke-width="0.7"/>`);
+    t.push(`<rect x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" fill="${C.surface}" stroke="${C.muted}" stroke-width="0.6"/>`);
+    const cx=b.x+b.w/2;
+    t.push(T(cx,b.y+PADY+LHt*0.82,l1,fs,C.ink,' text-anchor="middle"'));
+    t.push(T(cx,b.y+PADY+LHt*1.82,l2,fs,p.y>0?C.late:p.y<0?C.early:C.muted,' text-anchor="middle"'));
   }
   if(screen)state.cvDrawn={want:new Set(want.map(p=>p.r.key)),done};
-  // legend
-  const ly=H-fs*1.0,lx=px0;
-  t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ly-fs*0.35}" y2="${ly-fs*0.35}" stroke="${col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ly-fs*0.35}" r="${fs*0.33}" fill="${col}"/>`);
+  // legend (centred), then the path description
+  const items=[{k:'act',t:'Calculated delay'}];
+  if(fcs.length)items.push({k:'fc',t:'Forecast delay'});
+  if(ddOn)items.push({k:'dd',t:`As-built programme data date (${fD(DD)})`});
+  const iw=it=>28+tw(it.t,`${fs}px ${FF}`),gap=fs*1.6,tot=items.reduce((s,it)=>s+iw(it),0)+gap*(items.length-1);
+  let lx=Math.max(px0,(px0+px1)/2-tot/2);const ly=H-fs*2.3,ym=ly-fs*0.35;
+  for(const it of items){
+    if(it.k==='act')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${col}"/>`);
+    else if(it.k==='fc')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${fcol}" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${mixHex(fcol,'#ffffff',0.55)}" stroke="${fcol}" stroke-width="1.5"/>`);
+    else t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${C.dd}" stroke-width="2" stroke-dasharray="2 3"/>`);
+    t.push(T(lx+28,ly,it.t,fs,C.muted));lx+=iw(it)+gap;
+  }
   const scopeTxt={path:'shortest',long:'longest',float:'lowest float'}[cd.scope]||'';
   const nx=cd.pts.length-cd.plot.length;
   const lt=`Finish variance of activities on the ${scopeTxt} path ${cd.succ?'through':'to'} ${cd.sel.abId||cd.sel.id} (${cd.side==='ap'?'as-planned':'as-built'} logic)${nx?`; ${nx} excluded by selection`:''}`;
-  t.push(T(lx+28,ly,lt,fs,C.muted));
-  if(pts.some(p=>p.fc)){const x2=lx+28+tw(lt,`${fs}px ${FF}`)+16;t.push(`<circle cx="${x2+5}" cy="${ly-fs*0.35}" r="${fs*0.33}" fill="${C.surface}" stroke="${col}" stroke-width="1.5"/>`);t.push(T(x2+14,ly,'forecast',fs,C.muted))}
+  t.push(T((px0+px1)/2,H-fs*0.7,fitText(lt,px1-px0,`${fs}px ${FF}`),fs,C.muted,' text-anchor="middle"'));
   return t.join('');
+}
+function mixHex(a,b,t){
+  const p=c=>{c=String(c||'').trim();let m=c.match(/^#([0-9a-f]{6})$/i);if(m)return [0,2,4].map(i=>parseInt(m[1].substr(i,2),16));m=c.match(/^#([0-9a-f]{3})$/i);if(m)return [0,1,2].map(i=>parseInt(m[1][i]+m[1][i],16));m=c.match(/rgba?\(([^)]+)\)/i);if(m)return m[1].split(',').slice(0,3).map(v=>+v);return null};
+  const A=p(a),B=p(b);if(!A||!B)return a;
+  return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');
 }
 function curveSvg(cd,report){
   if(report){

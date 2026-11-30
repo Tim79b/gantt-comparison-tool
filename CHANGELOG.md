@@ -1,6 +1,10 @@
 # Changelog
 
-All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v16`) and kept as a standalone file in [`versions/`](versions/).
+All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is tagged in this repository (`v1` … `v17`) and kept as a standalone file in [`versions/`](versions/).
+
+## v17 — 01-Dec-26
+
+**Delay curve: calculated v forecast, data date.** Delay from actual finishes is drawn as a solid “Calculated delay” line with filled points; delay from forecast finishes as a dashed light-blue “Forecast delay” line with hollow points, continuing from the last calculated point. The as-built data date is drawn as a dotted vertical line when it falls within the plotted period. Labels are boxed callouts with leader lines reading “ID, name” and “Calculated/Forecast delay date, N d”. Centred legend with the three series; path description beneath. Forecast colour added to Colours. Basis statement updated.
 
 ## v16 — 01-Dec-26
 
