@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v18 — 01-Dec-26
+
+**Delay curve limited to rows shown.** New “Shown rows only” tick box in the delay curve panel confines the curve to the path activities currently shown on the Gantt chart, after the WBS tree, search, filters and other display settings are applied. Path activities not shown are omitted from the curve and its table, the panel note counts them, the curve caption notes the limitation, and the basis statement lists the omitted Activity IDs. The curve now also refreshes when the filters leave no rows shown. The setting is remembered.
+
 ## v17 — 01-Dec-26
 
 **Delay curve: calculated v forecast, data date.** Delay from actual finishes is drawn as a solid “Calculated delay” line with filled points; delay from forecast finishes as a dashed light-blue “Forecast delay” line with hollow points, continuing from the last calculated point. The as-built data date is drawn as a dotted vertical line when it falls within the plotted period. Labels are boxed callouts with leader lines reading “ID, name” and “Calculated/Forecast delay date, N d”. Centred legend with the three series; path description beneath. Forecast colour added to Colours. Basis statement updated.
