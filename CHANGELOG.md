@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v19 — 02-Dec-26
+
+**Clear selection button.** New “Clear selection” button beside the Logic links options clears every selected row in one step, and with it the traced logic, the path count and the delay curve selection. The button shows how many rows are selected and is greyed out when none are. Pressing Esc does the same when no menu is open and the cursor is not in a text box.
+
 ## v18 — 01-Dec-26
 
 **Delay curve limited to rows shown.** New “Shown rows only” tick box in the delay curve panel confines the curve to the path activities currently shown on the Gantt chart, after the WBS tree, search, filters and other display settings are applied. Path activities not shown are omitted from the curve and its table, the panel note counts them, the curve caption notes the limitation, and the basis statement lists the omitted Activity IDs. The curve now also refreshes when the filters leave no rows shown. The setting is remembered.

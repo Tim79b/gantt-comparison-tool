@@ -403,6 +403,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
           <option value="float">Selected rows: lowest float path through project</option>
         </select>
         <label class="chk" title="Show only the selected rows and the activities on their traced logic"><input type="checkbox" id="opt-trailonly"> <span id="trailOnlyLbl">Trail rows only</span></label>
+        <button class="btn" type="button" id="btnClearSel" title="Clear the selected rows (Esc)" disabled>Clear selection</button>
         <label class="chk" title="Plot delay against date for the activities on the traced path to the selected activity"><input type="checkbox" id="opt-curve"> Delay curve</label>
       </span>
     </label>
@@ -1656,6 +1657,7 @@ function render(){
     $('#countNote').textContent=t;
   }}
   $('#opt-logic').disabled=!state.hasLogic;$('#opt-logicscope').disabled=!state.hasLogic;$('#opt-trailonly').disabled=!state.hasLogic||state.opts.logicScope==='all'||state.opts.logic==='off';
+  syncClearSel();
   $('#trailOnlyLbl').textContent=/^(path|long|float)$/.test(state.opts.logicScope)?'Path rows only':'Trail rows only';
   $('#opt-logic').title=state.hasLogic?'':'Map a predecessors or successors column to enable';
   let dx=X0;const divs=[];
@@ -1845,9 +1847,19 @@ gridEl.addEventListener('click',e=>{
   const id=it.r.id,on=!state.sel.has(id);
   on?state.sel.add(id):state.sel.delete(id);
   gridEl.querySelectorAll(`g[data-r="${i}"]`).forEach(n=>n.classList.toggle('sel',on));
+  syncClearSel();
   if(state.opts.logicScope!=='all'&&state.opts.logic!=='off'){const sc=$('#scroller'),l=sc.scrollLeft,t=sc.scrollTop;render();sc.scrollLeft=l;sc.scrollTop=t}
 });
 $('#scroller').addEventListener('scroll',()=>tip.hidden=true,{passive:true});
+function syncClearSel(){const b=$('#btnClearSel');if(!b)return;const n=state.sel?state.sel.size:0;b.disabled=!n;b.textContent=n?`Clear selection (${n})`:'Clear selection'}
+function clearSelection(){
+  if(!state.sel||!state.sel.size)return;
+  state.sel.clear();
+  const sc=$('#scroller'),l=sc.scrollLeft,t=sc.scrollTop;render();sc.scrollLeft=l;sc.scrollTop=t;
+  syncClearSel();toast('Selection cleared');
+}
+$('#btnClearSel').addEventListener('click',clearSelection);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;if(document.querySelector('.menu:not([hidden]),#setup:not([hidden])'))return;clearSelection()});
 
 /* ---------- export / copy ---------- */
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
