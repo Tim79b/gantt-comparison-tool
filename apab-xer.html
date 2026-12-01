@@ -211,12 +211,32 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
 .none{color:var(--muted);font-size:13px;margin:4px 0}
 .basis{grid-column:1/-1}
 .mmcard{grid-column:1/-1}
+.relpage{position:fixed;inset:0;z-index:60;background:var(--bg,#fff);display:flex;flex-direction:column}
+.relbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--surface)}
+.relbar h2{margin:0;font-size:17px}
+.relbar .relsp{flex:1}
+.reladd input{min-width:240px;font:inherit;padding:4px 6px}
+.relbody{flex:1;display:flex;min-height:0}
+.relcanvas{flex:1;overflow:auto;background:var(--bg,#fafafa);position:relative}
+.relcanvas svg{display:block;touch-action:none;user-select:none}
+.relpage{user-select:none}.relpage input,.relpage select{user-select:text}
+.relside{width:470px;max-width:48vw;border-left:1px solid var(--rule);padding:12px 14px;overflow:auto;background:var(--surface)}
+.relside h3{font-size:13px;margin:6px 0 4px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.relside table{font-size:12.5px}
+.relside select,.relside input{font:inherit;font-size:12px;padding:1px 3px}
+.relside input.lag{width:52px}
+.relside tr.relsel td{background:color-mix(in srgb,#c77c00 16%,transparent)}
+.relkey{display:inline-block;width:22px;height:0;vertical-align:middle;border-top:2px solid var(--built)}
+.relkey.ap{border-top:2px dotted var(--planned)}
+.relkey.ul{border-top:2px dashed #c77c00}
+.mmtbl tr.mmdrop td{outline:2px dashed var(--accent);outline-offset:-2px}
 .mmcard .mmbtns{display:flex;gap:6px;flex-wrap:wrap}
 .mmrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--rule-soft);border-radius:6px}
 .mmrow .mmside{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .mmrow .mmpick{min-width:180px;flex:1 1 200px;display:flex;flex-direction:column;gap:2px}
 .mmrow .mmgo{display:flex;gap:8px;align-items:center}
 .mmlist span{display:block}
+.mmact{white-space:nowrap}.mmact .btn+.btn{margin-left:4px}
 .mmwarn{font-size:12px}
 .mmrow .mmarrow{font-size:18px;color:var(--muted)}
 .mmtbl tr[data-mm]{cursor:pointer}
@@ -420,6 +440,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
         </select>
         <label class="chk" title="Show only the selected rows and the activities on their traced logic"><input type="checkbox" id="opt-trailonly"> <span id="trailOnlyLbl">Trail rows only</span></label>
         <button class="btn" type="button" id="btnClearSel" title="Clear the selected rows (Esc)" disabled>Clear selection</button>
+        <button class="btn" type="button" id="btnRel" title="Open the Relationships page to view the logic around the selected rows and add relationships">Relationships…</button>
         <label class="chk" title="Plot delay against date for the activities on the traced path to the selected activity"><input type="checkbox" id="opt-curve"> Delay curve</label>
       </span>
     </label>
@@ -460,6 +481,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
         <span id="ddLegend" hidden><i class="sw dd"></i>Data date (update)</span>
         <span><i class="sw wb"></i>WBS component</span>
         <span id="lgLegend" hidden><i class="sw lg"></i>Logic link</span>
+        <span id="ulLegend" hidden><svg width="22" height="8" aria-hidden="true"><path d="M0 4h22" stroke="#c77c00" stroke-width="1.6" stroke-dasharray="5 3"/></svg>Relationship added by the analyst</span>
         <span id="altLegend" hidden><svg width="22" height="10" aria-hidden="true"><path d="M5 0.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c77c00"/><path d="M17 1l4 4l-4 4l-4 -4z" fill="none" stroke="#c77c00" stroke-width="1.6"/></svg>Equal alternative on path / alternative activity</span>
         <span id="lvLegend" hidden><i class="sw lv"><i style="background:var(--lvl1)"></i><i style="background:var(--lvl2)"></i><i style="background:var(--lvl3)"></i><i style="background:var(--lvl4)"></i><i style="background:var(--lvl5)"></i></i>WBS level 1 → 5+</span>
         <span>Figure at bar end: finish variance</span>
@@ -568,6 +590,28 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
 
   <section class="lower" id="lower"></section>
 </main>
+<section class="relpage" id="relPage" hidden role="dialog" aria-label="Relationships">
+  <div class="relbar">
+    <h2>Relationships</h2>
+    <label title="Which programme's logic a new relationship is added to">Add links to <select id="rel-side"><option value="ab">As-built logic</option><option value="ap">As-planned logic</option></select></label>
+    <label class="chk"><input type="checkbox" id="rel-showab" checked> As-built links</label>
+    <label class="chk"><input type="checkbox" id="rel-showap" checked> As-planned links</label>
+    <span class="reladd"><input id="rel-add" list="relList" placeholder="Add activity: ID or name" aria-label="Add an activity to the canvas"><datalist id="relList"></datalist></span>
+    <button class="btn small" type="button" id="relTidy" title="Lay the canvas out again: predecessors left, successors right">Tidy layout</button>
+    <button class="btn small" type="button" id="relClearCanvas">Clear canvas</button>
+    <span class="relsp"></span>
+    <button class="btn primary" type="button" id="relClose">Done</button>
+  </div>
+  <div class="relbody">
+    <div class="relcanvas" id="relCanvas"></div>
+    <aside class="relside">
+      <h3>How to use</h3>
+      <p class="sub">Drag from the ● on the right of an activity to another activity to add a relationship (predecessor → successor) to the logic chosen above. Drag an activity to move it. Double-click an activity to bring in its predecessors and successors. Recorded links: <span class="relkey ab"></span> as-built, <span class="relkey ap"></span> as-planned, <span class="relkey ul"></span> added by you.</p>
+      <h3>Added relationships</h3>
+      <div id="relTable"></div>
+    </aside>
+  </div>
+</section>
 <div class="tip" id="tip" hidden></div>
 
 <script>
@@ -900,6 +944,17 @@ function compare(apRes,abRes){
   syncRows();
   const remap=k=>apMap.get(k)||k;
   state.links={ap:buildLinks(apRes).map(l=>({...l,f:remap(l.f),t:remap(l.t)})),ab:buildLinks(abRes)};
+  /* relationships added by the user in the Relationships page */
+  {const uk='xerab-ul:'+manualKey(apRes,abRes).slice(9);if(state.ulFor!==uk){state.ulFor=uk;state.userLinks=store.get(uk,[])||[]}}
+  state.refKey=ref=>{const m=/^(AP|AB):(.*)$/.exec(ref||'');if(!m)return null;const k=normId(m[2]);if(m[1]==='AB')return abRes.recs.has(k)?k:null;return apRes.recs.has(k)?remap(k):null};
+  state.ulStat={n:0,miss:[],dup:[]};
+  for(const u of state.userLinks||[]){
+    const f=state.refKey(u.f),t=state.refKey(u.t),L=state.links[u.side];u._ok=false;
+    if(!L||!f||!t||f===t){state.ulStat.miss.push(u);continue}
+    if(L.some(l=>l.f===f&&l.t===t)){state.ulStat.dup.push(u);continue}
+    const ld=Math.round((+u.lag||0)*10)/10;
+    L.push({f,t,type:u.type||'FS',lag:ld?(ld>0?'+':'')+ld+'d':'',user:true,u});u._ok=true;state.ulStat.n++;
+  }
   state.nodeDates={ap:new Map([...apRes.recs].map(([k,r])=>[remap(k),{s:r.s,f:r.f,cal:r.cal,tf:r.tf,id:r.id}])),ab:new Map([...abRes.recs].map(([k,r])=>[k,{s:r.s,f:r.f,cal:r.cal,tf:r.tf,id:r.id}]))};
   state.res={ap:apRes,ab:abRes};state.dataDate=abRes.dd??null;state.defCal=abRes.projCal||apRes.projCal||null;state.fcMode=abRes.basis==='cur';
   {const cs=new Set();for(const R of [apRes,abRes]){if(R.projCal)cs.add(R.projCal);for(const r of R.recs.values())if(r.cal)cs.add(r.cal)}
@@ -924,6 +979,8 @@ function compare(apRes,abRes){
   }
   if(state.nameStat&&state.nameStat.amb)w.push(`Name matching: ${state.nameStat.amb} activity name${state.nameStat.amb>1?'s':''} (${state.nameStat.ambActs} activities) occur more than once among the unmatched activities of one or both programmes and ${state.nameStat.amb>1?'were':'was'} not used for matching.`);
   if(state.fcMode&&state.dataDate==null)w.push('The update programme has no data date recorded, so forecast bars are not divided at the data date.');
+  if(state.ulStat&&state.ulStat.miss.length)w.push(`Relationships: ${state.ulStat.miss.length} added relationship${state.ulStat.miss.length>1?'s':''} could not be applied because an activity is no longer present (${state.ulStat.miss.slice(0,8).map(u=>u.f.slice(3)+' \u2192 '+u.t.slice(3)).join(', ')}).`);
+  if(state.ulStat&&state.ulStat.dup.length)w.push(`Relationships: ${state.ulStat.dup.length} added relationship${state.ulStat.dup.length>1?'s duplicate':' duplicates'} a relationship already recorded in the programme and ${state.ulStat.dup.length>1?'have':'has'} been disregarded.`);
   if(state.manualStat&&state.manualStat.miss.length)w.push(`Manual matching: ${state.manualStat.miss.length} saved pair${state.manualStat.miss.length>1?'s':''} could not be applied because an activity is not present, is already matched or paired twice, or several activities are paired with several (${state.manualStat.miss.slice(0,8).map(mmTxt).join(', ')}${state.manualStat.miss.length>8?', …':''}).`);
   state.warn=w;state.fitLock=true;state.collapsed=new Set();state.wsel=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
 }
@@ -1677,7 +1734,7 @@ function render(){
   const lside=o.logic==='ap'?'ap':o.logic==='ab'?'ab':null;
   if(lside&&state.links&&state.links[lside].length){
     const P=lside==='ap'?{S:'aS',E:'aE',Y:'aY'}:{S:'bS',E:'bE',Y:'bY'};
-    const out=[];let shown=0,hidden=0;
+    const out=[];let shown=0,hidden=0,nUser=0;
     for(const l of state.links[lside]){
       if(trail&&!trail.allow(l))continue;
       const g1=geo.get(l.f),g2=geo.get(l.t);
@@ -1691,10 +1748,10 @@ function render(){
       else if((dIn>0&&xa<=xb)||(dIn<0&&xa>=xb))d=`M${x1} ${y1}H${xa}V${y2}H${x2-dIn*1}`;
       else{const ym=y2>y1?g2.top+1.5:g2.bot-1.5;d=`M${x1} ${y1}H${xa}V${ym}H${xb}V${y2}H${x2-dIn*1}`}
       const ah=dIn>0?`M${x2} ${y2}l-5 -3v6z`:`M${x2} ${y2}l5 -3v6z`;
-      out.push(`<path d="${d}"/><path d="${ah}" fill="${C.logic}" stroke="none"/>`);shown++;
+      out.push(l.user?`<path d="${d}" stroke="${ALT}" stroke-dasharray="5 3" stroke-width="1.4"/><path d="${ah}" fill="${ALT}" stroke="none"/>`:`<path d="${d}"/><path d="${ah}" fill="${C.logic}" stroke="none"/>`);shown++;if(l.user)nUser++;
     }
     bb.push(`<g fill="none" stroke="${C.logic}" stroke-width="1.1" stroke-linejoin="round" opacity=".9">${out.join('')}</g>`);
-    state.linkStat={shown,hidden,side:lside};
+    state.linkStat={shown,hidden,side:lside,user:nUser};
   }
   if(DD!=null&&DD>=t0&&DD<=t1){
     const xd=x(DD);
@@ -1705,6 +1762,7 @@ function render(){
   if(!EX){{const on=CS.ap||CS.ab;$('#critLegend').hidden=!on;if(on){$('#critLegend').querySelector('.critap').style.display=CS.ap?'':'none';$('#critLegend').querySelector('.crit').style.display=CS.ab?'':'none';$('#critLegendTxt').textContent=`Critical (${CS.ap&&CS.ab?'as-planned / as-built':CS.ap?'as-planned':'as-built'})`}}}
   if(!EX){$('#nmLegend').hidden=!state.rows.some(r=>r.match==='name');$('#mmLegend').hidden=!state.rows.some(r=>r.match==='manual');$('#ddLegend').hidden=!state.ddShown;$('#fcLegend').hidden=!state.rows.some(r=>r.fc)}
   $('#lgLegend').hidden=!(state.linkStat&&state.linkStat.shown);
+  if(!EX)$('#ulLegend').hidden=!(state.linkStat&&state.linkStat.user);
   if(!EX)$('#altLegend').hidden=!(trail&&trail.alts&&trail.alts.length);
   {const ls=state.linkStat;if(ls){
     let t=`${list.length} of ${rowsTxt} shown${critTxt} · `;
@@ -1778,7 +1836,7 @@ function renderSummary(){
 function listTable(arr,side){
   if(!arr.length)return '<p class="none">None.</p>';
   const LIM=5000,shown=arr.slice(0,LIM),ms=(state.mSel||{})[side]||new Set();
-  return `<div class="tbl mmtbl"><table><thead><tr><th>Activity ID</th><th>Activity name</th><th>Type</th><th>Start</th><th>Finish</th></tr></thead><tbody>${shown.map(r=>{const can=side&&r.kind!=='WBS';return `<tr${can?` data-mm="${side}" data-k="${esc(r.key)}" data-q="${esc((r.id+' '+r.name).toLowerCase())}" title="Click to select for manual matching"`:` data-q="${esc((r.id+' '+r.name).toLowerCase())}"`}${can&&ms.has(r.key)?' class="mmsel"':''}><td class="m">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.kind==='WBS'?'WBS':ATYPE[r.atype]||r.atype||'')}</td><td class="m">${fD(r.s)}</td><td class="m">${fD(r.f)}</td></tr>`}).join('')}</tbody></table></div>${arr.length>LIM?`<p class="none">and ${arr.length-LIM} more.</p>`:''}`;
+  return `<div class="tbl mmtbl"><table><thead><tr><th>Activity ID</th><th>Activity name</th><th>Type</th><th>Start</th><th>Finish</th></tr></thead><tbody>${shown.map(r=>{const can=side&&r.kind!=='WBS';return `<tr${can?` draggable="true" data-mm="${side}" data-k="${esc(r.key)}" data-q="${esc((r.id+' '+r.name).toLowerCase())}" title="Click to select for manual matching, or drag onto an activity in the other list to match them"`:` data-q="${esc((r.id+' '+r.name).toLowerCase())}"`}${can&&ms.has(r.key)?' class="mmsel"':''}><td class="m">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.kind==='WBS'?'WBS':ATYPE[r.atype]||r.atype||'')}</td><td class="m">${fD(r.s)}</td><td class="m">${fD(r.f)}</td></tr>`}).join('')}</tbody></table></div>${arr.length>LIM?`<p class="none">and ${arr.length-LIM} more.</p>`:''}`;
 }
 function mmPanel(){
   const M=state.manual||[],sel=state.mSel||{},pickArr=(arr,S)=>S?arr.filter(r=>S.has(r.key)):[];
@@ -1790,7 +1848,7 @@ function mmPanel(){
   return `<div class="card mmcard"><div class="cardhead"><h2>Manual matching</h2><span class="mmbtns"><button class="btn small" type="button" data-mmact="save"${M.length?'':' disabled'}>Save matches…</button><button class="btn small" type="button" data-mmact="load">Load matches…</button><button class="btn small" type="button" data-mmact="clear"${M.length?'':' disabled'}>Remove all</button></span></div>
   <p class="sub">Pair activities that appear only in the as-planned programme with activities that appear only in the as-built programme, where they represent the same work but share neither an Activity ID nor a matched name. Click to select in the lists below; click again to deselect. One activity may be matched to several on the other side (for example, a planned activity split into stages); each of the several is then compared separately against the single counterpart. Manual matches are applied before any name matching, are kept for this pair of projects in this browser, and can be saved to a file and loaded again.</p>
   <div class="mmrow"><span class="mmside">As-planned</span>${pick(A,'as-planned only')}<span class="mmarrow">↔</span><span class="mmside">As-built</span>${pick(B,'as-built only')}<span class="mmgo">${A.length>1&&B.length>1?'<span class="late mmwarn">Select a single activity on one side</span>':''}<button class="btn primary small" type="button" data-mmact="match"${ok?'':' disabled'}>Match${ok&&(A.length>1||B.length>1)?` (${A.length} to ${B.length})`:''}</button></span></div>
-  ${M.length?`<div class="tbl"><table><thead><tr><th>As-planned</th><th></th><th>As-built</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr><td class="mmlist">${nm('ap',mmArr(m.ap))}</td><td>↔</td><td class="mmlist">${nm('ab',mmArr(m.ab))}</td><td>${kindTxt(m)}</td><td class="${m._ok?'':'late'}">${m._ok?'Applied':'Not applied'}</td><td><button class="btn small" type="button" data-mmdel="${i}" title="Remove this match">Remove</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${M.length?`<div class="tbl"><table><thead><tr><th>As-planned</th><th></th><th>As-built</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr><td class="mmlist">${nm('ap',mmArr(m.ap))}</td><td>↔</td><td class="mmlist">${nm('ab',mmArr(m.ab))}</td><td>${kindTxt(m)}</td><td class="${m._ok?'':'late'}">${m._ok?'Applied':'Not applied'}</td><td class="mmact">${m._ok?`<button class="btn small" type="button" data-mmrel="${i}" title="Open the Relationships page for this match">Relationships…</button>`:''}<button class="btn small" type="button" data-mmdel="${i}" title="Remove this match">Remove</button></td></tr>`).join('')}</tbody></table></div>`:''}
   <input type="file" id="mmFile" accept=".json,application/json" hidden></div>`;
 }
 function saveManual(){if(state.manualFor)store.set(state.manualFor,(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})))}
@@ -1830,6 +1888,8 @@ function basisItems(){
         (grp.length?` ${grp.length===1?'One':grp.length} of these match${grp.length===1?'es':''} ${grp.length===1?'pairs':'pair'} a single activity in one programme with several in the other (for example, where an as-planned activity was carried out as several as-built activities). In ${grp.length===1?'that case':'those cases'}, each of the several activities is shown on its own row and compared separately against the single counterpart, whose dates are therefore repeated on each row; the rows are numbered within the group (for example [1/2]). The single counterpart is accordingly counted once for each of those rows in the summary figures. Where one as-planned activity is matched to several as-built activities, its as-planned logic is carried across to the first of them only.`:'')+
         (state.nameStat?' Manual matching was applied before matching on activity name.':'');
     })()]:[]),
+    ...(state.ulStat&&state.ulStat.n?[(()=>{const U=(state.userLinks||[]).filter(u=>u._ok),f=u=>`${u.f.slice(3)} to ${u.t.slice(3)} (${u.type||'FS'}${+u.lag?`, lag ${+u.lag>0?'+':''}${+u.lag} d`:''}${u.note?`; ${u.note}`:''})`,ab=U.filter(u=>u.side==='ab'),ap=U.filter(u=>u.side==='ap');
+      return `${U.length} relationship${U.length===1?' has':'s have'} been added by the person preparing this comparison that ${U.length===1?'is':'are'} not recorded in either programme, so that the logic may be traced where activities were renumbered, divided or combined between the two programmes: ${[ab.length?`in the as-built logic, ${ab.map(f).join('; ')}`:'',ap.length?`in the as-planned logic, ${ap.map(f).join('; ')}`:''].filter(Boolean).join('; and ')}. Each added relationship reflects that person's judgement of the sequence of the work. Added relationships are drawn as dashed amber links, are distinguished as "added" in the activity details, and are used, together with the recorded relationships, in tracing logic paths and in the delay curve.`})()]:[]),
     ...(state.nameStat?[`Activities not matched on Activity ID have then been matched on activity name${state.nameStat.mode==='wbs'?', but only where the activity is assigned to a WBS element with the same WBS code in both programmes':''}. For that purpose, names have been compared disregarding letter case, punctuation and white space, and a milestone has been matched only with a milestone. A name has been used only where it identifies exactly one unmatched activity in each programme; names occurring more than once among the unmatched activities of either programme have not been used. ${state.nameStat.n?`${state.nameStat.n} activit${state.nameStat.n===1?'y has':'ies have'} been matched in this way. ${state.nameStat.n===1?'It is':'They are'} identified by both Activity IDs (as-built ID ≈ as-planned ID) and ${state.nameStat.n===1?'has':'have'} been included in the variance figures; the correspondence so established rests on the activity name alone and has not otherwise been verified.`:'No activities were matched in this way.'}${state.nameStat.amb?` ${state.nameStat.amb} name${state.nameStat.amb>1?'s were':' was'} not used because ${state.nameStat.amb>1?'they were':'it was'} not unique.`:''}`]:[]),
     ...(o.wbsrows?[`WBS summary rows have been derived from the WBS hierarchy recorded in each programme. WBS elements have been matched on their WBS code, being the WBS short names beneath the project node joined by full stops; the project node itself has been matched irrespective of its project code. The dates shown for each WBS element are the earliest start and the latest finish of the activities assigned to that element and to the elements beneath it.${ab&&ab.basis==='act'?' An as-built finish is shown for a WBS element only where every activity within it has an actual finish (or, in the case of a start milestone, an actual start).':''} The outline numbering (WBS path) follows the WBS sequence recorded in the as-built programme.`]:[]),
     ...(o.abonly&&state.abRows&&state.abRows.length?[`Activities${o.wbsrows?' and WBS elements':''} appearing only in the as-built programme are also shown, identified as "as-built only", with their as-built dates. No variance is reported for them, and they are excluded from the summary figures.`]:[]),
@@ -1877,6 +1937,9 @@ $('#lower').addEventListener('click',e=>{
   if(tr){const sd=tr.dataset.mm,k=tr.dataset.k,S=state.mSel||(state.mSel={}),set=S[sd]||(S[sd]=new Set());
     if(set.has(k))set.delete(k);else set.add(k);tr.classList.toggle('mmsel',set.has(k));
     const old=$('#lower .mmcard');if(old){const tmp=document.createElement('div');tmp.innerHTML=mmPanel();old.replaceWith(tmp.firstElementChild)}return}
+  const rb=e.target.closest('[data-mmrel]');
+  if(rb){const m=state.manual[+rb.dataset.mmrel],A=new Set(mmArr(m.ap).map(normId)),B=new Set(mmArr(m.ab).map(normId));
+    relOpen(state.rows.filter(r=>r.match==='manual'&&A.has(normId(r.apId))&&B.has(normId(r.abId))).map(r=>r.key));return}
   const del=e.target.closest('[data-mmdel]');
   if(del){const i=+del.dataset.mmdel,m=state.manual[i];state.manual.splice(i,1);saveManual();recompare();toast(`Manual match ${mmTxt(m)} removed`);return}
   const b=e.target.closest('[data-mmact]');if(!b||b.disabled)return;const act=b.dataset.mmact;
@@ -1897,7 +1960,123 @@ $('#lower').addEventListener('change',async e=>{
     saveManual();recompare();toast(`${n} manual match${n===1?'':'es'} loaded`);
   }catch(err){toast('That file is not a saved set of manual matches.')}
 });
+{let dragSrc=null;const L=$('#lower');
+  L.addEventListener('dragstart',e=>{const tr=e.target.closest&&e.target.closest('tr[data-mm]');if(!tr)return;dragSrc={side:tr.dataset.mm,key:tr.dataset.k};e.dataTransfer.effectAllowed='link';try{e.dataTransfer.setData('text/plain',tr.dataset.k)}catch(_){}});
+  L.addEventListener('dragover',e=>{const tr=e.target.closest('tr[data-mm]');if(!tr||!dragSrc||tr.dataset.mm===dragSrc.side)return;e.preventDefault();e.dataTransfer.dropEffect='link';L.querySelectorAll('tr.mmdrop').forEach(x=>{if(x!==tr)x.classList.remove('mmdrop')});tr.classList.add('mmdrop')});
+  L.addEventListener('dragleave',e=>{const tr=e.target.closest&&e.target.closest('tr.mmdrop');if(tr&&!tr.contains(e.relatedTarget))tr.classList.remove('mmdrop')});
+  L.addEventListener('dragend',()=>{dragSrc=null;L.querySelectorAll('tr.mmdrop').forEach(x=>x.classList.remove('mmdrop'))});
+  L.addEventListener('drop',e=>{const tr=e.target.closest('tr[data-mm]');if(!tr||!dragSrc||tr.dataset.mm===dragSrc.side)return;e.preventDefault();
+    const S=state.mSel||{},pickSide=(sd,k)=>{const set=S[sd];return set&&set.has(k)&&set.size>1?[...set]:[k]};
+    const src=pickSide(dragSrc.side,dragSrc.key),dst=pickSide(tr.dataset.mm,tr.dataset.k);
+    const apK=dragSrc.side==='ap'?src:dst,abK=dragSrc.side==='ap'?dst:src;dragSrc=null;
+    if(apK.length>1&&abK.length>1){toast('Several activities cannot be matched to several; select a single activity on one side.');return}
+    const A=apK.map(k=>state.apOnly.find(r=>r.key===k)).filter(Boolean),B=abK.map(k=>state.abOnly.find(r=>r.key===k)).filter(Boolean);if(!A.length||!B.length)return;
+    const m={ap:A.length===1?A[0].id:A.map(r=>r.id),ab:B.length===1?B[0].id:B.map(r=>r.id)};
+    (state.manual||(state.manual=[])).push(m);state.mSel={};saveManual();recompare();toast(`Matched ${mmTxt(m)}`)});
+}
 function confirmInline(btn,msg){if(btn.dataset.armed){delete btn.dataset.armed;return true}btn.dataset.armed='1';const t=btn.textContent;btn.textContent='Click again to confirm';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},3000);return false}
+
+/* ---------- relationships page ---------- */
+const REL={pos:new Map(),sel:-1,drag:null};
+const RW=232,RH=54;
+function relCands(){const m=new Map();for(const r of state.rows)if(r.kind!=='WBS')m.set(r.key,r);for(const r of state.abRows||[])if(r.kind!=='WBS'&&!m.has(r.key))m.set(r.key,r);return m}
+function rowRef(r){return r.grp&&r.grp.kind==='merge'&&String(r.key).includes('\u0002')?'AP:'+r.apId:'AB:'+(r.abId||r.id)}
+function relSides(){return ['ab','ap'].filter(sd=>$('#rel-'+(sd==='ab'?'showab':'showap')).checked)}
+function relNeighbours(keys){const out={p:new Set(),s:new Set()},K=new Set(keys),C=relCands();
+  for(const sd of ['ab','ap'])for(const l of (state.links&&state.links[sd])||[]){if(K.has(l.t)&&C.has(l.f)&&!K.has(l.f))out.p.add(l.f);if(K.has(l.f)&&C.has(l.t)&&!K.has(l.t))out.s.add(l.t)}
+  return out}
+function relLayout(focus){
+  const C=relCands(),st=k=>{const r=C.get(k);return r?(r.bS??r.aS??1e9):1e9},keys=[...REL.pos.keys()];
+  const F=focus&&focus.length?focus:keys;const nb=relNeighbours(F),Fs=new Set(F);
+  const col0=keys.filter(k=>nb.p.has(k)&&!Fs.has(k)),col2=keys.filter(k=>nb.s.has(k)&&!Fs.has(k)&&!nb.p.has(k)),col1=keys.filter(k=>!col0.includes(k)&&!col2.includes(k));
+  [col0,col1,col2].forEach((c,i)=>{c.sort((a,b)=>st(a)-st(b));c.forEach((k,j)=>REL.pos.set(k,{x:30+i*(RW+120),y:30+j*(RH+22)}))});
+}
+function relOpen(keys){
+  if(!state.res)return;
+  const C=relCands();keys=(keys||[]).filter(k=>C.has(k));
+  if(!keys.length){const sel=state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key);keys=sel.filter(k=>C.has(k))}
+  if(keys.length){REL.pos=new Map();keys.forEach(k=>REL.pos.set(k,{x:0,y:0}));const nb=relNeighbours(keys);[...nb.p,...nb.s].forEach(k=>REL.pos.set(k,{x:0,y:0}));relLayout(keys)}
+  $('#relList').innerHTML=[...C.values()].slice(0,8000).map(r=>`<option value="${esc((r.abId||r.id)+' — '+dispName(r.name||''))}">`).join('');
+  $('#relPage').hidden=false;document.body.style.overflow='hidden';relRender();
+}
+function relClose(){$('#relPage').hidden=true;document.body.style.overflow=''}
+function relRender(){
+  const CA=relCands(),cv=$('#relCanvas');if($('#relPage').hidden)return;
+  for(const k of [...REL.pos.keys()])if(!CA.has(k))REL.pos.delete(k);
+  const P=REL.pos;let W=600,H=300;for(const p of P.values()){W=Math.max(W,p.x+RW+60);H=Math.max(H,p.y+RH+60)}
+  W=Math.max(W,cv.clientWidth-4);H=Math.max(H,cv.clientHeight-4);
+  const t=[`<defs><marker id="relArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`];
+  if(!P.size)t.push(`<text x="30" y="40" font-size="14" fill="${C.muted||'#666'}">Select rows in the chart, or a manual match, and open this page again; or add an activity with the box above.</text>`);
+  const SD=relSides(),cen=(k,side)=>{const p=P.get(k);return side==='out'?[p.x+RW,p.y+RH/2]:[p.x,p.y+RH/2]};
+  for(const sd of SD)(state.links[sd]||[]).forEach(l=>{
+    if(!P.has(l.f)||!P.has(l.t))return;
+    const ty=l.type||'FS',fo=ty[0]==='F',ti=ty[1]==='S';
+    let [x1,y1]=cen(l.f,fo?'out':'in'),[x2,y2]=cen(l.t,ti?'in':'out');if(sd==='ap'&&!l.user){y1+=6;y2+=6}
+    const dx=Math.max(40,Math.abs(x2-x1)/2),s1=fo?1:-1,s2=ti?1:-1,d=`M${x1} ${y1}C${x1+s1*dx} ${y1} ${x2-s2*dx} ${y2} ${x2-s2*2} ${y2}`;
+    const ui=l.user?(state.userLinks||[]).indexOf(l.u):-1;
+    const col=l.user?ALT:sd==='ab'?C.built:C.planned,dash=l.user?'6 3':sd==='ap'?'2 3':'';
+    t.push(`<g${ui>=0?` data-ul="${ui}" class="relul"`:''}><path d="${d}" fill="none" stroke="transparent" stroke-width="10"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${l.user?(REL.sel===ui?3:2):1.4}"${dash?` stroke-dasharray="${dash}"`:''} marker-end="url(#relArr)"/>${l.user||l.type!=='FS'||l.lag?`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-5}" font-size="11" text-anchor="middle" fill="${col}" stroke="${C.surface||'#fff'}" stroke-width="3" paint-order="stroke">${esc(l.type+(l.lag?' '+l.lag:''))}${l.user?' (added)':sd==='ap'?' AP':''}</text>`:''}</g>`);
+  });
+  for(const [k,p] of P){const r=CA.get(k);const ab=r.abOnly?'as built only':'';
+    const l2=`AP ${r.aS!=null?fD(r.aS)+' – '+fD(r.aF):'—'} · AB ${r.bS!=null?fD(r.bS)+' – '+fD(r.bF):'—'}`;
+    t.push(`<g class="relnode" data-k="${esc(k)}" transform="translate(${p.x},${p.y})"><rect width="${RW}" height="${RH}" rx="5" fill="${C.surface||'#fff'}" stroke="${r.match==='manual'?ALT:C.rule||'#bbb'}" stroke-width="${r.match==='manual'?1.6:1}"/>`+
+      `<text x="10" y="17" font-size="12" font-weight="700" font-family="${FM}" fill="${C.ink||'#222'}">${esc(fitText(r.id,RW-40,'700 12px '+FM))}</text>`+
+      `<text x="10" y="32" font-size="11.5" fill="${C.ink||'#222'}">${esc(fitText(dispName(r.name||''),RW-24,'11.5px '+FB))}</text>`+
+      `<text x="10" y="47" font-size="10.5" fill="${C.muted||'#666'}">${esc(fitText(ab||l2,RW-24,'10.5px '+FB))}</text>`+
+      `<g class="relx" data-x="${esc(k)}"><title>Remove from canvas</title><rect x="${RW-20}" y="3" width="16" height="16" fill="transparent"/><path d="M${RW-15} 8l6 6M${RW-9} 8l-6 6" stroke="${C.muted||'#888'}" stroke-width="1.3"/></g>`+
+      `<circle class="relh" data-h="${esc(k)}" cx="${RW}" cy="${RH/2}" r="6" fill="${ALT}" stroke="${C.surface||'#fff'}" stroke-width="1.5"><title>Drag to another activity to add a relationship</title></circle></g>`)}
+  t.push('<path id="relTmp" pointer-events="none" fill="none" stroke="'+ALT+'" stroke-width="2" stroke-dasharray="6 3" marker-end="url(#relArr)" d=""/>');
+  cv.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FB}">${t.join('')}</svg>`;
+  relTable();
+}
+function relTable(){
+  const U=state.userLinks||[],nm=ref=>{const k=state.refKey&&state.refKey(ref),r=k&&relCands().get(k);return `<b class="m">${esc(ref.slice(3))}</b>${r?`<br><span class="mut">${esc(fitText(dispName(r.name||''),120,'12px '+FB))}</span>`:''}`};
+  $('#relTable').innerHTML=U.length?`<div class="tbl"><table><thead><tr><th>Logic</th><th>From</th><th>To</th><th>Type</th><th>Lag (d)</th><th></th></tr></thead><tbody>${U.map((u,i)=>`<tr data-ui="${i}"${REL.sel===i?' class="relsel"':''}><td><select data-uf="side">${['ab','ap'].map(v=>`<option value="${v}"${u.side===v?' selected':''}>${v==='ab'?'AB':'AP'}</option>`).join('')}</select></td><td>${nm(u.f)}</td><td>${nm(u.t)}${u._ok?'':' <span class="late">not applied</span>'}</td><td><select data-uf="type">${['FS','SS','FF','SF'].map(v=>`<option${(u.type||'FS')===v?' selected':''}>${v}</option>`).join('')}</select></td><td><input class="lag" type="number" step="0.5" data-uf="lag" value="${+u.lag||0}"></td><td><button class="btn small" type="button" data-udel="${i}">Remove</button></td></tr><tr data-ui="${i}"${REL.sel===i?' class="relsel"':''}><td></td><td colspan="5"><input type="text" data-uf="note" placeholder="Note (optional; stated in the basis of comparison)" value="${esc(u.note||'')}" style="width:100%"></td></tr>`).join('')}</tbody></table></div>`:'<p class="none">None yet.</p>';
+}
+function saveUL(){if(state.ulFor)store.set(state.ulFor,(state.userLinks||[]).map(u=>({side:u.side,f:u.f,t:u.t,type:u.type||'FS',lag:+u.lag||0,...(u.note?{note:u.note}:{})})))}
+function relCommit(){saveUL();recompare();relRender()}
+function relAddLink(fk,tk){
+  const C=relCands(),fr=C.get(fk),tr=C.get(tk);if(!fr||!tr||fk===tk)return;
+  const side=$('#rel-side').value,L=state.links[side]||[];
+  if(L.some(l=>l.f===fk&&l.t===tk)){toast(`${fr.abId||fr.id} → ${tr.abId||tr.id} is already in the ${side==='ab'?'as-built':'as-planned'} logic`);return}
+  (state.userLinks||(state.userLinks=[])).push({side,f:rowRef(fr),t:rowRef(tr),type:'FS',lag:0});REL.sel=state.userLinks.length-1;
+  relCommit();toast(`Relationship added: ${fr.abId||fr.id} → ${tr.abId||tr.id} (FS, ${side==='ab'?'as-built':'as-planned'} logic)`);
+}
+{const cv=$('#relCanvas');
+  const pt=e=>{const sv=cv.querySelector('svg').getBoundingClientRect();return [e.clientX-sv.left,e.clientY-sv.top]};
+  cv.addEventListener('pointerdown',e=>{
+    const x=e.target.closest('[data-x]');if(x){REL.pos.delete(x.dataset.x);relRender();return}
+    const h=e.target.closest('[data-h]');
+    if(h){REL.drag={mode:'link',k:h.dataset.h};cv.setPointerCapture(e.pointerId);e.preventDefault();return}
+    const n=e.target.closest('.relnode');
+    if(n){const [px,py]=pt(e),p=REL.pos.get(n.dataset.k);REL.drag={mode:'move',k:n.dataset.k,dx:px-p.x,dy:py-p.y,moved:false};cv.setPointerCapture(e.pointerId);return}
+    const u=e.target.closest('[data-ul]');if(u){REL.sel=+u.dataset.ul;relRender();return}
+  });
+  cv.addEventListener('pointermove',e=>{const D=REL.drag;if(!D)return;const [px,py]=pt(e);
+    if(D.mode==='move'){const p=REL.pos.get(D.k);p.x=Math.max(4,px-D.dx);p.y=Math.max(4,py-D.dy);D.moved=true;const g=cv.querySelector(`.relnode[data-k="${CSS.escape(D.k)}"]`);if(g)g.setAttribute('transform',`translate(${p.x},${p.y})`)}
+    else{const p=REL.pos.get(D.k),x1=p.x+RW,y1=p.y+RH/2,dx=Math.max(40,Math.abs(px-x1)/2);cv.querySelector('#relTmp').setAttribute('d',`M${x1} ${y1}C${x1+dx} ${y1} ${px-dx} ${py} ${px} ${py}`)}});
+  cv.addEventListener('pointerup',e=>{const D=REL.drag;REL.drag=null;if(!D)return;
+    if(D.mode==='move'){if(D.moved)relRender();return}
+    cv.querySelector('#relTmp').setAttribute('d','');
+    const el=document.elementFromPoint(e.clientX,e.clientY),n=el&&el.closest('.relnode');if(n&&n.dataset.k!==D.k)relAddLink(D.k,n.dataset.k)});
+  cv.addEventListener('dblclick',e=>{const n=e.target.closest('.relnode');if(!n)return;const k=n.dataset.k,p=REL.pos.get(k),nb=relNeighbours([k]);let ip=0,is=0;
+    for(const q of nb.p)if(!REL.pos.has(q))REL.pos.set(q,{x:Math.max(4,p.x-RW-120),y:p.y+(ip++)*(RH+22)});
+    for(const q of nb.s)if(!REL.pos.has(q))REL.pos.set(q,{x:p.x+RW+120,y:p.y+(is++)*(RH+22)});
+    relRender();toast(ip+is?`Added ${ip} predecessor${ip===1?'':'s'} and ${is} successor${is===1?'':'s'}`:'No further related activities')});
+}
+$('#relTable').addEventListener('change',e=>{const tr=e.target.closest('[data-ui]'),f=e.target.dataset.uf;if(!tr||!f)return;const u=state.userLinks[+tr.dataset.ui];
+  if(f==='lag')u.lag=+e.target.value||0;else u[f]=e.target.value;REL.sel=+tr.dataset.ui;setTimeout(relCommit,0)});
+$('#relTable').addEventListener('click',e=>{const b=e.target.closest('[data-udel]');if(b){const i=+b.dataset.udel;state.userLinks.splice(i,1);REL.sel=-1;relCommit();toast('Relationship removed');return}
+  const tr=e.target.closest('[data-ui]');if(tr&&!e.target.closest('input,select')){REL.sel=+tr.dataset.ui;relRender()}});
+$('#rel-add').addEventListener('change',e=>{const v=e.target.value.split(' — ')[0].trim();if(!v)return;const C=relCands(),r=[...C.values()].find(r=>(r.abId||r.id)===v||r.id===v||normId(r.abId||r.id)===normId(v));
+  if(!r){toast('No activity with that ID');return}if(!REL.pos.has(r.key)){let y=30;for(const p of REL.pos.values())y=Math.max(y,p.y+RH+40);REL.pos.set(r.key,{x:30+(RW+120),y})}e.target.value='';relRender()});
+$('#relTidy').addEventListener('click',()=>{relLayout(null);relRender()});
+$('#relClearCanvas').addEventListener('click',()=>{REL.pos=new Map();relRender()});
+$('#relClose').addEventListener('click',relClose);
+['#rel-showab','#rel-showap'].forEach(id=>$(id).addEventListener('change',relRender));
+$('#btnRel').addEventListener('click',()=>relOpen(null));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#relPage').hidden&&!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){e.preventDefault();relClose()}},true);
+window.addEventListener('resize',()=>{if(!$('#relPage').hidden)relRender()});
 
 /* ---------- tooltip & selection ---------- */
 const tip=$('#tip');
@@ -1906,7 +2085,7 @@ function relRows(r){
   if(!side||!state.links)return '';
   const L=state.links[side],lab=side==='ap'?'as-planned':'as-built';
   const idOf=k=>{const x=state.rows.find(q=>q.key===k);return x?x.id:k};
-  const fmt=(arr,which)=>{const s=arr.slice(0,8).map(l=>esc(idOf(which==='p'?l.f:l.t))+' '+l.type+(l.lag?' '+esc(l.lag):'')).join(', ');return s+(arr.length>8?`, +${arr.length-8} more`:'')};
+  const fmt=(arr,which)=>{const s=arr.slice(0,8).map(l=>esc(idOf(which==='p'?l.f:l.t))+' '+l.type+(l.lag?' '+esc(l.lag):'')+(l.user?' <span class="mut">(added)</span>':'')).join(', ');return s+(arr.length>8?`, +${arr.length-8} more`:'')};
   const pr=L.filter(l=>l.t===r.key),su=L.filter(l=>l.f===r.key);
   return (pr.length?`<tr><td class="l">Predecessors (${lab})</td><td>${fmt(pr,'p')}</td></tr>`:'')+(su.length?`<tr><td class="l">Successors (${lab})</td><td>${fmt(su,'s')}</td></tr>`:'');
 }
@@ -2067,6 +2246,7 @@ function legendItems(){
   if(state.ddShown)L.push({sw:(x,y)=>`<path d="M${x+4} ${y-7}v14" stroke="${C.dd}" stroke-width="1.5" stroke-dasharray="4 2"/>`,w:8,t:'Data date '+fD(state.dataDate)});
   if(state.rows.some(r=>r.kind==='WBS'))L.push({sw:(x,y)=>`<rect x="${x}" y="${y-5}" width="22" height="4" fill="${C.planned}"/><rect x="${x}" y="${y+1}" width="22" height="5" fill="${C.summary}"/>`,w:22,t:'WBS component'});
   if(state.linkStat&&state.linkStat.shown)L.push({sw:(x,y)=>`<path d="M${x} ${y}h16" stroke="${C.logic}" stroke-width="1.5"/><path d="M${x+20} ${y}l-5 -3v6z" fill="${C.logic}"/>`,w:20,t:state.linkStat.side==='ap'?'Logic link (as-planned)':'Logic link (as-built)'});
+  if(state.linkStat&&state.linkStat.user)L.push({sw:(x,y)=>`<path d="M${x} ${y}h16" stroke="${ALT}" stroke-width="1.5" stroke-dasharray="5 3"/><path d="M${x+20} ${y}l-5 -3v6z" fill="${ALT}"/>`,w:20,t:'Relationship added by the analyst (not in the programme)'});
   {const cs=critShow();
     if(cs.ap)L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="8" fill="${C['planned-tint']}" stroke="${C.crit}" stroke-width="2"/>`,w:22,t:'Critical (as-planned)'});
     if(cs.ab)L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="9" fill="${C.crit}"/>`,w:22,t:'Critical (as-built)'});}
