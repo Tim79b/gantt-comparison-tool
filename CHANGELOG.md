@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v24 — 02-Dec-26
+
+**One-to-several manual matches.** Manual matching now allows one activity to be matched to several on the other side: one as-planned activity to several as-built activities (for example, where planned work was carried out in stages), or several as-planned activities to one as-built activity. Select several rows in one of the “only” lists and one in the other, then Match. Each of the several activities is shown on its own row, numbered within the group (for example “A2035 ↔ A3030 [1/2]”), and compared separately against the whole of the single counterpart. As-planned logic is carried to each part where several as-planned activities are merged, and to the first part where one is split. The tooltip, legend, panel list (with the match type, such as “1 to 2”), saved files and basis statement describe the grouping, including that the single counterpart is counted once for each part in the summary figures.
+
 ## v23 — 02-Dec-26
 
 **Manual matching.** New Manual matching panel, beneath the chart, pairs an activity that appears only in the as-planned programme with one that appears only in the as-built programme, where they represent the same work but share neither an Activity ID nor a matched name. Click an activity in each of the “only” lists (each now has a filter box), then Match. Matched rows show as “as-built ID ↔ as-planned ID”, carry the as-planned logic across, and are counted in the summary; a new “Matched manually” filter, legend entry, tooltip line and Excel/CSV match basis (“Manual match”) identify them. Manual matches are applied before name matching, are kept for each pair of projects in the browser, and can be saved to and loaded from a JSON file; any saved pair that can no longer be applied is reported. The basis statement lists each manual pair and records that it reflects the judgement of the person preparing the comparison, not the programme data.

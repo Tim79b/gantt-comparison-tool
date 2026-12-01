@@ -214,7 +214,10 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
 .mmcard .mmbtns{display:flex;gap:6px;flex-wrap:wrap}
 .mmrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--rule-soft);border-radius:6px}
 .mmrow .mmside{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.mmrow .mmpick{min-width:180px;flex:1 1 200px}
+.mmrow .mmpick{min-width:180px;flex:1 1 200px;display:flex;flex-direction:column;gap:2px}
+.mmrow .mmgo{display:flex;gap:8px;align-items:center}
+.mmlist span{display:block}
+.mmwarn{font-size:12px}
 .mmrow .mmarrow{font-size:18px;color:var(--muted)}
 .mmtbl tr[data-mm]{cursor:pointer}
 .mmtbl tr[data-mm]:hover td{background:var(--rule-soft)}
@@ -843,6 +846,8 @@ function buildLinks(res){
   return [...L.values()];
 }
 function pairRow(a,b,match){const path=b.path||a.path;return {key:b.key,id:b.id+(match==='manual'?' \u2194 ':' \u2248 ')+a.id,abId:b.id,apId:a.id,match,kind:'Act',atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:'ab',group:b.group||a.group,path,wbsCode:b.wbsCode||a.wbsCode,lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,apTfh:a.tfh,apDp:!!a.dp,abTfh:b.tfh,abDp:!!b.dp,apHpd:a.cal?a.cal.hpd:8,abHpd:b.cal?b.cal.hpd:8,ord:a.ord,apName:a.name}}
+function mmArr(v){return (Array.isArray(v)?v:[v]).filter(x=>x!=null&&String(x).trim()!=='').map(x=>String(x).trim())}
+function mmTxt(m){return mmArr(m.ap).join(' + ')+' \u2194 '+mmArr(m.ab).join(' + ')}
 function normId(v){v=String(v||'').trim().replace(/\s+/g,' ');return state.opts.ci?v.toUpperCase():v}
 function manualKey(apRes,abRes){return 'xerab-mm:'+((apRes.proj&&apRes.proj.code)||'')+'|'+((abRes.proj&&abRes.proj.code)||'')}
 function compare(apRes,abRes){
@@ -861,9 +866,14 @@ function compare(apRes,abRes){
   if(state.manual&&state.manual.length){
     const apI=new Map(apOnly.filter(r=>r.kind!=='WBS').map(r=>[r.key,r])),abI=new Map(abOnly.filter(r=>r.kind!=='WBS').map(r=>[r.key,r])),used=new Set(),miss=[];let n=0;
     for(const m of state.manual){
-      const a=apI.get(normId(m.ap)),b=abI.get(normId(m.ab));
-      if(!a||!b||used.has(a)||used.has(b)){miss.push(m);continue}
-      used.add(a);used.add(b);apMap.set(a.key,b.key);rows.push(pairRow(a,b,'manual'));n++;
+      const A=mmArr(m.ap).map(id=>apI.get(normId(id))),B=mmArr(m.ab).map(id=>abI.get(normId(id)));
+      m._ok=false;
+      if(!A.length||!B.length||(A.length>1&&B.length>1)||A.some(x=>!x)||B.some(x=>!x)||[...A,...B].some(x=>used.has(x))||new Set(A).size<A.length||new Set(B).size<B.length){miss.push(m);continue}
+      [...A,...B].forEach(x=>used.add(x));m._ok=true;n++;
+      if(A.length===1&&B.length===1){apMap.set(A[0].key,B[0].key);rows.push(pairRow(A[0],B[0],'manual'));continue}
+      const grp={kind:A.length===1?'split':'merge',ap:A.map(x=>x.id),ab:B.map(x=>x.id)};
+      if(A.length===1){const a=A[0];B.forEach((b,i)=>{const r=pairRow(a,b,'manual');r.grp={...grp,i:i+1,n:B.length};r.id+=` [${i+1}/${B.length}]`;rows.push(r)});apMap.set(a.key,B[0].key)}
+      else{const b=B[0];A.forEach((a,i)=>{const r=pairRow(a,b,'manual');if(i)r.key=b.key+'\u0002'+a.key;r.grp={...grp,i:i+1,n:A.length};r.id+=` [${i+1}/${A.length}]`;apMap.set(a.key,r.key);rows.push(r)})}
     }
     if(used.size){for(const arr of [apOnly,abOnly]){const keep=arr.filter(r=>!used.has(r));arr.length=0;arr.push(...keep)}}
     state.manualStat={n,miss};
@@ -914,7 +924,7 @@ function compare(apRes,abRes){
   }
   if(state.nameStat&&state.nameStat.amb)w.push(`Name matching: ${state.nameStat.amb} activity name${state.nameStat.amb>1?'s':''} (${state.nameStat.ambActs} activities) occur more than once among the unmatched activities of one or both programmes and ${state.nameStat.amb>1?'were':'was'} not used for matching.`);
   if(state.fcMode&&state.dataDate==null)w.push('The update programme has no data date recorded, so forecast bars are not divided at the data date.');
-  if(state.manualStat&&state.manualStat.miss.length)w.push(`Manual matching: ${state.manualStat.miss.length} saved pair${state.manualStat.miss.length>1?'s':''} could not be applied because one of the activities is not present, is already matched, or is paired twice (${state.manualStat.miss.slice(0,8).map(m=>m.ap+' \u2194 '+m.ab).join(', ')}${state.manualStat.miss.length>8?', …':''}).`);
+  if(state.manualStat&&state.manualStat.miss.length)w.push(`Manual matching: ${state.manualStat.miss.length} saved pair${state.manualStat.miss.length>1?'s':''} could not be applied because an activity is not present, is already matched or paired twice, or several activities are paired with several (${state.manualStat.miss.slice(0,8).map(mmTxt).join(', ')}${state.manualStat.miss.length>8?', …':''}).`);
   state.warn=w;state.fitLock=true;state.collapsed=new Set();state.wsel=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
 }
 function critOf(side,r){
@@ -1767,22 +1777,23 @@ function renderSummary(){
 }
 function listTable(arr,side){
   if(!arr.length)return '<p class="none">None.</p>';
-  const LIM=5000,shown=arr.slice(0,LIM),ms=(state.mSel||{})[side];
-  return `<div class="tbl mmtbl"><table><thead><tr><th>Activity ID</th><th>Activity name</th><th>Type</th><th>Start</th><th>Finish</th></tr></thead><tbody>${shown.map(r=>{const can=side&&r.kind!=='WBS';return `<tr${can?` data-mm="${side}" data-k="${esc(r.key)}" data-q="${esc((r.id+' '+r.name).toLowerCase())}" title="Click to select for manual matching"`:` data-q="${esc((r.id+' '+r.name).toLowerCase())}"`}${can&&ms===r.key?' class="mmsel"':''}><td class="m">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.kind==='WBS'?'WBS':ATYPE[r.atype]||r.atype||'')}</td><td class="m">${fD(r.s)}</td><td class="m">${fD(r.f)}</td></tr>`}).join('')}</tbody></table></div>${arr.length>LIM?`<p class="none">and ${arr.length-LIM} more.</p>`:''}`;
+  const LIM=5000,shown=arr.slice(0,LIM),ms=(state.mSel||{})[side]||new Set();
+  return `<div class="tbl mmtbl"><table><thead><tr><th>Activity ID</th><th>Activity name</th><th>Type</th><th>Start</th><th>Finish</th></tr></thead><tbody>${shown.map(r=>{const can=side&&r.kind!=='WBS';return `<tr${can?` data-mm="${side}" data-k="${esc(r.key)}" data-q="${esc((r.id+' '+r.name).toLowerCase())}" title="Click to select for manual matching"`:` data-q="${esc((r.id+' '+r.name).toLowerCase())}"`}${can&&ms.has(r.key)?' class="mmsel"':''}><td class="m">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.kind==='WBS'?'WBS':ATYPE[r.atype]||r.atype||'')}</td><td class="m">${fD(r.s)}</td><td class="m">${fD(r.f)}</td></tr>`}).join('')}</tbody></table></div>${arr.length>LIM?`<p class="none">and ${arr.length-LIM} more.</p>`:''}`;
 }
 function mmPanel(){
-  const M=state.manual||[],sel=state.mSel||{},find=(arr,k)=>arr.find(r=>r.key===k);
-  const a=sel.ap&&find(state.apOnly,sel.ap),b=sel.ab&&find(state.abOnly,sel.ab);
+  const M=state.manual||[],sel=state.mSel||{},pickArr=(arr,S)=>S?arr.filter(r=>S.has(r.key)):[];
+  const A=pickArr(state.apOnly,sel.ap),B=pickArr(state.abOnly,sel.ab),ok=A.length&&B.length&&(A.length===1||B.length===1);
   const recOf=(side,id)=>{const R=state.res&&state.res[side];return R?R.recs.get(normId(id)):null};
-  const applied=new Set(state.rows.filter(r=>r.match==='manual').map(r=>normId(r.apId)+'\u0000'+normId(r.abId)));
-  const pick=(r,side)=>r?`<span class="mmpick"><b class="m">${esc(r.id)}</b> ${esc(dispName(r.name||''))}</span>`:`<span class="mmpick none">Select an activity in the ${side} list below</span>`;
+  const pick=(arr,side)=>arr.length?`<span class="mmpick">${arr.map(r=>`<span><b class="m">${esc(r.id)}</b> ${esc(dispName(r.name||''))}</span>`).join('')}</span>`:`<span class="mmpick none">Select one or more activities in the ${side} list below</span>`;
+  const nm=(side,ids)=>ids.map(id=>{const r=recOf(side,id);return `<span><b class="m">${esc(id)}</b> ${esc(r?dispName(r.name||''):'(not found)')}</span>`}).join('');
+  const kindTxt=m=>{const a=mmArr(m.ap).length,b=mmArr(m.ab).length;return `${a} to ${b}`};
   return `<div class="card mmcard"><div class="cardhead"><h2>Manual matching</h2><span class="mmbtns"><button class="btn small" type="button" data-mmact="save"${M.length?'':' disabled'}>Save matches…</button><button class="btn small" type="button" data-mmact="load">Load matches…</button><button class="btn small" type="button" data-mmact="clear"${M.length?'':' disabled'}>Remove all</button></span></div>
-  <p class="sub">Pair an activity that appears only in the as-planned programme with an activity that appears only in the as-built programme, where they represent the same work but share neither an Activity ID nor a matched name. Manual matches are applied before any name matching, are kept for this pair of projects in this browser, and can be saved to a file and loaded again.</p>
-  <div class="mmrow"><span class="mmside">As-planned</span>${pick(a,'as-planned only')}<span class="mmarrow">↔</span><span class="mmside">As-built</span>${pick(b,'as-built only')}<button class="btn primary small" type="button" data-mmact="match"${a&&b?'':' disabled'}>Match</button></div>
-  ${M.length?`<div class="tbl"><table><thead><tr><th>As-planned ID</th><th>As-planned name</th><th></th><th>As-built ID</th><th>As-built name</th><th>Status</th><th></th></tr></thead><tbody>${M.map((m,i)=>{const ra=recOf('ap',m.ap),rb=recOf('ab',m.ab),ok=applied.has(normId(m.ap)+'\u0000'+normId(m.ab));return `<tr><td class="m">${esc(m.ap)}</td><td>${esc(ra?dispName(ra.name||''):'(not found)')}</td><td>↔</td><td class="m">${esc(m.ab)}</td><td>${esc(rb?dispName(rb.name||''):'(not found)')}</td><td class="${ok?'':'late'}">${ok?'Applied':'Not applied'}</td><td><button class="btn small" type="button" data-mmdel="${i}" title="Remove this match">Remove</button></td></tr>`}).join('')}</tbody></table></div>`:''}
+  <p class="sub">Pair activities that appear only in the as-planned programme with activities that appear only in the as-built programme, where they represent the same work but share neither an Activity ID nor a matched name. Click to select in the lists below; click again to deselect. One activity may be matched to several on the other side (for example, a planned activity split into stages); each of the several is then compared separately against the single counterpart. Manual matches are applied before any name matching, are kept for this pair of projects in this browser, and can be saved to a file and loaded again.</p>
+  <div class="mmrow"><span class="mmside">As-planned</span>${pick(A,'as-planned only')}<span class="mmarrow">↔</span><span class="mmside">As-built</span>${pick(B,'as-built only')}<span class="mmgo">${A.length>1&&B.length>1?'<span class="late mmwarn">Select a single activity on one side</span>':''}<button class="btn primary small" type="button" data-mmact="match"${ok?'':' disabled'}>Match${ok&&(A.length>1||B.length>1)?` (${A.length} to ${B.length})`:''}</button></span></div>
+  ${M.length?`<div class="tbl"><table><thead><tr><th>As-planned</th><th></th><th>As-built</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr><td class="mmlist">${nm('ap',mmArr(m.ap))}</td><td>↔</td><td class="mmlist">${nm('ab',mmArr(m.ab))}</td><td>${kindTxt(m)}</td><td class="${m._ok?'':'late'}">${m._ok?'Applied':'Not applied'}</td><td><button class="btn small" type="button" data-mmdel="${i}" title="Remove this match">Remove</button></td></tr>`).join('')}</tbody></table></div>`:''}
   <input type="file" id="mmFile" accept=".json,application/json" hidden></div>`;
 }
-function saveManual(){if(state.manualFor)store.set(state.manualFor,state.manual||[])}
+function saveManual(){if(state.manualFor)store.set(state.manualFor,(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})))}
 function recompare(){
   if(!state.res)return;
   const k={sel:state.sel,collapsed:state.collapsed,wsel:state.wsel,focus:state.focus,excl:state.excl,cx:state.curveExcl,cl:state.curveLabSet,lab:state.opts.curveLab};
@@ -1811,7 +1822,14 @@ function basisItems(){
       :`The as-planned programme comprises ${src('ap')}. The as-built programme comprises ${src('ab')}. The data have been read directly from the activity (TASK), work breakdown structure (PROJWBS), relationship (TASKPRED) and calendar (CALENDAR) tables of those files, without modification.`,
     `The as-planned dates are taken from the as-planned programme and are ${ap?BASES.ap[ap.basis].desc:'—'}. The as-built dates are taken from the as-built programme and are ${ab?BASES.ab[ab.basis].desc:'—'}.${ap&&ap.basis==='late'?` The as-planned start and finish dates adopted are late dates. The corresponding variances therefore measure the as-built dates against the latest dates permitted by the as-planned programme's logic without delay to its completion, rather than against its early dates.`:''}`,
     `Activities have been matched on Activity ID${o.ci?', disregarding differences in letter case and surrounding white space':', on an exact (case-sensitive) basis after removal of surrounding white space'}. Activities appearing in only one of the two programmes are identified separately and are excluded from the variance figures. Where the activity name, activity type or WBS assignment differs between the two programmes, the as-built description has been adopted. Where the as-built programme gives no activity name, the as-planned name has been used.`,
-    ...(state.manualStat&&state.manualStat.n?[(()=>{const P=state.rows.filter(r=>r.match==='manual');return `${P.length} pair${P.length===1?'':'s'} of activities that do not share an Activity ID ${P.length===1?'has':'have'} been matched manually, at the direction of the person preparing this comparison, on the basis of that person's judgement that each pair represents the same work: ${P.map(r=>`as-planned ${r.apId} (${dispName(r.apName||r.name)}) with as-built ${r.abId} (${dispName(r.name)})`).join('; ')}. These pairings are not derived from the programme data. They are identified in the chart by the symbol ↔ between the as-built and as-planned Activity IDs, and the logic of the as-planned programme has been carried across to the matched as-built activity accordingly.${state.nameStat?' Manual matching was applied before matching on activity name.':''}`})()]:[]),
+    ...(state.manualStat&&state.manualStat.n?[(()=>{
+      const M=(state.manual||[]).filter(m=>m._ok),nmOf=(side,id)=>{const r=state.res[side].recs.get(normId(id));return `${id} (${r?dispName(r.name||''):''})`};
+      const one=M.filter(m=>mmArr(m.ap).length===1&&mmArr(m.ab).length===1),grp=M.filter(m=>!(mmArr(m.ap).length===1&&mmArr(m.ab).length===1));
+      const desc=m=>`as-planned ${mmArr(m.ap).map(id=>nmOf('ap',id)).join(' and ')} with as-built ${mmArr(m.ab).map(id=>nmOf('ab',id)).join(' and ')}`;
+      return `${M.length} manual match${M.length===1?' has':'es have'} been made between activities that do not share an Activity ID, at the direction of the person preparing this comparison and on the basis of that person's judgement that the activities represent the same work: ${M.map(desc).join('; ')}. These matches are not derived from the programme data. Manually matched rows are identified in the chart by the symbol ↔ between the as-built and as-planned Activity IDs, and the logic of the as-planned programme has been carried across to the matched as-built activity accordingly.`+
+        (grp.length?` ${grp.length===1?'One':grp.length} of these match${grp.length===1?'es':''} ${grp.length===1?'pairs':'pair'} a single activity in one programme with several in the other (for example, where an as-planned activity was carried out as several as-built activities). In ${grp.length===1?'that case':'those cases'}, each of the several activities is shown on its own row and compared separately against the single counterpart, whose dates are therefore repeated on each row; the rows are numbered within the group (for example [1/2]). The single counterpart is accordingly counted once for each of those rows in the summary figures. Where one as-planned activity is matched to several as-built activities, its as-planned logic is carried across to the first of them only.`:'')+
+        (state.nameStat?' Manual matching was applied before matching on activity name.':'');
+    })()]:[]),
     ...(state.nameStat?[`Activities not matched on Activity ID have then been matched on activity name${state.nameStat.mode==='wbs'?', but only where the activity is assigned to a WBS element with the same WBS code in both programmes':''}. For that purpose, names have been compared disregarding letter case, punctuation and white space, and a milestone has been matched only with a milestone. A name has been used only where it identifies exactly one unmatched activity in each programme; names occurring more than once among the unmatched activities of either programme have not been used. ${state.nameStat.n?`${state.nameStat.n} activit${state.nameStat.n===1?'y has':'ies have'} been matched in this way. ${state.nameStat.n===1?'It is':'They are'} identified by both Activity IDs (as-built ID ≈ as-planned ID) and ${state.nameStat.n===1?'has':'have'} been included in the variance figures; the correspondence so established rests on the activity name alone and has not otherwise been verified.`:'No activities were matched in this way.'}${state.nameStat.amb?` ${state.nameStat.amb} name${state.nameStat.amb>1?'s were':' was'} not used because ${state.nameStat.amb>1?'they were':'it was'} not unique.`:''}`]:[]),
     ...(o.wbsrows?[`WBS summary rows have been derived from the WBS hierarchy recorded in each programme. WBS elements have been matched on their WBS code, being the WBS short names beneath the project node joined by full stops; the project node itself has been matched irrespective of its project code. The dates shown for each WBS element are the earliest start and the latest finish of the activities assigned to that element and to the elements beneath it.${ab&&ab.basis==='act'?' An as-built finish is shown for a WBS element only where every activity within it has an actual finish (or, in the case of a start milestone, an actual start).':''} The outline numbering (WBS path) follows the WBS sequence recorded in the as-built programme.`]:[]),
     ...(o.abonly&&state.abRows&&state.abRows.length?[`Activities${o.wbsrows?' and WBS elements':''} appearing only in the as-built programme are also shown, identified as "as-built only", with their as-built dates. No variance is reported for them, and they are excluded from the summary figures.`]:[]),
@@ -1856,14 +1874,15 @@ function mmFilter(inp){
 $('#lower').addEventListener('input',e=>{if(e.target.classList.contains('mmq'))mmFilter(e.target)});
 $('#lower').addEventListener('click',e=>{
   const tr=e.target.closest('tr[data-mm]');
-  if(tr){const sd=tr.dataset.mm,k=tr.dataset.k,S=state.mSel||(state.mSel={});S[sd]=S[sd]===k?null:k;
-    tr.closest('tbody').querySelectorAll('tr.mmsel').forEach(x=>x.classList.remove('mmsel'));if(S[sd])tr.classList.add('mmsel');
+  if(tr){const sd=tr.dataset.mm,k=tr.dataset.k,S=state.mSel||(state.mSel={}),set=S[sd]||(S[sd]=new Set());
+    if(set.has(k))set.delete(k);else set.add(k);tr.classList.toggle('mmsel',set.has(k));
     const old=$('#lower .mmcard');if(old){const tmp=document.createElement('div');tmp.innerHTML=mmPanel();old.replaceWith(tmp.firstElementChild)}return}
   const del=e.target.closest('[data-mmdel]');
-  if(del){const i=+del.dataset.mmdel,m=state.manual[i];state.manual.splice(i,1);saveManual();recompare();toast(`Manual match ${m.ap} ↔ ${m.ab} removed`);return}
+  if(del){const i=+del.dataset.mmdel,m=state.manual[i];state.manual.splice(i,1);saveManual();recompare();toast(`Manual match ${mmTxt(m)} removed`);return}
   const b=e.target.closest('[data-mmact]');if(!b||b.disabled)return;const act=b.dataset.mmact;
-  if(act==='match'){const S=state.mSel||{},a=state.apOnly.find(r=>r.key===S.ap),bb=state.abOnly.find(r=>r.key===S.ab);if(!a||!bb)return;
-    (state.manual||(state.manual=[])).push({ap:a.id,ab:bb.id});state.mSel={};saveManual();recompare();toast(`Matched ${a.id} ↔ ${bb.id}`);return}
+  if(act==='match'){const S=state.mSel||{},A=state.apOnly.filter(r=>S.ap&&S.ap.has(r.key)),B=state.abOnly.filter(r=>S.ab&&S.ab.has(r.key));if(!A.length||!B.length||(A.length>1&&B.length>1))return;
+    const m={ap:A.length===1?A[0].id:A.map(r=>r.id),ab:B.length===1?B[0].id:B.map(r=>r.id)};
+    (state.manual||(state.manual=[])).push(m);state.mSel={};saveManual();recompare();toast(`Matched ${mmTxt(m)}`);return}
   if(act==='clear'){if(!confirmInline(b,'Remove all manual matches?'))return;state.manual=[];saveManual();recompare();toast('All manual matches removed');return}
   if(act==='save'){const R=state.res,P=x=>({file:(state.prov&&state.prov[x]&&state.prov[x].fileName)||'',project:(R[x].proj&&R[x].proj.code)||''});
     const j={tool:'As-Planned v As-Built (P6 XER)',type:'manual-matches',saved:new Date().toISOString(),ap:P('ap'),ab:P('ab'),matches:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab}))};
@@ -1873,8 +1892,8 @@ $('#lower').addEventListener('click',e=>{
 $('#lower').addEventListener('change',async e=>{
   if(e.target.id!=='mmFile'||!e.target.files[0])return;
   try{const j=JSON.parse(await e.target.files[0].text());const arr=Array.isArray(j)?j:j.matches;if(!Array.isArray(arr))throw 0;
-    const M=state.manual||(state.manual=[]),have=new Set(M.map(m=>normId(m.ap)+'\u0000'+normId(m.ab)));let n=0;
-    for(const m of arr){if(!m||m.ap==null||m.ab==null)continue;const k=normId(m.ap)+'\u0000'+normId(m.ab);if(have.has(k))continue;have.add(k);M.push({ap:String(m.ap).trim(),ab:String(m.ab).trim()});n++}
+    const M=state.manual||(state.manual=[]),kk=m=>mmArr(m.ap).map(normId).join('+')+'\u0000'+mmArr(m.ab).map(normId).join('+'),have=new Set(M.map(kk));let n=0;
+    for(const m of arr){if(!m||!mmArr(m.ap).length||!mmArr(m.ab).length)continue;const k=kk(m);if(have.has(k))continue;have.add(k);const A=mmArr(m.ap),B=mmArr(m.ab);M.push({ap:A.length===1?A[0]:A,ab:B.length===1?B[0]:B});n++}
     saveManual();recompare();toast(`${n} manual match${n===1?'':'es'} loaded`);
   }catch(err){toast('That file is not a saved set of manual matches.')}
 });
@@ -1897,7 +1916,7 @@ function tipHTML(it){
   const r=it.r;
   const durTxt=n=>n==null?'':` (${n} ${U})`;
   return `<h4><span>${esc(r.id)}</span>${esc(dispName(r.name))}</h4><table>
-  ${r.match==='manual'?`<tr><td class="l">Matched on</td><td>Manual match (as-built ID ${esc(r.abId)}, as-planned ID ${esc(r.apId)})${r.apName&&r.apName!==r.name?`<br><span class="mut">As-planned name: ${esc(r.apName)}</span>`:''}</td></tr>`:''}
+  ${r.match==='manual'?`<tr><td class="l">Matched on</td><td>Manual match (as-built ID ${esc(r.abId)}, as-planned ID ${esc(r.apId)})${r.grp?`<br><span class="mut">Part ${r.grp.i} of ${r.grp.n}: ${r.grp.kind==='split'?`as-planned ${esc(r.grp.ap[0])} matched to as-built ${esc(r.grp.ab.join(', '))}`:`as-planned ${esc(r.grp.ap.join(', '))} matched to as-built ${esc(r.grp.ab[0])}`}; this row compares ${r.grp.kind==='split'?`as-built ${esc(r.abId)} against the whole of ${esc(r.apId)}`:`as-planned ${esc(r.apId)} against the whole of ${esc(r.abId)}`}</span>`:''}${r.apName&&r.apName!==r.name?`<br><span class="mut">As-planned name: ${esc(r.apName)}</span>`:''}</td></tr>`:''}
   ${r.match==='name'?`<tr><td class="l">Matched on</td><td>Activity name${state.nameStat&&state.nameStat.mode==='wbs'?' within the same WBS element':''} (as-built ID ${esc(r.abId)}, as-planned ID ${esc(r.apId)})</td></tr>`:''}
   ${state.opts.strip&&dispName(r.name)!==r.name?`<tr><td class="l">Full name</td><td>${esc(r.name)}</td></tr>`:''}
   ${r.group?`<tr><td class="l">WBS</td><td>${esc(r.group)}</td></tr>`:''}
@@ -2052,7 +2071,7 @@ function legendItems(){
     if(cs.ap)L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="8" fill="${C['planned-tint']}" stroke="${C.crit}" stroke-width="2"/>`,w:22,t:'Critical (as-planned)'});
     if(cs.ab)L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="9" fill="${C.crit}"/>`,w:22,t:'Critical (as-built)'});}
   if(state.rows.some(r=>r.match==='name'))L.push({sw:()=>'',w:0,t:'≈ matched on activity name'});
-  if(state.items.some(it=>it.t==='a'&&it.r.match==='manual'))L.push({sw:()=>'',w:0,t:'↔ matched manually'});
+  if(state.items.some(it=>it.t==='a'&&it.r.match==='manual'))L.push({sw:()=>'',w:0,t:state.items.some(it=>it.t==='a'&&it.r.grp)?'↔ matched manually; [n/N] part n of a one-to-several match':'↔ matched manually'});
   if(state.items.some(it=>it.t==='a'&&it.r.abOnly))L.push({sw:()=>'',w:0,t:'“as-built only”: not in the as-planned programme; no variance'});
   {const T=state.trail;if(T&&T.alts&&T.alts.length&&state.items.some(it=>it.t==='a'&&(T.altAt.has(it.r.key)||T.altNodes.has(it.r.key)))){
     L.push({sw:(x,y)=>`<path d="M${x+5} ${y-5}l5 5l-5 5l-5 -5z" fill="${ALT}"/>`,w:10,t:`Path activity with an equally ${T.scope==='long'?'long':'low float'} alternative`});
