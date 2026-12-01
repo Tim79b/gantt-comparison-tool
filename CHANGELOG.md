@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v30 — 02-Dec-26
+
+**Forks list shows only plottable forks.** The delay curve’s Forks list now offers only forks that have at least one activity that can be plotted (with an as-planned and an as-built finish, and shown on the Gantt where “Shown rows only” is ticked) before the fork rejoins the path. Forks with nothing to plot, for example a branch of activities not yet finished, are no longer listed, and the list heading counts only the forks offered.
+
 ## v29 — 02-Dec-26
 
 **Fork tick boxes fixed.** Fixes v28: ticking or unticking an individual fork in the delay curve’s Forks list had no effect (only the Equal alternatives only, All and None buttons worked), because the fork’s internal identifier contained a character that the browser alters when it is written into the page. Individual tick boxes now plot and remove forks as intended, and the Forks list stays open or closed as you leave it.
