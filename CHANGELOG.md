@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v33 — 02-Dec-26
+
+**Split-package forks on the delay curve.** Where an as-planned activity on the plotted path has been matched manually to several as-built activities (a one-to-many split), the other parts of that package are now offered as forks. Each is drawn as a separate line from the last plotted activity on the path before the package to the part’s own point (its as-built finish and its finish variance against the whole of the as-planned package), without needing to rejoin the path. The Forks list has a new Show option, defaulting to “Split packages only” when any exist, with “All forks” to include forks that leave and rejoin the path; split forks are named “Split of A2040: A4010 from A2020” in the list, legend, table and Copy table, and the basis statement describes them separately.
+
 ## v32 — 02-Dec-26
 
 **Forks limited to branches that leave and rejoin the path.** The delay curve’s Forks list now offers only forks that diverge from the plotted path at one of its activities and rejoin it at a later activity. Branches that start elsewhere and merely converge into the path are no longer offered. Each fork is now listed by where it leaves the path, the predecessor through which it rejoins, and the activity it feeds (for example “from A4000 via A4010 into A5010”), and the basis statement records the limitation.
