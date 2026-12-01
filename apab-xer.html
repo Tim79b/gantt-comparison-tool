@@ -326,6 +326,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
         <select id="opt-pagew"><option value="80">80%</option><option value="90">90%</option><option value="96">96%</option><option value="100">100%</option></select>
       </label>
       <button class="btn primary" id="btnSetup" type="button">Load programmes</button>
+      <button class="btn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last programmes</button>
       <button class="btn" id="btnExample" type="button">Reload example</button>
     </div>
   </div>
@@ -350,6 +351,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
           <option value="wbs">Match on identical activity name within the same WBS element</option>
         </select>
       </label>
+      <label class="chk" title="Keeps a copy of the two XER files, with the projects, date bases and matching options chosen, in this browser's own storage on this computer, so that “Reload last programmes” can open them again. Untick to remove the stored copy."><input type="checkbox" id="opt-keeplast" checked> Keep a copy in this browser for “Reload last programmes”</label>
       <label class="chk" title="Adds a summary row for each WBS element, with dates taken from the activities within it, so the chart reads like a P6 Gantt with WBS bands"><input type="checkbox" id="opt-wbsrows" checked> Include WBS summary rows</label>
     </div>
     <div class="setup-foot">
@@ -795,7 +797,7 @@ function loadXERText(text,fileName){
   const cals=new Map();for(const c of rowsOf(X,'CALENDAR'))cals.set(c.clndr_id,parseCal(c));
   return {fileName,tasks,wbs,preds:rowsOf(X,'TASKPRED'),projs:projs.filter(p=>p.n>0),cals,sched:rowsOf(X,'SCHEDOPTIONS'),version:X.version,exported:X.exported};
 }
-async function readXER(file){return loadXERText(decodeXER(await file.arrayBuffer()),file.name)}
+async function readXER(file){const text=decodeXER(await file.arrayBuffer()),d=loadXERText(text,file.name);d.text=text;d.lastMod=file.lastModified||null;return d}
 function pickDates(t,b){
   const A=k=>parseDate(t[k]);
   const as=A('act_start_date'),af=A('act_end_date');
@@ -2825,7 +2827,41 @@ $('#btnCompare').onclick=()=>{
   render();
   $('#summary').scrollIntoView({behavior:'smooth',block:'start'});
   if(!state.rows.length)toast('No Activity IDs matched between the two programmes.');
+  if($('#opt-keeplast').checked)keepLast(ap,ab);else lastDB('delete').then(syncLastBtn);
 };
+/* ---------- keep and reload the last programmes (IndexedDB, this browser only) ---------- */
+function lastDB(op,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer',1)}catch(e){rej(e);return}
+  rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
+  rq.onsuccess=()=>{const db=rq.result,tx=db.transaction('kv',op==='get'?'readonly':'readwrite'),st=tx.objectStore('kv');
+    const r=op==='get'?st.get('last'):op==='put'?st.put(val,'last'):st.delete('last');
+    r.onsuccess=()=>{res(r.result);};r.onerror=()=>rej(r.error);tx.oncomplete=()=>db.close()}})}
+async function keepLast(ap,ab){
+  if(!ap.data.text||!ab.data.text)return;
+  const one=s=>({fileName:s.fileName,proj:s.proj,basis:s.basis,lastMod:s.data.lastMod||null});
+  const rec={saved:Date.now(),same:ap.data===ab.data,ap:{...one(ap),text:ap.data.text},ab:{...one(ab),text:ap.data===ab.data?null:ab.data.text},opts:{ci:state.opts.ci,wbsrows:state.opts.wbsrows,namematch:state.opts.namematch}};
+  try{await lastDB('put',rec);syncLastBtn()}catch(e){toast('Could not keep a copy of these programmes in this browser (storage full or unavailable).')}
+}
+async function syncLastBtn(){
+  const b=$('#btnLast');let r=null;try{r=await lastDB('get')}catch(e){}
+  b.disabled=!r;b.title=r?`Reload ${r.ap.fileName}${r.same?' (both projects)':' and '+r.ab.fileName}, as last compared on ${new Date(r.saved).toLocaleString('en-AU',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})}. This is the copy kept in this browser, not the file on disk: if a file has changed since, load it again.`:'No programmes have been kept in this browser yet';
+}
+$('#btnLast').onclick=async()=>{
+  let r=null;try{r=await lastDB('get')}catch(e){}
+  if(!r){toast('No programmes have been kept in this browser.');syncLastBtn();return}
+  try{
+    const apD=loadXERText(r.ap.text,r.ap.fileName),abD=r.same?apD:loadXERText(r.ab.text,r.ab.fileName);
+    apD.text=r.ap.text;apD.lastMod=r.ap.lastMod;abD.text=r.same?r.ap.text:r.ab.text;abD.lastMod=r.same?r.ap.lastMod:r.ab.lastMod;
+    const sa={data:apD,fileName:r.ap.fileName,proj:r.ap.proj,basis:r.ap.basis},sb={data:abD,fileName:r.ab.fileName,proj:r.ab.proj,basis:r.ab.basis};
+    Object.assign(state.opts,r.opts);$('#opt-case').checked=state.opts.ci;$('#opt-wbsrows').checked=state.opts.wbsrows!==false;$('#opt-namematch').value=state.opts.namematch||'off';
+    setSame(!!r.same);state.src={ap:sa,ab:sb};fillCard('ap');fillCard('ab');
+    ['ap','ab'].forEach(sd=>{const sel=$('#proj-'+sd),bs=$('#basis-'+sd);if(sel)sel.value=state.src[sd].proj;if(bs)bs.value=state.src[sd].basis});
+    state.sameOk=true;$('#btnCompare').onclick();
+    toast(`Reloaded ${r.ap.fileName}${r.same?'':' and '+r.ab.fileName} (copy kept ${new Date(r.saved).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'2-digit'})})`);
+  }catch(e){toast('The kept copy could not be read. Load the programmes again.')}
+};
+$('#opt-keeplast').checked=store.get('xerab-keeplast',true)!==false;
+$('#opt-keeplast').addEventListener('change',e=>{store.set('xerab-keeplast',e.target.checked);if(!e.target.checked)lastDB('delete').then(()=>{syncLastBtn();toast('Stored copy removed from this browser')}).catch(()=>{})});
+syncLastBtn();
 
 /* ---------- toolbar ---------- */
 function applyPageW(){
