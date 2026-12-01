@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v22 — 02-Dec-26
+
+**As-built-only activities as interpolated points on the delay curve.** Refines v21. Instead of a vertical mark on the date axis, each as-built-only activity on the path is now a distinct point on the curve: a grey diamond (hollow, in the forecast colour, where the date is a forecast) at its as-built finish date, with the delay read off the straight line between the adjacent plotted activities by linear interpolation, or held at the delay of the nearest plotted activity where it falls before the first or after the last. The line and the other points are unchanged. The points can be labelled like any other (callout “As built only date, ≈ +N d (interpolated)”), are labelled by default except under “Selected activity only”, and the curve table shows the interpolated value with a Label tick box. The basis statement records that the value is a graphical device, not a calculated delay. The “As-built-only markers” tick box still turns them off.
+
 ## v21 — 02-Dec-26
 
 **As-built-only activities marked on the delay curve.** Activities on the traced path that exist only in the as-built programme, which have no as-planned finish and so no delay, were previously omitted from the delay curve. They are now marked on the date axis, in the manner of the data date: a dash-dot vertical line at the as-built finish (or start, if no finish is recorded) with a triangle at the axis and the Activity ID beside it; forecast dates are hollow and in the forecast colour. The marks work whether or not “As-built-only activities” is on for the Gantt, and widen the date range if needed. A new “As-built-only markers” tick box turns them off. They are listed under their own heading in the curve table with a tick box each (also in Copy table), have a legend entry, and are described in the basis statement. Callout labels avoid the marks, and the curve legend wraps to a second line when needed.
