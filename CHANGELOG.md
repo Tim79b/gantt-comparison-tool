@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v20 — 02-Dec-26
+
+**Equal alternatives flagged on traced paths.** Where the longest or lowest float path through the selected activity has a tie, for example two parallel activities of identical length, or two predecessors with the same total float, the tool now flags it instead of choosing silently. The path activity the trace took is marked with a filled amber diamond, and each equally ranked alternative with a hollow amber diamond; “Path rows only” keeps the alternatives in view. The status line counts the ties, the tooltip names the alternative, the delay curve table gains an “Equal alternative” column (also in Copy table), the chart legend and image exports include both markers, and the basis statement lists each alternative and states how the trace chose between them. Ties among completed activities with no recorded float are not flagged under the lowest float path.
+
 ## v19 — 02-Dec-26
 
 **Clear selection button.** New “Clear selection” button beside the Logic links options clears every selected row in one step, and with it the traced logic, the path count and the delay curve selection. The button shows how many rows are selected and is greyed out when none are. Pressing Esc does the same when no menu is open and the cursor is not in a text box.
