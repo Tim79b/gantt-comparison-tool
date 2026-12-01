@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v27 — 02-Dec-26
+
+**Activity ID search.** New “Activity ID” box beside Find filters the chart on Activity ID only (as-built and as-planned IDs, and WBS codes for WBS rows), without matching names or WBS paths. Separate several IDs with spaces or commas; a partial ID matches any ID containing it; * and ? are wildcards (A20* matches IDs starting A20); a term starting with - excludes. It combines with Find and the other filters, and is stated in the export filter description. The Manual matching lists each gain a matching “Activity ID” box beside their existing filter.
+
 ## v26 — 02-Dec-26
 
 **Manual matching of any activity.** Manual matching is no longer limited to unmatched activities. A new option in the Manual matching panel lists every as-planned and as-built activity, with a column showing its current match (by ID, name or manually), so that a wrong match on Activity ID or name can be overridden, or an activity that kept its ID can be split or combined with others (for example, as-planned A2020 matched to as-built A2020 and A2035). Manual matches are now applied first and take precedence over matching on Activity ID and name; any activity left without its ID twin as a result is treated as unmatched, reported when the match is made, and named in the basis statement. As-planned activities left unmatched by an override no longer pick up the logic of an as-built activity that shares their ID.
