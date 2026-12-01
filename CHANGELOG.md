@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v23 — 02-Dec-26
+
+**Manual matching.** New Manual matching panel, beneath the chart, pairs an activity that appears only in the as-planned programme with one that appears only in the as-built programme, where they represent the same work but share neither an Activity ID nor a matched name. Click an activity in each of the “only” lists (each now has a filter box), then Match. Matched rows show as “as-built ID ↔ as-planned ID”, carry the as-planned logic across, and are counted in the summary; a new “Matched manually” filter, legend entry, tooltip line and Excel/CSV match basis (“Manual match”) identify them. Manual matches are applied before name matching, are kept for each pair of projects in the browser, and can be saved to and loaded from a JSON file; any saved pair that can no longer be applied is reported. The basis statement lists each manual pair and records that it reflects the judgement of the person preparing the comparison, not the programme data.
+
 ## v22 — 02-Dec-26
 
 **As-built-only activities as interpolated points on the delay curve.** Refines v21. Instead of a vertical mark on the date axis, each as-built-only activity on the path is now a distinct point on the curve: a grey diamond (hollow, in the forecast colour, where the date is a forecast) at its as-built finish date, with the delay read off the straight line between the adjacent plotted activities by linear interpolation, or held at the delay of the nearest plotted activity where it falls before the first or after the last. The line and the other points are unchanged. The points can be labelled like any other (callout “As built only date, ≈ +N d (interpolated)”), are labelled by default except under “Selected activity only”, and the curve table shows the interpolated value with a Label tick box. The basis statement records that the value is a graphical device, not a calculated delay. The “As-built-only markers” tick box still turns them off.
