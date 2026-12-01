@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v29 — 02-Dec-26
+
+**Fork tick boxes fixed.** Fixes v28: ticking or unticking an individual fork in the delay curve’s Forks list had no effect (only the Equal alternatives only, All and None buttons worked), because the fork’s internal identifier contained a character that the browser alters when it is written into the page. Individual tick boxes now plot and remove forks as intended, and the Forks list stays open or closed as you leave it.
+
 ## v28 — 02-Dec-26
 
 **Forked delay curves.** The delay curve can now show forks. A new Forks list in the delay curve panel names every other predecessor that feeds an activity on the plotted path (for example “via A4010 into A5010”), flagging equal alternatives. Tick a fork, or use “Equal alternatives only”, “All” or “None”, to plot it as a separate coloured line: it is traced back from that predecessor by the same rule as the path (shortest, longest or lowest float) until it rejoins the path, and drawn from the point where it leaves the path, through its activities, to the activity it feeds. Each fork has a legend entry and its own section in the curve table, with Label tick boxes (also in Copy table); its first point is labelled by default under “Where delay changes”. The basis statement lists each fork and how it was traced. Forks honour “Shown rows only”.
