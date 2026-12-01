@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v34 — 02-Dec-26
+
+**Name-match count corrected.** Fixes the summary tile and basis statement count of activities matched on name, which since v26 also counted activities matched manually (for example “5 on name” where there were 3 manual matches and 1 name match). The matching itself was unaffected.
+
 ## v33 — 02-Dec-26
 
 **Split-package forks on the delay curve.** Where an as-planned activity on the plotted path has been matched manually to several as-built activities (a one-to-many split), the other parts of that package are now offered as forks. Each is drawn as a separate line from the last plotted activity on the path before the package to the part’s own point (its as-built finish and its finish variance against the whole of the as-planned package), without needing to rejoin the path. The Forks list has a new Show option, defaulting to “Split packages only” when any exist, with “All forks” to include forks that leave and rejoin the path; split forks are named “Split of A2040: A4010 from A2020” in the list, legend, table and Copy table, and the basis statement describes them separately.

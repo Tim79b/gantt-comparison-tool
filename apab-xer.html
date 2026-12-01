@@ -949,7 +949,7 @@ function compare(apRes,abRes){
       rows.push(pairRow(a,b,'name'));
     }
     if(used.size){for(const arr of [apOnly,abOnly]){const keep=arr.filter(r=>!used.has(r));arr.length=0;arr.push(...keep)}}
-    state.nameStat={n:apMap.size,amb,ambActs,mode:nm};
+    state.nameStat={n:used.size/2,amb,ambActs,mode:nm};
   }
   state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;state.curveExcl=new Set();state.curveLabSet=new Set();state.curveForks=new Set();if(state.opts.curveLab==='custom')state.opts.curveLab='changes';
   state.abRows=abOnly.map(b=>{const path=b.path||'';return {key:b.key,id:b.id,abId:b.id,abOnly:true,match:'abonly',kind:b.kind||'Act',atype:b.atype,apAtype:null,abStat:b.stat,name:b.name,nameSrc:'ab',group:b.group,path,wbsCode:b.wbsCode,lvl:lvlOf(path),apS:null,apF:null,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal,tf:b.tf,apTf:null,apTfh:null,apDp:false,abTfh:b.tfh,abDp:!!b.dp,apHpd:8,abHpd:b.cal?b.cal.hpd:8,ord:1e6+(b.ord||0),apName:''}});
