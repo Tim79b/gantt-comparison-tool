@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v28 — 02-Dec-26
+
+**Forked delay curves.** The delay curve can now show forks. A new Forks list in the delay curve panel names every other predecessor that feeds an activity on the plotted path (for example “via A4010 into A5010”), flagging equal alternatives. Tick a fork, or use “Equal alternatives only”, “All” or “None”, to plot it as a separate coloured line: it is traced back from that predecessor by the same rule as the path (shortest, longest or lowest float) until it rejoins the path, and drawn from the point where it leaves the path, through its activities, to the activity it feeds. Each fork has a legend entry and its own section in the curve table, with Label tick boxes (also in Copy table); its first point is labelled by default under “Where delay changes”. The basis statement lists each fork and how it was traced. Forks honour “Shown rows only”.
+
 ## v27 — 02-Dec-26
 
 **Activity ID search.** New “Activity ID” box beside Find filters the chart on Activity ID only (as-built and as-planned IDs, and WBS codes for WBS rows), without matching names or WBS paths. Separate several IDs with spaces or commas; a partial ID matches any ID containing it; * and ? are wildcards (A20* matches IDs starting A20); a term starting with - excludes. It combines with Find and the other filters, and is stated in the export filter description. The Manual matching lists each gain a matching “Activity ID” box beside their existing filter.
