@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v32 — 02-Dec-26
+
+**Forks limited to branches that leave and rejoin the path.** The delay curve’s Forks list now offers only forks that diverge from the plotted path at one of its activities and rejoin it at a later activity. Branches that start elsewhere and merely converge into the path are no longer offered. Each fork is now listed by where it leaves the path, the predecessor through which it rejoins, and the activity it feeds (for example “from A4000 via A4010 into A5010”), and the basis statement records the limitation.
+
 ## v31 — 02-Dec-26
 
 **Reload last programmes.** New “Reload last programmes” button at the top of the page reopens the two programmes last compared, with the same projects, date bases and matching options, in one click. Because a web page cannot reopen files on disk by itself, the tool keeps a copy of the two XER files in this browser’s own storage on this computer each time programmes are compared; the button’s tooltip names the files and when the copy was kept, and notes that a file changed on disk since must be loaded again. A new tick box in Load programmes (on by default) controls this; unticking it removes the stored copy. Manual matches and added relationships for the pair are restored as before.
