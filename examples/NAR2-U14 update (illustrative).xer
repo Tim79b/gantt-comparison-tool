@@ -1,0 +1,1361 @@
+ERMHDR	20.12	2025-11-03	Project	admin	Planner	dbxDatabaseNoName	Project Management	AUD
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	clndr_type	day_hr_cnt	week_hr_cnt	clndr_data
+%R	1	Y	5 Day x 8h (VIC public holidays, Christmas shutdown)			CA_Base	8	40	(0||CalendarData()(  (0||DaysOfWeek()(    (0||1()())    (0||2()(      (0||0(s|07:00|f|15:00)())))    (0||3()(      (0||0(s|07:00|f|15:00)())))    (0||4()(      (0||0(s|07:00|f|15:00)())))    (0||5()(      (0||0(s|07:00|f|15:00)())))    (0||6()(      (0||0(s|07:00|f|15:00)())))    (0||7()())  ))  (0||VIEW(ShowTotal|Y)())  (0||Exceptions()(    (0||0(d|45658)())    (0||1(d|45684)())    (0||2(d|45726)())    (0||3(d|45765)())    (0||4(d|45766)())    (0||5(d|45768)())    (0||6(d|45772)())    (0||7(d|45817)())    (0||8(d|45926)())    (0||9(d|45965)())    (0||10(d|46013)())    (0||11(d|46014)())    (0||12(d|46015)())    (0||13(d|46016)())    (0||14(d|46017)())    (0||15(d|46018)())    (0||16(d|46019)())    (0||17(d|46020)())    (0||18(d|46021)())    (0||19(d|46022)())    (0||20(d|46023)())    (0||21(d|46024)())    (0||22(d|46025)())    (0||23(d|46026)())    (0||24(d|46027)())    (0||25(d|46028)())    (0||26(d|46029)())    (0||27(d|46030)())    (0||28(d|46031)())    (0||29(d|46048)())    (0||30(d|46090)())    (0||31(d|46115)())    (0||32(d|46116)())    (0||33(d|46118)())    (0||34(d|46181)())    (0||35(d|46290)())    (0||36(d|46329)())    (0||37(d|46381)())    (0||38(d|46384)())  ))))
+%R	2	N	6 Day x 8h Earthworks (VIC public holidays, Christmas shutdown)			CA_Base	8	48	(0||CalendarData()(  (0||DaysOfWeek()(    (0||1()())    (0||2()(      (0||0(s|07:00|f|15:00)())))    (0||3()(      (0||0(s|07:00|f|15:00)())))    (0||4()(      (0||0(s|07:00|f|15:00)())))    (0||5()(      (0||0(s|07:00|f|15:00)())))    (0||6()(      (0||0(s|07:00|f|15:00)())))    (0||7()(      (0||0(s|07:00|f|15:00)())))  ))  (0||VIEW(ShowTotal|Y)())  (0||Exceptions()(    (0||0(d|45658)())    (0||1(d|45684)())    (0||2(d|45726)())    (0||3(d|45765)())    (0||4(d|45766)())    (0||5(d|45768)())    (0||6(d|45772)())    (0||7(d|45817)())    (0||8(d|45926)())    (0||9(d|45965)())    (0||10(d|46013)())    (0||11(d|46014)())    (0||12(d|46015)())    (0||13(d|46016)())    (0||14(d|46017)())    (0||15(d|46018)())    (0||16(d|46019)())    (0||17(d|46020)())    (0||18(d|46021)())    (0||19(d|46022)())    (0||20(d|46023)())    (0||21(d|46024)())    (0||22(d|46025)())    (0||23(d|46026)())    (0||24(d|46027)())    (0||25(d|46028)())    (0||26(d|46029)())    (0||27(d|46030)())    (0||28(d|46031)())    (0||29(d|46048)())    (0||30(d|46090)())    (0||31(d|46115)())    (0||32(d|46116)())    (0||33(d|46118)())    (0||34(d|46181)())    (0||35(d|46290)())    (0||36(d|46329)())    (0||37(d|46381)())    (0||38(d|46384)())  ))))
+%R	3	N	7 Day (curing and testing)			CA_Base	8	56	(0||CalendarData()(  (0||DaysOfWeek()(    (0||1()(      (0||0(s|07:00|f|15:00)())))    (0||2()(      (0||0(s|07:00|f|15:00)())))    (0||3()(      (0||0(s|07:00|f|15:00)())))    (0||4()(      (0||0(s|07:00|f|15:00)())))    (0||5()(      (0||0(s|07:00|f|15:00)())))    (0||6()(      (0||0(s|07:00|f|15:00)())))    (0||7()(      (0||0(s|07:00|f|15:00)())))  ))  (0||VIEW(ShowTotal|Y)())  (0||Exceptions()(  ))))
+%T	PROJECT
+%F	proj_id	proj_short_name	clndr_id	plan_start_date	last_recalc_date	scd_end_date	critical_path_type	critical_drtn_hr_cnt
+%R	2202	NAR2-U14	1	2025-02-03 07:00	2025-11-03 00:00	2026-04-21 15:00	CT_DrivPath	0
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_calendar_on_relationship_lag
+%R	2202	2202	rcal_Predecessor
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	proj_node_flag	status_code	wbs_short_name	wbs_name	parent_wbs_id
+%R	2202000	2202	1	0	Y	WS_Open	NAR2-U14	Northern Arterial Road Upgrade - Stage 2	
+%R	2202001	2202	1	10	N	WS_Open	MS	Key dates and milestones	2202000
+%R	2202002	2202	1	20	N	WS_Open	PRE	Pre-construction	2202000
+%R	2202003	2202	1	30	N	WS_Open	DES	Design	2202002
+%R	2202004	2202	1	40	N	WS_Open	APP	Approvals and permits	2202002
+%R	2202005	2202	1	50	N	WS_Open	PRO	Procurement	2202002
+%R	2202006	2202	1	60	N	WS_Open	SE	Site establishment	2202000
+%R	2202007	2202	1	70	N	WS_Open	TM	Traffic management and staging	2202000
+%R	2202008	2202	1	80	N	WS_Open	SV	Services relocation	2202000
+%R	2202009	2202	1	90	N	WS_Open	POW	Power	2202008
+%R	2202010	2202	1	100	N	WS_Open	WAT	Water	2202008
+%R	2202011	2202	1	110	N	WS_Open	TEL	Telecommunications	2202008
+%R	2202012	2202	1	120	N	WS_Open	GAS	Gas	2202008
+%R	2202013	2202	1	130	N	WS_Open	RD	Roadworks by section	2202000
+%R	2202014	2202	1	140	N	WS_Open	SA	Section A (Ch 0-1200)	2202013
+%R	2202015	2202	1	150	N	WS_Open	EW	Earthworks	2202014
+%R	2202016	2202	1	160	N	WS_Open	DR	Drainage	2202014
+%R	2202017	2202	1	170	N	WS_Open	PV	Pavements	2202014
+%R	2202018	2202	1	180	N	WS_Open	FN	Road furniture and lighting	2202014
+%R	2202019	2202	1	190	N	WS_Open	LS	Landscaping	2202014
+%R	2202020	2202	1	200	N	WS_Open	SB	Section B (Ch 1200-2300)	2202013
+%R	2202021	2202	1	210	N	WS_Open	EW	Earthworks	2202020
+%R	2202022	2202	1	220	N	WS_Open	DR	Drainage	2202020
+%R	2202023	2202	1	230	N	WS_Open	PV	Pavements	2202020
+%R	2202024	2202	1	240	N	WS_Open	FN	Road furniture and lighting	2202020
+%R	2202025	2202	1	250	N	WS_Open	LS	Landscaping	2202020
+%R	2202026	2202	1	260	N	WS_Open	SC	Section C (Ch 2300-3400, Merri Creek)	2202013
+%R	2202027	2202	1	270	N	WS_Open	EW	Earthworks	2202026
+%R	2202028	2202	1	280	N	WS_Open	DR	Drainage	2202026
+%R	2202029	2202	1	290	N	WS_Open	PV	Pavements	2202026
+%R	2202030	2202	1	300	N	WS_Open	FN	Road furniture and lighting	2202026
+%R	2202031	2202	1	310	N	WS_Open	LS	Landscaping	2202026
+%R	2202032	2202	1	320	N	WS_Open	SD	Section D (Ch 3400-4600)	2202013
+%R	2202033	2202	1	330	N	WS_Open	EW	Earthworks	2202032
+%R	2202034	2202	1	340	N	WS_Open	DR	Drainage	2202032
+%R	2202035	2202	1	350	N	WS_Open	PV	Pavements	2202032
+%R	2202036	2202	1	360	N	WS_Open	FN	Road furniture and lighting	2202032
+%R	2202037	2202	1	370	N	WS_Open	LS	Landscaping	2202032
+%R	2202038	2202	1	380	N	WS_Open	SE	Section E (Ch 4600-5600)	2202013
+%R	2202039	2202	1	390	N	WS_Open	EW	Earthworks	2202038
+%R	2202040	2202	1	400	N	WS_Open	DR	Drainage	2202038
+%R	2202041	2202	1	410	N	WS_Open	PV	Pavements	2202038
+%R	2202042	2202	1	420	N	WS_Open	FN	Road furniture and lighting	2202038
+%R	2202043	2202	1	430	N	WS_Open	LS	Landscaping	2202038
+%R	2202044	2202	1	440	N	WS_Open	SF	Section F (Ch 5600-6500, rail corridor)	2202013
+%R	2202045	2202	1	450	N	WS_Open	EW	Earthworks	2202044
+%R	2202046	2202	1	460	N	WS_Open	DR	Drainage	2202044
+%R	2202047	2202	1	470	N	WS_Open	PV	Pavements	2202044
+%R	2202048	2202	1	480	N	WS_Open	FN	Road furniture and lighting	2202044
+%R	2202049	2202	1	490	N	WS_Open	LS	Landscaping	2202044
+%R	2202050	2202	1	500	N	WS_Open	SG	Section G (Ch 6500-7600)	2202013
+%R	2202051	2202	1	510	N	WS_Open	EW	Earthworks	2202050
+%R	2202052	2202	1	520	N	WS_Open	DR	Drainage	2202050
+%R	2202053	2202	1	530	N	WS_Open	PV	Pavements	2202050
+%R	2202054	2202	1	540	N	WS_Open	FN	Road furniture and lighting	2202050
+%R	2202055	2202	1	550	N	WS_Open	LS	Landscaping	2202050
+%R	2202056	2202	1	560	N	WS_Open	SH	Section H (Ch 7600-8800)	2202013
+%R	2202057	2202	1	570	N	WS_Open	EW	Earthworks	2202056
+%R	2202058	2202	1	580	N	WS_Open	DR	Drainage	2202056
+%R	2202059	2202	1	590	N	WS_Open	PV	Pavements	2202056
+%R	2202060	2202	1	600	N	WS_Open	FN	Road furniture and lighting	2202056
+%R	2202061	2202	1	610	N	WS_Open	LS	Landscaping	2202056
+%R	2202062	2202	1	620	N	WS_Open	ST	Structures	2202000
+%R	2202063	2202	1	630	N	WS_Open	B1	Bridge 1 - Merri Creek bridge	2202062
+%R	2202064	2202	1	640	N	WS_Open	FDN	Foundations	2202063
+%R	2202065	2202	1	650	N	WS_Open	SUB	Substructure	2202063
+%R	2202066	2202	1	660	N	WS_Open	SUP	Superstructure	2202063
+%R	2202067	2202	1	670	N	WS_Open	B2	Bridge 2 - Rail overpass	2202062
+%R	2202068	2202	1	680	N	WS_Open	FDN	Foundations	2202067
+%R	2202069	2202	1	690	N	WS_Open	SUB	Substructure	2202067
+%R	2202070	2202	1	700	N	WS_Open	SUP	Superstructure	2202067
+%R	2202071	2202	1	710	N	WS_Open	UP	Pedestrian underpass (Ch 4100)	2202062
+%R	2202072	2202	1	720	N	WS_Open	RW	Retaining walls	2202062
+%R	2202073	2202	1	730	N	WS_Open	NW	Noise walls	2202062
+%R	2202074	2202	1	740	N	WS_Open	CO	Testing, commissioning and completion	2202000
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	driving_path_flag	task_type	status_code	task_code	task_name	total_float_hr_cnt	target_drtn_hr_cnt	remain_drtn_hr_cnt	act_start_date	act_end_date	restart_date	reend_date	target_start_date	target_end_date	early_start_date	early_end_date	late_start_date	late_end_date
+%R	22020000	2202	2202001	1	100	N	TT_Mile	TK_Complete	MS-0010	Contract award and site possession		0	0	2025-02-03 07:00				2025-02-03 07:00	2025-02-03 15:00				
+%R	22020001	2202	2202001	1	100	N	TT_Mile	TK_Complete	MS-0020	Access to Sections A-D		0	0	2025-03-13 07:00				2025-03-11 07:00	2025-03-11 15:00				
+%R	22020002	2202	2202001	1	100	N	TT_Mile	TK_Complete	MS-0030	Access to Sections E-H		0	0	2025-05-13 07:00				2025-05-09 07:00	2025-05-09 15:00				
+%R	22020003	2202	2202001	1	100	N	TT_FinMile	TK_Complete	MS-0040	Bridge 1 complete		0	0		2025-09-16 15:00			2025-08-26 07:00	2025-08-26 15:00				
+%R	22020004	2202	2202001	1	0	Y	TT_FinMile	TK_NotStart	MS-0050	Bridge 2 complete	0	0	0			2026-01-14 07:00	2026-01-14 15:00	2025-09-10 07:00	2025-09-10 15:00	2026-01-14 07:00	2026-01-14 15:00	2026-01-14 07:00	2026-01-14 15:00
+%R	22020005	2202	2202001	1	0	Y	TT_FinMile	TK_NotStart	MS-0060	Traffic switch to new carriageway	0	0	0			2026-03-06 07:00	2026-03-06 15:00	2025-11-20 07:00	2025-11-20 15:00	2026-03-06 07:00	2026-03-06 15:00	2026-03-06 07:00	2026-03-06 15:00
+%R	22020006	2202	2202001	1	0	N	TT_FinMile	TK_NotStart	MS-0070	Open to traffic	24	0	0			2026-03-16 07:00	2026-03-16 15:00	2025-11-26 07:00	2025-11-26 15:00	2026-03-16 07:00	2026-03-16 15:00	2026-03-19 07:00	2026-03-19 15:00
+%R	22020007	2202	2202001	1	0	Y	TT_FinMile	TK_NotStart	MS-0080	Practical completion	0	0	0			2026-04-21 07:00	2026-04-21 15:00	2026-01-23 07:00	2026-01-23 15:00	2026-04-21 07:00	2026-04-21 15:00	2026-04-21 07:00	2026-04-21 15:00
+%R	22020008	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-010	Earthworks and drainage design - issued for construction		176	0	2025-02-03 07:00	2025-03-04 15:00			2025-02-03 07:00	2025-02-28 15:00				
+%R	22020009	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-020	Earthworks and drainage design - review and acceptance		80	0	2025-03-05 07:00	2025-03-19 15:00			2025-03-03 07:00	2025-03-17 15:00				
+%R	22020010	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-030	Pavements design - issued for construction		168	0	2025-02-03 07:00	2025-03-03 15:00			2025-02-03 07:00	2025-03-07 15:00				
+%R	22020011	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-040	Pavements design - review and acceptance		80	0	2025-03-04 07:00	2025-03-18 15:00			2025-03-11 07:00	2025-03-24 15:00				
+%R	22020012	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-050	Bridge 1 design - issued for construction		264	0	2025-02-03 07:00	2025-03-20 15:00			2025-02-03 07:00	2025-03-17 15:00				
+%R	22020013	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-060	Bridge 1 design - review and acceptance		104	0	2025-03-21 07:00	2025-04-08 15:00			2025-03-18 07:00	2025-03-31 15:00				
+%R	22020014	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-070	Bridge 2 design - issued for construction		160	0	2025-02-03 07:00	2025-02-28 15:00			2025-02-03 07:00	2025-02-28 15:00				
+%R	22020015	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-080	Bridge 2 design - review and acceptance		104	0	2025-03-03 07:00	2025-03-20 15:00			2025-03-03 07:00	2025-03-17 15:00				
+%R	22020016	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-090	Lighting and ITS design - issued for construction		168	0	2025-02-03 07:00	2025-03-03 15:00			2025-02-03 07:00	2025-03-07 15:00				
+%R	22020017	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-100	Lighting and ITS design - review and acceptance		80	0	2025-03-04 07:00	2025-03-18 15:00			2025-03-11 07:00	2025-03-24 15:00				
+%R	22020018	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-110	Landscaping design - issued for construction		240	0	2025-02-03 07:00	2025-03-17 15:00			2025-02-03 07:00	2025-03-17 15:00				
+%R	22020019	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-120	Landscaping design - review and acceptance		80	0	2025-03-18 07:00	2025-03-31 15:00			2025-03-18 07:00	2025-03-31 15:00				
+%R	22020020	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-130	Traffic staging design - issued for construction		208	0	2025-02-03 07:00	2025-03-11 15:00			2025-02-03 07:00	2025-02-28 15:00				
+%R	22020021	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-140	Traffic staging design - review and acceptance		88	0	2025-03-12 07:00	2025-03-26 15:00			2025-03-03 07:00	2025-03-17 15:00				
+%R	22020022	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-150	Underpass and walls design - issued for construction		224	0	2025-02-03 07:00	2025-03-13 15:00			2025-02-03 07:00	2025-03-07 15:00				
+%R	22020023	2202	2202003	1	100	N	TT_Task	TK_Complete	PRE-DES-160	Underpass and walls design - review and acceptance		88	0	2025-03-14 07:00	2025-03-28 15:00			2025-03-11 07:00	2025-03-24 15:00				
+%R	22020024	2202	2202004	1	100	N	TT_Task	TK_Complete	PRE-APP-010	Environmental management plan approval		120	0	2025-02-03 07:00	2025-02-21 15:00			2025-02-03 07:00	2025-02-21 15:00				
+%R	22020025	2202	2202004	1	100	N	TT_Task	TK_Complete	PRE-APP-020	Cultural heritage management plan		200	0	2025-02-03 07:00	2025-03-07 15:00			2025-02-03 07:00	2025-03-07 15:00				
+%R	22020026	2202	2202004	1	100	N	TT_Task	TK_Complete	PRE-APP-030	Native vegetation removal permit		464	0	2025-02-03 07:00	2025-04-29 15:00			2025-02-03 07:00	2025-03-17 15:00				
+%R	22020027	2202	2202004	1	100	N	TT_Task	TK_Complete	PRE-APP-040	Road occupancy and traffic management permits		120	0	2025-02-03 07:00	2025-02-21 15:00			2025-02-03 07:00	2025-02-21 15:00				
+%R	22020028	2202	2202004	1	100	N	TT_Task	TK_Complete	PRE-APP-050	Rail access agreement (possessions)		360	0	2025-02-03 07:00	2025-04-07 15:00			2025-02-03 07:00	2025-04-07 15:00				
+%R	22020029	2202	2202004	1	100	N	TT_Task	TK_Complete	PRE-APP-060	Water authority works approval		176	0	2025-02-03 07:00	2025-03-04 15:00			2025-02-03 07:00	2025-02-28 15:00				
+%R	22020030	2202	2202005	1	100	N	TT_Task	TK_Complete	PRE-PRO-010	Precast box culverts - order and manufacture		320	0	2025-03-20 07:00	2025-05-19 15:00			2025-03-18 07:00	2025-05-15 15:00				
+%R	22020031	2202	2202005	1	100	N	TT_Task	TK_Complete	PRE-PRO-020	Bridge 1 girders - order and manufacture		480	0	2025-04-09 07:00	2025-07-07 15:00			2025-04-01 07:00	2025-06-27 15:00				
+%R	22020032	2202	2202005	1	100	N	TT_Task	TK_Complete	PRE-PRO-030	Bridge 2 girders - order and manufacture		480	0	2025-03-21 07:00	2025-06-18 15:00			2025-03-18 07:00	2025-06-27 15:00				
+%R	22020033	2202	2202005	1	100	N	TT_Task	TK_Complete	PRE-PRO-040	Bearings and expansion joints - supply		280	0	2025-04-09 07:00	2025-05-30 15:00			2025-04-01 07:00	2025-05-22 15:00				
+%R	22020034	2202	2202005	1	100	N	TT_Task	TK_Complete	PRE-PRO-050	Safety barrier - supply		240	0	2025-03-19 07:00	2025-05-02 15:00			2025-03-25 07:00	2025-05-08 15:00				
+%R	22020035	2202	2202005	1	100	N	TT_Task	TK_Complete	PRE-PRO-060	Lighting poles and luminaires - supply		360	0	2025-03-19 07:00	2025-05-23 15:00			2025-03-25 07:00	2025-05-29 15:00				
+%R	22020036	2202	2202005	1	100	N	TT_Task	TK_Complete	PRE-PRO-070	Asphalt supply agreement		120	0	2025-03-19 07:00	2025-04-08 15:00			2025-03-25 07:00	2025-04-14 15:00				
+%R	22020037	2202	2202005	1	100	N	TT_Task	TK_Complete	PRE-PRO-080	Quarry products supply agreement		120	0	2025-03-19 07:00	2025-04-08 15:00			2025-03-25 07:00	2025-04-14 15:00				
+%R	22020038	2202	2202005	1	100	N	TT_Task	TK_Complete	PRE-PRO-090	Signage - manufacture		240	0	2025-03-19 07:00	2025-05-02 15:00			2025-03-25 07:00	2025-05-08 15:00				
+%R	22020039	2202	2202005	1	100	N	TT_Task	TK_Complete	PRE-PRO-100	Piling rig mobilisation		80	0	2025-04-09 07:00	2025-04-24 15:00			2025-04-01 07:00	2025-04-14 15:00				
+%R	22020040	2202	2202006	1	100	N	TT_Task	TK_Complete	SE-010	Site compound establishment		88	0	2025-02-03 07:00	2025-02-17 15:00			2025-02-03 07:00	2025-02-14 15:00				
+%R	22020041	2202	2202006	1	100	N	TT_Task	TK_Complete	SE-020	Survey control and set-out		64	0	2025-02-03 07:00	2025-02-12 15:00			2025-02-03 07:00	2025-02-12 15:00				
+%R	22020042	2202	2202006	1	100	N	TT_Task	TK_Complete	SE-030	Environmental controls and fencing		96	0	2025-02-24 07:00	2025-03-12 15:00			2025-02-24 07:00	2025-03-07 15:00				
+%R	22020043	2202	2202006	1	100	N	TT_Task	TK_Complete	SE-040	Haul roads and site access		64	0	2025-02-06 07:00	2025-02-17 15:00			2025-02-06 07:00	2025-02-17 15:00				
+%R	22020044	2202	2202006	1	100	N	TT_Task	TK_Complete	SE-050	Batch plant and laydown areas		96	0	2025-02-06 07:00	2025-02-21 15:00			2025-02-06 07:00	2025-02-21 15:00				
+%R	22020045	2202	2202006	1	100	N	TT_Task	TK_Complete	SE-060	Dilapidation surveys		48	0	2025-02-06 07:00	2025-02-13 15:00			2025-02-06 07:00	2025-02-13 15:00				
+%R	22020046	2202	2202006	1	100	N	TT_Task	TK_Complete	SE-070	Site amenities and offices		32	0	2025-02-06 07:00	2025-02-11 15:00			2025-02-06 07:00	2025-02-12 15:00				
+%R	22020047	2202	2202006	1	100	N	TT_Task	TK_Complete	SE-080	Temporary drainage		64	0	2025-02-06 07:00	2025-02-17 15:00			2025-02-06 07:00	2025-02-13 15:00				
+%R	22020048	2202	2202007	1	100	N	TT_Task	TK_Complete	TM-010	Stage 1 traffic switch - set up		80	0	2025-03-27 07:00	2025-04-09 15:00			2025-03-18 07:00	2025-03-27 15:00				
+%R	22020049	2202	2202007	1	100	N	TT_Task	TK_Complete	TM-020	Stage 1 traffic operation (side tracks)		48	0	2025-04-10 07:00	2025-04-17 15:00			2025-03-28 07:00	2025-04-03 15:00				
+%R	22020050	2202	2202007	1	0	N	TT_Task	TK_NotStart	TM-030	Stage 2 traffic switch - set up	560	64	64			2025-11-24 07:00	2025-12-03 15:00	2025-09-19 07:00	2025-10-01 15:00	2025-11-24 07:00	2025-12-03 15:00	2026-03-25 07:00	2026-04-07 15:00
+%R	22020051	2202	2202007	1	0	N	TT_Task	TK_NotStart	TM-040	Stage 2 traffic operation	560	40	40			2025-12-04 07:00	2025-12-10 15:00	2025-10-02 07:00	2025-10-08 15:00	2025-12-04 07:00	2025-12-10 15:00	2026-04-08 07:00	2026-04-14 15:00
+%R	22020052	2202	2202007	1	0	N	TT_Task	TK_NotStart	TM-050	Stage 3 temporary line marking	560	40	40			2025-12-11 07:00	2025-12-17 15:00	2025-10-09 07:00	2025-10-14 15:00	2025-12-11 07:00	2025-12-17 15:00	2026-04-15 07:00	2026-04-21 15:00
+%R	22020053	2202	2202007	1	0	Y	TT_Task	TK_NotStart	TM-060	Final traffic switch - set up	0	56	56			2026-02-25 07:00	2026-03-05 15:00	2025-11-12 07:00	2025-11-19 15:00	2026-02-25 07:00	2026-03-05 15:00	2026-02-25 07:00	2026-03-05 15:00
+%R	22020054	2202	2202007	1	0	Y	TT_Task	TK_NotStart	TM-070	Removal of temporary traffic devices	0	48	48			2026-03-10 07:00	2026-03-17 15:00	2025-11-21 07:00	2025-11-28 15:00	2026-03-10 07:00	2026-03-17 15:00	2026-03-10 07:00	2026-03-17 15:00
+%R	22020055	2202	2202007	1	100	N	TT_Task	TK_Complete	TM-080	Temporary signals - commissioning		32	0	2025-04-10 07:00	2025-04-15 15:00			2025-03-28 07:00	2025-04-02 15:00				
+%R	22020056	2202	2202007	1	100	N	TT_Task	TK_Complete	TM-090	Variable message signs - install		24	0	2025-04-16 07:00	2025-04-22 15:00			2025-04-03 07:00	2025-04-07 15:00				
+%R	22020057	2202	2202007	1	0	Y	TT_Task	TK_NotStart	TM-100	Traffic staging audit	0	16	16			2026-03-18 07:00	2026-03-19 15:00	2025-12-01 07:00	2025-12-02 15:00	2026-03-18 07:00	2026-03-19 15:00	2026-03-18 07:00	2026-03-19 15:00
+%R	22020058	2202	2202009	1	100	N	TT_Task	TK_Complete	SV-POW-010	Relocation design and authority approval - power		160	0	2025-02-03 07:00	2025-02-28 15:00			2025-02-03 07:00	2025-02-28 15:00				
+%R	22020059	2202	2202009	1	100	N	TT_Task	TK_Complete	SV-POW-020	Relocate power - Sections A-D		144	0	2025-03-13 07:00	2025-04-07 15:00			2025-03-11 07:00	2025-04-03 15:00				
+%R	22020060	2202	2202009	1	100	N	TT_Task	TK_Complete	SV-POW-030	Relocate power - Sections E-H		144	0	2025-05-13 07:00	2025-06-05 15:00			2025-05-09 07:00	2025-06-03 15:00				
+%R	22020061	2202	2202009	1	100	N	TT_Task	TK_Complete	SV-POW-040	Commission and handover - power		48	0	2025-06-06 07:00	2025-06-16 15:00			2025-06-04 07:00	2025-06-11 15:00				
+%R	22020062	2202	2202010	1	100	N	TT_Task	TK_Complete	SV-WAT-010	Relocation design and authority approval - water main		160	0	2025-02-03 07:00	2025-02-28 15:00			2025-02-03 07:00	2025-02-28 15:00				
+%R	22020063	2202	2202010	1	100	N	TT_Task	TK_Complete	SV-WAT-020	Relocate water main - Sections A-D		120	0	2025-03-13 07:00	2025-04-02 15:00			2025-03-11 07:00	2025-03-31 15:00				
+%R	22020064	2202	2202010	1	100	N	TT_Task	TK_Complete	SV-WAT-030	Relocate water main - Sections E-H		120	0	2025-05-13 07:00	2025-06-02 15:00			2025-05-09 07:00	2025-05-29 15:00				
+%R	22020065	2202	2202010	1	100	N	TT_Task	TK_Complete	SV-WAT-040	Commission and handover - water main		48	0	2025-06-03 07:00	2025-06-11 15:00			2025-05-30 07:00	2025-06-05 15:00				
+%R	22020066	2202	2202011	1	100	N	TT_Task	TK_Complete	SV-TEL-010	Relocation design and authority approval - telecommunications		160	0	2025-02-03 07:00	2025-02-28 15:00			2025-02-03 07:00	2025-02-28 15:00				
+%R	22020067	2202	2202011	1	100	N	TT_Task	TK_Complete	SV-TEL-020	Relocate telecommunications - Sections A-D		128	0	2025-03-13 07:00	2025-04-03 15:00			2025-03-11 07:00	2025-03-26 15:00				
+%R	22020068	2202	2202011	1	100	N	TT_Task	TK_Complete	SV-TEL-030	Relocate telecommunications - Sections E-H		96	0	2025-05-13 07:00	2025-05-28 15:00			2025-05-09 07:00	2025-05-26 15:00				
+%R	22020069	2202	2202011	1	100	N	TT_Task	TK_Complete	SV-TEL-040	Commission and handover - telecommunications		40	0	2025-05-29 07:00	2025-06-04 15:00			2025-05-27 07:00	2025-06-02 15:00				
+%R	22020070	2202	2202012	1	100	N	TT_Task	TK_Complete	SV-GAS-010	Relocation design and authority approval - gas main		160	0	2025-02-03 07:00	2025-02-28 15:00			2025-02-03 07:00	2025-02-28 15:00				
+%R	22020071	2202	2202012	1	100	N	TT_Task	TK_Complete	SV-GAS-020	Relocate gas main - Sections A-D		136	0	2025-03-13 07:00	2025-04-04 15:00			2025-03-11 07:00	2025-03-28 15:00				
+%R	22020072	2202	2202012	1	100	N	TT_Task	TK_Complete	SV-GAS-030	Relocate gas main - Sections E-H		120	0	2025-05-13 07:00	2025-06-02 15:00			2025-05-09 07:00	2025-05-28 15:00				
+%R	22020073	2202	2202012	1	100	N	TT_Task	TK_Complete	SV-GAS-040	Commission and handover - gas main		40	0	2025-06-03 07:00	2025-06-10 15:00			2025-05-29 07:00	2025-06-04 15:00				
+%R	22020074	2202	2202015	2	100	N	TT_Task	TK_Complete	SA-EW-010	Clear and grub - Section A		48	0	2025-04-30 07:00	2025-05-06 15:00			2025-03-18 07:00	2025-03-24 15:00				
+%R	22020075	2202	2202015	2	100	N	TT_Task	TK_Complete	SA-EW-020	Topsoil strip and stockpile - Section A		56	0	2025-05-03 07:00	2025-05-10 15:00			2025-03-21 07:00	2025-03-28 15:00				
+%R	22020076	2202	2202015	2	100	N	TT_Task	TK_Complete	SA-EW-030	Bulk excavation - cut to fill - Section A		192	0	2025-05-08 07:00	2025-06-04 15:00			2025-04-04 07:00	2025-04-29 15:00				
+%R	22020077	2202	2202015	2	100	N	TT_Task	TK_Complete	SA-EW-040	Embankment - lower lifts - Section A		160	0	2025-06-05 07:00	2025-06-28 15:00			2025-05-31 07:00	2025-06-18 15:00				
+%R	22020078	2202	2202015	2	100	N	TT_Task	TK_Complete	SA-EW-050	Embankment - upper lifts - Section A		128	0	2025-06-30 07:00	2025-07-17 15:00			2025-06-19 07:00	2025-07-02 15:00				
+%R	22020079	2202	2202015	2	100	N	TT_Task	TK_Complete	SA-EW-060	Subgrade trim and lime stabilisation - Section A		80	0	2025-07-18 07:00	2025-07-29 15:00			2025-07-03 07:00	2025-07-11 15:00				
+%R	22020080	2202	2202015	2	100	N	TT_Task	TK_Complete	SA-EW-070	Subgrade proof roll and testing - Section A		24	0	2025-07-30 07:00	2025-08-01 15:00			2025-07-12 07:00	2025-07-15 15:00				
+%R	22020081	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-010	Culvert A1 excavation and bedding		32	0	2025-05-12 07:00	2025-05-15 15:00			2025-03-31 07:00	2025-04-03 15:00				
+%R	22020082	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-020	Culvert A1 precast installation		24	0	2025-05-20 07:00	2025-05-22 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020083	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-030	Culvert A1 headwalls and wingwalls		40	0	2025-05-23 07:00	2025-05-29 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020084	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-040	Culvert A1 backfill		32	0	2025-05-30 07:00	2025-06-04 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020085	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-050	Culvert A2 excavation and bedding		32	0	2025-05-12 07:00	2025-05-15 15:00			2025-03-31 07:00	2025-04-03 15:00				
+%R	22020086	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-060	Culvert A2 precast installation		24	0	2025-05-20 07:00	2025-05-22 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020087	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-070	Culvert A2 headwalls and wingwalls		40	0	2025-05-23 07:00	2025-05-29 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020088	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-080	Culvert A2 backfill		24	0	2025-05-30 07:00	2025-06-03 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020089	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-090	Culvert A3 excavation and bedding		32	0	2025-05-12 07:00	2025-05-15 15:00			2025-03-31 07:00	2025-04-03 15:00				
+%R	22020090	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-100	Culvert A3 precast installation		24	0	2025-05-20 07:00	2025-05-22 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020091	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-110	Culvert A3 headwalls and wingwalls		48	0	2025-05-23 07:00	2025-05-30 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020092	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-120	Culvert A3 backfill		24	0	2025-06-02 07:00	2025-06-04 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020093	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-130	Stormwater pipes - trench and lay - Section A		96	0	2025-07-21 07:00	2025-08-05 15:00			2025-07-07 07:00	2025-07-18 15:00				
+%R	22020094	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-140	Stormwater pits and connections - Section A		64	0	2025-07-25 07:00	2025-08-05 15:00			2025-07-11 07:00	2025-07-22 15:00				
+%R	22020095	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-150	Drainage CCTV inspection and testing - Section A		16	0	2025-08-06 07:00	2025-08-07 15:00			2025-07-23 07:00	2025-07-24 15:00				
+%R	22020096	2202	2202016	1	100	N	TT_Task	TK_Complete	SA-DR-160	Subsoil drainage - Section A		48	0	2025-08-04 07:00	2025-08-11 15:00			2025-07-16 07:00	2025-07-23 15:00				
+%R	22020097	2202	2202017	1	100	N	TT_Task	TK_Complete	SA-PV-010	Subbase placement - Section A		64	0	2025-08-12 07:00	2025-08-21 15:00			2025-07-25 07:00	2025-08-05 15:00				
+%R	22020098	2202	2202017	1	100	N	TT_Task	TK_Complete	SA-PV-020	Base course placement - Section A		64	0	2025-08-22 07:00	2025-09-02 15:00			2025-08-06 07:00	2025-08-15 15:00				
+%R	22020099	2202	2202017	1	100	N	TT_Task	TK_Complete	SA-PV-030	Prime and primer seal - Section A		16	0	2025-09-03 07:00	2025-09-04 15:00			2025-08-18 07:00	2025-08-19 15:00				
+%R	22020100	2202	2202017	1	100	N	TT_Task	TK_Complete	SA-PV-040	Kerb and channel - Section A		80	0	2025-08-27 07:00	2025-09-09 15:00			2025-08-11 07:00	2025-08-20 15:00				
+%R	22020101	2202	2202017	1	100	N	TT_Task	TK_Complete	SA-PV-050	Asphalt base course - Section A		32	0	2025-09-08 07:00	2025-09-11 15:00			2025-08-20 07:00	2025-08-25 15:00				
+%R	22020102	2202	2202017	1	100	N	TT_Task	TK_Complete	SA-PV-060	Asphalt wearing course - Section A		24	0	2025-09-12 07:00	2025-09-16 15:00			2025-08-26 07:00	2025-08-28 15:00				
+%R	22020103	2202	2202018	1	100	N	TT_Task	TK_Complete	SA-FN-010	Lighting footings and conduits - Section A		48	0	2025-08-26 07:00	2025-09-02 15:00			2025-08-08 07:00	2025-08-15 15:00				
+%R	22020104	2202	2202018	1	100	N	TT_Task	TK_Complete	SA-FN-020	Safety barrier installation - Section A		40	0	2025-09-17 07:00	2025-09-23 15:00			2025-08-29 07:00	2025-09-04 15:00				
+%R	22020105	2202	2202018	1	100	N	TT_Task	TK_Complete	SA-FN-030	Signage installation - Section A		24	0	2025-09-24 07:00	2025-09-29 15:00			2025-09-05 07:00	2025-09-09 15:00				
+%R	22020106	2202	2202018	1	100	N	TT_Task	TK_Complete	SA-FN-040	Line marking and RRPMs - Section A		16	0	2025-09-17 07:00	2025-09-18 15:00			2025-08-29 07:00	2025-09-01 15:00				
+%R	22020107	2202	2202018	1	100	N	TT_Task	TK_Complete	SA-FN-050	Lighting poles and luminaires - Section A		24	0	2025-09-03 07:00	2025-09-05 15:00			2025-08-18 07:00	2025-08-21 15:00				
+%R	22020108	2202	2202018	1	100	N	TT_Task	TK_Complete	SA-FN-005	ITS conduits and pits - Section A		48	0	2025-07-22 07:00	2025-07-29 15:00			2025-07-07 07:00	2025-07-11 15:00				
+%R	22020109	2202	2202017	1	100	N	TT_Task	TK_Complete	SA-PV-070	Pavement deflection and roughness testing - Section A		16	0	2025-09-17 07:00	2025-09-18 15:00			2025-08-29 07:00	2025-09-01 15:00				
+%R	22020110	2202	2202018	1	100	N	TT_Task	TK_Complete	SA-FN-025	Sign footings - Section A		24	0	2025-09-10 07:00	2025-09-12 15:00			2025-08-21 07:00	2025-08-25 15:00				
+%R	22020111	2202	2202019	1	100	N	TT_Task	TK_Complete	SA-LS-010	Topsoil respread and hydromulch - Section A		40	0	2025-09-19 07:00	2025-09-25 15:00			2025-09-02 07:00	2025-09-08 15:00				
+%R	22020112	2202	2202019	1	100	N	TT_Task	TK_Complete	SA-LS-020	Planting - Section A		56	0	2025-09-29 07:00	2025-10-07 15:00			2025-09-09 07:00	2025-09-16 15:00				
+%R	22020113	2202	2202014	1	100	N	TT_FinMile	TK_Complete	SA-HO-010	Section A handover		0	0		2025-10-08 15:00			2025-09-17 07:00	2025-09-17 15:00				
+%R	22020114	2202	2202014	1	100	N	TT_Task	TK_Complete	SA-HO-005	Survey conformance and as-constructed - Section A		24	0	2025-09-19 07:00	2025-09-23 15:00			2025-09-02 07:00	2025-09-04 15:00				
+%R	22020115	2202	2202021	2	100	N	TT_Task	TK_Complete	SB-EW-010	Clear and grub - Section B		56	0	2025-05-07 07:00	2025-05-14 15:00			2025-03-25 07:00	2025-03-31 15:00				
+%R	22020116	2202	2202021	2	100	N	TT_Task	TK_Complete	SB-EW-020	Topsoil strip and stockpile - Section B		56	0	2025-05-10 07:00	2025-05-17 15:00			2025-03-28 07:00	2025-04-04 15:00				
+%R	22020117	2202	2202021	2	100	N	TT_Task	TK_Complete	SB-EW-030	Bulk excavation - cut to fill - Section B		192	0	2025-05-20 07:00	2025-06-17 15:00			2025-04-16 07:00	2025-05-10 15:00				
+%R	22020118	2202	2202021	2	100	N	TT_Task	TK_Complete	SB-EW-040	Embankment - lower lifts - Section B		160	0	2025-06-11 07:00	2025-07-03 15:00			2025-05-31 07:00	2025-06-18 15:00				
+%R	22020119	2202	2202021	2	100	N	TT_Task	TK_Complete	SB-EW-050	Embankment - upper lifts - Section B		128	0	2025-07-04 07:00	2025-07-22 15:00			2025-06-19 07:00	2025-07-02 15:00				
+%R	22020120	2202	2202021	2	100	N	TT_Task	TK_Complete	SB-EW-060	Subgrade trim and lime stabilisation - Section B		64	0	2025-07-23 07:00	2025-07-31 15:00			2025-07-03 07:00	2025-07-11 15:00				
+%R	22020121	2202	2202021	2	100	N	TT_Task	TK_Complete	SB-EW-070	Subgrade proof roll and testing - Section B		24	0	2025-08-01 07:00	2025-08-04 15:00			2025-07-12 07:00	2025-07-15 15:00				
+%R	22020122	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-010	Culvert B1 excavation and bedding		40	0	2025-05-19 07:00	2025-05-23 15:00			2025-04-07 07:00	2025-04-10 15:00				
+%R	22020123	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-020	Culvert B1 precast installation		24	0	2025-05-26 07:00	2025-05-28 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020124	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-030	Culvert B1 headwalls and wingwalls		40	0	2025-05-29 07:00	2025-06-04 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020125	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-040	Culvert B1 backfill		24	0	2025-06-05 07:00	2025-06-10 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020126	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-050	Culvert B2 excavation and bedding		24	0	2025-05-19 07:00	2025-05-21 15:00			2025-04-07 07:00	2025-04-10 15:00				
+%R	22020127	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-060	Culvert B2 precast installation		24	0	2025-05-22 07:00	2025-05-26 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020128	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-070	Culvert B2 headwalls and wingwalls		40	0	2025-05-27 07:00	2025-06-02 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020129	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-080	Culvert B2 backfill		24	0	2025-06-03 07:00	2025-06-05 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020130	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-090	Culvert B3 excavation and bedding		32	0	2025-05-19 07:00	2025-05-22 15:00			2025-04-07 07:00	2025-04-10 15:00				
+%R	22020131	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-100	Culvert B3 precast installation		24	0	2025-05-23 07:00	2025-05-27 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020132	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-110	Culvert B3 headwalls and wingwalls		48	0	2025-05-28 07:00	2025-06-04 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020133	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-120	Culvert B3 backfill		24	0	2025-06-05 07:00	2025-06-10 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020134	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-130	Stormwater pipes - trench and lay - Section B		80	0	2025-07-25 07:00	2025-08-07 15:00			2025-07-07 07:00	2025-07-18 15:00				
+%R	22020135	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-140	Stormwater pits and connections - Section B		56	0	2025-07-31 07:00	2025-08-08 15:00			2025-07-11 07:00	2025-07-22 15:00				
+%R	22020136	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-150	Drainage CCTV inspection and testing - Section B		16	0	2025-08-11 07:00	2025-08-12 15:00			2025-07-23 07:00	2025-07-24 15:00				
+%R	22020137	2202	2202022	1	100	N	TT_Task	TK_Complete	SB-DR-160	Subsoil drainage - Section B		56	0	2025-08-05 07:00	2025-08-13 15:00			2025-07-16 07:00	2025-07-23 15:00				
+%R	22020138	2202	2202023	1	100	N	TT_Task	TK_Complete	SB-PV-010	Subbase placement - Section B		64	0	2025-08-19 07:00	2025-08-28 15:00			2025-08-01 07:00	2025-08-12 15:00				
+%R	22020139	2202	2202023	1	100	N	TT_Task	TK_Complete	SB-PV-020	Base course placement - Section B		64	0	2025-08-29 07:00	2025-09-09 15:00			2025-08-13 07:00	2025-08-22 15:00				
+%R	22020140	2202	2202023	1	100	N	TT_Task	TK_Complete	SB-PV-030	Prime and primer seal - Section B		16	0	2025-09-10 07:00	2025-09-11 15:00			2025-08-25 07:00	2025-08-26 15:00				
+%R	22020141	2202	2202023	1	100	N	TT_Task	TK_Complete	SB-PV-040	Kerb and channel - Section B		64	0	2025-09-03 07:00	2025-09-12 15:00			2025-08-18 07:00	2025-08-27 15:00				
+%R	22020142	2202	2202023	1	100	N	TT_Task	TK_Complete	SB-PV-050	Asphalt base course - Section B		32	0	2025-09-12 07:00	2025-09-17 15:00			2025-08-27 07:00	2025-09-01 15:00				
+%R	22020143	2202	2202023	1	100	N	TT_Task	TK_Complete	SB-PV-060	Asphalt wearing course - Section B		24	0	2025-09-18 07:00	2025-09-22 15:00			2025-09-02 07:00	2025-09-04 15:00				
+%R	22020144	2202	2202024	1	100	N	TT_Task	TK_Complete	SB-FN-010	Lighting footings and conduits - Section B		48	0	2025-09-02 07:00	2025-09-09 15:00			2025-08-15 07:00	2025-08-22 15:00				
+%R	22020145	2202	2202024	1	100	N	TT_Task	TK_Complete	SB-FN-020	Safety barrier installation - Section B		48	0	2025-09-23 07:00	2025-10-01 15:00			2025-09-05 07:00	2025-09-11 15:00				
+%R	22020146	2202	2202024	1	100	N	TT_Task	TK_Complete	SB-FN-030	Signage installation - Section B		24	0	2025-10-02 07:00	2025-10-06 15:00			2025-09-12 07:00	2025-09-16 15:00				
+%R	22020147	2202	2202024	1	100	N	TT_Task	TK_Complete	SB-FN-040	Line marking and RRPMs - Section B		16	0	2025-09-23 07:00	2025-09-24 15:00			2025-09-05 07:00	2025-09-08 15:00				
+%R	22020148	2202	2202024	1	100	N	TT_Task	TK_Complete	SB-FN-005	ITS conduits and pits - Section B		48	0	2025-07-28 07:00	2025-08-04 15:00			2025-07-07 07:00	2025-07-11 15:00				
+%R	22020149	2202	2202023	1	100	N	TT_Task	TK_Complete	SB-PV-070	Pavement deflection and roughness testing - Section B		16	0	2025-09-23 07:00	2025-09-24 15:00			2025-09-05 07:00	2025-09-08 15:00				
+%R	22020150	2202	2202024	1	100	N	TT_Task	TK_Complete	SB-FN-025	Sign footings - Section B		24	0	2025-09-15 07:00	2025-09-17 15:00			2025-08-28 07:00	2025-09-01 15:00				
+%R	22020151	2202	2202025	1	100	N	TT_Task	TK_Complete	SB-LS-010	Topsoil respread and hydromulch - Section B		40	0	2025-09-25 07:00	2025-10-02 15:00			2025-09-09 07:00	2025-09-15 15:00				
+%R	22020152	2202	2202025	1	100	N	TT_Task	TK_Complete	SB-LS-020	Planting - Section B		48	0	2025-10-03 07:00	2025-10-10 15:00			2025-09-16 07:00	2025-09-23 15:00				
+%R	22020153	2202	2202020	1	100	N	TT_FinMile	TK_Complete	SB-HO-010	Section B handover		0	0		2025-10-13 15:00			2025-09-24 07:00	2025-09-24 15:00				
+%R	22020154	2202	2202020	1	100	N	TT_Task	TK_Complete	SB-HO-005	Survey conformance and as-constructed - Section B		32	0	2025-09-25 07:00	2025-10-01 15:00			2025-09-09 07:00	2025-09-11 15:00				
+%R	22020155	2202	2202027	2	100	N	TT_Task	TK_Complete	SC-EW-010	Clear and grub - Section C		72	0	2025-05-15 07:00	2025-05-24 15:00			2025-04-01 07:00	2025-04-10 15:00				
+%R	22020156	2202	2202027	2	100	N	TT_Task	TK_Complete	SC-EW-020	Topsoil strip and stockpile - Section C		80	0	2025-05-19 07:00	2025-05-29 15:00			2025-04-04 07:00	2025-04-15 15:00				
+%R	22020157	2202	2202027	2	100	N	TT_Task	TK_Complete	SC-EW-030	Bulk excavation - cut to fill - Section C		224	0	2025-05-31 07:00	2025-07-03 15:00			2025-05-02 07:00	2025-05-26 15:00				
+%R	22020158	2202	2202027	2	100	N	TT_Task	TK_Complete	SC-EW-040	Embankment - lower lifts - Section C		192	0	2025-07-17 07:00	2025-08-13 15:00			2025-05-31 07:00	2025-06-21 15:00				
+%R	22020159	2202	2202027	2	100	N	TT_Task	TK_Complete	SC-EW-050	Embankment - upper lifts - Section C		160	0	2025-08-14 07:00	2025-09-05 15:00			2025-06-23 07:00	2025-07-09 15:00				
+%R	22020160	2202	2202027	2	100	N	TT_Task	TK_Complete	SC-EW-060	Subgrade trim and lime stabilisation - Section C		88	0	2025-09-06 07:00	2025-09-18 15:00			2025-07-10 07:00	2025-07-22 15:00				
+%R	22020161	2202	2202027	2	100	N	TT_Task	TK_Complete	SC-EW-070	Subgrade proof roll and testing - Section C		48	0	2025-09-19 07:00	2025-09-25 15:00			2025-07-23 07:00	2025-07-29 15:00				
+%R	22020162	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-010	Culvert C1 excavation and bedding		32	0	2025-05-30 07:00	2025-06-04 15:00			2025-04-16 07:00	2025-04-23 15:00				
+%R	22020163	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-020	Culvert C1 precast installation		24	0	2025-06-05 07:00	2025-06-10 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020164	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-030	Culvert C1 headwalls and wingwalls		40	0	2025-06-11 07:00	2025-06-17 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020165	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-040	Culvert C1 backfill		32	0	2025-06-18 07:00	2025-06-23 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020166	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-050	Culvert C2 excavation and bedding		32	0	2025-05-30 07:00	2025-06-04 15:00			2025-04-16 07:00	2025-04-23 15:00				
+%R	22020167	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-060	Culvert C2 precast installation		24	0	2025-06-05 07:00	2025-06-10 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020168	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-070	Culvert C2 headwalls and wingwalls		40	0	2025-06-11 07:00	2025-06-17 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020169	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-080	Culvert C2 backfill		24	0	2025-06-18 07:00	2025-06-20 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020170	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-090	Culvert C3 excavation and bedding		32	0	2025-05-30 07:00	2025-06-04 15:00			2025-04-16 07:00	2025-04-23 15:00				
+%R	22020171	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-100	Culvert C3 precast installation		24	0	2025-06-05 07:00	2025-06-10 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020172	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-110	Culvert C3 headwalls and wingwalls		32	0	2025-06-11 07:00	2025-06-16 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020173	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-120	Culvert C3 backfill		24	0	2025-06-17 07:00	2025-06-19 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020174	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-130	Stormwater pipes - trench and lay - Section C		80	0	2025-09-09 07:00	2025-09-22 15:00			2025-07-14 07:00	2025-07-25 15:00				
+%R	22020175	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-140	Stormwater pits and connections - Section C		64	0	2025-09-15 07:00	2025-09-24 15:00			2025-07-18 07:00	2025-07-29 15:00				
+%R	22020176	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-150	Drainage CCTV inspection and testing - Section C		16	0	2025-09-25 07:00	2025-09-29 15:00			2025-07-30 07:00	2025-07-31 15:00				
+%R	22020177	2202	2202028	1	100	N	TT_Task	TK_Complete	SC-DR-160	Subsoil drainage - Section C		56	0	2025-09-29 07:00	2025-10-07 15:00			2025-07-30 07:00	2025-08-06 15:00				
+%R	22020178	2202	2202029	1	100	N	TT_Task	TK_Complete	SC-PV-010	Subbase placement - Section C		80	0	2025-10-08 07:00	2025-10-21 15:00			2025-08-08 07:00	2025-08-19 15:00				
+%R	22020179	2202	2202029	1	100	N	TT_Task	TK_Complete	SC-PV-020	Base course placement - Section C		64	0	2025-10-22 07:00	2025-10-31 15:00			2025-08-20 07:00	2025-08-29 15:00				
+%R	22020180	2202	2202029	1	0	N	TT_Task	TK_NotStart	SC-PV-030	Prime and primer seal - Section C	192	16	16			2025-11-03 07:00	2025-11-05 15:00	2025-09-01 07:00	2025-09-02 15:00	2025-11-03 07:00	2025-11-05 15:00	2025-12-08 07:00	2025-12-09 15:00
+%R	22020181	2202	2202029	1	56	N	TT_Task	TK_Active	SC-PV-040	Kerb and channel - Section C	192	72	32	2025-10-27 07:00		2025-11-03 07:00	2025-11-07 15:00	2025-08-25 07:00	2025-09-03 15:00	2025-11-03 07:00	2025-11-07 15:00	2025-12-01 07:00	2025-12-11 15:00
+%R	22020182	2202	2202029	1	0	N	TT_Task	TK_NotStart	SC-PV-050	Asphalt base course - Section C	192	32	32			2025-11-06 07:00	2025-11-11 15:00	2025-09-03 07:00	2025-09-08 15:00	2025-11-06 07:00	2025-11-11 15:00	2025-12-10 07:00	2025-12-15 15:00
+%R	22020183	2202	2202029	1	0	N	TT_Task	TK_NotStart	SC-PV-060	Asphalt wearing course - Section C	192	32	32			2025-11-12 07:00	2025-11-17 15:00	2025-09-09 07:00	2025-09-11 15:00	2025-11-12 07:00	2025-11-17 15:00	2025-12-16 07:00	2025-12-19 15:00
+%R	22020184	2202	2202030	1	100	N	TT_Task	TK_Complete	SC-FN-010	Lighting footings and conduits - Section C		48	0	2025-10-24 07:00	2025-10-31 15:00			2025-08-22 07:00	2025-08-29 15:00				
+%R	22020185	2202	2202030	1	0	N	TT_Task	TK_NotStart	SC-FN-020	Safety barrier installation - Section C	360	48	48			2025-11-18 07:00	2025-11-25 15:00	2025-09-12 07:00	2025-09-18 15:00	2025-11-18 07:00	2025-11-25 15:00	2026-02-11 07:00	2026-02-18 15:00
+%R	22020186	2202	2202030	1	0	N	TT_Task	TK_NotStart	SC-FN-030	Signage installation - Section C	360	24	24			2025-11-26 07:00	2025-11-28 15:00	2025-09-19 07:00	2025-09-23 15:00	2025-11-26 07:00	2025-11-28 15:00	2026-02-19 07:00	2026-02-23 15:00
+%R	22020187	2202	2202030	1	0	N	TT_Task	TK_NotStart	SC-FN-040	Line marking and RRPMs - Section C	320	16	16			2025-11-18 07:00	2025-11-19 15:00	2025-09-12 07:00	2025-09-15 15:00	2025-11-18 07:00	2025-11-19 15:00	2026-02-04 07:00	2026-02-05 15:00
+%R	22020188	2202	2202030	1	0	N	TT_Task	TK_NotStart	SC-FN-050	Lighting poles and luminaires - Section C	480	32	32			2025-11-03 07:00	2025-11-07 15:00	2025-09-01 07:00	2025-09-04 15:00	2025-11-03 07:00	2025-11-07 15:00	2026-02-18 07:00	2026-02-23 15:00
+%R	22020189	2202	2202030	1	100	N	TT_Task	TK_Complete	SC-FN-005	ITS conduits and pits - Section C		32	0	2025-09-10 07:00	2025-09-15 15:00			2025-07-14 07:00	2025-07-18 15:00				
+%R	22020190	2202	2202029	1	0	N	TT_Task	TK_NotStart	SC-PV-070	Pavement deflection and roughness testing - Section C	392	16	16			2025-11-18 07:00	2025-11-19 15:00	2025-09-12 07:00	2025-09-15 15:00	2025-11-18 07:00	2025-11-19 15:00	2026-02-17 07:00	2026-02-18 15:00
+%R	22020191	2202	2202030	1	0	N	TT_Task	TK_NotStart	SC-FN-025	Sign footings - Section C	432	24	24			2025-11-10 07:00	2025-11-12 15:00	2025-09-04 07:00	2025-09-08 15:00	2025-11-10 07:00	2025-11-12 15:00	2026-02-16 07:00	2026-02-18 15:00
+%R	22020192	2202	2202031	1	0	N	TT_Task	TK_NotStart	SC-LS-010	Topsoil respread and hydromulch - Section C	320	48	48			2025-11-20 07:00	2025-11-27 15:00	2025-09-16 07:00	2025-09-22 15:00	2025-11-20 07:00	2025-11-27 15:00	2026-02-06 07:00	2026-02-13 15:00
+%R	22020193	2202	2202031	1	0	N	TT_Task	TK_NotStart	SC-LS-020	Planting - Section C	320	48	48			2025-11-28 07:00	2025-12-05 15:00	2025-09-23 07:00	2025-10-01 15:00	2025-11-28 07:00	2025-12-05 15:00	2026-02-16 07:00	2026-02-23 15:00
+%R	22020194	2202	2202026	1	0	N	TT_FinMile	TK_NotStart	SC-HO-010	Section C handover	320	0	0			2025-12-08 07:00	2025-12-08 15:00	2025-10-02 07:00	2025-10-02 15:00	2025-12-08 07:00	2025-12-08 15:00	2026-02-24 07:00	2026-02-24 15:00
+%R	22020195	2202	2202026	1	0	N	TT_Task	TK_NotStart	SC-HO-005	Survey conformance and as-constructed - Section C	392	24	24			2025-11-20 07:00	2025-11-24 15:00	2025-09-16 07:00	2025-09-18 15:00	2025-11-20 07:00	2025-11-24 15:00	2026-02-19 07:00	2026-02-23 15:00
+%R	22020196	2202	2202033	2	100	N	TT_Task	TK_Complete	SD-EW-010	Clear and grub - Section D		48	0	2025-05-26 07:00	2025-05-31 15:00			2025-04-11 07:00	2025-04-17 15:00				
+%R	22020197	2202	2202033	2	100	N	TT_Task	TK_Complete	SD-EW-020	Topsoil strip and stockpile - Section D		64	0	2025-05-29 07:00	2025-06-06 15:00			2025-04-15 07:00	2025-04-26 15:00				
+%R	22020198	2202	2202033	2	100	N	TT_Task	TK_Complete	SD-EW-030	Bulk excavation - cut to fill - Section D		192	0	2025-06-13 07:00	2025-07-10 15:00			2025-05-14 07:00	2025-06-03 15:00				
+%R	22020199	2202	2202033	2	100	N	TT_Task	TK_Complete	SD-EW-040	Embankment - lower lifts - Section D		160	0	2025-07-03 07:00	2025-07-25 15:00			2025-05-31 07:00	2025-06-18 15:00				
+%R	22020200	2202	2202033	2	100	N	TT_Task	TK_Complete	SD-EW-050	Embankment - upper lifts - Section D		128	0	2025-07-26 07:00	2025-08-13 15:00			2025-06-19 07:00	2025-07-02 15:00				
+%R	22020201	2202	2202033	2	100	N	TT_Task	TK_Complete	SD-EW-060	Subgrade trim and lime stabilisation - Section D		72	0	2025-08-14 07:00	2025-08-23 15:00			2025-07-03 07:00	2025-07-11 15:00				
+%R	22020202	2202	2202033	2	100	N	TT_Task	TK_Complete	SD-EW-070	Subgrade proof roll and testing - Section D		24	0	2025-08-25 07:00	2025-08-27 15:00			2025-07-12 07:00	2025-07-15 15:00				
+%R	22020203	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-010	Culvert D1 excavation and bedding		40	0	2025-06-10 07:00	2025-06-16 15:00			2025-04-28 07:00	2025-05-01 15:00				
+%R	22020204	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-020	Culvert D1 precast installation		24	0	2025-06-17 07:00	2025-06-19 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020205	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-030	Culvert D1 headwalls and wingwalls		48	0	2025-06-20 07:00	2025-06-27 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020206	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-040	Culvert D1 backfill		24	0	2025-06-30 07:00	2025-07-02 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020207	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-050	Culvert D2 excavation and bedding		32	0	2025-06-10 07:00	2025-06-13 15:00			2025-04-28 07:00	2025-05-01 15:00				
+%R	22020208	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-060	Culvert D2 precast installation		24	0	2025-06-16 07:00	2025-06-18 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020209	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-070	Culvert D2 headwalls and wingwalls		40	0	2025-06-19 07:00	2025-06-25 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020210	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-080	Culvert D2 backfill		24	0	2025-06-26 07:00	2025-06-30 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020211	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-090	Culvert D3 excavation and bedding		32	0	2025-06-10 07:00	2025-06-13 15:00			2025-04-28 07:00	2025-05-01 15:00				
+%R	22020212	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-100	Culvert D3 precast installation		24	0	2025-06-16 07:00	2025-06-18 15:00			2025-05-16 07:00	2025-05-20 15:00				
+%R	22020213	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-110	Culvert D3 headwalls and wingwalls		40	0	2025-06-19 07:00	2025-06-25 15:00			2025-05-21 07:00	2025-05-27 15:00				
+%R	22020214	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-120	Culvert D3 backfill		32	0	2025-06-26 07:00	2025-07-01 15:00			2025-05-28 07:00	2025-05-30 15:00				
+%R	22020215	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-140	Stormwater pits and connections - Section D		64	0	2025-08-22 07:00	2025-09-02 15:00			2025-07-11 07:00	2025-07-22 15:00				
+%R	22020216	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-150	Drainage CCTV inspection and testing - Section D		16	0	2025-09-03 07:00	2025-09-04 15:00			2025-07-23 07:00	2025-07-24 15:00				
+%R	22020217	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-160	Subsoil drainage - Section D		48	0	2025-08-28 07:00	2025-09-04 15:00			2025-07-16 07:00	2025-07-23 15:00				
+%R	22020218	2202	2202035	1	100	N	TT_Task	TK_Complete	SD-PV-010	Subbase placement - Section D		72	0	2025-10-15 07:00	2025-10-27 15:00			2025-08-15 07:00	2025-08-26 15:00				
+%R	22020219	2202	2202035	1	50	N	TT_Task	TK_Active	SD-PV-020	Base course placement - Section D	184	64	32	2025-10-28 07:00		2025-11-03 07:00	2025-11-07 15:00	2025-08-27 07:00	2025-09-05 15:00	2025-11-03 07:00	2025-11-07 15:00	2025-12-01 07:00	2025-12-10 15:00
+%R	22020220	2202	2202035	1	0	N	TT_Task	TK_NotStart	SD-PV-030	Prime and primer seal - Section D	184	16	16			2025-11-10 07:00	2025-11-11 15:00	2025-09-08 07:00	2025-09-09 15:00	2025-11-10 07:00	2025-11-11 15:00	2025-12-11 07:00	2025-12-12 15:00
+%R	22020221	2202	2202035	1	12	N	TT_Task	TK_Active	SD-PV-040	Kerb and channel - Section D	200	64	56	2025-10-31 07:00		2025-11-03 07:00	2025-11-12 15:00	2025-09-01 07:00	2025-09-10 15:00	2025-11-03 07:00	2025-11-12 15:00	2025-12-08 07:00	2025-12-17 15:00
+%R	22020222	2202	2202035	1	0	N	TT_Task	TK_NotStart	SD-PV-050	Asphalt base course - Section D	184	40	40			2025-11-12 07:00	2025-11-18 15:00	2025-09-10 07:00	2025-09-15 15:00	2025-11-12 07:00	2025-11-18 15:00	2025-12-15 07:00	2025-12-19 15:00
+%R	22020223	2202	2202035	1	0	N	TT_Task	TK_NotStart	SD-PV-060	Asphalt wearing course - Section D	184	24	24			2025-11-19 07:00	2025-11-21 15:00	2025-09-16 07:00	2025-09-18 15:00	2025-11-19 07:00	2025-11-21 15:00	2026-01-12 07:00	2026-01-14 15:00
+%R	22020224	2202	2202036	1	40	N	TT_Task	TK_Active	SD-FN-010	Lighting footings and conduits - Section D	456	40	24	2025-10-30 07:00		2025-11-03 07:00	2025-11-06 15:00	2025-08-29 07:00	2025-09-05 15:00	2025-11-03 07:00	2025-11-06 15:00	2026-02-11 07:00	2026-02-17 15:00
+%R	22020225	2202	2202036	1	0	N	TT_Task	TK_NotStart	SD-FN-020	Safety barrier installation - Section D	328	48	48			2025-11-24 07:00	2025-12-01 15:00	2025-09-19 07:00	2025-09-25 15:00	2025-11-24 07:00	2025-12-01 15:00	2026-02-11 07:00	2026-02-18 15:00
+%R	22020226	2202	2202036	1	0	N	TT_Task	TK_NotStart	SD-FN-030	Signage installation - Section D	328	24	24			2025-12-02 07:00	2025-12-04 15:00	2025-09-29 07:00	2025-10-01 15:00	2025-12-02 07:00	2025-12-04 15:00	2026-02-19 07:00	2026-02-23 15:00
+%R	22020227	2202	2202036	1	0	N	TT_Task	TK_NotStart	SD-FN-040	Line marking and RRPMs - Section D	296	16	16			2025-11-24 07:00	2025-11-25 15:00	2025-09-19 07:00	2025-09-22 15:00	2025-11-24 07:00	2025-11-25 15:00	2026-02-05 07:00	2026-02-06 15:00
+%R	22020228	2202	2202036	1	0	N	TT_Task	TK_NotStart	SD-FN-050	Lighting poles and luminaires - Section D	456	32	32			2025-11-07 07:00	2025-11-12 15:00	2025-09-08 07:00	2025-09-11 15:00	2025-11-07 07:00	2025-11-12 15:00	2026-02-18 07:00	2026-02-23 15:00
+%R	22020229	2202	2202036	1	100	N	TT_Task	TK_Complete	SD-FN-005	ITS conduits and pits - Section D		40	0	2025-08-18 07:00	2025-08-22 15:00			2025-07-07 07:00	2025-07-11 15:00				
+%R	22020230	2202	2202035	1	0	N	TT_Task	TK_NotStart	SD-PV-070	Pavement deflection and roughness testing - Section D	360	16	16			2025-11-24 07:00	2025-11-25 15:00	2025-09-19 07:00	2025-09-22 15:00	2025-11-24 07:00	2025-11-25 15:00	2026-02-17 07:00	2026-02-18 15:00
+%R	22020231	2202	2202036	1	0	N	TT_Task	TK_NotStart	SD-FN-025	Sign footings - Section D	408	24	24			2025-11-13 07:00	2025-11-17 15:00	2025-09-11 07:00	2025-09-15 15:00	2025-11-13 07:00	2025-11-17 15:00	2026-02-16 07:00	2026-02-18 15:00
+%R	22020232	2202	2202037	1	0	N	TT_Task	TK_NotStart	SD-LS-010	Topsoil respread and hydromulch - Section D	296	40	40			2025-11-26 07:00	2025-12-02 15:00	2025-09-23 07:00	2025-09-30 15:00	2025-11-26 07:00	2025-12-02 15:00	2026-02-09 07:00	2026-02-13 15:00
+%R	22020233	2202	2202037	1	0	N	TT_Task	TK_NotStart	SD-LS-020	Planting - Section D	296	48	48			2025-12-03 07:00	2025-12-10 15:00	2025-10-01 07:00	2025-10-08 15:00	2025-12-03 07:00	2025-12-10 15:00	2026-02-16 07:00	2026-02-23 15:00
+%R	22020234	2202	2202032	1	0	N	TT_FinMile	TK_NotStart	SD-HO-010	Section D handover	296	0	0			2025-12-11 07:00	2025-12-11 15:00	2025-10-09 07:00	2025-10-09 15:00	2025-12-11 07:00	2025-12-11 15:00	2026-02-24 07:00	2026-02-24 15:00
+%R	22020235	2202	2202032	1	0	N	TT_Task	TK_NotStart	SD-HO-005	Survey conformance and as-constructed - Section D	360	24	24			2025-11-26 07:00	2025-11-28 15:00	2025-09-23 07:00	2025-09-25 15:00	2025-11-26 07:00	2025-11-28 15:00	2026-02-19 07:00	2026-02-23 15:00
+%R	22020236	2202	2202039	2	100	N	TT_Task	TK_Complete	SE-EW-010	Clear and grub - Section E		48	0	2025-06-02 07:00	2025-06-07 15:00			2025-05-09 07:00	2025-05-15 15:00				
+%R	22020237	2202	2202039	2	100	N	TT_Task	TK_Complete	SE-EW-020	Topsoil strip and stockpile - Section E		56	0	2025-06-05 07:00	2025-06-13 15:00			2025-05-13 07:00	2025-05-20 15:00				
+%R	22020238	2202	2202039	2	100	N	TT_Task	TK_Complete	SE-EW-030	Bulk excavation - cut to fill - Section E		192	0	2025-06-25 07:00	2025-07-22 15:00			2025-06-04 07:00	2025-06-25 15:00				
+%R	22020239	2202	2202039	2	100	N	TT_Task	TK_Complete	SE-EW-040	Embankment - lower lifts - Section E		160	0	2025-07-08 07:00	2025-07-30 15:00			2025-06-14 07:00	2025-07-01 15:00				
+%R	22020240	2202	2202039	2	100	N	TT_Task	TK_Complete	SE-EW-050	Embankment - upper lifts - Section E		128	0	2025-07-31 07:00	2025-08-18 15:00			2025-07-02 07:00	2025-07-15 15:00				
+%R	22020241	2202	2202039	2	100	N	TT_Task	TK_Complete	SE-EW-060	Subgrade trim and lime stabilisation - Section E		64	0	2025-08-19 07:00	2025-08-27 15:00			2025-07-16 07:00	2025-07-24 15:00				
+%R	22020242	2202	2202039	2	100	N	TT_Task	TK_Complete	SE-EW-070	Subgrade proof roll and testing - Section E		24	0	2025-08-28 07:00	2025-08-30 15:00			2025-07-25 07:00	2025-07-28 15:00				
+%R	22020243	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-010	Culvert E1 excavation and bedding		32	0	2025-06-16 07:00	2025-06-19 15:00			2025-05-21 07:00	2025-05-26 15:00				
+%R	22020244	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-020	Culvert E1 precast installation		24	0	2025-06-20 07:00	2025-06-24 15:00			2025-05-27 07:00	2025-05-29 15:00				
+%R	22020245	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-030	Culvert E1 headwalls and wingwalls		40	0	2025-06-25 07:00	2025-07-01 15:00			2025-05-30 07:00	2025-06-05 15:00				
+%R	22020246	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-040	Culvert E1 backfill		24	0	2025-07-02 07:00	2025-07-04 15:00			2025-06-06 07:00	2025-06-11 15:00				
+%R	22020247	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-050	Culvert E2 excavation and bedding		32	0	2025-06-16 07:00	2025-06-19 15:00			2025-05-21 07:00	2025-05-26 15:00				
+%R	22020248	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-060	Culvert E2 precast installation		24	0	2025-06-20 07:00	2025-06-24 15:00			2025-05-27 07:00	2025-05-29 15:00				
+%R	22020249	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-070	Culvert E2 headwalls and wingwalls		32	0	2025-06-25 07:00	2025-06-30 15:00			2025-05-30 07:00	2025-06-05 15:00				
+%R	22020250	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-080	Culvert E2 backfill		24	0	2025-07-01 07:00	2025-07-03 15:00			2025-06-06 07:00	2025-06-11 15:00				
+%R	22020251	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-090	Culvert E3 excavation and bedding		32	0	2025-06-16 07:00	2025-06-19 15:00			2025-05-21 07:00	2025-05-26 15:00				
+%R	22020252	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-100	Culvert E3 precast installation		24	0	2025-06-20 07:00	2025-06-24 15:00			2025-05-27 07:00	2025-05-29 15:00				
+%R	22020253	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-110	Culvert E3 headwalls and wingwalls		48	0	2025-06-25 07:00	2025-07-02 15:00			2025-05-30 07:00	2025-06-05 15:00				
+%R	22020254	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-120	Culvert E3 backfill		24	0	2025-07-03 07:00	2025-07-07 15:00			2025-06-06 07:00	2025-06-11 15:00				
+%R	22020255	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-130	Stormwater pipes - trench and lay - Section E		80	0	2025-08-21 07:00	2025-09-03 15:00			2025-07-18 07:00	2025-07-31 15:00				
+%R	22020256	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-140	Stormwater pits and connections - Section E		80	0	2025-08-27 07:00	2025-09-09 15:00			2025-07-24 07:00	2025-08-04 15:00				
+%R	22020257	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-150	Drainage CCTV inspection and testing - Section E		16	0	2025-09-10 07:00	2025-09-11 15:00			2025-08-05 07:00	2025-08-06 15:00				
+%R	22020258	2202	2202040	1	100	N	TT_Task	TK_Complete	SE-DR-160	Subsoil drainage - Section E		48	0	2025-09-01 07:00	2025-09-08 15:00			2025-07-29 07:00	2025-08-05 15:00				
+%R	22020259	2202	2202041	1	100	N	TT_Task	TK_Complete	SE-PV-010	Subbase placement - Section E		56	0	2025-10-22 07:00	2025-10-30 15:00			2025-08-22 07:00	2025-09-02 15:00				
+%R	22020260	2202	2202041	1	12	N	TT_Task	TK_Active	SE-PV-020	Base course placement - Section E	192	64	56	2025-10-31 07:00		2025-11-03 07:00	2025-11-12 15:00	2025-09-03 07:00	2025-09-12 15:00	2025-11-03 07:00	2025-11-12 15:00	2025-12-05 07:00	2025-12-16 15:00
+%R	22020261	2202	2202041	1	0	N	TT_Task	TK_NotStart	SE-PV-030	Prime and primer seal - Section E	192	16	16			2025-11-13 07:00	2025-11-14 15:00	2025-09-15 07:00	2025-09-16 15:00	2025-11-13 07:00	2025-11-14 15:00	2025-12-17 07:00	2025-12-18 15:00
+%R	22020262	2202	2202041	1	0	N	TT_Task	TK_NotStart	SE-PV-040	Kerb and channel - Section E	200	64	64			2025-11-06 07:00	2025-11-17 15:00	2025-09-08 07:00	2025-09-17 15:00	2025-11-06 07:00	2025-11-17 15:00	2025-12-11 07:00	2026-01-12 15:00
+%R	22020263	2202	2202041	1	0	N	TT_Task	TK_NotStart	SE-PV-050	Asphalt base course - Section E	192	32	32			2025-11-17 07:00	2025-11-20 15:00	2025-09-17 07:00	2025-09-22 15:00	2025-11-17 07:00	2025-11-20 15:00	2025-12-19 07:00	2026-01-14 15:00
+%R	22020264	2202	2202041	1	0	N	TT_Task	TK_NotStart	SE-PV-060	Asphalt wearing course - Section E	184	32	32			2025-11-24 07:00	2025-11-27 15:00	2025-09-23 07:00	2025-09-25 15:00	2025-11-24 07:00	2025-11-27 15:00	2026-01-15 07:00	2026-01-20 15:00
+%R	22020265	2202	2202042	1	0	N	TT_Task	TK_NotStart	SE-FN-010	Lighting footings and conduits - Section E	416	48	48			2025-11-05 07:00	2025-11-12 15:00	2025-09-05 07:00	2025-09-12 15:00	2025-11-05 07:00	2025-11-12 15:00	2026-02-09 07:00	2026-02-16 15:00
+%R	22020266	2202	2202042	1	0	N	TT_Task	TK_NotStart	SE-FN-020	Safety barrier installation - Section E	304	40	40			2025-11-28 07:00	2025-12-04 15:00	2025-09-29 07:00	2025-10-03 15:00	2025-11-28 07:00	2025-12-04 15:00	2026-02-12 07:00	2026-02-18 15:00
+%R	22020267	2202	2202042	1	0	N	TT_Task	TK_NotStart	SE-FN-030	Signage installation - Section E	304	24	24			2025-12-05 07:00	2025-12-09 15:00	2025-10-06 07:00	2025-10-08 15:00	2025-12-05 07:00	2025-12-09 15:00	2026-02-19 07:00	2026-02-23 15:00
+%R	22020268	2202	2202042	1	0	N	TT_Task	TK_NotStart	SE-FN-040	Line marking and RRPMs - Section E	272	16	16			2025-11-28 07:00	2025-12-01 15:00	2025-09-29 07:00	2025-09-30 15:00	2025-11-28 07:00	2025-12-01 15:00	2026-02-06 07:00	2026-02-09 15:00
+%R	22020269	2202	2202042	1	0	N	TT_Task	TK_NotStart	SE-FN-050	Lighting poles and luminaires - Section E	416	40	40			2025-11-13 07:00	2025-11-19 15:00	2025-09-15 07:00	2025-09-18 15:00	2025-11-13 07:00	2025-11-19 15:00	2026-02-17 07:00	2026-02-23 15:00
+%R	22020270	2202	2202042	1	100	N	TT_Task	TK_Complete	SE-FN-005	ITS conduits and pits - Section E		48	0	2025-08-22 07:00	2025-08-29 15:00			2025-07-21 07:00	2025-07-25 15:00				
+%R	22020271	2202	2202041	1	0	N	TT_Task	TK_NotStart	SE-PV-070	Pavement deflection and roughness testing - Section E	328	16	16			2025-11-28 07:00	2025-12-01 15:00	2025-09-29 07:00	2025-09-30 15:00	2025-11-28 07:00	2025-12-01 15:00	2026-02-17 07:00	2026-02-18 15:00
+%R	22020272	2202	2202042	1	0	N	TT_Task	TK_NotStart	SE-FN-025	Sign footings - Section E	376	32	32			2025-11-18 07:00	2025-11-21 15:00	2025-09-18 07:00	2025-09-22 15:00	2025-11-18 07:00	2025-11-21 15:00	2026-02-13 07:00	2026-02-18 15:00
+%R	22020273	2202	2202043	1	0	N	TT_Task	TK_NotStart	SE-LS-010	Topsoil respread and hydromulch - Section E	272	40	40			2025-12-02 07:00	2025-12-08 15:00	2025-10-01 07:00	2025-10-07 15:00	2025-12-02 07:00	2025-12-08 15:00	2026-02-10 07:00	2026-02-16 15:00
+%R	22020274	2202	2202043	1	0	N	TT_Task	TK_NotStart	SE-LS-020	Planting - Section E	272	40	40			2025-12-09 07:00	2025-12-15 15:00	2025-10-08 07:00	2025-10-15 15:00	2025-12-09 07:00	2025-12-15 15:00	2026-02-17 07:00	2026-02-23 15:00
+%R	22020275	2202	2202038	1	0	N	TT_FinMile	TK_NotStart	SE-HO-010	Section E handover	272	0	0			2025-12-16 07:00	2025-12-16 15:00	2025-10-16 07:00	2025-10-16 15:00	2025-12-16 07:00	2025-12-16 15:00	2026-02-24 07:00	2026-02-24 15:00
+%R	22020276	2202	2202038	1	0	N	TT_Task	TK_NotStart	SE-HO-005	Survey conformance and as-constructed - Section E	328	24	24			2025-12-02 07:00	2025-12-04 15:00	2025-10-01 07:00	2025-10-03 15:00	2025-12-02 07:00	2025-12-04 15:00	2026-02-19 07:00	2026-02-23 15:00
+%R	22020277	2202	2202045	2	100	N	TT_Task	TK_Complete	SF-EW-010	Clear and grub - Section F		72	0	2025-06-10 07:00	2025-06-19 15:00			2025-05-16 07:00	2025-05-26 15:00				
+%R	22020278	2202	2202045	2	100	N	TT_Task	TK_Complete	SF-EW-020	Topsoil strip and stockpile - Section F		96	0	2025-06-13 07:00	2025-06-26 15:00			2025-05-20 07:00	2025-05-30 15:00				
+%R	22020279	2202	2202045	2	100	N	TT_Task	TK_Complete	SF-EW-030	Bulk excavation - cut to fill - Section F		184	0	2025-07-14 07:00	2025-08-08 15:00			2025-06-17 07:00	2025-07-10 15:00				
+%R	22020280	2202	2202045	2	100	N	TT_Task	TK_Complete	SF-EW-040	Embankment - lower lifts - Section F		160	0	2025-07-23 07:00	2025-08-14 15:00			2025-06-26 07:00	2025-07-16 15:00				
+%R	22020281	2202	2202045	2	100	N	TT_Task	TK_Complete	SF-EW-050	Embankment - upper lifts - Section F		120	0	2025-08-15 07:00	2025-09-01 15:00			2025-07-17 07:00	2025-08-02 15:00				
+%R	22020282	2202	2202045	2	100	N	TT_Task	TK_Complete	SF-EW-060	Subgrade trim and lime stabilisation - Section F		88	0	2025-09-02 07:00	2025-09-13 15:00			2025-08-04 07:00	2025-08-15 15:00				
+%R	22020283	2202	2202045	2	100	N	TT_Task	TK_Complete	SF-EW-070	Subgrade proof roll and testing - Section F		48	0	2025-09-15 07:00	2025-09-20 15:00			2025-08-16 07:00	2025-08-22 15:00				
+%R	22020284	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-010	Culvert F1 excavation and bedding		32	0	2025-06-27 07:00	2025-07-02 15:00			2025-06-02 07:00	2025-06-05 15:00				
+%R	22020285	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-020	Culvert F1 precast installation		24	0	2025-07-03 07:00	2025-07-07 15:00			2025-06-06 07:00	2025-06-11 15:00				
+%R	22020286	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-030	Culvert F1 headwalls and wingwalls		40	0	2025-07-08 07:00	2025-07-14 15:00			2025-06-12 07:00	2025-06-18 15:00				
+%R	22020287	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-040	Culvert F1 backfill		24	0	2025-07-15 07:00	2025-07-17 15:00			2025-06-19 07:00	2025-06-23 15:00				
+%R	22020288	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-050	Culvert F2 excavation and bedding		32	0	2025-06-27 07:00	2025-07-02 15:00			2025-06-02 07:00	2025-06-05 15:00				
+%R	22020289	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-060	Culvert F2 precast installation		32	0	2025-07-03 07:00	2025-07-08 15:00			2025-06-06 07:00	2025-06-11 15:00				
+%R	22020290	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-070	Culvert F2 headwalls and wingwalls		48	0	2025-07-09 07:00	2025-07-16 15:00			2025-06-12 07:00	2025-06-18 15:00				
+%R	22020291	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-080	Culvert F2 backfill		24	0	2025-07-17 07:00	2025-07-21 15:00			2025-06-19 07:00	2025-06-23 15:00				
+%R	22020292	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-090	Culvert F3 excavation and bedding		24	0	2025-06-27 07:00	2025-07-01 15:00			2025-06-02 07:00	2025-06-05 15:00				
+%R	22020293	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-100	Culvert F3 precast installation		24	0	2025-07-02 07:00	2025-07-04 15:00			2025-06-06 07:00	2025-06-11 15:00				
+%R	22020294	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-110	Culvert F3 headwalls and wingwalls		40	0	2025-07-07 07:00	2025-07-11 15:00			2025-06-12 07:00	2025-06-18 15:00				
+%R	22020295	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-120	Culvert F3 backfill		24	0	2025-07-14 07:00	2025-07-16 15:00			2025-06-19 07:00	2025-06-23 15:00				
+%R	22020296	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-130	Stormwater pipes - trench and lay - Section F		64	0	2025-09-04 07:00	2025-09-15 15:00			2025-08-06 07:00	2025-08-19 15:00				
+%R	22020297	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-140	Stormwater pits and connections - Section F		64	0	2025-09-10 07:00	2025-09-19 15:00			2025-08-12 07:00	2025-08-21 15:00				
+%R	22020298	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-150	Drainage CCTV inspection and testing - Section F		24	0	2025-09-22 07:00	2025-09-24 15:00			2025-08-22 07:00	2025-08-25 15:00				
+%R	22020299	2202	2202046	1	100	N	TT_Task	TK_Complete	SF-DR-160	Subsoil drainage - Section F		48	0	2025-09-22 07:00	2025-09-30 15:00			2025-08-25 07:00	2025-09-01 15:00				
+%R	22020300	2202	2202047	1	33	N	TT_Task	TK_Active	SF-PV-010	Subbase placement - Section F	144	72	48	2025-10-29 07:00		2025-11-03 07:00	2025-11-11 15:00	2025-09-02 07:00	2025-09-11 15:00	2025-11-03 07:00	2025-11-11 15:00	2025-11-25 07:00	2025-12-05 15:00
+%R	22020301	2202	2202047	1	0	N	TT_Task	TK_NotStart	SF-PV-020	Base course placement - Section F	160	72	72			2025-11-12 07:00	2025-11-24 15:00	2025-09-12 07:00	2025-09-23 15:00	2025-11-12 07:00	2025-11-24 15:00	2025-12-10 07:00	2026-01-12 15:00
+%R	22020302	2202	2202047	1	0	N	TT_Task	TK_NotStart	SF-PV-030	Prime and primer seal - Section F	160	16	16			2025-11-25 07:00	2025-11-26 15:00	2025-09-24 07:00	2025-09-25 15:00	2025-11-25 07:00	2025-11-26 15:00	2026-01-13 07:00	2026-01-14 15:00
+%R	22020303	2202	2202047	1	0	N	TT_Task	TK_NotStart	SF-PV-040	Kerb and channel - Section F	176	64	64			2025-11-17 07:00	2025-11-26 15:00	2025-09-17 07:00	2025-09-29 15:00	2025-11-17 07:00	2025-11-26 15:00	2025-12-17 07:00	2026-01-16 15:00
+%R	22020304	2202	2202047	1	0	Y	TT_Task	TK_NotStart	SF-PV-050	Asphalt base course - Section F	0	32	32			2026-01-15 07:00	2026-01-20 15:00	2025-09-29 07:00	2025-10-02 15:00	2026-01-15 07:00	2026-01-20 15:00	2026-01-15 07:00	2026-01-20 15:00
+%R	22020305	2202	2202047	1	0	Y	TT_Task	TK_NotStart	SF-PV-060	Asphalt wearing course - Section F	0	32	32			2026-01-21 07:00	2026-01-27 15:00	2025-10-03 07:00	2025-10-07 15:00	2026-01-21 07:00	2026-01-27 15:00	2026-01-21 07:00	2026-01-27 15:00
+%R	22020306	2202	2202048	1	0	N	TT_Task	TK_NotStart	SF-FN-010	Lighting footings and conduits - Section F	360	48	48			2025-11-14 07:00	2025-11-21 15:00	2025-09-16 07:00	2025-09-23 15:00	2025-11-14 07:00	2025-11-21 15:00	2026-02-09 07:00	2026-02-16 15:00
+%R	22020307	2202	2202048	1	0	N	TT_Task	TK_NotStart	SF-FN-020	Safety barrier installation - Section F	80	40	40			2026-01-28 07:00	2026-02-03 15:00	2025-10-08 07:00	2025-10-14 15:00	2026-01-28 07:00	2026-02-03 15:00	2026-02-11 07:00	2026-02-17 15:00
+%R	22020308	2202	2202048	1	0	N	TT_Task	TK_NotStart	SF-FN-030	Signage installation - Section F	80	32	32			2026-02-04 07:00	2026-02-09 15:00	2025-10-15 07:00	2025-10-17 15:00	2026-02-04 07:00	2026-02-09 15:00	2026-02-18 07:00	2026-02-23 15:00
+%R	22020309	2202	2202048	1	0	N	TT_Task	TK_NotStart	SF-FN-040	Line marking and RRPMs - Section F	48	16	16			2026-01-28 07:00	2026-01-29 15:00	2025-10-08 07:00	2025-10-09 15:00	2026-01-28 07:00	2026-01-29 15:00	2026-02-05 07:00	2026-02-06 15:00
+%R	22020310	2202	2202048	1	0	N	TT_Task	TK_NotStart	SF-FN-050	Lighting poles and luminaires - Section F	360	40	40			2025-11-24 07:00	2025-11-28 15:00	2025-09-24 07:00	2025-09-30 15:00	2025-11-24 07:00	2025-11-28 15:00	2026-02-17 07:00	2026-02-23 15:00
+%R	22020311	2202	2202048	1	100	N	TT_Task	TK_Complete	SF-FN-005	ITS conduits and pits - Section F		40	0	2025-09-05 07:00	2025-09-11 15:00			2025-08-07 07:00	2025-08-13 15:00				
+%R	22020312	2202	2202047	1	0	N	TT_Task	TK_NotStart	SF-PV-070	Pavement deflection and roughness testing - Section F	104	16	16			2026-01-28 07:00	2026-01-29 15:00	2025-10-08 07:00	2025-10-09 15:00	2026-01-28 07:00	2026-01-29 15:00	2026-02-16 07:00	2026-02-17 15:00
+%R	22020313	2202	2202048	1	0	N	TT_Task	TK_NotStart	SF-FN-025	Sign footings - Section F	320	24	24			2025-11-27 07:00	2025-12-01 15:00	2025-09-30 07:00	2025-10-02 15:00	2025-11-27 07:00	2025-12-01 15:00	2026-02-13 07:00	2026-02-17 15:00
+%R	22020314	2202	2202049	1	0	N	TT_Task	TK_NotStart	SF-LS-010	Topsoil respread and hydromulch - Section F	48	40	40			2026-01-30 07:00	2026-02-05 15:00	2025-10-10 07:00	2025-10-16 15:00	2026-01-30 07:00	2026-02-05 15:00	2026-02-09 07:00	2026-02-13 15:00
+%R	22020315	2202	2202049	1	0	N	TT_Task	TK_NotStart	SF-LS-020	Planting - Section F	48	48	48			2026-02-06 07:00	2026-02-13 15:00	2025-10-17 07:00	2025-10-24 15:00	2026-02-06 07:00	2026-02-13 15:00	2026-02-16 07:00	2026-02-23 15:00
+%R	22020316	2202	2202044	1	0	N	TT_FinMile	TK_NotStart	SF-HO-010	Section F handover	48	0	0			2026-02-16 07:00	2026-02-16 15:00	2025-10-27 07:00	2025-10-27 15:00	2026-02-16 07:00	2026-02-16 15:00	2026-02-24 07:00	2026-02-24 15:00
+%R	22020317	2202	2202044	1	0	N	TT_Task	TK_NotStart	SF-HO-005	Survey conformance and as-constructed - Section F	104	32	32			2026-01-30 07:00	2026-02-04 15:00	2025-10-10 07:00	2025-10-14 15:00	2026-01-30 07:00	2026-02-04 15:00	2026-02-18 07:00	2026-02-23 15:00
+%R	22020318	2202	2202051	2	100	N	TT_Task	TK_Complete	SG-EW-010	Clear and grub - Section G		64	0	2025-06-20 07:00	2025-06-28 15:00			2025-05-27 07:00	2025-06-02 15:00				
+%R	22020319	2202	2202051	2	100	N	TT_Task	TK_Complete	SG-EW-020	Topsoil strip and stockpile - Section G		72	0	2025-06-24 07:00	2025-07-03 15:00			2025-05-30 07:00	2025-06-06 15:00				
+%R	22020320	2202	2202051	2	100	N	TT_Task	TK_Complete	SG-EW-030	Bulk excavation - cut to fill - Section G		144	0	2025-07-25 07:00	2025-08-14 15:00			2025-06-28 07:00	2025-07-18 15:00				
+%R	22020321	2202	2202051	2	100	N	TT_Task	TK_Complete	SG-EW-040	Embankment - lower lifts - Section G		120	0	2025-08-04 07:00	2025-08-20 15:00			2025-07-08 07:00	2025-07-24 15:00				
+%R	22020322	2202	2202051	2	100	N	TT_Task	TK_Complete	SG-EW-050	Embankment - upper lifts - Section G		96	0	2025-08-21 07:00	2025-09-03 15:00			2025-07-25 07:00	2025-08-07 15:00				
+%R	22020323	2202	2202051	2	100	N	TT_Task	TK_Complete	SG-EW-060	Subgrade trim and lime stabilisation - Section G		64	0	2025-09-04 07:00	2025-09-12 15:00			2025-08-08 07:00	2025-08-16 15:00				
+%R	22020324	2202	2202051	2	100	N	TT_Task	TK_Complete	SG-EW-070	Subgrade proof roll and testing - Section G		24	0	2025-09-13 07:00	2025-09-16 15:00			2025-08-18 07:00	2025-08-20 15:00				
+%R	22020325	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-010	Culvert G1 excavation and bedding		32	0	2025-07-04 07:00	2025-07-09 15:00			2025-06-10 07:00	2025-06-13 15:00				
+%R	22020326	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-020	Culvert G1 precast installation		24	0	2025-07-10 07:00	2025-07-14 15:00			2025-06-16 07:00	2025-06-18 15:00				
+%R	22020327	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-030	Culvert G1 headwalls and wingwalls		40	0	2025-07-15 07:00	2025-07-21 15:00			2025-06-19 07:00	2025-06-25 15:00				
+%R	22020328	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-040	Culvert G1 backfill		24	0	2025-07-22 07:00	2025-07-24 15:00			2025-06-26 07:00	2025-06-30 15:00				
+%R	22020329	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-050	Culvert G2 excavation and bedding		32	0	2025-07-04 07:00	2025-07-09 15:00			2025-06-10 07:00	2025-06-13 15:00				
+%R	22020330	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-060	Culvert G2 precast installation		32	0	2025-07-10 07:00	2025-07-15 15:00			2025-06-16 07:00	2025-06-18 15:00				
+%R	22020331	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-070	Culvert G2 headwalls and wingwalls		40	0	2025-07-16 07:00	2025-07-22 15:00			2025-06-19 07:00	2025-06-25 15:00				
+%R	22020332	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-080	Culvert G2 backfill		32	0	2025-07-23 07:00	2025-07-28 15:00			2025-06-26 07:00	2025-06-30 15:00				
+%R	22020333	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-090	Culvert G3 excavation and bedding		32	0	2025-07-04 07:00	2025-07-09 15:00			2025-06-10 07:00	2025-06-13 15:00				
+%R	22020334	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-100	Culvert G3 precast installation		24	0	2025-07-10 07:00	2025-07-14 15:00			2025-06-16 07:00	2025-06-18 15:00				
+%R	22020335	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-110	Culvert G3 headwalls and wingwalls		48	0	2025-07-15 07:00	2025-07-22 15:00			2025-06-19 07:00	2025-06-25 15:00				
+%R	22020336	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-120	Culvert G3 backfill		24	0	2025-07-23 07:00	2025-07-25 15:00			2025-06-26 07:00	2025-06-30 15:00				
+%R	22020337	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-130	Stormwater pipes - trench and lay - Section G		88	0	2025-09-08 07:00	2025-09-22 15:00			2025-08-11 07:00	2025-08-22 15:00				
+%R	22020338	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-140	Stormwater pits and connections - Section G		80	0	2025-09-12 07:00	2025-09-25 15:00			2025-08-15 07:00	2025-08-26 15:00				
+%R	22020339	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-150	Drainage CCTV inspection and testing - Section G		16	0	2025-09-29 07:00	2025-09-30 15:00			2025-08-27 07:00	2025-08-28 15:00				
+%R	22020340	2202	2202052	1	100	N	TT_Task	TK_Complete	SG-DR-160	Subsoil drainage - Section G		48	0	2025-09-17 07:00	2025-09-24 15:00			2025-08-21 07:00	2025-08-28 15:00				
+%R	22020341	2202	2202053	1	0	N	TT_Task	TK_NotStart	SG-PV-030	Prime and primer seal - Section G	176	16	16			2025-11-26 07:00	2025-11-27 15:00	2025-10-02 07:00	2025-10-03 15:00	2025-11-26 07:00	2025-11-27 15:00	2026-01-16 07:00	2026-01-19 15:00
+%R	22020342	2202	2202053	1	0	N	TT_Task	TK_NotStart	SG-PV-040	Kerb and channel - Section G	240	64	64			2025-11-11 07:00	2025-11-20 15:00	2025-09-24 07:00	2025-10-06 15:00	2025-11-11 07:00	2025-11-20 15:00	2026-01-13 07:00	2026-01-22 15:00
+%R	22020343	2202	2202053	1	0	N	TT_Task	TK_NotStart	SG-PV-050	Asphalt base course - Section G	176	40	40			2025-11-28 07:00	2025-12-04 15:00	2025-10-06 07:00	2025-10-09 15:00	2025-11-28 07:00	2025-12-04 15:00	2026-01-20 07:00	2026-01-27 15:00
+%R	22020344	2202	2202053	1	0	Y	TT_Task	TK_NotStart	SG-PV-060	Asphalt wearing course - Section G	0	24	24			2026-01-28 07:00	2026-01-30 15:00	2025-10-10 07:00	2025-10-14 15:00	2026-01-28 07:00	2026-01-30 15:00	2026-01-28 07:00	2026-01-30 15:00
+%R	22020345	2202	2202054	1	0	N	TT_Task	TK_NotStart	SG-FN-010	Lighting footings and conduits - Section G	392	64	64			2025-11-10 07:00	2025-11-19 15:00	2025-09-23 07:00	2025-10-01 15:00	2025-11-10 07:00	2025-11-19 15:00	2026-02-09 07:00	2026-02-18 15:00
+%R	22020346	2202	2202054	1	0	N	TT_Task	TK_NotStart	SG-FN-020	Safety barrier installation - Section G	56	48	48			2026-02-02 07:00	2026-02-09 15:00	2025-10-15 07:00	2025-10-21 15:00	2026-02-02 07:00	2026-02-09 15:00	2026-02-11 07:00	2026-02-18 15:00
+%R	22020347	2202	2202054	1	0	N	TT_Task	TK_NotStart	SG-FN-030	Signage installation - Section G	56	24	24			2026-02-10 07:00	2026-02-12 15:00	2025-10-22 07:00	2025-10-24 15:00	2026-02-10 07:00	2026-02-12 15:00	2026-02-19 07:00	2026-02-23 15:00
+%R	22020348	2202	2202054	1	0	N	TT_Task	TK_NotStart	SG-FN-040	Line marking and RRPMs - Section G	16	16	16			2026-02-02 07:00	2026-02-03 15:00	2025-10-15 07:00	2025-10-16 15:00	2026-02-02 07:00	2026-02-03 15:00	2026-02-04 07:00	2026-02-05 15:00
+%R	22020349	2202	2202054	1	0	N	TT_Task	TK_NotStart	SG-FN-050	Lighting poles and luminaires - Section G	392	24	24			2025-11-20 07:00	2025-11-24 15:00	2025-10-02 07:00	2025-10-07 15:00	2025-11-20 07:00	2025-11-24 15:00	2026-02-19 07:00	2026-02-23 15:00
+%R	22020350	2202	2202054	1	100	N	TT_Task	TK_Complete	SG-FN-005	ITS conduits and pits - Section G		32	0	2025-09-08 07:00	2025-09-11 15:00			2025-08-12 07:00	2025-08-18 15:00				
+%R	22020351	2202	2202053	1	0	N	TT_Task	TK_NotStart	SG-PV-070	Pavement deflection and roughness testing - Section G	88	16	16			2026-02-02 07:00	2026-02-03 15:00	2025-10-15 07:00	2025-10-16 15:00	2026-02-02 07:00	2026-02-03 15:00	2026-02-17 07:00	2026-02-18 15:00
+%R	22020352	2202	2202054	1	0	N	TT_Task	TK_NotStart	SG-FN-025	Sign footings - Section G	360	24	24			2025-11-21 07:00	2025-11-25 15:00	2025-10-07 07:00	2025-10-09 15:00	2025-11-21 07:00	2025-11-25 15:00	2026-02-16 07:00	2026-02-18 15:00
+%R	22020353	2202	2202055	1	0	N	TT_Task	TK_NotStart	SG-LS-010	Topsoil respread and hydromulch - Section G	16	48	48			2026-02-04 07:00	2026-02-11 15:00	2025-10-17 07:00	2025-10-23 15:00	2026-02-04 07:00	2026-02-11 15:00	2026-02-06 07:00	2026-02-13 15:00
+%R	22020354	2202	2202055	1	0	N	TT_Task	TK_NotStart	SG-LS-020	Planting - Section G	16	48	48			2026-02-12 07:00	2026-02-19 15:00	2025-10-24 07:00	2025-10-31 15:00	2026-02-12 07:00	2026-02-19 15:00	2026-02-16 07:00	2026-02-23 15:00
+%R	22020355	2202	2202050	1	0	N	TT_FinMile	TK_NotStart	SG-HO-010	Section G handover	16	0	0			2026-02-20 07:00	2026-02-20 15:00	2025-11-03 07:00	2025-11-03 15:00	2026-02-20 07:00	2026-02-20 15:00	2026-02-24 07:00	2026-02-24 15:00
+%R	22020356	2202	2202050	1	0	N	TT_Task	TK_NotStart	SG-HO-005	Survey conformance and as-constructed - Section G	88	24	24			2026-02-04 07:00	2026-02-06 15:00	2025-10-17 07:00	2025-10-21 15:00	2026-02-04 07:00	2026-02-06 15:00	2026-02-19 07:00	2026-02-23 15:00
+%R	22020357	2202	2202057	2	100	N	TT_Task	TK_Complete	SH-EW-010	Clear and grub - Section H		48	0	2025-06-30 07:00	2025-07-05 15:00			2025-06-03 07:00	2025-06-10 15:00				
+%R	22020358	2202	2202057	2	100	N	TT_Task	TK_Complete	SH-EW-020	Topsoil strip and stockpile - Section H		56	0	2025-07-03 07:00	2025-07-10 15:00			2025-06-06 07:00	2025-06-14 15:00				
+%R	22020359	2202	2202057	2	100	N	TT_Task	TK_Complete	SH-EW-030	Bulk excavation - cut to fill - Section H		184	0	2025-08-06 07:00	2025-09-01 15:00			2025-07-10 07:00	2025-07-30 15:00				
+%R	22020360	2202	2202057	2	100	N	TT_Task	TK_Complete	SH-EW-040	Embankment - lower lifts - Section H		128	0	2025-08-15 07:00	2025-09-02 15:00			2025-07-19 07:00	2025-08-05 15:00				
+%R	22020361	2202	2202057	2	100	N	TT_Task	TK_Complete	SH-EW-050	Embankment - upper lifts - Section H		128	0	2025-09-03 07:00	2025-09-20 15:00			2025-08-06 07:00	2025-08-19 15:00				
+%R	22020362	2202	2202057	2	100	N	TT_Task	TK_Complete	SH-EW-060	Subgrade trim and lime stabilisation - Section H		64	0	2025-09-22 07:00	2025-10-01 15:00			2025-08-20 07:00	2025-08-28 15:00				
+%R	22020363	2202	2202057	2	100	N	TT_Task	TK_Complete	SH-EW-070	Subgrade proof roll and testing - Section H		24	0	2025-10-02 07:00	2025-10-04 15:00			2025-08-29 07:00	2025-09-01 15:00				
+%R	22020364	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-010	Culvert H1 excavation and bedding		24	0	2025-07-11 07:00	2025-07-15 15:00			2025-06-16 07:00	2025-06-19 15:00				
+%R	22020365	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-020	Culvert H1 precast installation		24	0	2025-07-16 07:00	2025-07-18 15:00			2025-06-20 07:00	2025-06-24 15:00				
+%R	22020366	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-030	Culvert H1 headwalls and wingwalls		40	0	2025-07-21 07:00	2025-07-25 15:00			2025-06-25 07:00	2025-07-01 15:00				
+%R	22020367	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-040	Culvert H1 backfill		24	0	2025-07-28 07:00	2025-07-30 15:00			2025-07-02 07:00	2025-07-04 15:00				
+%R	22020368	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-050	Culvert H2 excavation and bedding		32	0	2025-07-11 07:00	2025-07-16 15:00			2025-06-16 07:00	2025-06-19 15:00				
+%R	22020369	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-060	Culvert H2 precast installation		24	0	2025-07-17 07:00	2025-07-21 15:00			2025-06-20 07:00	2025-06-24 15:00				
+%R	22020370	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-070	Culvert H2 headwalls and wingwalls		32	0	2025-07-22 07:00	2025-07-25 15:00			2025-06-25 07:00	2025-07-01 15:00				
+%R	22020371	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-080	Culvert H2 backfill		32	0	2025-07-28 07:00	2025-07-31 15:00			2025-07-02 07:00	2025-07-04 15:00				
+%R	22020372	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-090	Culvert H3 excavation and bedding		32	0	2025-07-11 07:00	2025-07-16 15:00			2025-06-16 07:00	2025-06-19 15:00				
+%R	22020373	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-100	Culvert H3 precast installation		24	0	2025-07-17 07:00	2025-07-21 15:00			2025-06-20 07:00	2025-06-24 15:00				
+%R	22020374	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-110	Culvert H3 headwalls and wingwalls		40	0	2025-07-22 07:00	2025-07-28 15:00			2025-06-25 07:00	2025-07-01 15:00				
+%R	22020375	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-120	Culvert H3 backfill		24	0	2025-07-29 07:00	2025-07-31 15:00			2025-07-02 07:00	2025-07-04 15:00				
+%R	22020376	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-130	Stormwater pipes - trench and lay - Section H		80	0	2025-09-24 07:00	2025-10-08 15:00			2025-08-22 07:00	2025-09-04 15:00				
+%R	22020377	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-140	Stormwater pits and connections - Section H		64	0	2025-10-01 07:00	2025-10-10 15:00			2025-08-28 07:00	2025-09-08 15:00				
+%R	22020378	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-150	Drainage CCTV inspection and testing - Section H		16	0	2025-10-13 07:00	2025-10-14 15:00			2025-09-09 07:00	2025-09-10 15:00				
+%R	22020379	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-DR-160	Subsoil drainage - Section H		40	0	2025-10-06 07:00	2025-10-10 15:00			2025-09-02 07:00	2025-09-09 15:00				
+%R	22020380	2202	2202059	1	0	N	TT_Task	TK_NotStart	SH-PV-010	Subbase placement - Section H	144	64	64			2025-11-13 07:00	2025-11-24 15:00	2025-09-16 07:00	2025-09-25 15:00	2025-11-13 07:00	2025-11-24 15:00	2025-12-09 07:00	2025-12-18 15:00
+%R	22020381	2202	2202059	1	0	N	TT_Task	TK_NotStart	SH-PV-020	Base course placement - Section H	144	64	64			2025-11-25 07:00	2025-12-04 15:00	2025-09-29 07:00	2025-10-08 15:00	2025-11-25 07:00	2025-12-04 15:00	2025-12-19 07:00	2026-01-20 15:00
+%R	22020382	2202	2202059	1	0	N	TT_Task	TK_NotStart	SH-PV-030	Prime and primer seal - Section H	144	16	16			2025-12-05 07:00	2025-12-08 15:00	2025-10-09 07:00	2025-10-10 15:00	2025-12-05 07:00	2025-12-08 15:00	2026-01-21 07:00	2026-01-22 15:00
+%R	22020383	2202	2202059	1	0	N	TT_Task	TK_NotStart	SH-PV-040	Kerb and channel - Section H	160	64	64			2025-11-28 07:00	2025-12-09 15:00	2025-10-02 07:00	2025-10-13 15:00	2025-11-28 07:00	2025-12-09 15:00	2026-01-16 07:00	2026-01-28 15:00
+%R	22020384	2202	2202059	1	0	N	TT_Task	TK_NotStart	SH-PV-050	Asphalt base course - Section H	144	40	40			2025-12-09 07:00	2025-12-15 15:00	2025-10-13 07:00	2025-10-16 15:00	2025-12-09 07:00	2025-12-15 15:00	2026-01-23 07:00	2026-01-30 15:00
+%R	22020385	2202	2202059	1	0	Y	TT_Task	TK_NotStart	SH-PV-060	Asphalt wearing course - Section H	0	24	24			2026-02-02 07:00	2026-02-04 15:00	2025-10-17 07:00	2025-10-21 15:00	2026-02-02 07:00	2026-02-04 15:00	2026-02-02 07:00	2026-02-04 15:00
+%R	22020386	2202	2202060	1	0	N	TT_Task	TK_NotStart	SH-FN-010	Lighting footings and conduits - Section H	296	48	48			2025-11-27 07:00	2025-12-04 15:00	2025-10-01 07:00	2025-10-08 15:00	2025-11-27 07:00	2025-12-04 15:00	2026-02-10 07:00	2026-02-17 15:00
+%R	22020387	2202	2202060	1	0	N	TT_Task	TK_NotStart	SH-FN-020	Safety barrier installation - Section H	24	48	48			2026-02-05 07:00	2026-02-12 15:00	2025-10-22 07:00	2025-10-28 15:00	2026-02-05 07:00	2026-02-12 15:00	2026-02-10 07:00	2026-02-17 15:00
+%R	22020388	2202	2202060	1	0	N	TT_Task	TK_NotStart	SH-FN-030	Signage installation - Section H	24	32	32			2026-02-13 07:00	2026-02-18 15:00	2025-10-29 07:00	2025-10-31 15:00	2026-02-13 07:00	2026-02-18 15:00	2026-02-18 07:00	2026-02-23 15:00
+%R	22020389	2202	2202060	1	0	Y	TT_Task	TK_NotStart	SH-FN-040	Line marking and RRPMs - Section H	0	16	16			2026-02-05 07:00	2026-02-06 15:00	2025-10-22 07:00	2025-10-23 15:00	2026-02-05 07:00	2026-02-06 15:00	2026-02-05 07:00	2026-02-06 15:00
+%R	22020390	2202	2202060	1	0	N	TT_Task	TK_NotStart	SH-FN-050	Lighting poles and luminaires - Section H	296	32	32			2025-12-05 07:00	2025-12-10 15:00	2025-10-09 07:00	2025-10-14 15:00	2025-12-05 07:00	2025-12-10 15:00	2026-02-18 07:00	2026-02-23 15:00
+%R	22020391	2202	2202060	1	100	N	TT_Task	TK_Complete	SH-FN-005	ITS conduits and pits - Section H		40	0	2025-09-25 07:00	2025-10-02 15:00			2025-08-25 07:00	2025-08-29 15:00				
+%R	22020392	2202	2202059	1	0	N	TT_Task	TK_NotStart	SH-PV-070	Pavement deflection and roughness testing - Section H	64	16	16			2026-02-05 07:00	2026-02-06 15:00	2025-10-22 07:00	2025-10-23 15:00	2026-02-05 07:00	2026-02-06 15:00	2026-02-17 07:00	2026-02-18 15:00
+%R	22020393	2202	2202060	1	0	N	TT_Task	TK_NotStart	SH-FN-025	Sign footings - Section H	248	24	24			2025-12-10 07:00	2025-12-12 15:00	2025-10-14 07:00	2025-10-16 15:00	2025-12-10 07:00	2025-12-12 15:00	2026-02-13 07:00	2026-02-17 15:00
+%R	22020394	2202	2202061	1	0	Y	TT_Task	TK_NotStart	SH-LS-010	Topsoil respread and hydromulch - Section H	0	40	40			2026-02-09 07:00	2026-02-13 15:00	2025-10-24 07:00	2025-10-30 15:00	2026-02-09 07:00	2026-02-13 15:00	2026-02-09 07:00	2026-02-13 15:00
+%R	22020395	2202	2202058	1	100	N	TT_Task	TK_Complete	SH-LS-020	Rock armour scour protection - Section H		32	0	2025-10-15 07:00	2025-10-20 15:00			2025-10-31 07:00	2025-11-10 15:00				
+%R	22020396	2202	2202056	1	0	Y	TT_FinMile	TK_NotStart	SH-HO-010	Section H handover	0	0	0			2026-02-24 07:00	2026-02-24 15:00	2025-11-11 07:00	2025-11-11 15:00	2026-02-24 07:00	2026-02-24 15:00	2026-02-24 07:00	2026-02-24 15:00
+%R	22020397	2202	2202056	1	0	N	TT_Task	TK_NotStart	SH-HO-005	Survey conformance and as-constructed - Section H	64	24	24			2026-02-09 07:00	2026-02-11 15:00	2025-10-24 07:00	2025-10-28 15:00	2026-02-09 07:00	2026-02-11 15:00	2026-02-19 07:00	2026-02-23 15:00
+%R	22020398	2202	2202064	1	100	N	TT_Task	TK_Complete	B1-FDN-010	Piling - abutment A		64	0	2025-05-30 07:00	2025-06-11 15:00			2025-04-16 07:00	2025-04-30 15:00				
+%R	22020399	2202	2202064	1	100	N	TT_Task	TK_Complete	B1-FDN-020	Piling - abutment B		64	0	2025-05-30 07:00	2025-06-11 15:00			2025-04-16 07:00	2025-04-30 15:00				
+%R	22020400	2202	2202064	1	100	N	TT_Task	TK_Complete	B1-FDN-030	Piling - pier 1		48	0	2025-06-12 07:00	2025-06-19 15:00			2025-05-01 07:00	2025-05-08 15:00				
+%R	22020401	2202	2202064	1	100	N	TT_Task	TK_Complete	B1-FDN-040	Piling - pier 2		48	0	2025-06-12 07:00	2025-06-19 15:00			2025-05-01 07:00	2025-05-08 15:00				
+%R	22020402	2202	2202064	1	100	N	TT_Task	TK_Complete	B1-FDN-050	Pile cap - abutment A		40	0	2025-06-12 07:00	2025-06-18 15:00			2025-05-01 07:00	2025-05-07 15:00				
+%R	22020403	2202	2202064	1	100	N	TT_Task	TK_Complete	B1-FDN-060	Pile cap - abutment B		40	0	2025-06-12 07:00	2025-06-18 15:00			2025-05-01 07:00	2025-05-07 15:00				
+%R	22020404	2202	2202064	1	100	N	TT_Task	TK_Complete	B1-FDN-070	Pile cap - pier 1		32	0	2025-06-20 07:00	2025-06-25 15:00			2025-05-09 07:00	2025-05-14 15:00				
+%R	22020405	2202	2202064	1	100	N	TT_Task	TK_Complete	B1-FDN-080	Pile cap - pier 2		32	0	2025-06-20 07:00	2025-06-25 15:00			2025-05-09 07:00	2025-05-14 15:00				
+%R	22020406	2202	2202065	1	100	N	TT_Task	TK_Complete	B1-SUB-010	Abutment A wall and ballast wall		96	0	2025-06-19 07:00	2025-07-04 15:00			2025-05-08 07:00	2025-05-23 15:00				
+%R	22020407	2202	2202065	1	100	N	TT_Task	TK_Complete	B1-SUB-020	Abutment B wall and ballast wall		96	0	2025-06-19 07:00	2025-07-04 15:00			2025-05-08 07:00	2025-05-23 15:00				
+%R	22020408	2202	2202065	1	100	N	TT_Task	TK_Complete	B1-SUB-030	Pier 1 columns		64	0	2025-06-26 07:00	2025-07-07 15:00			2025-05-15 07:00	2025-05-26 15:00				
+%R	22020409	2202	2202065	1	100	N	TT_Task	TK_Complete	B1-SUB-040	Pier 2 columns		64	0	2025-06-26 07:00	2025-07-07 15:00			2025-05-15 07:00	2025-05-26 15:00				
+%R	22020410	2202	2202065	1	100	N	TT_Task	TK_Complete	B1-SUB-050	Pier 1 headstock		48	0	2025-07-08 07:00	2025-07-15 15:00			2025-05-27 07:00	2025-06-03 15:00				
+%R	22020411	2202	2202065	1	100	N	TT_Task	TK_Complete	B1-SUB-060	Pier 2 headstock		48	0	2025-07-08 07:00	2025-07-15 15:00			2025-05-27 07:00	2025-06-03 15:00				
+%R	22020412	2202	2202065	1	100	N	TT_Task	TK_Complete	B1-SUB-070	Bearing installation		24	0	2025-07-16 07:00	2025-07-18 15:00			2025-06-04 07:00	2025-06-06 15:00				
+%R	22020413	2202	2202066	1	100	N	TT_Task	TK_Complete	B1-SUP-010	Girder delivery		48	0	2025-07-08 07:00	2025-07-15 15:00			2025-06-30 07:00	2025-07-04 15:00				
+%R	22020414	2202	2202066	1	100	N	TT_Task	TK_Complete	B1-SUP-020	Girder erection		32	0	2025-07-21 07:00	2025-07-24 15:00			2025-07-07 07:00	2025-07-10 15:00				
+%R	22020415	2202	2202066	1	100	N	TT_Task	TK_Complete	B1-SUP-030	Deck formwork and reinforcement		128	0	2025-07-25 07:00	2025-08-15 15:00			2025-07-11 07:00	2025-07-28 15:00				
+%R	22020416	2202	2202066	1	100	N	TT_Task	TK_Complete	B1-SUP-040	Deck pour		16	0	2025-08-18 07:00	2025-08-19 15:00			2025-07-29 07:00	2025-07-30 15:00				
+%R	22020417	2202	2202066	3	100	N	TT_Task	TK_Complete	B1-SUP-050	Deck curing		56	0	2025-08-20 07:00	2025-08-26 15:00			2025-07-31 07:00	2025-08-06 15:00				
+%R	22020418	2202	2202066	1	100	N	TT_Task	TK_Complete	B1-SUP-060	Parapets and traffic barriers		72	0	2025-08-27 07:00	2025-09-08 15:00			2025-08-07 07:00	2025-08-18 15:00				
+%R	22020419	2202	2202066	1	100	N	TT_Task	TK_Complete	B1-SUP-070	Deck waterproofing		24	0	2025-09-09 07:00	2025-09-11 15:00			2025-08-19 07:00	2025-08-21 15:00				
+%R	22020420	2202	2202066	1	100	N	TT_Task	TK_Complete	B1-SUP-080	Approach slab - abutment A		40	0	2025-08-27 07:00	2025-09-02 15:00			2025-08-07 07:00	2025-08-12 15:00				
+%R	22020421	2202	2202066	1	100	N	TT_Task	TK_Complete	B1-SUP-090	Approach slab - abutment B		32	0	2025-08-27 07:00	2025-09-01 15:00			2025-08-07 07:00	2025-08-12 15:00				
+%R	22020422	2202	2202066	1	100	N	TT_Task	TK_Complete	B1-SUP-100	Load test and certification		16	0	2025-09-12 07:00	2025-09-15 15:00			2025-08-22 07:00	2025-08-25 15:00				
+%R	22020423	2202	2202068	1	100	N	TT_Task	TK_Complete	B2-FDN-010	Piling - abutment A		72	0	2025-06-27 07:00	2025-07-09 15:00			2025-06-02 07:00	2025-06-12 15:00				
+%R	22020424	2202	2202068	1	100	N	TT_Task	TK_Complete	B2-FDN-020	Piling - abutment B		56	0	2025-06-27 07:00	2025-07-07 15:00			2025-06-02 07:00	2025-06-12 15:00				
+%R	22020425	2202	2202068	1	100	N	TT_Task	TK_Complete	B2-FDN-030	Piling - pier 1		48	0	2025-07-10 07:00	2025-07-17 15:00			2025-06-13 07:00	2025-06-20 15:00				
+%R	22020426	2202	2202068	1	100	N	TT_Task	TK_Complete	B2-FDN-040	Piling - pier 2		64	0	2025-07-08 07:00	2025-07-17 15:00			2025-06-13 07:00	2025-06-20 15:00				
+%R	22020427	2202	2202068	1	100	N	TT_Task	TK_Complete	B2-FDN-050	Pile cap - abutment A		48	0	2025-07-10 07:00	2025-07-17 15:00			2025-06-13 07:00	2025-06-19 15:00				
+%R	22020428	2202	2202068	1	100	N	TT_Task	TK_Complete	B2-FDN-060	Pile cap - abutment B		40	0	2025-07-08 07:00	2025-07-14 15:00			2025-06-13 07:00	2025-06-19 15:00				
+%R	22020429	2202	2202068	1	100	N	TT_Task	TK_Complete	B2-FDN-070	Pile cap - pier 1		32	0	2025-07-18 07:00	2025-07-23 15:00			2025-06-23 07:00	2025-06-26 15:00				
+%R	22020430	2202	2202068	1	100	N	TT_Task	TK_Complete	B2-FDN-080	Pile cap - pier 2		32	0	2025-07-18 07:00	2025-07-23 15:00			2025-06-23 07:00	2025-06-26 15:00				
+%R	22020431	2202	2202069	1	100	N	TT_Task	TK_Complete	B2-SUB-010	Abutment A wall and ballast wall		96	0	2025-07-18 07:00	2025-08-04 15:00			2025-06-20 07:00	2025-07-07 15:00				
+%R	22020432	2202	2202069	1	100	N	TT_Task	TK_Complete	B2-SUB-020	Abutment B wall and ballast wall		80	0	2025-07-15 07:00	2025-07-28 15:00			2025-06-20 07:00	2025-07-07 15:00				
+%R	22020433	2202	2202069	1	100	N	TT_Task	TK_Complete	B2-SUB-030	Pier 1 columns		80	0	2025-07-24 07:00	2025-08-06 15:00			2025-06-27 07:00	2025-07-08 15:00				
+%R	22020434	2202	2202069	1	100	N	TT_Task	TK_Complete	B2-SUB-040	Pier 2 columns		64	0	2025-07-24 07:00	2025-08-04 15:00			2025-06-27 07:00	2025-07-08 15:00				
+%R	22020435	2202	2202069	1	100	N	TT_Task	TK_Complete	B2-SUB-050	Pier 1 headstock		56	0	2025-08-07 07:00	2025-08-15 15:00			2025-07-09 07:00	2025-07-16 15:00				
+%R	22020436	2202	2202069	1	100	N	TT_Task	TK_Complete	B2-SUB-060	Pier 2 headstock		48	0	2025-08-05 07:00	2025-08-12 15:00			2025-07-09 07:00	2025-07-16 15:00				
+%R	22020437	2202	2202069	1	100	N	TT_Task	TK_Complete	B2-SUB-070	Bearing installation		24	0	2025-08-18 07:00	2025-08-20 15:00			2025-07-17 07:00	2025-07-21 15:00				
+%R	22020438	2202	2202070	1	100	N	TT_Task	TK_Complete	B2-SUP-010	Girder delivery		48	0	2025-06-19 07:00	2025-06-26 15:00			2025-06-30 07:00	2025-07-04 15:00				
+%R	22020439	2202	2202070	1	100	N	TT_Task	TK_Complete	B2-SUP-020	Girder erection		32	0	2025-10-28 07:00	2025-10-31 15:00			2025-07-22 07:00	2025-07-25 15:00				
+%R	22020440	2202	2202070	1	0	Y	TT_Task	TK_NotStart	B2-SUP-030	Deck formwork and reinforcement	0	128	128			2025-11-03 07:00	2025-11-25 15:00	2025-07-28 07:00	2025-08-12 15:00	2025-11-03 07:00	2025-11-25 15:00	2025-11-03 07:00	2025-11-25 15:00
+%R	22020441	2202	2202070	3	0	Y	TT_Task	TK_NotStart	B2-SUP-050	Deck curing	0	56	56			2025-11-28 07:00	2025-12-04 15:00	2025-08-15 07:00	2025-08-21 15:00	2025-11-28 07:00	2025-12-04 15:00	2025-11-28 07:00	2025-12-04 15:00
+%R	22020442	2202	2202070	1	0	Y	TT_Task	TK_NotStart	B2-SUP-060	Parapets and traffic barriers	0	64	64			2025-12-05 07:00	2025-12-16 15:00	2025-08-22 07:00	2025-09-02 15:00	2025-12-05 07:00	2025-12-16 15:00	2025-12-05 07:00	2025-12-16 15:00
+%R	22020443	2202	2202070	1	0	Y	TT_Task	TK_NotStart	B2-SUP-070	Deck waterproofing	0	24	24			2025-12-17 07:00	2025-12-19 15:00	2025-09-03 07:00	2025-09-05 15:00	2025-12-17 07:00	2025-12-19 15:00	2025-12-17 07:00	2025-12-19 15:00
+%R	22020444	2202	2202070	1	0	N	TT_Task	TK_NotStart	B2-SUP-080	Approach slab - abutment A	56	32	32			2025-12-05 07:00	2025-12-10 15:00	2025-08-22 07:00	2025-08-27 15:00	2025-12-05 07:00	2025-12-10 15:00	2025-12-16 07:00	2025-12-19 15:00
+%R	22020445	2202	2202070	1	0	N	TT_Task	TK_NotStart	B2-SUP-090	Approach slab - abutment B	56	32	32			2025-12-05 07:00	2025-12-10 15:00	2025-08-22 07:00	2025-08-27 15:00	2025-12-05 07:00	2025-12-10 15:00	2025-12-16 07:00	2025-12-19 15:00
+%R	22020446	2202	2202070	1	0	Y	TT_Task	TK_NotStart	B2-SUP-100	Load test and certification	0	16	16			2026-01-12 07:00	2026-01-13 15:00	2025-09-08 07:00	2025-09-09 15:00	2026-01-12 07:00	2026-01-13 15:00	2026-01-12 07:00	2026-01-13 15:00
+%R	22020447	2202	2202071	1	100	N	TT_Task	TK_Complete	UP-010	Underpass - underpass excavation and shoring		80	0	2025-06-10 07:00	2025-06-23 15:00			2025-04-28 07:00	2025-05-07 15:00				
+%R	22020448	2202	2202071	1	100	N	TT_Task	TK_Complete	UP-020	Underpass - base slab		32	0	2025-06-24 07:00	2025-06-27 15:00			2025-05-08 07:00	2025-05-13 15:00				
+%R	22020449	2202	2202071	1	100	N	TT_Task	TK_Complete	UP-030	Underpass - precast unit installation		32	0	2025-06-30 07:00	2025-07-03 15:00			2025-05-14 07:00	2025-05-19 15:00				
+%R	22020450	2202	2202071	1	100	N	TT_Task	TK_Complete	UP-040	Underpass - waterproofing and backfill		40	0	2025-07-04 07:00	2025-07-10 15:00			2025-05-20 07:00	2025-05-26 15:00				
+%R	22020451	2202	2202071	1	100	N	TT_Task	TK_Complete	UP-050	Underpass - lighting and finishes		40	0	2025-07-11 07:00	2025-07-17 15:00			2025-05-27 07:00	2025-06-02 15:00				
+%R	22020452	2202	2202071	1	100	N	TT_Task	TK_Complete	UP-060	Underpass - approach paths and ramps		56	0	2025-07-11 07:00	2025-07-21 15:00			2025-05-27 07:00	2025-06-03 15:00				
+%R	22020453	2202	2202072	1	100	N	TT_Task	TK_Complete	RW1-010	Retaining wall 1 (Section B) - footing		48	0	2025-05-26 07:00	2025-06-02 15:00			2025-04-28 07:00	2025-05-02 15:00				
+%R	22020454	2202	2202072	1	100	N	TT_Task	TK_Complete	RW1-020	Retaining wall 1 (Section B) - precast panels		48	0	2025-06-03 07:00	2025-06-11 15:00			2025-05-05 07:00	2025-05-12 15:00				
+%R	22020455	2202	2202072	1	100	N	TT_Task	TK_Complete	RW1-030	Retaining wall 1 (Section B) - drainage and backfill		32	0	2025-06-12 07:00	2025-06-17 15:00			2025-05-13 07:00	2025-05-16 15:00				
+%R	22020456	2202	2202072	1	100	N	TT_Task	TK_Complete	RW2-010	Retaining wall 2 (Section E) - footing		40	0	2025-07-01 07:00	2025-07-07 15:00			2025-06-11 07:00	2025-06-17 15:00				
+%R	22020457	2202	2202072	1	100	N	TT_Task	TK_Complete	RW2-020	Retaining wall 2 (Section E) - precast panels		48	0	2025-07-08 07:00	2025-07-15 15:00			2025-06-18 07:00	2025-06-25 15:00				
+%R	22020458	2202	2202072	1	100	N	TT_Task	TK_Complete	RW2-030	Retaining wall 2 (Section E) - drainage and backfill		24	0	2025-07-16 07:00	2025-07-18 15:00			2025-06-26 07:00	2025-07-01 15:00				
+%R	22020459	2202	2202072	1	100	N	TT_Task	TK_Complete	RW3-010	Retaining wall 3 (Section G) - footing		32	0	2025-07-31 07:00	2025-08-05 15:00			2025-07-04 07:00	2025-07-10 15:00				
+%R	22020460	2202	2202072	1	100	N	TT_Task	TK_Complete	RW3-020	Retaining wall 3 (Section G) - precast panels		48	0	2025-08-06 07:00	2025-08-13 15:00			2025-07-11 07:00	2025-07-18 15:00				
+%R	22020461	2202	2202072	1	100	N	TT_Task	TK_Complete	RW3-030	Retaining wall 3 (Section G) - drainage and backfill		32	0	2025-08-14 07:00	2025-08-19 15:00			2025-07-21 07:00	2025-07-24 15:00				
+%R	22020462	2202	2202073	1	100	N	TT_Task	TK_Complete	NW1-010	Noise wall 1 (Section D) - piling		48	0	2025-08-28 07:00	2025-09-04 15:00			2025-07-16 07:00	2025-07-22 15:00				
+%R	22020463	2202	2202073	1	100	N	TT_Task	TK_Complete	NW1-020	Noise wall 1 (Section D) - posts		32	0	2025-09-05 07:00	2025-09-10 15:00			2025-07-23 07:00	2025-07-28 15:00				
+%R	22020464	2202	2202073	1	100	N	TT_Task	TK_Complete	NW1-030	Noise wall 1 (Section D) - panels		56	0	2025-09-11 07:00	2025-09-19 15:00			2025-07-29 07:00	2025-08-05 15:00				
+%R	22020465	2202	2202073	1	100	N	TT_Task	TK_Complete	NW1-040	Noise wall 1 (Section D) - finishes and landscaping interface		24	0	2025-09-22 07:00	2025-09-24 15:00			2025-08-06 07:00	2025-08-08 15:00				
+%R	22020466	2202	2202073	1	100	N	TT_Task	TK_Complete	NW2-010	Noise wall 2 (Section G) - piling		40	0	2025-09-17 07:00	2025-09-23 15:00			2025-08-21 07:00	2025-08-27 15:00				
+%R	22020467	2202	2202073	1	100	N	TT_Task	TK_Complete	NW2-020	Noise wall 2 (Section G) - posts		40	0	2025-09-24 07:00	2025-10-01 15:00			2025-08-28 07:00	2025-09-02 15:00				
+%R	22020468	2202	2202073	1	100	N	TT_Task	TK_Complete	NW2-030	Noise wall 2 (Section G) - panels		48	0	2025-10-02 07:00	2025-10-09 15:00			2025-09-03 07:00	2025-09-10 15:00				
+%R	22020469	2202	2202073	1	100	N	TT_Task	TK_Complete	NW2-040	Noise wall 2 (Section G) - finishes and landscaping interface		24	0	2025-10-10 07:00	2025-10-14 15:00			2025-09-11 07:00	2025-09-15 15:00				
+%R	22020470	2202	2202074	1	0	N	TT_Task	TK_NotStart	CO-010	Lighting and ITS commissioning	48	40	40			2026-02-25 07:00	2026-03-03 15:00	2025-11-12 07:00	2025-11-18 15:00	2026-02-25 07:00	2026-03-03 15:00	2026-03-05 07:00	2026-03-12 15:00
+%R	22020471	2202	2202074	1	0	N	TT_Task	TK_NotStart	CO-020	Final pavement testing	56	32	32			2026-02-25 07:00	2026-03-02 15:00	2025-11-12 07:00	2025-11-17 15:00	2026-02-25 07:00	2026-03-02 15:00	2026-03-06 07:00	2026-03-12 15:00
+%R	22020472	2202	2202074	1	0	N	TT_Task	TK_NotStart	CO-030	Road safety audit - pre-opening	24	32	32			2026-03-10 07:00	2026-03-13 15:00	2025-11-21 07:00	2025-11-25 15:00	2026-03-10 07:00	2026-03-13 15:00	2026-03-13 07:00	2026-03-18 15:00
+%R	22020473	2202	2202074	1	0	N	TT_Task	TK_NotStart	CO-040	As-constructed documentation	80	80	80			2026-03-16 07:00	2026-03-27 15:00	2025-11-26 07:00	2025-12-09 15:00	2026-03-16 07:00	2026-03-27 15:00	2026-03-30 07:00	2026-04-14 15:00
+%R	22020474	2202	2202074	1	0	N	TT_Task	TK_NotStart	CO-050	Operation and maintenance manuals	80	64	64			2026-03-19 07:00	2026-03-30 15:00	2025-12-01 07:00	2025-12-10 15:00	2026-03-19 07:00	2026-03-30 15:00	2026-04-02 07:00	2026-04-15 15:00
+%R	22020475	2202	2202074	1	0	Y	TT_Task	TK_NotStart	CO-060	Defects inspection	0	24	24			2026-03-20 07:00	2026-03-24 15:00	2025-12-03 07:00	2025-12-05 15:00	2026-03-20 07:00	2026-03-24 15:00	2026-03-20 07:00	2026-03-24 15:00
+%R	22020476	2202	2202074	1	0	Y	TT_Task	TK_NotStart	CO-070	Defects rectification	0	64	64			2026-03-25 07:00	2026-04-07 15:00	2025-12-08 07:00	2025-12-19 15:00	2026-03-25 07:00	2026-04-07 15:00	2026-03-25 07:00	2026-04-07 15:00
+%R	22020477	2202	2202074	1	0	Y	TT_Task	TK_NotStart	CO-080	Final cleaning and demobilisation	0	48	48			2026-04-08 07:00	2026-04-15 15:00	2026-01-12 07:00	2026-01-19 15:00	2026-04-08 07:00	2026-04-15 15:00	2026-04-08 07:00	2026-04-15 15:00
+%R	22020478	2202	2202074	1	0	Y	TT_Task	TK_NotStart	CO-090	Completion certification	0	24	24			2026-04-16 07:00	2026-04-20 15:00	2026-01-20 07:00	2026-01-22 15:00	2026-04-16 07:00	2026-04-20 15:00	2026-04-16 07:00	2026-04-20 15:00
+%R	22020479	2202	2202027	2	100	N	TT_Task	TK_Complete	SC-EW-035	Rock excavation - unforeseen ground conditions - Section C		232	0	2025-06-13 07:00	2025-07-16 15:00								
+%R	22020480	2202	2202045	2	100	N	TT_Task	TK_Complete	SF-EW-025	Contaminated soil removal and disposal - Section F		112	0	2025-06-27 07:00	2025-07-12 15:00								
+%R	22020481	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-125	Culvert D4 (variation) excavation and bedding		40	0	2025-06-10 07:00	2025-06-16 15:00								
+%R	22020482	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-126	Culvert D4 (variation) precast installation		24	0	2025-06-17 07:00	2025-06-19 15:00								
+%R	22020483	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-127	Culvert D4 (variation) backfill		32	0	2025-06-20 07:00	2025-06-25 15:00								
+%R	22020484	2202	2202070	1	0	Y	TT_Task	TK_NotStart	B2-SUP-041	Deck pour - stage 1 (spans 1 and 2)	0	16	16			2025-11-26 07:00	2025-11-27 15:00			2025-11-26 07:00	2025-11-27 15:00	2025-11-26 07:00	2025-11-27 15:00
+%R	22020485	2202	2202070	1	0	N	TT_Task	TK_NotStart	B2-SUP-042	Deck pour - stage 2 (span 3)	640	16	16			2025-12-02 07:00	2025-12-03 15:00			2025-12-02 07:00	2025-12-03 15:00	2026-04-20 07:00	2026-04-21 15:00
+%R	22020486	2202	2202053	1	0	N	TT_Task	TK_NotStart	SG-PV-015	Subbase and base course - combined placement - Section G	144	112	112			2025-11-06 07:00	2025-11-25 15:00			2025-11-06 07:00	2025-11-25 15:00	2025-12-02 07:00	2025-12-19 15:00
+%R	22020487	2202	2202034	1	100	N	TT_Task	TK_Complete	SD-DR-131	Stormwater pipes - trench and lay - Section D		104	0	2025-08-18 07:00	2025-09-03 15:00								
+%R	22020488	2202	2202061	1	0	Y	TT_Task	TK_NotStart	SH-LS-025	Planting - Section H	0	48	48			2026-02-16 07:00	2026-02-23 15:00			2026-02-16 07:00	2026-02-23 15:00	2026-02-16 07:00	2026-02-23 15:00
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt
+%R	220200000	22020008	22020000	2202	2202	PR_FS	0
+%R	220200001	22020009	22020008	2202	2202	PR_FS	0
+%R	220200002	22020010	22020000	2202	2202	PR_FS	0
+%R	220200003	22020011	22020010	2202	2202	PR_FS	0
+%R	220200004	22020012	22020000	2202	2202	PR_FS	0
+%R	220200005	22020013	22020012	2202	2202	PR_FS	0
+%R	220200006	22020014	22020000	2202	2202	PR_FS	0
+%R	220200007	22020015	22020014	2202	2202	PR_FS	0
+%R	220200008	22020016	22020000	2202	2202	PR_FS	0
+%R	220200009	22020017	22020016	2202	2202	PR_FS	0
+%R	220200010	22020018	22020000	2202	2202	PR_FS	0
+%R	220200011	22020019	22020018	2202	2202	PR_FS	0
+%R	220200012	22020020	22020000	2202	2202	PR_FS	0
+%R	220200013	22020021	22020020	2202	2202	PR_FS	0
+%R	220200014	22020022	22020000	2202	2202	PR_FS	0
+%R	220200015	22020023	22020022	2202	2202	PR_FS	0
+%R	220200016	22020024	22020000	2202	2202	PR_FS	0
+%R	220200017	22020025	22020000	2202	2202	PR_FS	0
+%R	220200018	22020026	22020000	2202	2202	PR_FS	0
+%R	220200019	22020027	22020000	2202	2202	PR_FS	0
+%R	220200020	22020028	22020000	2202	2202	PR_FS	0
+%R	220200021	22020029	22020000	2202	2202	PR_FS	0
+%R	220200022	22020030	22020009	2202	2202	PR_FS	0
+%R	220200023	22020031	22020013	2202	2202	PR_FS	0
+%R	220200024	22020032	22020015	2202	2202	PR_FS	0
+%R	220200025	22020033	22020013	2202	2202	PR_FS	0
+%R	220200026	22020034	22020011	2202	2202	PR_FS	0
+%R	220200027	22020035	22020017	2202	2202	PR_FS	0
+%R	220200028	22020036	22020011	2202	2202	PR_FS	0
+%R	220200029	22020037	22020011	2202	2202	PR_FS	0
+%R	220200030	22020038	22020011	2202	2202	PR_FS	0
+%R	220200031	22020039	22020013	2202	2202	PR_FS	0
+%R	220200032	22020040	22020000	2202	2202	PR_FS	0
+%R	220200033	22020041	22020000	2202	2202	PR_FS	0
+%R	220200034	22020042	22020040	2202	2202	PR_SS	24
+%R	220200035	22020043	22020040	2202	2202	PR_SS	24
+%R	220200036	22020044	22020040	2202	2202	PR_SS	24
+%R	220200037	22020045	22020040	2202	2202	PR_SS	24
+%R	220200038	22020046	22020040	2202	2202	PR_SS	24
+%R	220200039	22020047	22020040	2202	2202	PR_SS	24
+%R	220200040	22020042	22020024	2202	2202	PR_FS	0
+%R	220200041	22020001	22020041	2202	2202	PR_FS	0
+%R	220200042	22020001	22020042	2202	2202	PR_FS	0
+%R	220200043	22020001	22020043	2202	2202	PR_FS	0
+%R	220200044	22020002	22020001	2202	2202	PR_SS	320
+%R	220200045	22020048	22020027	2202	2202	PR_FS	0
+%R	220200046	22020048	22020021	2202	2202	PR_FS	0
+%R	220200047	22020049	22020048	2202	2202	PR_FS	0
+%R	220200048	22020055	22020049	2202	2202	PR_SS	0
+%R	220200049	22020056	22020055	2202	2202	PR_FS	0
+%R	220200050	22020051	22020050	2202	2202	PR_FS	0
+%R	220200051	22020052	22020051	2202	2202	PR_FS	0
+%R	220200052	22020005	22020053	2202	2202	PR_FS	0
+%R	220200053	22020054	22020005	2202	2202	PR_FS	0
+%R	220200054	22020057	22020054	2202	2202	PR_FS	0
+%R	220200055	22020058	22020000	2202	2202	PR_FS	0
+%R	220200056	22020059	22020058	2202	2202	PR_FS	0
+%R	220200057	22020059	22020001	2202	2202	PR_FS	0
+%R	220200058	22020060	22020059	2202	2202	PR_FS	0
+%R	220200059	22020060	22020002	2202	2202	PR_FS	0
+%R	220200060	22020061	22020060	2202	2202	PR_FS	0
+%R	220200061	22020062	22020000	2202	2202	PR_FS	0
+%R	220200062	22020063	22020062	2202	2202	PR_FS	0
+%R	220200063	22020063	22020001	2202	2202	PR_FS	0
+%R	220200064	22020064	22020063	2202	2202	PR_FS	0
+%R	220200065	22020064	22020002	2202	2202	PR_FS	0
+%R	220200066	22020065	22020064	2202	2202	PR_FS	0
+%R	220200067	22020066	22020000	2202	2202	PR_FS	0
+%R	220200068	22020067	22020066	2202	2202	PR_FS	0
+%R	220200069	22020067	22020001	2202	2202	PR_FS	0
+%R	220200070	22020068	22020067	2202	2202	PR_FS	0
+%R	220200071	22020068	22020002	2202	2202	PR_FS	0
+%R	220200072	22020069	22020068	2202	2202	PR_FS	0
+%R	220200073	22020070	22020000	2202	2202	PR_FS	0
+%R	220200074	22020071	22020070	2202	2202	PR_FS	0
+%R	220200075	22020071	22020001	2202	2202	PR_FS	0
+%R	220200076	22020072	22020071	2202	2202	PR_FS	0
+%R	220200077	22020072	22020002	2202	2202	PR_FS	0
+%R	220200078	22020073	22020072	2202	2202	PR_FS	0
+%R	220200079	22020075	22020074	2202	2202	PR_SS	24
+%R	220200080	22020076	22020075	2202	2202	PR_SS	32
+%R	220200081	22020077	22020076	2202	2202	PR_SS	64
+%R	220200082	22020078	22020077	2202	2202	PR_FS	0
+%R	220200083	22020079	22020078	2202	2202	PR_FS	0
+%R	220200084	22020080	22020079	2202	2202	PR_FS	0
+%R	220200085	22020074	22020001	2202	2202	PR_FS	0
+%R	220200086	22020074	22020026	2202	2202	PR_FS	0
+%R	220200087	22020076	22020059	2202	2202	PR_FS	0
+%R	220200088	22020076	22020063	2202	2202	PR_FS	0
+%R	220200089	22020082	22020081	2202	2202	PR_FS	0
+%R	220200090	22020083	22020082	2202	2202	PR_FS	0
+%R	220200091	22020084	22020083	2202	2202	PR_FS	0
+%R	220200092	22020081	22020075	2202	2202	PR_FS	0
+%R	220200093	22020082	22020030	2202	2202	PR_FS	0
+%R	220200094	22020077	22020084	2202	2202	PR_FS	0
+%R	220200095	22020086	22020085	2202	2202	PR_FS	0
+%R	220200096	22020087	22020086	2202	2202	PR_FS	0
+%R	220200097	22020088	22020087	2202	2202	PR_FS	0
+%R	220200098	22020085	22020075	2202	2202	PR_FS	0
+%R	220200099	22020086	22020030	2202	2202	PR_FS	0
+%R	220200100	22020077	22020088	2202	2202	PR_FS	0
+%R	220200101	22020090	22020089	2202	2202	PR_FS	0
+%R	220200102	22020091	22020090	2202	2202	PR_FS	0
+%R	220200103	22020092	22020091	2202	2202	PR_FS	0
+%R	220200104	22020089	22020075	2202	2202	PR_FS	0
+%R	220200105	22020090	22020030	2202	2202	PR_FS	0
+%R	220200106	22020077	22020092	2202	2202	PR_FS	0
+%R	220200107	22020093	22020079	2202	2202	PR_SS	16
+%R	220200108	22020094	22020093	2202	2202	PR_SS	32
+%R	220200109	22020095	22020094	2202	2202	PR_FS	0
+%R	220200110	22020096	22020080	2202	2202	PR_FS	0
+%R	220200111	22020097	22020096	2202	2202	PR_FS	0
+%R	220200112	22020097	22020095	2202	2202	PR_FS	0
+%R	220200113	22020098	22020097	2202	2202	PR_FS	0
+%R	220200114	22020099	22020098	2202	2202	PR_FS	0
+%R	220200115	22020100	22020098	2202	2202	PR_SS	24
+%R	220200116	22020101	22020099	2202	2202	PR_FS	0
+%R	220200117	22020101	22020100	2202	2202	PR_FF	16
+%R	220200118	22020102	22020101	2202	2202	PR_FS	0
+%R	220200119	22020097	22020037	2202	2202	PR_FS	0
+%R	220200120	22020101	22020036	2202	2202	PR_FS	0
+%R	220200121	22020103	22020098	2202	2202	PR_SS	16
+%R	220200122	22020104	22020102	2202	2202	PR_FS	0
+%R	220200123	22020105	22020104	2202	2202	PR_FS	0
+%R	220200124	22020106	22020102	2202	2202	PR_FS	0
+%R	220200125	22020107	22020103	2202	2202	PR_FS	0
+%R	220200126	22020107	22020035	2202	2202	PR_FS	0
+%R	220200127	22020104	22020034	2202	2202	PR_FS	0
+%R	220200128	22020105	22020038	2202	2202	PR_FS	0
+%R	220200129	22020108	22020079	2202	2202	PR_SS	24
+%R	220200130	22020097	22020108	2202	2202	PR_FS	0
+%R	220200131	22020109	22020102	2202	2202	PR_FS	0
+%R	220200132	22020114	22020109	2202	2202	PR_FS	0
+%R	220200133	22020110	22020100	2202	2202	PR_FS	0
+%R	220200134	22020105	22020110	2202	2202	PR_FS	0
+%R	220200135	22020111	22020106	2202	2202	PR_FS	0
+%R	220200136	22020112	22020111	2202	2202	PR_FS	0
+%R	220200137	22020112	22020019	2202	2202	PR_FS	0
+%R	220200138	22020113	22020112	2202	2202	PR_FS	0
+%R	220200139	22020113	22020107	2202	2202	PR_FS	0
+%R	220200140	22020113	22020105	2202	2202	PR_FS	0
+%R	220200141	22020114	22020106	2202	2202	PR_FS	0
+%R	220200142	22020113	22020114	2202	2202	PR_FS	0
+%R	220200143	22020053	22020113	2202	2202	PR_FS	0
+%R	220200144	22020116	22020115	2202	2202	PR_SS	24
+%R	220200145	22020117	22020116	2202	2202	PR_SS	32
+%R	220200146	22020118	22020117	2202	2202	PR_SS	64
+%R	220200147	22020119	22020118	2202	2202	PR_FS	0
+%R	220200148	22020120	22020119	2202	2202	PR_FS	0
+%R	220200149	22020121	22020120	2202	2202	PR_FS	0
+%R	220200150	22020115	22020001	2202	2202	PR_FS	0
+%R	220200151	22020115	22020026	2202	2202	PR_FS	0
+%R	220200152	22020117	22020059	2202	2202	PR_FS	0
+%R	220200153	22020117	22020063	2202	2202	PR_FS	0
+%R	220200154	22020115	22020074	2202	2202	PR_FS	0
+%R	220200155	22020117	22020076	2202	2202	PR_SS	80
+%R	220200156	22020123	22020122	2202	2202	PR_FS	0
+%R	220200157	22020124	22020123	2202	2202	PR_FS	0
+%R	220200158	22020125	22020124	2202	2202	PR_FS	0
+%R	220200159	22020122	22020116	2202	2202	PR_FS	0
+%R	220200160	22020123	22020030	2202	2202	PR_FS	0
+%R	220200161	22020118	22020125	2202	2202	PR_FS	0
+%R	220200162	22020127	22020126	2202	2202	PR_FS	0
+%R	220200163	22020128	22020127	2202	2202	PR_FS	0
+%R	220200164	22020129	22020128	2202	2202	PR_FS	0
+%R	220200165	22020126	22020116	2202	2202	PR_FS	0
+%R	220200166	22020127	22020030	2202	2202	PR_FS	0
+%R	220200167	22020118	22020129	2202	2202	PR_FS	0
+%R	220200168	22020131	22020130	2202	2202	PR_FS	0
+%R	220200169	22020132	22020131	2202	2202	PR_FS	0
+%R	220200170	22020133	22020132	2202	2202	PR_FS	0
+%R	220200171	22020130	22020116	2202	2202	PR_FS	0
+%R	220200172	22020131	22020030	2202	2202	PR_FS	0
+%R	220200173	22020118	22020133	2202	2202	PR_FS	0
+%R	220200174	22020134	22020120	2202	2202	PR_SS	16
+%R	220200175	22020135	22020134	2202	2202	PR_SS	32
+%R	220200176	22020136	22020135	2202	2202	PR_FS	0
+%R	220200177	22020137	22020121	2202	2202	PR_FS	0
+%R	220200178	22020138	22020137	2202	2202	PR_FS	0
+%R	220200179	22020138	22020136	2202	2202	PR_FS	0
+%R	220200180	22020139	22020138	2202	2202	PR_FS	0
+%R	220200181	22020140	22020139	2202	2202	PR_FS	0
+%R	220200182	22020141	22020139	2202	2202	PR_SS	24
+%R	220200183	22020142	22020140	2202	2202	PR_FS	0
+%R	220200184	22020142	22020141	2202	2202	PR_FF	16
+%R	220200185	22020143	22020142	2202	2202	PR_FS	0
+%R	220200186	22020138	22020037	2202	2202	PR_FS	0
+%R	220200187	22020142	22020036	2202	2202	PR_FS	0
+%R	220200188	22020138	22020097	2202	2202	PR_SS	40
+%R	220200189	22020143	22020102	2202	2202	PR_FS	0
+%R	220200190	22020144	22020139	2202	2202	PR_SS	16
+%R	220200191	22020145	22020143	2202	2202	PR_FS	0
+%R	220200192	22020146	22020145	2202	2202	PR_FS	0
+%R	220200193	22020147	22020143	2202	2202	PR_FS	0
+%R	220200194	22020145	22020034	2202	2202	PR_FS	0
+%R	220200195	22020146	22020038	2202	2202	PR_FS	0
+%R	220200196	22020148	22020120	2202	2202	PR_SS	24
+%R	220200197	22020138	22020148	2202	2202	PR_FS	0
+%R	220200198	22020149	22020143	2202	2202	PR_FS	0
+%R	220200199	22020154	22020149	2202	2202	PR_FS	0
+%R	220200200	22020150	22020141	2202	2202	PR_FS	0
+%R	220200201	22020146	22020150	2202	2202	PR_FS	0
+%R	220200202	22020151	22020147	2202	2202	PR_FS	0
+%R	220200203	22020152	22020151	2202	2202	PR_FS	0
+%R	220200204	22020152	22020019	2202	2202	PR_FS	0
+%R	220200205	22020153	22020152	2202	2202	PR_FS	0
+%R	220200206	22020153	22020146	2202	2202	PR_FS	0
+%R	220200207	22020154	22020147	2202	2202	PR_FS	0
+%R	220200208	22020153	22020154	2202	2202	PR_FS	0
+%R	220200209	22020053	22020153	2202	2202	PR_FS	0
+%R	220200210	22020156	22020155	2202	2202	PR_SS	24
+%R	220200211	22020157	22020156	2202	2202	PR_SS	32
+%R	220200212	22020159	22020158	2202	2202	PR_FS	0
+%R	220200213	22020160	22020159	2202	2202	PR_FS	0
+%R	220200214	22020161	22020160	2202	2202	PR_FS	0
+%R	220200215	22020155	22020001	2202	2202	PR_FS	0
+%R	220200216	22020155	22020026	2202	2202	PR_FS	0
+%R	220200217	22020157	22020059	2202	2202	PR_FS	0
+%R	220200218	22020157	22020063	2202	2202	PR_FS	0
+%R	220200219	22020155	22020115	2202	2202	PR_FS	0
+%R	220200220	22020157	22020117	2202	2202	PR_SS	80
+%R	220200221	22020163	22020162	2202	2202	PR_FS	0
+%R	220200222	22020164	22020163	2202	2202	PR_FS	0
+%R	220200223	22020165	22020164	2202	2202	PR_FS	0
+%R	220200224	22020162	22020156	2202	2202	PR_FS	0
+%R	220200225	22020163	22020030	2202	2202	PR_FS	0
+%R	220200226	22020158	22020165	2202	2202	PR_FS	0
+%R	220200227	22020167	22020166	2202	2202	PR_FS	0
+%R	220200228	22020168	22020167	2202	2202	PR_FS	0
+%R	220200229	22020169	22020168	2202	2202	PR_FS	0
+%R	220200230	22020166	22020156	2202	2202	PR_FS	0
+%R	220200231	22020167	22020030	2202	2202	PR_FS	0
+%R	220200232	22020158	22020169	2202	2202	PR_FS	0
+%R	220200233	22020171	22020170	2202	2202	PR_FS	0
+%R	220200234	22020172	22020171	2202	2202	PR_FS	0
+%R	220200235	22020173	22020172	2202	2202	PR_FS	0
+%R	220200236	22020170	22020156	2202	2202	PR_FS	0
+%R	220200237	22020171	22020030	2202	2202	PR_FS	0
+%R	220200238	22020158	22020173	2202	2202	PR_FS	0
+%R	220200239	22020174	22020160	2202	2202	PR_SS	16
+%R	220200240	22020175	22020174	2202	2202	PR_SS	32
+%R	220200241	22020176	22020175	2202	2202	PR_FS	0
+%R	220200242	22020177	22020161	2202	2202	PR_FS	0
+%R	220200243	22020178	22020177	2202	2202	PR_FS	0
+%R	220200244	22020178	22020176	2202	2202	PR_FS	0
+%R	220200245	22020179	22020178	2202	2202	PR_FS	0
+%R	220200246	22020180	22020179	2202	2202	PR_FS	0
+%R	220200247	22020181	22020179	2202	2202	PR_SS	24
+%R	220200248	22020182	22020180	2202	2202	PR_FS	0
+%R	220200249	22020182	22020181	2202	2202	PR_FF	16
+%R	220200250	22020183	22020182	2202	2202	PR_FS	0
+%R	220200251	22020178	22020037	2202	2202	PR_FS	0
+%R	220200252	22020182	22020036	2202	2202	PR_FS	0
+%R	220200253	22020178	22020138	2202	2202	PR_SS	40
+%R	220200254	22020183	22020143	2202	2202	PR_FS	0
+%R	220200255	22020184	22020179	2202	2202	PR_SS	16
+%R	220200256	22020185	22020183	2202	2202	PR_FS	0
+%R	220200257	22020186	22020185	2202	2202	PR_FS	0
+%R	220200258	22020187	22020183	2202	2202	PR_FS	0
+%R	220200259	22020188	22020184	2202	2202	PR_FS	0
+%R	220200260	22020188	22020035	2202	2202	PR_FS	0
+%R	220200261	22020185	22020034	2202	2202	PR_FS	0
+%R	220200262	22020186	22020038	2202	2202	PR_FS	0
+%R	220200263	22020189	22020160	2202	2202	PR_SS	24
+%R	220200264	22020178	22020189	2202	2202	PR_FS	0
+%R	220200265	22020190	22020183	2202	2202	PR_FS	0
+%R	220200266	22020195	22020190	2202	2202	PR_FS	0
+%R	220200267	22020191	22020181	2202	2202	PR_FS	0
+%R	220200268	22020186	22020191	2202	2202	PR_FS	0
+%R	220200269	22020192	22020187	2202	2202	PR_FS	0
+%R	220200270	22020193	22020192	2202	2202	PR_FS	0
+%R	220200271	22020193	22020019	2202	2202	PR_FS	0
+%R	220200272	22020194	22020193	2202	2202	PR_FS	0
+%R	220200273	22020194	22020188	2202	2202	PR_FS	0
+%R	220200274	22020194	22020186	2202	2202	PR_FS	0
+%R	220200275	22020195	22020187	2202	2202	PR_FS	0
+%R	220200276	22020194	22020195	2202	2202	PR_FS	0
+%R	220200277	22020053	22020194	2202	2202	PR_FS	0
+%R	220200278	22020197	22020196	2202	2202	PR_SS	24
+%R	220200279	22020198	22020197	2202	2202	PR_SS	32
+%R	220200280	22020199	22020198	2202	2202	PR_SS	64
+%R	220200281	22020200	22020199	2202	2202	PR_FS	0
+%R	220200282	22020201	22020200	2202	2202	PR_FS	0
+%R	220200283	22020202	22020201	2202	2202	PR_FS	0
+%R	220200284	22020196	22020001	2202	2202	PR_FS	0
+%R	220200285	22020196	22020026	2202	2202	PR_FS	0
+%R	220200286	22020198	22020059	2202	2202	PR_FS	0
+%R	220200287	22020198	22020063	2202	2202	PR_FS	0
+%R	220200288	22020196	22020155	2202	2202	PR_FS	0
+%R	220200289	22020198	22020157	2202	2202	PR_SS	80
+%R	220200290	22020204	22020203	2202	2202	PR_FS	0
+%R	220200291	22020205	22020204	2202	2202	PR_FS	0
+%R	220200292	22020206	22020205	2202	2202	PR_FS	0
+%R	220200293	22020203	22020197	2202	2202	PR_FS	0
+%R	220200294	22020204	22020030	2202	2202	PR_FS	0
+%R	220200295	22020199	22020206	2202	2202	PR_FS	0
+%R	220200296	22020208	22020207	2202	2202	PR_FS	0
+%R	220200297	22020209	22020208	2202	2202	PR_FS	0
+%R	220200298	22020210	22020209	2202	2202	PR_FS	0
+%R	220200299	22020207	22020197	2202	2202	PR_FS	0
+%R	220200300	22020208	22020030	2202	2202	PR_FS	0
+%R	220200301	22020199	22020210	2202	2202	PR_FS	0
+%R	220200302	22020212	22020211	2202	2202	PR_FS	0
+%R	220200303	22020213	22020212	2202	2202	PR_FS	0
+%R	220200304	22020214	22020213	2202	2202	PR_FS	0
+%R	220200305	22020211	22020197	2202	2202	PR_FS	0
+%R	220200306	22020212	22020030	2202	2202	PR_FS	0
+%R	220200307	22020199	22020214	2202	2202	PR_FS	0
+%R	220200308	22020487	22020201	2202	2202	PR_SS	16
+%R	220200309	22020215	22020487	2202	2202	PR_SS	32
+%R	220200310	22020216	22020215	2202	2202	PR_FS	0
+%R	220200311	22020217	22020202	2202	2202	PR_FS	0
+%R	220200312	22020218	22020217	2202	2202	PR_FS	0
+%R	220200313	22020218	22020216	2202	2202	PR_FS	0
+%R	220200314	22020219	22020218	2202	2202	PR_FS	0
+%R	220200315	22020220	22020219	2202	2202	PR_FS	0
+%R	220200316	22020221	22020219	2202	2202	PR_SS	24
+%R	220200317	22020222	22020220	2202	2202	PR_FS	0
+%R	220200318	22020222	22020221	2202	2202	PR_FF	16
+%R	220200319	22020223	22020222	2202	2202	PR_FS	0
+%R	220200320	22020218	22020037	2202	2202	PR_FS	0
+%R	220200321	22020222	22020036	2202	2202	PR_FS	0
+%R	220200322	22020218	22020178	2202	2202	PR_SS	40
+%R	220200323	22020223	22020183	2202	2202	PR_FS	0
+%R	220200324	22020224	22020219	2202	2202	PR_SS	16
+%R	220200325	22020225	22020223	2202	2202	PR_FS	0
+%R	220200326	22020226	22020225	2202	2202	PR_FS	0
+%R	220200327	22020227	22020223	2202	2202	PR_FS	0
+%R	220200328	22020228	22020224	2202	2202	PR_FS	0
+%R	220200329	22020228	22020035	2202	2202	PR_FS	0
+%R	220200330	22020225	22020034	2202	2202	PR_FS	0
+%R	220200331	22020226	22020038	2202	2202	PR_FS	0
+%R	220200332	22020229	22020201	2202	2202	PR_SS	24
+%R	220200333	22020218	22020229	2202	2202	PR_FS	0
+%R	220200334	22020230	22020223	2202	2202	PR_FS	0
+%R	220200335	22020235	22020230	2202	2202	PR_FS	0
+%R	220200336	22020231	22020221	2202	2202	PR_FS	0
+%R	220200337	22020226	22020231	2202	2202	PR_FS	0
+%R	220200338	22020232	22020227	2202	2202	PR_FS	0
+%R	220200339	22020233	22020232	2202	2202	PR_FS	0
+%R	220200340	22020233	22020019	2202	2202	PR_FS	0
+%R	220200341	22020234	22020233	2202	2202	PR_FS	0
+%R	220200342	22020234	22020228	2202	2202	PR_FS	0
+%R	220200343	22020234	22020226	2202	2202	PR_FS	0
+%R	220200344	22020235	22020227	2202	2202	PR_FS	0
+%R	220200345	22020234	22020235	2202	2202	PR_FS	0
+%R	220200346	22020053	22020234	2202	2202	PR_FS	0
+%R	220200347	22020237	22020236	2202	2202	PR_SS	24
+%R	220200348	22020238	22020237	2202	2202	PR_SS	32
+%R	220200349	22020239	22020238	2202	2202	PR_SS	64
+%R	220200350	22020240	22020239	2202	2202	PR_FS	0
+%R	220200351	22020241	22020240	2202	2202	PR_FS	0
+%R	220200352	22020242	22020241	2202	2202	PR_FS	0
+%R	220200353	22020236	22020002	2202	2202	PR_FS	0
+%R	220200354	22020236	22020026	2202	2202	PR_FS	0
+%R	220200355	22020238	22020060	2202	2202	PR_FS	0
+%R	220200356	22020238	22020064	2202	2202	PR_FS	0
+%R	220200357	22020236	22020196	2202	2202	PR_FS	0
+%R	220200358	22020238	22020198	2202	2202	PR_SS	80
+%R	220200359	22020244	22020243	2202	2202	PR_FS	0
+%R	220200360	22020245	22020244	2202	2202	PR_FS	0
+%R	220200361	22020246	22020245	2202	2202	PR_FS	0
+%R	220200362	22020243	22020237	2202	2202	PR_FS	0
+%R	220200363	22020244	22020030	2202	2202	PR_FS	0
+%R	220200364	22020239	22020246	2202	2202	PR_FS	0
+%R	220200365	22020248	22020247	2202	2202	PR_FS	0
+%R	220200366	22020249	22020248	2202	2202	PR_FS	0
+%R	220200367	22020250	22020249	2202	2202	PR_FS	0
+%R	220200368	22020247	22020237	2202	2202	PR_FS	0
+%R	220200369	22020248	22020030	2202	2202	PR_FS	0
+%R	220200370	22020239	22020250	2202	2202	PR_FS	0
+%R	220200371	22020252	22020251	2202	2202	PR_FS	0
+%R	220200372	22020253	22020252	2202	2202	PR_FS	0
+%R	220200373	22020254	22020253	2202	2202	PR_FS	0
+%R	220200374	22020251	22020237	2202	2202	PR_FS	0
+%R	220200375	22020252	22020030	2202	2202	PR_FS	0
+%R	220200376	22020239	22020254	2202	2202	PR_FS	0
+%R	220200377	22020255	22020241	2202	2202	PR_SS	16
+%R	220200378	22020256	22020255	2202	2202	PR_SS	32
+%R	220200379	22020257	22020256	2202	2202	PR_FS	0
+%R	220200380	22020258	22020242	2202	2202	PR_FS	0
+%R	220200381	22020259	22020258	2202	2202	PR_FS	0
+%R	220200382	22020259	22020257	2202	2202	PR_FS	0
+%R	220200383	22020260	22020259	2202	2202	PR_FS	0
+%R	220200384	22020261	22020260	2202	2202	PR_FS	0
+%R	220200385	22020262	22020260	2202	2202	PR_SS	24
+%R	220200386	22020263	22020261	2202	2202	PR_FS	0
+%R	220200387	22020263	22020262	2202	2202	PR_FF	16
+%R	220200388	22020264	22020263	2202	2202	PR_FS	0
+%R	220200389	22020259	22020037	2202	2202	PR_FS	0
+%R	220200390	22020263	22020036	2202	2202	PR_FS	0
+%R	220200391	22020259	22020218	2202	2202	PR_SS	40
+%R	220200392	22020264	22020223	2202	2202	PR_FS	0
+%R	220200393	22020265	22020260	2202	2202	PR_SS	16
+%R	220200394	22020266	22020264	2202	2202	PR_FS	0
+%R	220200395	22020267	22020266	2202	2202	PR_FS	0
+%R	220200396	22020268	22020264	2202	2202	PR_FS	0
+%R	220200397	22020269	22020265	2202	2202	PR_FS	0
+%R	220200398	22020269	22020035	2202	2202	PR_FS	0
+%R	220200399	22020266	22020034	2202	2202	PR_FS	0
+%R	220200400	22020267	22020038	2202	2202	PR_FS	0
+%R	220200401	22020270	22020241	2202	2202	PR_SS	24
+%R	220200402	22020259	22020270	2202	2202	PR_FS	0
+%R	220200403	22020271	22020264	2202	2202	PR_FS	0
+%R	220200404	22020276	22020271	2202	2202	PR_FS	0
+%R	220200405	22020272	22020262	2202	2202	PR_FS	0
+%R	220200406	22020267	22020272	2202	2202	PR_FS	0
+%R	220200407	22020273	22020268	2202	2202	PR_FS	0
+%R	220200408	22020274	22020273	2202	2202	PR_FS	0
+%R	220200409	22020274	22020019	2202	2202	PR_FS	0
+%R	220200410	22020275	22020274	2202	2202	PR_FS	0
+%R	220200411	22020275	22020269	2202	2202	PR_FS	0
+%R	220200412	22020275	22020267	2202	2202	PR_FS	0
+%R	220200413	22020276	22020268	2202	2202	PR_FS	0
+%R	220200414	22020275	22020276	2202	2202	PR_FS	0
+%R	220200415	22020053	22020275	2202	2202	PR_FS	0
+%R	220200416	22020278	22020277	2202	2202	PR_SS	24
+%R	220200417	22020279	22020278	2202	2202	PR_SS	32
+%R	220200418	22020280	22020279	2202	2202	PR_SS	64
+%R	220200419	22020281	22020280	2202	2202	PR_FS	0
+%R	220200420	22020282	22020281	2202	2202	PR_FS	0
+%R	220200421	22020283	22020282	2202	2202	PR_FS	0
+%R	220200422	22020277	22020002	2202	2202	PR_FS	0
+%R	220200423	22020277	22020026	2202	2202	PR_FS	0
+%R	220200424	22020279	22020060	2202	2202	PR_FS	0
+%R	220200425	22020279	22020064	2202	2202	PR_FS	0
+%R	220200426	22020277	22020236	2202	2202	PR_FS	0
+%R	220200427	22020279	22020238	2202	2202	PR_SS	80
+%R	220200428	22020285	22020284	2202	2202	PR_FS	0
+%R	220200429	22020286	22020285	2202	2202	PR_FS	0
+%R	220200430	22020287	22020286	2202	2202	PR_FS	0
+%R	220200431	22020284	22020278	2202	2202	PR_FS	0
+%R	220200432	22020285	22020030	2202	2202	PR_FS	0
+%R	220200433	22020280	22020287	2202	2202	PR_FS	0
+%R	220200434	22020289	22020288	2202	2202	PR_FS	0
+%R	220200435	22020290	22020289	2202	2202	PR_FS	0
+%R	220200436	22020291	22020290	2202	2202	PR_FS	0
+%R	220200437	22020288	22020278	2202	2202	PR_FS	0
+%R	220200438	22020289	22020030	2202	2202	PR_FS	0
+%R	220200439	22020280	22020291	2202	2202	PR_FS	0
+%R	220200440	22020293	22020292	2202	2202	PR_FS	0
+%R	220200441	22020294	22020293	2202	2202	PR_FS	0
+%R	220200442	22020295	22020294	2202	2202	PR_FS	0
+%R	220200443	22020292	22020278	2202	2202	PR_FS	0
+%R	220200444	22020293	22020030	2202	2202	PR_FS	0
+%R	220200445	22020280	22020295	2202	2202	PR_FS	0
+%R	220200446	22020296	22020282	2202	2202	PR_SS	16
+%R	220200447	22020297	22020296	2202	2202	PR_SS	32
+%R	220200448	22020298	22020297	2202	2202	PR_FS	0
+%R	220200449	22020299	22020283	2202	2202	PR_FS	0
+%R	220200450	22020300	22020299	2202	2202	PR_FS	0
+%R	220200451	22020300	22020298	2202	2202	PR_FS	0
+%R	220200452	22020301	22020300	2202	2202	PR_FS	0
+%R	220200453	22020302	22020301	2202	2202	PR_FS	0
+%R	220200454	22020303	22020301	2202	2202	PR_SS	24
+%R	220200455	22020304	22020302	2202	2202	PR_FS	0
+%R	220200456	22020304	22020303	2202	2202	PR_FF	16
+%R	220200457	22020305	22020304	2202	2202	PR_FS	0
+%R	220200458	22020300	22020037	2202	2202	PR_FS	0
+%R	220200459	22020304	22020036	2202	2202	PR_FS	0
+%R	220200460	22020300	22020259	2202	2202	PR_SS	40
+%R	220200461	22020305	22020264	2202	2202	PR_FS	0
+%R	220200462	22020306	22020301	2202	2202	PR_SS	16
+%R	220200463	22020307	22020305	2202	2202	PR_FS	0
+%R	220200464	22020308	22020307	2202	2202	PR_FS	0
+%R	220200465	22020309	22020305	2202	2202	PR_FS	0
+%R	220200466	22020310	22020306	2202	2202	PR_FS	0
+%R	220200467	22020310	22020035	2202	2202	PR_FS	0
+%R	220200468	22020307	22020034	2202	2202	PR_FS	0
+%R	220200469	22020308	22020038	2202	2202	PR_FS	0
+%R	220200470	22020311	22020282	2202	2202	PR_SS	24
+%R	220200471	22020300	22020311	2202	2202	PR_FS	0
+%R	220200472	22020312	22020305	2202	2202	PR_FS	0
+%R	220200473	22020317	22020312	2202	2202	PR_FS	0
+%R	220200474	22020313	22020303	2202	2202	PR_FS	0
+%R	220200475	22020308	22020313	2202	2202	PR_FS	0
+%R	220200476	22020314	22020309	2202	2202	PR_FS	0
+%R	220200477	22020315	22020314	2202	2202	PR_FS	0
+%R	220200478	22020315	22020019	2202	2202	PR_FS	0
+%R	220200479	22020316	22020315	2202	2202	PR_FS	0
+%R	220200480	22020316	22020310	2202	2202	PR_FS	0
+%R	220200481	22020316	22020308	2202	2202	PR_FS	0
+%R	220200482	22020317	22020309	2202	2202	PR_FS	0
+%R	220200483	22020316	22020317	2202	2202	PR_FS	0
+%R	220200484	22020053	22020316	2202	2202	PR_FS	0
+%R	220200485	22020319	22020318	2202	2202	PR_SS	24
+%R	220200486	22020320	22020319	2202	2202	PR_SS	32
+%R	220200487	22020321	22020320	2202	2202	PR_SS	64
+%R	220200488	22020322	22020321	2202	2202	PR_FS	0
+%R	220200489	22020323	22020322	2202	2202	PR_FS	0
+%R	220200490	22020324	22020323	2202	2202	PR_FS	0
+%R	220200491	22020318	22020002	2202	2202	PR_FS	0
+%R	220200492	22020318	22020026	2202	2202	PR_FS	0
+%R	220200493	22020320	22020060	2202	2202	PR_FS	0
+%R	220200494	22020320	22020064	2202	2202	PR_FS	0
+%R	220200495	22020318	22020277	2202	2202	PR_FS	0
+%R	220200496	22020320	22020279	2202	2202	PR_SS	80
+%R	220200497	22020326	22020325	2202	2202	PR_FS	0
+%R	220200498	22020327	22020326	2202	2202	PR_FS	0
+%R	220200499	22020328	22020327	2202	2202	PR_FS	0
+%R	220200500	22020325	22020319	2202	2202	PR_FS	0
+%R	220200501	22020326	22020030	2202	2202	PR_FS	0
+%R	220200502	22020321	22020328	2202	2202	PR_FS	0
+%R	220200503	22020330	22020329	2202	2202	PR_FS	0
+%R	220200504	22020331	22020330	2202	2202	PR_FS	0
+%R	220200505	22020332	22020331	2202	2202	PR_FS	0
+%R	220200506	22020329	22020319	2202	2202	PR_FS	0
+%R	220200507	22020330	22020030	2202	2202	PR_FS	0
+%R	220200508	22020321	22020332	2202	2202	PR_FS	0
+%R	220200509	22020334	22020333	2202	2202	PR_FS	0
+%R	220200510	22020335	22020334	2202	2202	PR_FS	0
+%R	220200511	22020336	22020335	2202	2202	PR_FS	0
+%R	220200512	22020333	22020319	2202	2202	PR_FS	0
+%R	220200513	22020334	22020030	2202	2202	PR_FS	0
+%R	220200514	22020321	22020336	2202	2202	PR_FS	0
+%R	220200515	22020337	22020323	2202	2202	PR_SS	16
+%R	220200516	22020338	22020337	2202	2202	PR_SS	32
+%R	220200517	22020339	22020338	2202	2202	PR_FS	0
+%R	220200518	22020340	22020324	2202	2202	PR_FS	0
+%R	220200519	22020486	22020340	2202	2202	PR_FS	0
+%R	220200520	22020486	22020339	2202	2202	PR_FS	0
+%R	220200521	22020341	22020486	2202	2202	PR_FS	0
+%R	220200522	22020342	22020486	2202	2202	PR_SS	24
+%R	220200523	22020343	22020341	2202	2202	PR_FS	0
+%R	220200524	22020343	22020342	2202	2202	PR_FF	16
+%R	220200525	22020344	22020343	2202	2202	PR_FS	0
+%R	220200526	22020486	22020037	2202	2202	PR_FS	0
+%R	220200527	22020343	22020036	2202	2202	PR_FS	0
+%R	220200528	22020486	22020300	2202	2202	PR_SS	40
+%R	220200529	22020344	22020305	2202	2202	PR_FS	0
+%R	220200530	22020345	22020486	2202	2202	PR_SS	16
+%R	220200531	22020346	22020344	2202	2202	PR_FS	0
+%R	220200532	22020347	22020346	2202	2202	PR_FS	0
+%R	220200533	22020348	22020344	2202	2202	PR_FS	0
+%R	220200534	22020349	22020345	2202	2202	PR_FS	0
+%R	220200535	22020349	22020035	2202	2202	PR_FS	0
+%R	220200536	22020346	22020034	2202	2202	PR_FS	0
+%R	220200537	22020347	22020038	2202	2202	PR_FS	0
+%R	220200538	22020350	22020323	2202	2202	PR_SS	24
+%R	220200539	22020486	22020350	2202	2202	PR_FS	0
+%R	220200540	22020351	22020344	2202	2202	PR_FS	0
+%R	220200541	22020356	22020351	2202	2202	PR_FS	0
+%R	220200542	22020352	22020342	2202	2202	PR_FS	0
+%R	220200543	22020347	22020352	2202	2202	PR_FS	0
+%R	220200544	22020353	22020348	2202	2202	PR_FS	0
+%R	220200545	22020354	22020353	2202	2202	PR_FS	0
+%R	220200546	22020354	22020019	2202	2202	PR_FS	0
+%R	220200547	22020355	22020354	2202	2202	PR_FS	0
+%R	220200548	22020355	22020349	2202	2202	PR_FS	0
+%R	220200549	22020355	22020347	2202	2202	PR_FS	0
+%R	220200550	22020356	22020348	2202	2202	PR_FS	0
+%R	220200551	22020355	22020356	2202	2202	PR_FS	0
+%R	220200552	22020053	22020355	2202	2202	PR_FS	0
+%R	220200553	22020358	22020357	2202	2202	PR_SS	24
+%R	220200554	22020359	22020358	2202	2202	PR_SS	32
+%R	220200555	22020360	22020359	2202	2202	PR_SS	64
+%R	220200556	22020361	22020360	2202	2202	PR_FS	0
+%R	220200557	22020362	22020361	2202	2202	PR_FS	0
+%R	220200558	22020363	22020362	2202	2202	PR_FS	0
+%R	220200559	22020357	22020002	2202	2202	PR_FS	0
+%R	220200560	22020357	22020026	2202	2202	PR_FS	0
+%R	220200561	22020359	22020060	2202	2202	PR_FS	0
+%R	220200562	22020359	22020064	2202	2202	PR_FS	0
+%R	220200563	22020357	22020318	2202	2202	PR_FS	0
+%R	220200564	22020359	22020320	2202	2202	PR_SS	80
+%R	220200565	22020365	22020364	2202	2202	PR_FS	0
+%R	220200566	22020366	22020365	2202	2202	PR_FS	0
+%R	220200567	22020367	22020366	2202	2202	PR_FS	0
+%R	220200568	22020364	22020358	2202	2202	PR_FS	0
+%R	220200569	22020365	22020030	2202	2202	PR_FS	0
+%R	220200570	22020360	22020367	2202	2202	PR_FS	0
+%R	220200571	22020369	22020368	2202	2202	PR_FS	0
+%R	220200572	22020370	22020369	2202	2202	PR_FS	0
+%R	220200573	22020371	22020370	2202	2202	PR_FS	0
+%R	220200574	22020368	22020358	2202	2202	PR_FS	0
+%R	220200575	22020369	22020030	2202	2202	PR_FS	0
+%R	220200576	22020360	22020371	2202	2202	PR_FS	0
+%R	220200577	22020373	22020372	2202	2202	PR_FS	0
+%R	220200578	22020374	22020373	2202	2202	PR_FS	0
+%R	220200579	22020375	22020374	2202	2202	PR_FS	0
+%R	220200580	22020372	22020358	2202	2202	PR_FS	0
+%R	220200581	22020373	22020030	2202	2202	PR_FS	0
+%R	220200582	22020360	22020375	2202	2202	PR_FS	0
+%R	220200583	22020376	22020362	2202	2202	PR_SS	16
+%R	220200584	22020377	22020376	2202	2202	PR_SS	32
+%R	220200585	22020378	22020377	2202	2202	PR_FS	0
+%R	220200586	22020379	22020363	2202	2202	PR_FS	0
+%R	220200587	22020380	22020379	2202	2202	PR_FS	0
+%R	220200588	22020380	22020378	2202	2202	PR_FS	0
+%R	220200589	22020381	22020380	2202	2202	PR_FS	0
+%R	220200590	22020382	22020381	2202	2202	PR_FS	0
+%R	220200591	22020383	22020381	2202	2202	PR_SS	24
+%R	220200592	22020384	22020382	2202	2202	PR_FS	0
+%R	220200593	22020384	22020383	2202	2202	PR_FF	16
+%R	220200594	22020385	22020384	2202	2202	PR_FS	0
+%R	220200595	22020380	22020037	2202	2202	PR_FS	0
+%R	220200596	22020384	22020036	2202	2202	PR_FS	0
+%R	220200597	22020380	22020486	2202	2202	PR_SS	40
+%R	220200598	22020385	22020344	2202	2202	PR_FS	0
+%R	220200599	22020386	22020381	2202	2202	PR_SS	16
+%R	220200600	22020387	22020385	2202	2202	PR_FS	0
+%R	220200601	22020388	22020387	2202	2202	PR_FS	0
+%R	220200602	22020389	22020385	2202	2202	PR_FS	0
+%R	220200603	22020390	22020386	2202	2202	PR_FS	0
+%R	220200604	22020390	22020035	2202	2202	PR_FS	0
+%R	220200605	22020387	22020034	2202	2202	PR_FS	0
+%R	220200606	22020388	22020038	2202	2202	PR_FS	0
+%R	220200607	22020391	22020362	2202	2202	PR_SS	24
+%R	220200608	22020380	22020391	2202	2202	PR_FS	0
+%R	220200609	22020392	22020385	2202	2202	PR_FS	0
+%R	220200610	22020397	22020392	2202	2202	PR_FS	0
+%R	220200611	22020393	22020383	2202	2202	PR_FS	0
+%R	220200612	22020388	22020393	2202	2202	PR_FS	0
+%R	220200613	22020394	22020389	2202	2202	PR_FS	0
+%R	220200614	22020488	22020394	2202	2202	PR_FS	0
+%R	220200615	22020488	22020019	2202	2202	PR_FS	0
+%R	220200616	22020396	22020488	2202	2202	PR_FS	0
+%R	220200617	22020396	22020390	2202	2202	PR_FS	0
+%R	220200618	22020396	22020388	2202	2202	PR_FS	0
+%R	220200619	22020397	22020389	2202	2202	PR_FS	0
+%R	220200620	22020396	22020397	2202	2202	PR_FS	0
+%R	220200621	22020053	22020396	2202	2202	PR_FS	0
+%R	220200622	22020050	22020121	2202	2202	PR_FS	0
+%R	220200623	22020050	22020223	2202	2202	PR_FS	0
+%R	220200624	22020398	22020039	2202	2202	PR_FS	0
+%R	220200625	22020399	22020039	2202	2202	PR_FS	0
+%R	220200626	22020398	22020156	2202	2202	PR_FS	0
+%R	220200627	22020399	22020156	2202	2202	PR_FS	0
+%R	220200628	22020400	22020398	2202	2202	PR_FS	0
+%R	220200629	22020401	22020399	2202	2202	PR_FS	0
+%R	220200630	22020402	22020398	2202	2202	PR_FS	0
+%R	220200631	22020403	22020399	2202	2202	PR_FS	0
+%R	220200632	22020404	22020400	2202	2202	PR_FS	0
+%R	220200633	22020405	22020401	2202	2202	PR_FS	0
+%R	220200634	22020406	22020402	2202	2202	PR_FS	0
+%R	220200635	22020407	22020403	2202	2202	PR_FS	0
+%R	220200636	22020408	22020404	2202	2202	PR_FS	0
+%R	220200637	22020409	22020405	2202	2202	PR_FS	0
+%R	220200638	22020410	22020408	2202	2202	PR_FS	0
+%R	220200639	22020411	22020409	2202	2202	PR_FS	0
+%R	220200640	22020412	22020406	2202	2202	PR_FS	0
+%R	220200641	22020412	22020407	2202	2202	PR_FS	0
+%R	220200642	22020412	22020410	2202	2202	PR_FS	0
+%R	220200643	22020412	22020411	2202	2202	PR_FS	0
+%R	220200644	22020412	22020033	2202	2202	PR_FS	0
+%R	220200645	22020413	22020031	2202	2202	PR_FS	0
+%R	220200646	22020414	22020412	2202	2202	PR_FS	0
+%R	220200647	22020414	22020413	2202	2202	PR_FS	0
+%R	220200648	22020415	22020414	2202	2202	PR_FS	0
+%R	220200649	22020416	22020415	2202	2202	PR_FS	0
+%R	220200650	22020417	22020416	2202	2202	PR_FS	0
+%R	220200651	22020418	22020417	2202	2202	PR_FS	0
+%R	220200652	22020419	22020418	2202	2202	PR_FS	0
+%R	220200653	22020422	22020419	2202	2202	PR_FS	0
+%R	220200654	22020422	22020420	2202	2202	PR_FS	0
+%R	220200655	22020422	22020421	2202	2202	PR_FS	0
+%R	220200656	22020420	22020417	2202	2202	PR_FS	0
+%R	220200657	22020421	22020417	2202	2202	PR_FS	0
+%R	220200658	22020003	22020422	2202	2202	PR_FS	0
+%R	220200659	22020182	22020003	2202	2202	PR_FS	0
+%R	220200660	22020423	22020039	2202	2202	PR_FS	0
+%R	220200661	22020424	22020039	2202	2202	PR_FS	0
+%R	220200662	22020423	22020278	2202	2202	PR_FS	0
+%R	220200663	22020424	22020278	2202	2202	PR_FS	0
+%R	220200664	22020425	22020423	2202	2202	PR_FS	0
+%R	220200665	22020426	22020424	2202	2202	PR_FS	0
+%R	220200666	22020427	22020423	2202	2202	PR_FS	0
+%R	220200667	22020428	22020424	2202	2202	PR_FS	0
+%R	220200668	22020429	22020425	2202	2202	PR_FS	0
+%R	220200669	22020430	22020426	2202	2202	PR_FS	0
+%R	220200670	22020431	22020427	2202	2202	PR_FS	0
+%R	220200671	22020432	22020428	2202	2202	PR_FS	0
+%R	220200672	22020433	22020429	2202	2202	PR_FS	0
+%R	220200673	22020434	22020430	2202	2202	PR_FS	0
+%R	220200674	22020435	22020433	2202	2202	PR_FS	0
+%R	220200675	22020436	22020434	2202	2202	PR_FS	0
+%R	220200676	22020437	22020431	2202	2202	PR_FS	0
+%R	220200677	22020437	22020432	2202	2202	PR_FS	0
+%R	220200678	22020437	22020435	2202	2202	PR_FS	0
+%R	220200679	22020437	22020436	2202	2202	PR_FS	0
+%R	220200680	22020437	22020033	2202	2202	PR_FS	0
+%R	220200681	22020438	22020032	2202	2202	PR_FS	0
+%R	220200682	22020439	22020437	2202	2202	PR_FS	0
+%R	220200683	22020439	22020438	2202	2202	PR_FS	0
+%R	220200684	22020440	22020439	2202	2202	PR_FS	0
+%R	220200685	22020442	22020441	2202	2202	PR_FS	0
+%R	220200686	22020443	22020442	2202	2202	PR_FS	0
+%R	220200687	22020446	22020443	2202	2202	PR_FS	0
+%R	220200688	22020446	22020444	2202	2202	PR_FS	0
+%R	220200689	22020446	22020445	2202	2202	PR_FS	0
+%R	220200690	22020444	22020441	2202	2202	PR_FS	0
+%R	220200691	22020445	22020441	2202	2202	PR_FS	0
+%R	220200692	22020439	22020028	2202	2202	PR_FS	0
+%R	220200693	22020004	22020446	2202	2202	PR_FS	0
+%R	220200694	22020304	22020004	2202	2202	PR_FS	0
+%R	220200695	22020448	22020447	2202	2202	PR_FS	0
+%R	220200696	22020449	22020448	2202	2202	PR_FS	0
+%R	220200697	22020450	22020449	2202	2202	PR_FS	0
+%R	220200698	22020451	22020450	2202	2202	PR_FS	0
+%R	220200699	22020452	22020450	2202	2202	PR_FS	0
+%R	220200700	22020447	22020197	2202	2202	PR_FS	0
+%R	220200701	22020447	22020023	2202	2202	PR_FS	0
+%R	220200702	22020200	22020450	2202	2202	PR_FS	0
+%R	220200703	22020454	22020453	2202	2202	PR_FS	0
+%R	220200704	22020455	22020454	2202	2202	PR_FS	0
+%R	220200705	22020453	22020117	2202	2202	PR_SS	40
+%R	220200706	22020119	22020455	2202	2202	PR_FS	0
+%R	220200707	22020453	22020023	2202	2202	PR_FS	0
+%R	220200708	22020457	22020456	2202	2202	PR_FS	0
+%R	220200709	22020458	22020457	2202	2202	PR_FS	0
+%R	220200710	22020456	22020238	2202	2202	PR_SS	40
+%R	220200711	22020240	22020458	2202	2202	PR_FS	0
+%R	220200712	22020456	22020023	2202	2202	PR_FS	0
+%R	220200713	22020460	22020459	2202	2202	PR_FS	0
+%R	220200714	22020461	22020460	2202	2202	PR_FS	0
+%R	220200715	22020459	22020320	2202	2202	PR_SS	40
+%R	220200716	22020322	22020461	2202	2202	PR_FS	0
+%R	220200717	22020459	22020023	2202	2202	PR_FS	0
+%R	220200718	22020463	22020462	2202	2202	PR_FS	0
+%R	220200719	22020464	22020463	2202	2202	PR_FS	0
+%R	220200720	22020465	22020464	2202	2202	PR_FS	0
+%R	220200721	22020462	22020202	2202	2202	PR_FS	0
+%R	220200722	22020232	22020465	2202	2202	PR_FS	0
+%R	220200723	22020467	22020466	2202	2202	PR_FS	0
+%R	220200724	22020468	22020467	2202	2202	PR_FS	0
+%R	220200725	22020469	22020468	2202	2202	PR_FS	0
+%R	220200726	22020466	22020324	2202	2202	PR_FS	0
+%R	220200727	22020353	22020469	2202	2202	PR_FS	0
+%R	220200728	22020470	22020113	2202	2202	PR_FS	0
+%R	220200729	22020471	22020113	2202	2202	PR_FS	0
+%R	220200730	22020470	22020153	2202	2202	PR_FS	0
+%R	220200731	22020471	22020153	2202	2202	PR_FS	0
+%R	220200732	22020470	22020194	2202	2202	PR_FS	0
+%R	220200733	22020471	22020194	2202	2202	PR_FS	0
+%R	220200734	22020470	22020234	2202	2202	PR_FS	0
+%R	220200735	22020471	22020234	2202	2202	PR_FS	0
+%R	220200736	22020470	22020275	2202	2202	PR_FS	0
+%R	220200737	22020471	22020275	2202	2202	PR_FS	0
+%R	220200738	22020470	22020316	2202	2202	PR_FS	0
+%R	220200739	22020471	22020316	2202	2202	PR_FS	0
+%R	220200740	22020470	22020355	2202	2202	PR_FS	0
+%R	220200741	22020471	22020355	2202	2202	PR_FS	0
+%R	220200742	22020470	22020396	2202	2202	PR_FS	0
+%R	220200743	22020471	22020396	2202	2202	PR_FS	0
+%R	220200744	22020472	22020470	2202	2202	PR_FS	0
+%R	220200745	22020472	22020471	2202	2202	PR_FS	0
+%R	220200746	22020472	22020005	2202	2202	PR_FS	0
+%R	220200747	22020006	22020472	2202	2202	PR_FS	0
+%R	220200748	22020475	22020006	2202	2202	PR_FS	0
+%R	220200749	22020476	22020475	2202	2202	PR_FS	0
+%R	220200750	22020473	22020006	2202	2202	PR_SS	0
+%R	220200751	22020474	22020473	2202	2202	PR_SS	24
+%R	220200752	22020477	22020476	2202	2202	PR_FS	0
+%R	220200753	22020478	22020477	2202	2202	PR_FS	0
+%R	220200754	22020478	22020474	2202	2202	PR_FS	0
+%R	220200755	22020007	22020478	2202	2202	PR_FS	0
+%R	220200756	22020475	22020057	2202	2202	PR_FS	0
+%R	220200757	22020470	22020061	2202	2202	PR_FS	0
+%R	220200758	22020470	22020065	2202	2202	PR_FS	0
+%R	220200759	22020470	22020069	2202	2202	PR_FS	0
+%R	220200760	22020470	22020073	2202	2202	PR_FS	0
+%R	220200761	22020470	22020003	2202	2202	PR_FS	0
+%R	220200762	22020470	22020004	2202	2202	PR_FS	0
+%R	220200763	22020470	22020451	2202	2202	PR_FS	0
+%R	220200764	22020470	22020452	2202	2202	PR_FS	0
+%R	220200765	22020479	22020157	2202	2202	PR_SS	80
+%R	220200766	22020158	22020479	2202	2202	PR_FS	0
+%R	220200767	22020480	22020278	2202	2202	PR_FS	0
+%R	220200768	22020279	22020480	2202	2202	PR_FS	0
+%R	220200769	22020481	22020197	2202	2202	PR_FS	0
+%R	220200770	22020482	22020481	2202	2202	PR_FS	0
+%R	220200771	22020483	22020482	2202	2202	PR_FS	0
+%R	220200772	22020199	22020483	2202	2202	PR_FS	0
+%R	220200773	22020484	22020440	2202	2202	PR_FS	0
+%R	220200774	22020441	22020484	2202	2202	PR_FS	0
+%R	220200775	22020485	22020440	2202	2202	PR_FS	32
+%R	220200776	22020395	22020378	2202	2202	PR_FS	0
+%R	220200777	22020396	22020395	2202	2202	PR_FS	0
+%E
