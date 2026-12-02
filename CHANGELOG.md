@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v37 — 02-Dec-26
+
+**Single-programme mode.** New "Show a single programme" option in the setup panel: load one XER and display it as a Gantt chart on its own, with the comparison functions (variances, delay curve, as-planned bars, manual matching, comparison filters and columns) hidden. Logic tracing, critical path, WBS tree, filters, the activity ID search, the relationships page and all exports remain available, with the summary tiles, legend, tooltip, export caption, spreadsheet columns and basis of presentation reworded for a single programme. The mode is remembered by "Reload last programmes".
+
 ## v36 — 02-Dec-26
 
 **Manual matching help text corrected.** The Manual matching panel's description now says that manual matches are applied first and take precedence over matching on Activity ID or name (the behaviour since v26), rather than only that they are applied before name matching.
