@@ -170,6 +170,7 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .wt-tools{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .wt-tools .btn{padding:3px 8px;font-size:12px}
 .wt-tools select{padding:3px 4px;font-size:12px}
+.wt-tools .wt-acts{font-size:12px;gap:4px;margin-left:2px}
 .wt-focus{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .wt-focus b{color:var(--ink);font-weight:600}
 .wt-list{overflow:auto;flex:1 1 auto;padding:4px 0 10px;font-size:12.5px}
@@ -594,7 +595,8 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
           <div class="wt-tools">
             <button class="btn" type="button" id="wtExpand" title="Expand every WBS element">Expand all</button>
             <button class="btn" type="button" id="wtCollapse" title="Collapse to the top level">Collapse all</button>
-            <select id="wtLevel" title="Show WBS elements down to this level"><option value="">Level…</option></select>
+            <select id="wtLevel" title="Show WBS element rows down to this level. Activities are not affected; use the Activities tick box to show or hide them."><option value="0">All WBS levels</option></select>
+            <label class="chk wt-acts" title="Show activity rows. Untick to show the WBS element rows only, as a summary chart."><input type="checkbox" id="wtActs" checked> Activities</label>
           </div>
           <div class="wt-focus" id="wtFocus" hidden></div>
         </div>
@@ -1074,7 +1076,7 @@ function compare(apRes,abRes){
   if(state.ulStat&&state.ulStat.miss.length)w.push(`Relationships: ${state.ulStat.miss.length} added relationship${state.ulStat.miss.length>1?'s':''} could not be applied because an activity is no longer present (${state.ulStat.miss.slice(0,8).map(u=>u.f.slice(3)+' \u2192 '+u.t.slice(3)).join(', ')}).`);
   if(state.ulStat&&state.ulStat.dup.length)w.push(`Relationships: ${state.ulStat.dup.length} added relationship${state.ulStat.dup.length>1?'s duplicate':' duplicates'} a relationship already recorded in the programme and ${state.ulStat.dup.length>1?'have':'has'} been disregarded.`);
   if(state.manualStat&&state.manualStat.miss.length)w.push(`Manual matching: ${state.manualStat.miss.length} saved pair${state.manualStat.miss.length>1?'s':''} could not be applied because an activity is not present, is already matched or paired twice, or several activities are paired with several (${state.manualStat.miss.slice(0,8).map(mmTxt).join(', ')}${state.manualStat.miss.length>8?', …':''}).`);
-  state.warn=w;state.fitLock=true;state.collapsed=new Set();state.wsel=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
+  state.warn=w;state.fitLock=true;state.collapsed=new Set();state.opts.wtL=0;state.opts.acts=true;state.wsel=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
 }
 function critOf(side,r){
   if(r.kind==='WBS')return false;
@@ -1128,6 +1130,7 @@ function passes(r){
   if(state.focus&&!inBranch(r.path,state.focus))return false;
   if(state.wsel.size){const p=pathKey(r.path);if(!p||!state.wsel.has(p))return false}
   if(hiddenByCollapse(r))return false;
+  if(r.kind==='WBS'){if(o.wtL>0&&r.lvl!=null&&r.lvl>o.wtL)return false}else if(o.acts===false)return false;
   switch(o.filter){
     case 'late':if(!/late$/.test(r.status))return false;break;
     case 'early':if(!/early$/.test(r.status))return false;break;
@@ -1220,8 +1223,9 @@ function renderTree(){
   list.innerHTML=`<ul>${T.roots.map(row).join('')}</ul>`;list.scrollTop=st;
   list.querySelectorAll('input[data-ind]').forEach(i=>{i.indeterminate=true});
   const sel=$('#wtLevel');
-  if(sel.options.length!==T.maxL+1){let o='<option value="">Level…</option>';for(let i=1;i<=T.maxL;i++)o+=`<option value="${i}">Down to level ${i}</option>`;sel.innerHTML=o}
-  sel.value='';
+  if(sel.options.length!==T.maxL+1){let o='<option value="0">All WBS levels</option>';for(let i=1;i<=T.maxL;i++)o+=`<option value="${i}">${i===1?'WBS level 1 only':'WBS levels 1 to '+i}</option>`;sel.innerHTML=o}
+  if(state.opts.wtL>T.maxL)state.opts.wtL=0;
+  sel.value=String(state.opts.wtL||0);$('#wtActs').checked=state.opts.acts!==false;
   const f=$('#wtFocus');
   const parts=[];
   if(state.focus){const n=T.nodes.get(state.focus);parts.push(`Showing <b>${esc(state.focus)}</b>${n&&nodeLabel(n)?' '+esc(nodeLabel(n)):''} only`)}
@@ -1274,6 +1278,8 @@ function filterDesc(){
   if(state.focus)p.push(`WBS ${state.focus} only`);
   if(state.wsel.size){const T=state.tree,top=[...state.wsel].filter(x=>{const n=T&&T.nodes.get(x);return !(n&&n.parent&&state.wsel.has(n.parent))}).sort(pathCmp);p.push(`selected WBS element${top.length===1?'':'s'} ${top.slice(0,6).join(', ')}${top.length>6?` and ${top.length-6} more`:''}`)}
   if(state.collapsed.size)p.push(`${state.collapsed.size} WBS element${state.collapsed.size===1?'':'s'} collapsed`);
+  if(o.wtL>0)p.push(o.wtL===1?'WBS element rows at level 1 only':`WBS element rows at levels 1 to ${o.wtL} only`);
+  if(o.acts===false)p.push('activity rows hidden (WBS element rows only)');
   if(o.filter!=='all')p.push($('#opt-filter').selectedOptions[0].textContent.toLowerCase());
   if(o.thr>0)p.push(`finish variance of ${o.thr} or more`);
   if(o.lvl>0)p.push(`WBS level ${o.lvlmode==='le'?'1 to '+o.lvl:o.lvl}`);
@@ -3147,10 +3153,8 @@ $('#opt-indent').addEventListener('change',e=>{state.opts.indent=e.target.checke
 $('#btnTree').addEventListener('click',()=>{state.opts.tree=state.opts.tree===false;saveOpts();render()});
 $('#wtExpand').addEventListener('click',()=>setCollapsed(new Set()));
 $('#wtCollapse').addEventListener('click',()=>{if(state.tree)setCollapsed(new Set(state.tree.roots.filter(nodeHasKids).map(n=>n.path)))});
-$('#wtLevel').addEventListener('change',e=>{
-  const L=+e.target.value;if(!L||!state.tree)return;
-  setCollapsed(new Set([...state.tree.nodes.values()].filter(n=>n.lvl===L&&nodeHasKids(n)).map(n=>n.path)));
-});
+$('#wtLevel').addEventListener('change',e=>{state.opts.wtL=+e.target.value||0;state.fit=!!state.spanShown;const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t});
+$('#wtActs').addEventListener('change',e=>{state.opts.acts=e.target.checked;state.fit=!!state.spanShown;const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t});
 function subtree(n,out=[]){out.push(n.path);n.children.forEach(c=>subtree(c,out));return out}
 $('#wbsTree').addEventListener('change',e=>{
   const cb=e.target.closest('[data-wt-cb]');if(!cb||!state.tree)return;

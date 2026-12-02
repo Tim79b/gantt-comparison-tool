@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v40 — 03-Dec-26
+
+**WBS tree: level selector and Activities tick box.** The level dropdown on the WBS tree now controls only which WBS element rows are shown (all levels, level 1 only, or levels 1 to n), rather than collapsing the tree, and it stays set until changed. A new Activities tick box beside it shows or hides the activity rows independently, so that, for example, WBS levels 1 to 3 with Activities unticked gives a summary chart of WBS element rows only. Both settings are recorded among the display limits in the basis of comparison.
+
 ## v39 — 03-Dec-26
 
 **Outputs page: page size box, selection and Export button.** The report sizing options now sit in their own Page size box, applying to both the Gantt chart and delay curve images. Clicking an output option (Gantt chart PNG, PDF or SVG; variance table Excel, CSV or copy; delay curve PNG, SVG or copy; basis statement) now selects it and changes the preview to match, without exporting. The preview shows the exported chart pages, the delay curve image, the table to be exported or copied, or the basis statement. A dedicated Export button, labelled with the selection (for example "Export delay curve (PNG)"), carries out the export or copy.
