@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v41 — 03-Dec-26
+
+**Start and finish delay tick boxes.** Each activity now has a pair of Delay tick boxes, S (start) and F (finish), beside the Export tick box on the Gantt chart, with header boxes to set all rows shown. They control both the variance figures on the bars (the finish variance at the bar end, and the start variance at the bar start with a dotted line from the as-planned to the as-built start) and the points plotted on the delay curve. Finish only is the default, so existing charts are unchanged. The delay curve table has matching Start and Finish columns, kept in step with the Gantt chart, and lists each plotted delay with a Delay at column. Start and finish delays are joined in one line in date order, with start delays marked by square points. The legend, curve labels, copied table and basis of comparison describe the start delays where selected.
+
 ## v40 — 03-Dec-26
 
 **WBS tree: level selector and Activities tick box.** The level dropdown on the WBS tree now controls only which WBS element rows are shown (all levels, level 1 only, or levels 1 to n), rather than collapsing the tree, and it stays set until changed. A new Activities tick box beside it shows or hides the activity rows independently, so that, for example, WBS levels 1 to 3 with Activities unticked gives a summary chart of WBS element rows only. Both settings are recorded among the display limits in the basis of comparison.

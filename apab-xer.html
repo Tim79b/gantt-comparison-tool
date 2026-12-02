@@ -60,6 +60,9 @@ button,select,input{font:inherit;color:inherit}
 .prevbox.doc{text-align:left;background:var(--surface);border:1px solid var(--rule);padding:0}
 .prevbox.doc .tbl{max-height:none;overflow:visible}
 .prevbox.doc td,.prevbox.doc th{white-space:nowrap}
+.cv-kind{font-size:12px;color:var(--muted)}
+#cvTable input:disabled{opacity:.25}
+tr.cv-start td{background:color-mix(in srgb,var(--band) 55%,transparent)}
 .prevbox .prevbasis{margin:0;padding:14px 18px 6px 2.2em;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .prevbox.doc .prov{padding:0 16px 14px}
 .outbtns button b{font-weight:600;font-size:13.5px}
@@ -541,7 +544,7 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
         <span id="ulLegend" hidden><svg width="22" height="8" aria-hidden="true"><path d="M0 4h22" stroke="#c77c00" stroke-width="1.6" stroke-dasharray="5 3"/></svg>Relationship added by the analyst</span>
         <span id="altLegend" hidden><svg width="22" height="10" aria-hidden="true"><path d="M5 0.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c77c00"/><path d="M17 1l4 4l-4 4l-4 -4z" fill="none" stroke="#c77c00" stroke-width="1.6"/></svg>Equal alternative on path / alternative activity</span>
         <span id="lvLegend" hidden><i class="sw lv"><i style="background:var(--lvl1)"></i><i style="background:var(--lvl2)"></i><i style="background:var(--lvl3)"></i><i style="background:var(--lvl4)"></i><i style="background:var(--lvl5)"></i></i>WBS level 1 → 5+</span>
-        <span class="cmp-only">Figure at bar end: finish variance</span>
+        <span class="cmp-only" id="figLegend">Figure at bar end: finish variance</span>
       </div>
       <div class="chart-tools">
         <span id="countNote"></span>
@@ -1032,7 +1035,7 @@ function compare(apRes,abRes){
     if(used.size){for(const arr of [apOnly,abOnly]){const keep=arr.filter(r=>!used.has(r));arr.length=0;arr.push(...keep)}}
     state.nameStat={n:used.size/2,amb,ambActs,mode:nm};
   }
-  state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;state.curveExcl=new Set();state.curveLabSet=new Set();state.curveForks=new Set();if(state.opts.curveLab==='custom')state.opts.curveLab='changes';
+  state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;state.curveExcl=new Set();state.dS=new Set();state.dFoff=new Set();state.curveLabSet=new Set();state.curveForks=new Set();if(state.opts.curveLab==='custom')state.opts.curveLab='changes';
   state.abRows=abOnly.map(b=>{const path=b.path||'';return {key:b.key,id:b.id,abId:b.id,abOnly:true,match:'abonly',kind:b.kind||'Act',atype:b.atype,apAtype:null,abStat:b.stat,name:b.name,nameSrc:'ab',group:b.group,path,wbsCode:b.wbsCode,lvl:lvlOf(path),apS:null,apF:null,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal,tf:b.tf,apTf:null,apTfh:null,apDp:false,abTfh:b.tfh,abDp:!!b.dp,apHpd:8,abHpd:b.cal?b.cal.hpd:8,ord:1e6+(b.ord||0),apName:''}});
   syncRows();
   const apOnlyK=new Set(apOnly.map(r=>r.key));
@@ -1436,6 +1439,15 @@ function timeTiers(t0,t1,ppd){
   return {top,bot};
 }
 
+function dSel(k){return {s:!!(state.dS&&state.dS.has(k)),f:!(state.dFoff&&state.dFoff.has(k))}}
+function dsToggle(k,kind,on){const S=state.dS||(state.dS=new Set()),F=state.dFoff||(state.dFoff=new Set());if(kind==='s'){on?S.add(k):S.delete(k)}else{on?F.delete(k):F.add(k)}}
+function dbox(x,cy,st,id,title,small){
+  const sz=small?11:12,y=cy-sz/2,on=st===1,mix=st===2,c=C.late;
+  return `<g data-ds="${id}"><title>${title}</title><rect x="${x-3}" y="${cy-11}" width="${sz+6}" height="22" fill="transparent"/>`+
+    `<rect x="${x}" y="${y}" width="${sz}" height="${sz}" rx="2" fill="${on||mix?c:C.surface}" stroke="${on||mix?c:C.muted}" stroke-width="1.1"/>`+
+    (on?`<path d="M${x+2.6} ${y+sz*0.52}l2.3 2.3l4.2 -4.9" fill="none" stroke="${C.surface}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`:'')+
+    (mix?`<path d="M${x+2.8} ${y+sz/2}h${sz-5.6}" stroke="${C.surface}" stroke-width="1.7" stroke-linecap="round"/>`:'')+`</g>`;
+}
 function cbox(x,cy,st,key,title){
   const y=cy-6.5,on=st===1,mix=st===2;
   return `<g data-cb="${key}"><title>${title}</title><rect x="0" y="${cy-13}" width="${x*2+13}" height="26" fill="transparent"/>`+
@@ -1603,7 +1615,7 @@ function render(){
   applyColours();readColors();
   const o=state.opts,U=unit();
   state.rows.forEach(calcRow);
-  const EX=!!state.exporting,CBW=EX?0:26,RP=EX?state._rp:null,CS=critShow();
+  const EX=!!state.exporting,DSW=EX||state.single?0:36,CBW=EX?0:26+DSW,RP=EX?state._rp:null,CS=critShow();
   ROW=RP?22:30;LH=RP?13.5:15;NAMEFONT=RP?'12px '+RFONT:SCRFONTS[0];GFONT=RP?'700 12px '+RFONT:SCRFONTS[1];
   if(!EX){renderSummary();renderLower();renderTree();}
   const grid=$('#grid');
@@ -1648,12 +1660,14 @@ function render(){
     state.exp=null;if(!EX&&!state.inGuard)renderCurve();return;
   }
   let RPAD=120,LPAD=28;const tEnd=hi+1,span=Math.max(1,tEnd-lo);
+  const sOn=r=>!state.single&&!r.abOnly&&r.dS!=null&&r.aS!=null&&r.bS!=null&&!r.apMs&&!r.abMs&&dSel(r.key).s;
   {const fk=o.first==='path'?'path':'id';let m=0;for(const it of items)if(it.t==='a')m=Math.max(m,tw(it.r[fk]||'',RP?'11.5px '+RFONT:'11.5px '+FM));state.idW=RP?Math.round(Math.min(200,Math.max(48,m+16))):Math.round(Math.min(260,Math.max(fk==='path'?84:92,m+22)))}
   if(RP){
     LPAD=8;let m=40;const U0=unit();
     for(const it of items){const d=it.t==='g'?it.g:it.r;const txt=d.dF!=null?sg(d.dF)+(d.dF?U0:'')+(d.fc?' fcst':''):(it.t==='a'&&d.state==='open'?'no actual finish':it.t==='a'&&d.state==='nc'?'no actual dates':'');if(txt)m=Math.max(m,tw(txt,'600 11px '+RFONT))}
     RPAD=Math.ceil(m+14);
   }
+  {let m=0;const U0=unit();for(const it of items)if(it.t==='a'&&sOn(it.r)){const r=it.r;m=Math.max(m,tw(sg(r.dS)+(r.dS?U0:'')+(r.fcS?' fcst':''),RP?'600 11px '+RFONT:'600 10.5px '+FM))}if(m)LPAD=Math.max(LPAD,Math.ceil(m+12))}
   const cl=cols(),lw=cl.reduce((s,c)=>s+c.w,0)+X0;
   const rc=rcols(),rw=rc.length?rc.reduce((s,c)=>s+c.w,0)+10:0;
   const nameCol=cl.find(c=>c.k==='name'),firstCol=cl.find(c=>c.first);
@@ -1708,7 +1722,11 @@ function render(){
   if(!EX){
     const vis=items.filter(t=>t.t==='a'),nin=vis.filter(t=>!state.excl.has(t.r.key)).length;
     cn.push(cbox(8,HEAD-15,nin===vis.length?1:nin?2:0,'all','Include or exclude all rows shown in exports'));
-    cn.push(`<text x="8" y="16" font-family="${FB}" font-size="9" font-weight="600" letter-spacing=".5" fill="${C.muted}">EXPORT</text>`);
+    cn.push(`<text x="8" y="${DSW?13:16}" font-family="${FB}" font-size="9" font-weight="600" letter-spacing=".5" fill="${C.muted}">EXPORT</text>`);
+    if(DSW){const va=vis.filter(t=>!t.r.abOnly),cnt=kd=>va.filter(t=>dSel(t.r.key)[kd]).length,ns=cnt('s'),nf=cnt('f'),st=n=>n&&n===va.length?1:n?2:0;
+      cn.push(`<g><title>Delay shown for each activity: S = start, F = finish. Sets the variance figures on the bars and the points on the delay curve.</title><text x="52" y="13" font-family="${FB}" font-size="9" font-weight="600" letter-spacing=".5" fill="${C.late}">DELAY</text><text x="40" y="24" font-family="${FB}" font-size="9" font-weight="700" fill="${C.late}" text-anchor="middle">S</text><text x="57" y="24" font-family="${FB}" font-size="9" font-weight="700" fill="${C.late}" text-anchor="middle">F</text></g>`);
+      cn.push(dbox(34,HEAD-15,st(ns),'all|s','Show or hide the start delay for all rows shown'));
+      cn.push(dbox(51,HEAD-15,st(nf),'all|f','Show or hide the finish delay for all rows shown'));}
   }
 
   /* right-hand header */
@@ -1793,6 +1811,9 @@ function render(){
     if(!EX){
       const st=isG?(d.rows.every(r=>!state.excl.has(r.key))?1:d.rows.some(r=>!state.excl.has(r.key))?2:0):(state.excl.has(d.key)?0:1);
       lb.push(cbox(8,cy,st,i,isG?'Include or exclude this group in exports':'Include in export (Shift-click to apply to a range)'));
+      if(DSW&&!isG&&!d.abOnly){const q=dSel(d.key);
+        lb.push(dbox(34,cy,q.s?1:0,d.key+'|s','Start delay: show the start variance at the bar start and plot it on the delay curve',true));
+        lb.push(dbox(51,cy,q.f?1:0,d.key+'|f','Finish delay: show the finish variance at the bar end and plot it on the delay curve',true));}
     }
 
     if(rw){
@@ -1842,11 +1863,11 @@ function render(){
           }else B.push(`<rect x="${a}" y="${yB}" width="${bw}" height="${hB}" fill="${bc}"/>`);
           endX=Math.max(endX,b);
         }
-        if(!SG&&d.aF!=null&&d.dF!==0&&!d.apMs&&!d.abMs){
+        if(!SG&&d.aF!=null&&d.dF!==0&&!d.apMs&&!d.abMs&&dSel(d.key).f){
           const pa=x(d.aF+1),pb=x(d.bF+1);
           B.push(`<line x1="${pa}" y1="${yA+hA}" x2="${pb}" y2="${yB}" stroke="${d.dF>0?C.late:C.early}" stroke-width="1.2" stroke-dasharray="2 2"/>`);
         }
-        if(!SG||d.abOnly)B.push(d.abOnly?`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">as-built only${d.fc?' (fcst)':''}</text>`:`<text x="${endX+6}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${d.dF==null||d.dF===0?C.muted:d.dF>0?C.late:C.early}"${d.fc?' font-style="italic"':''}>${sg(d.dF)}${d.dF?U:''}${d.fc?' fcst':''}</text>`);
+        if(d.abOnly||(!SG&&dSel(d.key).f))B.push(d.abOnly?`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">as-built only${d.fc?' (fcst)':''}</text>`:`<text x="${endX+6}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${d.dF==null||d.dF===0?C.muted:d.dF>0?C.late:C.early}"${d.fc?' font-style="italic"':''}>${sg(d.dF)}${d.dF?U:''}${d.fc?' fcst':''}</text>`);
       }else if(d.state==='open'){
         const a=x(d.bS),bw=wb&&d.abLast!=null&&d.abLast>=d.bS?Math.max(6,x(d.abLast+1)-a):Math.max(6,3*ppd);B.push(`<rect x="${a}" y="${yB}" width="${bw}" height="${hB}" fill="${wb?C.summary:(CS.ab&&d.critAB?C.crit:C.built)}" opacity=".55"/>`);
         endX=Math.max(endX,a+bw);
@@ -1854,6 +1875,11 @@ function render(){
       }else{
         B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">${state.single?'no dates':'no actual dates'}</text>`);
       }
+    }
+    if(!isG&&sOn(d)){
+      const pa=x(d.aS),pb=x(d.bS),lx=Math.min(pa,pb)-5,col=d.dS===0?C.muted:d.dS>0?C.late:C.early;
+      if(d.dS!==0)B.push(`<line x1="${pa}" y1="${yA+hA}" x2="${pb}" y2="${yB}" stroke="${col}" stroke-width="1.2" stroke-dasharray="2 2"/>`);
+      B.push(`<text x="${lx}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${col}" text-anchor="end"${d.fcS?' font-style="italic"':''}><title>Start variance</title>${sg(d.dS)}${d.dS?U:''}${d.fcS?' fcst':''}</text>`);
     }
     B.push('</g>');bb.push(B.join(''));
   });
@@ -1909,10 +1935,12 @@ function render(){
   }}
   $('#opt-logic').disabled=!state.hasLogic;$('#opt-logicscope').disabled=!state.hasLogic;$('#opt-trailonly').disabled=!state.hasLogic||state.opts.logicScope==='all'||state.opts.logic==='off';
   syncClearSel();
+  if(!EX){const it=items.filter(t=>t.t==='a'),anyS=it.some(t=>!t.r.abOnly&&dSel(t.r.key).s),anyF=!it.length||it.some(t=>t.r.abOnly||dSel(t.r.key).f);$('#figLegend').textContent=[anyF?'Figure at bar end: finish variance':'',anyS?(anyF?'at bar start: start variance':'Figure at bar start: start variance'):''].filter(Boolean).join('; ');$('#figLegend').hidden=!anyF&&!anyS}
   $('#trailOnlyLbl').textContent=/^(path|long|float)$/.test(state.opts.logicScope)?'Path rows only':'Trail rows only';
   $('#opt-logic').title=state.hasLogic?'':'Map a predecessors or successors column to enable';
   let dx=X0;const divs=[];
   if(!EX)divs.push(`<line x1="${CBW+1.5}" x2="${CBW+1.5}" y1="0" y2="${H}" stroke="${C['rule-soft']}"/>`);
+  if(!EX&&DSW)divs.push(`<line x1="${27.5}" x2="${27.5}" y1="${HEAD}" y2="${H}" stroke="${C['rule-soft']}"/>`);
   for(const c of cl){if(c.div)divs.push(`<line x1="${dx-6}" x2="${dx-6}" y1="0" y2="${H}" stroke="${C.rule}"/>`);dx+=c.w}
   lb.push(divs.join(''));
   if(rw){let rx=2;const rd=[];for(const c of rc){if(c.div&&rx>2)rd.push(`<line x1="${rx+2}" x2="${rx+2}" y1="0" y2="${H}" stroke="${C.rule}"/>`);rx+=c.w}rb.push(rd.join(''))}
@@ -2074,7 +2102,7 @@ function basisItems0(){
       ?`Variances and durations are expressed in working days, counted using the P6 calendar assigned to each activity in the as-built programme (or, where none is assigned, the project default calendar), having regard to the working days of the week and the holiday and exception dates recorded in that calendar. Variances for WBS summary rows, group rows, the overall finish and path lengths are counted on the calendar of the relevant row or, failing that, the project default calendar of the as-built programme${state.defCal?` ("${state.defCal.name}")`:''}. A day is treated as a working day if any working hours are assigned to it, and the number of working hours in the day has been disregarded. Durations are measured inclusive of both the start and finish dates and accordingly differ from the P6 Original and At Completion durations, which are recorded in hours.`
       :`Variances and durations are expressed in calendar days. Durations are measured inclusive of both the start and finish dates.`,
     ...(ls&&ls.shown?[`Logic links are drawn from the relationships recorded in the ${ls.side==='ap'?'as-planned':'as-built'} programme and are drawn between the ${ls.side==='ap'?'as-planned':'as-built'} bars. Relationships to activities not displayed in the chart, and to activities in other projects, are omitted. Relationship lags, which P6 records in hours, have been converted to days at the working hours per day of ${lagTxt(R[ls.side]?R[ls.side].lagCal:'')}, consistent with the scheduling option recorded in the programme; lags are stated in the activity details but are not depicted graphically.${tr&&tr.sel.size?` The links shown are limited to the ${({direct:'direct predecessors and successors',trail:'complete predecessor and successor logic chains',pred:'complete predecessor logic chain',succ:'complete successor logic chain',path:`shortest logic path${tr.sel.size>1?'s':''} (fewest relationships) from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,long:`longest logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,float:`lowest float logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`})[tr.scope]} ${/^(path|long|float)$/.test(tr.scope)?'':'of '}the ${tr.sel.size>1?tr.sel.size+' ':''}selected activit${tr.sel.size===1?'y':'ies'}${/^(path|long|float)$/.test(tr.scope)&&tr.sel.size>1?' (one path for each)':''}${o.trailOnly?', and only activities on that logic are displayed':''}.${tr.scope==='long'?` Path length is measured as the sum of the ${tr.side==='ap'?'as-planned':'as-built'} durations of the activities on the path plus any relationship lags, in ${o.basis==='cal'?'calendar days':'working days'}; activities without both a start and finish date in that programme, and milestones, contribute no duration, and overlaps arising from start-to-start and finish-to-finish relationships are not deducted. This is not the P6 longest path, which is determined by the scheduler from total float and driving relationships.`:''}${tr.scope==='float'?` The lowest float path has been traced from the selected activit${tr.sel.size===1?'y':'ies'} backwards, at each step to the predecessor having the lowest total float recorded in the ${tr.side==='ap'?'as-planned':'as-built'} programme, until an activity without predecessors is reached, and forwards in the same manner through successors until an activity without successors is reached. Total float has been taken as recorded in the programme at its data date and converted from hours to days at the working hours per day of each activity’s calendar. Where two or more predecessors have equal total float, or no total float is recorded (as is the case for completed activities), the predecessor whose relationship bears latest on the activity's dates has been taken; where successors are tied, the successor with the earliest start has been taken. The path so traced follows the recorded float values; it is not the P6 "multiple float path" analysis, which is calculated by the scheduler from free float or relationship float, and it has not been verified against that analysis.`:''}${tr&&tr.sel.size&&tr.alts&&tr.alts.length?` At ${tr.altAt.size} point${tr.altAt.size===1?'':'s'} on the traced path, another activity was equally ${tr.scope==='long'?'long (the path through it having the same length)':'low in total float'} as the activity the trace took, so that an alternative path of equal standing exists: ${tr.alts.map(x=>`${idOfKey(x.alt)} as an alternative to ${idOfKey(x.chosen)} (${x.dir==='pred'?'predecessor':'successor'} of ${idOfKey(x.at)})`).join('; ')}. The trace has taken ${tr.scope==='long'?'the activity with the earlier start (or, where the starts coincide, the lower Activity ID)':'the activity whose relationship bears latest on its successor (or, for successors, the earliest start)'}; the alternative activities are marked in the chart and have not been analysed separately.`:''}`:''}`]:[]),
-    ...(o.curve&&state.curve&&state.curve.pts&&state.curve.pts.length?[(()=>{const cd=state.curve,sc={path:'shortest',long:'longest',float:'lowest float'}[cd.scope],om=cd.omit.length;return `The delay curve plots, for each activity on the ${sc} logic path ${cd.succ?'through':'to and including'} activity ${cd.sel.abId||cd.sel.id} (${dispName(cd.sel.name)}), traced on the ${cd.side==='ap'?'as-planned':'as-built'} logic as described above, its finish variance (as-built finish less as-planned finish) in ${o.basis==='cal'?'calendar days':'working days'} against its as-built finish date${state.fcMode?', or its forecast finish date where marked':''}. The points are joined by straight lines in date order; the line between two points is drawn for legibility and does not represent the delay at intermediate dates. ${cd.plot.some(p=>p.fc)?`Delay calculated from actual finish dates is shown as a solid line ("calculated delay"); delay calculated from forecast finish dates is shown as a dashed line ("forecast delay"), continuing from the last calculated point. `:''}${state.dataDate!=null?`Where the data date of the as-built programme (${fD(state.dataDate)}) falls within the period plotted, it is marked by a dotted vertical line. `:''}${(()=>{const off=cd.pts.filter(p=>!p.on);return off.length?`Of the ${cd.pts.length} activities on the path with both an as-planned and an as-built finish, ${off.length} ${off.length===1?'has':'have'} been excluded from the curve by selection (${off.map(p=>p.r.abId||p.r.id).join(', ')}); ${off.length===1?'it remains':'they remain'} listed in the table accompanying the curve. `:''})()}${(()=>{const hid=cd.omit.filter(x=>x.hid),oth=cd.omit.filter(x=>!x.hid&&!x.marked),s=[],mk=cd.abo||[],mkOn=mk.filter(x=>x.on);{const FA=(cd.forks||[]).filter(f=>f.pts.length),SP=FA.filter(f=>f.split),FKS=FA.filter(f=>!f.split);
+    ...(o.curve&&state.curve&&state.curve.pts&&state.curve.pts.length?[(()=>{const cd=state.curve,sc={path:'shortest',long:'longest',float:'lowest float'}[cd.scope],om=cd.omit.length;return `The delay curve plots, for each activity on the ${sc} logic path ${cd.succ?'through':'to and including'} activity ${cd.sel.abId||cd.sel.id} (${dispName(cd.sel.name)}), traced on the ${cd.side==='ap'?'as-planned':'as-built'} logic as described above, ${(()=>{const S=cd.plot.some(p=>p.kind==='s'),F=cd.plot.some(p=>p.kind==='f'),u=o.basis==='cal'?'calendar days':'working days';const fs=`its finish variance (as-built finish less as-planned finish) in ${u} against its as-built finish date${state.fcMode?', or its forecast finish date where marked':''}`,ss=`its start variance (as-built start less as-planned start) in ${u} against its as-built start date${state.fcMode?', or its forecast start date where marked':''}`;return S&&F?`${fs} and, for the ${new Set(cd.plot.filter(p=>p.kind==='s').map(p=>p.r.key)).size} activit${new Set(cd.plot.filter(p=>p.kind==='s').map(p=>p.r.key)).size===1?'y':'ies'} so selected, ${ss}; start delays are marked with square points and finish delays with round points.`:S?`${ss}.`:`${fs}.`})()} The points are joined by straight lines in date order; the line between two points is drawn for legibility and does not represent the delay at intermediate dates. ${cd.plot.some(p=>p.fc)?`Delay calculated from actual finish dates is shown as a solid line ("calculated delay"); delay calculated from forecast finish dates is shown as a dashed line ("forecast delay"), continuing from the last calculated point. `:''}${state.dataDate!=null?`Where the data date of the as-built programme (${fD(state.dataDate)}) falls within the period plotted, it is marked by a dotted vertical line. `:''}${(()=>{const A=[...new Map(cd.pts.map(p=>[p.r.key,p.r])).values()],on=new Set(cd.plot.map(p=>p.r.key)),off=A.filter(r=>!on.has(r.key));return off.length?`Of the ${A.length} activities on the path with an as-planned and an as-built date to compare, ${off.length} ${off.length===1?'has':'have'} been excluded from the curve by selection (${off.map(r=>r.abId||r.id).join(', ')}); ${off.length===1?'it remains':'they remain'} listed in the table accompanying the curve. `:''})()}${(()=>{const hid=cd.omit.filter(x=>x.hid),oth=cd.omit.filter(x=>!x.hid&&!x.marked),s=[],mk=cd.abo||[],mkOn=mk.filter(x=>x.on);{const FA=(cd.forks||[]).filter(f=>f.pts.length),SP=FA.filter(f=>f.split),FKS=FA.filter(f=>!f.split);
       if(SP.length)s.push(`Where an as-planned activity on the path has been matched manually to several as-built activities (a split package), the parts of that package that are not on the path are plotted as separate lines: ${SP.map(f=>`as-built ${idOfKey(f.p)}, a part of as-planned ${f.pkg} (the path following ${idOfKey(f.on)})`).join('; ')}. Each such line is drawn from the activity on the path immediately preceding the package, where that activity is plotted, to the point for that part, being its as-built finish date and its finish variance against the whole of the as-planned package. These lines show the divergence of the package into its as-built parts; they do not rejoin the path and do not form part of it.`);
       if(FKS.length)s.push(`In addition to the path itself, ${FKS.length===1?'one fork is plotted as a separate line':FKS.length+' forks are plotted as separate lines'}: ${FKS.map(f=>`via ${idOfKey(f.p)} into ${idOfKey(f.at)} (${f.pts.map(q=>q.r.abId||q.r.id).join(', ')})`).join('; ')}. Only forks that leave the path at one of its activities and rejoin it at a later activity are shown; branches that do not originate on the path are not. Each fork has been identified by tracing back from the stated predecessor of an activity on the path, by the same rule as the path, until the path is reached; it is drawn from the activity at which it leaves the path (where that activity is plotted) to the activity on the path that it feeds, and its points are calculated in the same way as those on the path.${FKS.some(f=>f.alt)?' Forks marked as equal alternatives are equally long or equally low in float as the path at the point where they join it.':''}`)}
       if(mk.length)s.push(`${mk.length} activit${mk.length===1?'y':'ies'} on the path ${mk.length===1?'exists':'exist'} only in the as-built programme (${mk.map(x=>x.id).join(', ')}). Having no as-planned finish, no delay can be calculated for ${mk.length===1?'it':'them'}.${mkOn.length?` For legibility, ${mkOn.map(x=>x.id).join(', ')} ${mkOn.length===1?'is':'are'} nonetheless shown on the curve as ${mkOn.length===1?'a distinct point':'distinct points'} (grey diamonds${mkOn.some(x=>x.fc)?', hollow where the date is a forecast':''}) at ${mkOn.length===1?'its':'their'} as-built finish date${mkOn.some(x=>x.onlyStart)?' (or as-built start, where no finish is recorded)':''}, with the delay value read off the straight line between the adjacent plotted activities by linear interpolation${mkOn.some(x=>x.how==='held')?', or, where the activity falls before the first or after the last plotted activity, held at the delay of the nearest plotted activity':''}. That value is a graphical device only: it is not a calculated delay to the activity, and it does not affect the line or any other point.`:''}${mk.length>mkOn.length?` ${mk.filter(x=>!x.on).map(x=>x.id).join(', ')} ${mk.length-mkOn.length===1?'has':'have'} not been plotted by selection.`:''}`);if(cd.shown)s.push(hid.length?`The curve is confined to the activities shown on the accompanying Gantt chart after the filters described above are applied; ${hid.length} activit${hid.length===1?'y':'ies'} on the path ${hid.length===1?'is':'are'} not shown and ${hid.length===1?'has':'have'} been omitted from the curve (${hid.map(x=>x.r?(x.r.abId||x.r.id):x.key).join(', ')}).`:'The curve is confined to the activities shown on the accompanying Gantt chart; every activity on the path is shown.');s.push(oth.length?`${oth.length} activit${oth.length===1?'y':'ies'} on the path ${oth.length===1?'was':'were'} omitted because ${oth.length===1?'it has':'they have'} no as-built finish or ${oth.length===1?'does':'do'} not appear in both programmes.`:'No activity on the path was omitted for want of an as-planned or as-built finish.');return s.join(' ')})()}`})()]:[]),
@@ -2339,6 +2367,10 @@ function toggleCb(v,shift){
 gridEl.addEventListener('mousedown',e=>{if(e.shiftKey&&e.target.closest('[data-cb]'))e.preventDefault()});
 gridEl.addEventListener('click',e=>{
   const tw=e.target.closest('[data-tw]');if(tw){toggleNode(tw.dataset.tw);return}
+  const dsb=e.target.closest('[data-ds]');if(dsb){const [k,kd]=dsb.dataset.ds.split('|');
+    if(k==='all'){const va=state.items.filter(t=>t.t==='a'&&!t.r.abOnly),allOn=va.every(t=>dSel(t.r.key)[kd]);va.forEach(t=>dsToggle(t.r.key,kd,!allOn))}
+    else dsToggle(k,kd,!dSel(k)[kd]);
+    const sc=$('#scroller'),t=sc.scrollTop,l=sc.scrollLeft;render();sc.scrollTop=t;sc.scrollLeft=l;return}
   const cb=e.target.closest('[data-cb]');if(cb){toggleCb(cb.dataset.cb,e.shiftKey);return}
   const g=e.target.closest('[data-r]');if(!g)return;
   const i=+g.dataset.r,it=state.items[i];if(!it||it.t!=='a')return;
@@ -2451,7 +2483,9 @@ function legendItems(){
   {const T=state.trail;if(T&&T.alts&&T.alts.length&&state.items.some(it=>it.t==='a'&&(T.altAt.has(it.r.key)||T.altNodes.has(it.r.key)))){
     L.push({sw:(x,y)=>`<path d="M${x+5} ${y-5}l5 5l-5 5l-5 -5z" fill="${ALT}"/>`,w:10,t:`Path activity with an equally ${T.scope==='long'?'long':'low float'} alternative`});
     L.push({sw:(x,y)=>`<path d="M${x+5} ${y-4.5}l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="none" stroke="${ALT}" stroke-width="1.6"/>`,w:10,t:'Alternative activity not taken by the trace'});}}
-  if(!state.single)L.push({sw:()=>'',w:0,t:'Figure at bar end: finish variance (+ later, − earlier)'});
+  if(!state.single){const it=state.items.filter(t=>t.t==='a'),anyS=it.some(t=>!t.r.abOnly&&dSel(t.r.key).s),anyF=it.some(t=>t.r.abOnly||dSel(t.r.key).f);
+    const ph=[anyF?'at bar end: finish variance':'',anyS?'at bar start: start variance':''].filter(Boolean);
+    if(ph.length)L.push({sw:()=>'',w:0,t:'Figure '+ph.join('; figure ')+' (+ later, − earlier)'});}
   return L;
 }
 function exportSvg(){
@@ -2548,12 +2582,14 @@ function curveData(){
     if(r.kind==='WBS')return;
     if(o.curveShown&&state.shownKeys&&!state.shownKeys.has(key)){omit.push({key,r,why:'not shown on the Gantt chart',hid:1});return}
     if(r.abOnly&&o.curveAbo!==false&&abR.has(key)){aboAdd(key,r,abR.get(key),i);return}
-    if(r.abOnly||r.aF==null){omit.push({key,r,why:'not in the as-planned programme'});return}
-    if(r.dF==null||r.bF==null){omit.push({key,r,why:'no as-built finish'});return}
-    pts.push({r,x:r.bF,y:r.dF,fc:!!r.fc,sel:key===k,seq:i,alt:(T.altAt&&T.altAt.get(key)||[]).map(a=>idOfKey(a.alt))});
+    if(r.abOnly||(r.aF==null&&r.aS==null)){omit.push({key,r,why:'not in the as-planned programme'});return}
+    const hasF=r.dF!=null&&r.bF!=null&&r.aF!=null,hasS=r.dS!=null&&r.bS!=null&&r.aS!=null&&!r.apMs&&!r.abMs,ds=dSel(key),alt=(T.altAt&&T.altAt.get(key)||[]).map(a=>idOfKey(a.alt));
+    if(!hasF&&!(hasS&&ds.s)){omit.push({key,r,why:hasS?'no as-built finish (tick Start to plot its start delay)':'no as-built finish'});return}
+    if(hasS&&(ds.s||!hasF))pts.push({r,kind:'s',pk:key+'\u0001s',x:r.bS,y:r.dS,fc:!!r.fcS,sel:key===k&&!hasF,seq:i,sub:0,alt,on:ds.s});
+    if(hasF)pts.push({r,kind:'f',pk:key,x:r.bF,y:r.dF,fc:!!r.fc,sel:key===k,seq:i,sub:1,alt,on:ds.f});
   });
-  pts.sort((a,b)=>a.x-b.x||a.seq-b.seq);
-  const ex=state.curveExcl||new Set();pts.forEach(p=>{p.on=!ex.has(p.r.key)});
+  pts.sort((a,b)=>a.x-b.x||a.seq-b.seq||a.sub-b.sub);
+  const ex=state.curveExcl||new Set();
   abo.sort((a,b)=>a.x-b.x||a.seq-b.seq);abo.forEach(a=>{a.on=!ex.has(a.key)});
   {const P=pts.filter(p=>p.on);
    for(const a of abo){let pv=null,nx=null;for(const p of P){if(p.x<=a.x)pv=p;if(p.x>=a.x&&!nx)nx=p}
@@ -2583,7 +2619,7 @@ function curveData(){
   {const plotOK=r=>r&&r.kind!=='WBS'&&!r.abOnly&&r.aF!=null&&r.dF!=null&&r.bF!=null&&!(o.curveShown&&state.shownKeys&&!state.shownKeys.has(r.key));
    const gk=r=>r.grp.kind+':'+r.grp.ap.join('+')+'>'+r.grp.ab.join('+'),seen=new Set(),sp=[];let ci=forks.length;
    for(let j=0;j<keys.length;j++){const r=all.get(keys[j]);if(!r||!r.grp||r.grp.kind!=='split'||seen.has(gk(r)))continue;seen.add(gk(r));
-     const PK=new Set(pts.filter(p=>p.on).map(p=>p.r.key));let join=null;for(let i=j-1;i>=0;i--)if(PK.has(keys[i])){join=keys[i];break}
+     const PK=new Set(pts.filter(p=>p.on&&p.kind==='f').map(p=>p.r.key));let join=null;for(let i=j-1;i>=0;i--)if(PK.has(keys[i])){join=keys[i];break}
      const parts=state.rows.filter(q=>q.grp&&gk(q)===gk(r)&&!onMain.has(q.key));
      for(const q of parts){if(!plotOK(q))continue;const c={id:'split '+q.key,split:true,p:q.key,at:null,on:r.key,join,pkg:r.grp.ap[0],alt:false};sp.push(c);
        if(FK.has(c.id))forks.push({...c,pts:[{r:q,x:q.bF,y:q.dF,fc:!!q.fc,fork:1}],ser:[q.key],col:FORKCOL[ci++%FORKCOL.length],n:ci})}}
@@ -2595,8 +2631,8 @@ function curveData(){
 }
 function curveLabelKeys(cd){
   const mode=state.opts.curveLab||'changes',pts=cd.plot,ab=(cd.aboOn||[]).filter(a=>a.y!=null),fk=(cd.forks||[]).flatMap(f=>f.pts.map((q,i)=>({k:q.r.key,first:i===0})));
-  if(mode==='custom'){const L=state.curveLabSet||new Set();return new Set([...pts.filter(p=>L.has(p.r.key)).map(p=>p.r.key),...ab.filter(a=>L.has(a.key)).map(a=>a.key),...fk.filter(q=>L.has(q.k)).map(q=>q.k)])}
-  return new Set([...fk.filter(q=>mode==='all'||(mode==='changes'&&q.first)).map(q=>q.k),...(mode==='none'?[]:ab.map(a=>a.key)),...pts.filter((p,i)=>mode==='all'||(mode==='changes'&&(i===0||i===pts.length-1||p.sel||p.y!==pts[i-1].y))||(mode==='none'&&p.sel)).map(p=>p.r.key)]);
+  if(mode==='custom'){const L=state.curveLabSet||new Set();return new Set([...pts.filter(p=>L.has(p.pk)).map(p=>p.pk),...ab.filter(a=>L.has(a.key)).map(a=>a.key),...fk.filter(q=>L.has(q.k)).map(q=>q.k)])}
+  return new Set([...fk.filter(q=>mode==='all'||(mode==='changes'&&q.first)).map(q=>q.k),...(mode==='none'?[]:ab.map(a=>a.key)),...pts.filter((p,i)=>mode==='all'||(mode==='changes'&&(i===0||i===pts.length-1||p.sel||p.y!==pts[i-1].y))||(mode==='none'&&p.sel)).map(p=>p.pk)]);
 }
 function curveTitle(cd){
   const h=(state.opts.curveHead||'').trim();
@@ -2612,7 +2648,9 @@ function drawCurve(cd,opt){
   const AB=(cd.aboOn||[]).filter(a=>a.y!=null),FKS=(cd.forks||[]).filter(f=>f.pts.length),FP=FKS.flatMap(f=>f.pts),xs=pts.map(p=>p.x).concat(AB.map(a=>a.x),FP.map(p=>p.x)),ys=pts.map(p=>p.y).concat(FP.map(p=>p.y));
   let x0=Math.min(...xs),x1=Math.max(...xs);const xpad=Math.max(10,Math.round((x1-x0)*0.05));x0-=xpad;x1+=xpad;
   const DD=state.dataDate,ddOn=DD!=null&&DD>=x0&&DD<=x1;
-  const items=[{k:'act',t:'Calculated delay'}];
+  const hasS=pts.some(p=>p.kind==='s'),hasF=pts.some(p=>p.kind==='f');
+  const items=[{k:'act',t:hasS?(hasF?'Calculated finish delay':'Calculated start delay'):'Calculated delay'}];
+  if(hasS&&hasF)items.push({k:'st',t:'Calculated start delay'});
   if(pts.some(p=>p.fc))items.push({k:'fc',t:'Forecast delay'});
   if(ddOn)items.push({k:'dd',t:`As-built programme data date (${fD(DD)})`});
   if(AB.length)items.push({k:'abo',t:'As-built-only activity (delay interpolated)'});
@@ -2638,7 +2676,7 @@ function drawCurve(cd,opt){
     t.push(T(x,py1+fs*1.4,MON[mm]+'-'+String(yy).slice(2),fs,C.muted,' text-anchor="middle"'));
     mm+=mo;while(mm>11){mm-=12;yy++}}
   t.push(`<rect x="${px0}" y="${py0}" width="${px1-px0}" height="${py1-py0}" fill="none" stroke="${C.rule}"/>`);
-  t.push(T(px0+(px1-px0)/2,py1+fs*2.9,'Date (as-built finish; forecast where marked)',fs,C.muted,' text-anchor="middle"'));
+  t.push(T(px0+(px1-px0)/2,py1+fs*2.9,`Date (as-built ${hasS?(hasF?'start or finish':'start'):'finish'}; forecast where marked)`,fs,C.muted,' text-anchor="middle"'));
   const ul=state.opts.basis==='cal'?'calendar days':'working days';
   t.push(T(fs*1.1,py0+(py1-py0)/2,`Delay (${ul})`,fs,C.muted,` text-anchor="middle" transform="rotate(-90 ${fs*1.1} ${(py0+(py1-py0)/2).toFixed(1)})"`));
   // calculated (actual) and forecast series; data date
@@ -2649,10 +2687,11 @@ function drawCurve(cd,opt){
   t.push(poly(act,col));
   if(fcs.length)t.push(poly(act.length?[act[act.length-1],...fcs]:fcs,fcol,report?'5 3':'7 4'));
   for(const p of pts){const x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,c=p.fc?fcol:col;
-    t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${p.fc?mixHex(fcol,'#ffffff',0.55):col}" stroke="${c}" stroke-width="1.5"/>`);
+    if(p.kind==='s'&&hasF){const q=r*1.05;t.push(`<rect x="${(x-q).toFixed(1)}" y="${(y-q).toFixed(1)}" width="${(2*q).toFixed(1)}" height="${(2*q).toFixed(1)}" fill="${C.surface}" stroke="${c}" stroke-width="1.6"/>`)}
+    else t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${p.fc?mixHex(fcol,'#ffffff',0.55):col}" stroke="${c}" stroke-width="1.5"/>`);
     if(p.sel)t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+3).toFixed(1)}" fill="none" stroke="${c}" stroke-width="1"/>`);}
   // forks: each drawn from where it leaves the path (if plotted) through its activities to the activity it feeds
-  {const MP=new Map(pts.map(p=>[p.r.key,p]));
+  {const MP=new Map(pts.filter(p=>p.kind==='f').map(p=>[p.r.key,p]));
    for(const f of FKS){const seq=[...(f.join&&MP.has(f.join)?[MP.get(f.join)]:[]),...f.pts,...(MP.has(f.at)?[MP.get(f.at)]:[])];
      if(seq.length>1)t.push(`<polyline points="${seq.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${f.col}" stroke-width="${report?1.3:1.6}" stroke-linejoin="round"/>`);
      for(const p of f.pts)t.push(`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${(fs*0.3).toFixed(1)}" fill="${p.fc?'#ffffff':f.col}" stroke="${f.col}" stroke-width="1.4"/>`)}}
@@ -2661,12 +2700,12 @@ function drawCurve(cd,opt){
   for(const a of AB)t.push(dia(X(a.x),Y(a.y),a.fc));
   // labels: boxed callouts with leader lines, placed clear of each other and of the points
   const abP=AB.map(a=>({x:a.x,y:a.y,fc:a.fc,abo:a,r:{key:a.key,id:a.id,abId:a.id,name:a.name||''}}));
-  const allP=pts.concat(abP,FP),placed=[],LK=curveLabelKeys(cd),want=allP.filter(p=>LK.has(p.r.key)),done=new Set();
+  const allP=pts.concat(abP,FP),placed=[],LK=curveLabelKeys(cd),kp=p=>p.pk||p.r.key,want=allP.filter(p=>LK.has(kp(p))),done=new Set();
   const maxW=(px1-px0)*0.36,LHt=fs*1.2,PADX=fs*0.45,PADY=fs*0.3;
   for(const p of want){
     const px=X(p.x),py=Y(p.y);
     const l1=fitText(`${p.r.abId||p.r.id}, ${dispName(p.r.name)}`,maxW,`${fs}px ${FF}`);
-    const l2=p.abo?`As built only ${fD(p.x)}${p.fc?' (fcst)':''}, ${p.abo.how==='held'?'':'≈ '}${sg(p.y)} ${U} ${p.abo.how==='held'?'(held)':'(interpolated)'}`:`${p.fc?'Forecast':'Calculated'} delay ${fD(p.x)}, ${sg(p.y)} ${U}`;
+    const l2=p.abo?`As built only ${fD(p.x)}${p.fc?' (fcst)':''}, ${p.abo.how==='held'?'':'≈ '}${sg(p.y)} ${U} ${p.abo.how==='held'?'(held)':'(interpolated)'}`:`${p.fc?'Forecast':'Calculated'} ${hasS&&p.kind?(p.kind==='s'?'start ':'finish '):''}delay ${fD(p.x)}, ${sg(p.y)} ${U}`;
     const w=Math.max(tw(l1,`${fs}px ${FF}`),tw(l2,`${fs}px ${FF}`))+PADX*2,h=LHt*2+PADY*2;
     let best=null;
     for(const off of [-1,1,-2,2,-3,3,-4,4,-5,5]){
@@ -2680,7 +2719,7 @@ function drawCurve(cd,opt){
       if(best)break;
     }
     if(!best)continue;
-    placed.push(best.box);done.add(p.r.key);const b=best.box;
+    placed.push(best.box);done.add(kp(p));const b=best.box;
     const ex=Math.min(b.x+b.w,Math.max(b.x,px)),ey=best.off<0?b.y+b.h:b.y;
     t.push(`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${C.muted}" stroke-width="0.7"/>`);
     t.push(`<rect x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" fill="${C.surface}" stroke="${C.muted}" stroke-width="0.6"/>`);
@@ -2688,7 +2727,7 @@ function drawCurve(cd,opt){
     t.push(T(cx,b.y+PADY+LHt*0.82,l1,fs,C.ink,' text-anchor="middle"'));
     t.push(T(cx,b.y+PADY+LHt*1.82,l2,fs,p.abo?C.muted:p.fork?(FKS.find(f=>f.pts.includes(p))||{}).col||C.muted:p.y>0?C.late:p.y<0?C.early:C.muted,' text-anchor="middle"'));
   }
-  if(screen)state.cvDrawn={want:new Set(want.map(p=>p.r.key)),done};
+  if(screen)state.cvDrawn={want:new Set(want.map(kp)),done};
   // legend (centred), then the path description
   legRows.forEach((row,ri)=>{
   const tot=row.reduce((s,it)=>s+iw(it),0)+gap*(row.length-1);
@@ -2697,13 +2736,14 @@ function drawCurve(cd,opt){
     if(it.k==='act')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${col}"/>`);
     else if(it.k==='fc')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${fcol}" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${mixHex(fcol,'#ffffff',0.55)}" stroke="${fcol}" stroke-width="1.5"/>`);
     else if(it.k==='abo')t.push(dia(lx+11,ym,false));
+    else if(it.k==='st'){const q=fs*0.35;t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${col}" stroke-width="2"/><rect x="${lx+11-q}" y="${ym-q}" width="${2*q}" height="${2*q}" fill="${C.surface}" stroke="${col}" stroke-width="1.6"/>`)}
     else if(it.k==='fork')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.f.col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.3}" fill="${it.f.col}"/>`);
     else t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${C.dd}" stroke-width="2" stroke-dasharray="2 3"/>`);
     t.push(T(lx+28,ly,it.t,fs,C.muted));lx+=iw(it)+gap;
   }});
   const scopeTxt={path:'shortest',long:'longest',float:'lowest float'}[cd.scope]||'';
   const nx=cd.pts.length-cd.plot.length;
-  const lt=`Finish variance of activities on the ${scopeTxt} path ${cd.succ?'through':'to'} ${cd.sel.abId||cd.sel.id} (${cd.side==='ap'?'as-planned':'as-built'} logic)${cd.shown&&cd.omit.some(x=>x.hid)?'; activities shown on the Gantt chart only':''}${nx?`; ${nx} excluded by selection`:''}`;
+  const lt=`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of activities on the ${scopeTxt} path ${cd.succ?'through':'to'} ${cd.sel.abId||cd.sel.id} (${cd.side==='ap'?'as-planned':'as-built'} logic)${cd.shown&&cd.omit.some(x=>x.hid)?'; activities shown on the Gantt chart only':''}${nx?`; ${nx} excluded by selection`:''}`;
   t.push(T((px0+px1)/2,H-fs*0.7,fitText(lt,px1-px0,`${fs}px ${FF}`),fs,C.muted,' text-anchor="middle"'));
   return t.join('');
 }
@@ -2723,7 +2763,7 @@ function curveSvg(cd,report){
 }
 function curveRows(cd){
   const U=unit();let prev=null;
-  return cd.pts.map((p,i)=>{const r=p.r;let ch='';if(p.on){ch=prev==null?'':p.y-prev;prev=p.y}return {key:r.key,on:p.on,cells:[i+1,r.abId||r.id,dispName(r.name),fD(r.aF),fD(r.bF)+(p.fc?' (fcst)':''),p.y,ch,p.alt.join(', ')]}});
+  return cd.pts.map((p,i)=>{const r=p.r,S=p.kind==='s';let ch='';if(p.on){ch=prev==null?'':p.y-prev;prev=p.y}return {key:p.pk,akey:r.key,kind:p.kind,on:p.on,sAv:r.dS!=null&&r.bS!=null&&r.aS!=null&&!r.apMs&&!r.abMs,fAv:r.dF!=null&&r.bF!=null&&r.aF!=null,cells:[i+1,S?'Start':'Finish',r.abId||r.id,dispName(r.name),fD(S?r.aS:r.aF),fD(S?r.bS:r.bF)+(p.fc?' (fcst)':''),p.y,ch,p.alt.join(', ')]}});
 }
 function renderCurve(){
   const card=$('#curveCard');if(!card)return;
@@ -2738,7 +2778,7 @@ function renderCurve(){
   if(!cd.pts.length){plot.innerHTML=`<div class="empty">${cd.shown&&cd.omit.some(x=>x.hid)?'None of the activities on this path that are shown on the Gantt chart has both an as-planned and an as-built finish. Untick “Shown rows only” or widen the filters.':'None of the activities on this path has both an as-planned and an as-built finish.'}</div>`;tbl.innerHTML='';note.textContent='';return}
   plot.innerHTML=cd.plot.length?curveSvg(cd,false).svg:`<div class="empty">No activities are ticked to plot. Tick at least one in the Plot column below.</div>`;
   const U=unit(),rows=curveRows(cd),nOn=cd.plot.length,nAll=cd.pts.length,LK=curveLabelKeys(cd),DR=state.cvDrawn;
-  tbl.innerHTML=`<div class="tbl"><table><thead><tr><th class="cv-cb"><input type="checkbox" data-cvall="1" aria-label="Plot all activities"${nOn===nAll?' checked':''}${nOn&&nOn<nAll?' data-ind="1"':''} title="Tick or untick all"> Plot</th><th class="cv-cb"><input type="checkbox" data-cvlaball="1" aria-label="Label all plotted points"${nOn&&LK.size===nOn?' checked':''}${LK.size&&LK.size<nOn?' data-ind="1"':''}${nOn?'':' disabled'} title="Label all or none of the plotted points"> Label</th><th>#</th><th>Activity ID</th><th>Activity name</th><th>AP finish</th><th>AB finish</th><th>Delay (${U})</th><th>Change (${U})</th>${cd.pts.some(p=>p.alt.length)?'<th title="Activities equally long or low float as this one, which the trace did not take">Equal alternative</th>':''}</tr></thead><tbody>${rows.map(({key,on,cells:r})=>`<tr class="${on?'':'cv-off'}"><td class="cv-cb"><input type="checkbox" data-cvk="${esc(key)}"${on?' checked':''} aria-label="Plot ${esc(r[1])}"></td><td class="cv-cb"><input type="checkbox" data-cvl="${esc(key)}"${on&&LK.has(key)?' checked':''}${on?'':' disabled'} aria-label="Label ${esc(r[1])}">${on&&LK.has(key)&&DR&&!DR.done.has(key)?'<span class="cv-noroom" title="No clear space on the chart for this label">no room</span>':''}</td><td class="m">${r[0]}</td><td class="m">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="m">${r[3]}</td><td class="m">${esc(r[4])}</td><td class="m ${cls(r[5])}">${sg(r[5])}</td><td class="m ${r[6]===''?'':cls(r[6])}">${r[6]===''?'—':sg(r[6])}</td>${cd.pts.some(p=>p.alt.length)?`<td class="m cv-alt">${esc(r[7])}</td>`:''}</tr>`).join('')}${cd.abo.length?`<tr class="cv-sep"><td colspan="${9+(cd.pts.some(p=>p.alt.length)?1:0)}">As-built-only activities on the path: not in the as-planned programme, so no delay is calculated; ticked rows are plotted at their as-built date, with the delay read off the line between the adjacent plotted activities.</td></tr>`+cd.abo.map((a,i)=>`<tr class="${a.on?'':'cv-off'}"><td class="cv-cb"><input type="checkbox" data-cvk="${esc(a.key)}"${a.on?' checked':''} aria-label="Plot ${esc(a.id)}"></td><td class="cv-cb"><input type="checkbox" data-cvl="${esc(a.key)}"${a.on&&a.y!=null&&LK.has(a.key)?' checked':''}${a.on&&a.y!=null?'':' disabled'} aria-label="Label ${esc(a.id)}">${a.on&&LK.has(a.key)&&DR&&!DR.done.has(a.key)?'<span class="cv-noroom" title="No clear space on the chart for this label">no room</span>':''}</td><td class="m">—</td><td class="m">${esc(a.id)}</td><td>${esc(dispName(a.name||''))}</td><td class="m">—</td><td class="m">${fD(a.x)}${a.onlyStart?' (start)':''}${a.fc?' (fcst)':''}</td><td class="m mut" title="${a.how==='held'?'Before the first or after the last plotted activity: held at its delay':'Interpolated between the adjacent plotted activities'}">${a.on&&a.y!=null?`≈ ${sg(a.y)} ${a.how==='held'?'(held)':'(interp.)'}`:'—'}</td><td class="m">—</td>${cd.pts.some(p=>p.alt.length)?'<td></td>':''}</tr>`).join(''):''}${(cd.forks||[]).filter(f=>f.pts.length).map(f=>`<tr class="cv-sep"><td colspan="${9+(cd.pts.some(p=>p.alt.length)?1:0)}"><i class="fksw" style="background:${f.col}"></i>${f.split?`Split of as-planned ${esc(f.pkg)}: as-built ${esc(idOfKey(f.p))} (the path follows ${esc(idOfKey(f.on))})${f.join?`, branching from ${esc(idOfKey(f.join))}`:''}`:`Fork via ${esc(idOfKey(f.p))} into ${esc(idOfKey(f.at))}${f.join?`, leaving the path at ${esc(idOfKey(f.join))}`:''}`}</td></tr>`+f.pts.map(q=>`<tr><td class="cv-cb"></td><td class="cv-cb"><input type="checkbox" data-cvl="${esc(q.r.key)}"${LK.has(q.r.key)?' checked':''} aria-label="Label ${esc(q.r.abId||q.r.id)}">${LK.has(q.r.key)&&DR&&!DR.done.has(q.r.key)?'<span class="cv-noroom">no room</span>':''}</td><td class="m">—</td><td class="m">${esc(q.r.abId||q.r.id)}</td><td>${esc(dispName(q.r.name))}</td><td class="m">${fD(q.r.aF)}</td><td class="m">${fD(q.x)}${q.fc?' (fcst)':''}</td><td class="m ${cls(q.y)}">${sg(q.y)}</td><td class="m">—</td>${cd.pts.some(p=>p.alt.length)?'<td></td>':''}</tr>`).join('')).join('')}</tbody></table></div>`;
+  tbl.innerHTML=`<div class="tbl"><table><thead><tr>${(()=>{const AK=[...new Map(rows.map(q=>[q.akey,q])).values()],h=kd=>{const av=AK.filter(q=>q[kd+'Av']),n=av.filter(q=>dSel(q.akey)[kd]).length;return `<th class="cv-cb"><input type="checkbox" data-dsall="${kd}" aria-label="${kd==='s'?'Start':'Finish'} delay for all activities"${av.length&&n===av.length?' checked':''}${n&&n<av.length?' data-ind="1"':''}${av.length?'':' disabled'} title="${kd==='s'?'Plot the start delay of every activity, or none (also shows or hides the start variance on the Gantt chart)':'Plot the finish delay of every activity, or none (also shows or hides the finish variance on the Gantt chart)'}"> ${kd==='s'?'Start':'Finish'}</th>`};return h('s')+h('f')})()}<th class="cv-cb"><input type="checkbox" data-cvlaball="1" aria-label="Label all plotted points"${nOn&&LK.size===nOn?' checked':''}${LK.size&&LK.size<nOn?' data-ind="1"':''}${nOn?'':' disabled'} title="Label all or none of the plotted points"> Label</th><th>#</th><th>Delay at</th><th>Activity ID</th><th>Activity name</th><th>AP date</th><th>AB date</th><th>Delay (${U})</th><th>Change (${U})</th>${cd.pts.some(p=>p.alt.length)?'<th title="Activities equally long or low float as this one, which the trace did not take">Equal alternative</th>':''}</tr></thead><tbody>${rows.map(({key,akey,kind,on,sAv,fAv,cells:r})=>{const q=dSel(akey);return `<tr class="${on?'':'cv-off'}${kind==='s'?' cv-start':''}"><td class="cv-cb"><input type="checkbox" data-dsk="${esc(akey)}|s"${q.s?' checked':''}${sAv?'':' disabled'} aria-label="Plot the start delay of ${esc(r[2])}" title="${sAv?'Plot the start delay (also shows the start variance on the Gantt chart)':'No as-planned and as-built start to compare'}"></td><td class="cv-cb"><input type="checkbox" data-dsk="${esc(akey)}|f"${q.f?' checked':''}${fAv?'':' disabled'} aria-label="Plot the finish delay of ${esc(r[2])}" title="${fAv?'Plot the finish delay (also shows the finish variance on the Gantt chart)':'No as-planned and as-built finish to compare'}"></td><td class="cv-cb"><input type="checkbox" data-cvl="${esc(key)}"${on&&LK.has(key)?' checked':''}${on?'':' disabled'} aria-label="Label ${esc(r[2])}">${on&&LK.has(key)&&DR&&!DR.done.has(key)?'<span class="cv-noroom" title="No clear space on the chart for this label">no room</span>':''}</td><td class="m">${r[0]}</td><td class="cv-kind">${r[1]}</td><td class="m">${esc(r[2])}</td><td>${esc(r[3])}</td><td class="m">${r[4]}</td><td class="m">${esc(r[5])}</td><td class="m ${cls(r[6])}">${sg(r[6])}</td><td class="m ${r[7]===''?'':cls(r[7])}">${r[7]===''?'—':sg(r[7])}</td>${cd.pts.some(p=>p.alt.length)?`<td class="m cv-alt">${esc(r[8])}</td>`:''}</tr>`}).join('')}${cd.abo.length?`<tr class="cv-sep"><td colspan="${11+(cd.pts.some(p=>p.alt.length)?1:0)}">As-built-only activities on the path: not in the as-planned programme, so no delay is calculated; ticked rows are plotted at their as-built date, with the delay read off the line between the adjacent plotted activities.</td></tr>`+cd.abo.map((a,i)=>`<tr class="${a.on?'':'cv-off'}"><td class="cv-cb"></td><td class="cv-cb"><input type="checkbox" data-cvk="${esc(a.key)}"${a.on?' checked':''} aria-label="Plot ${esc(a.id)}"></td><td class="cv-cb"><input type="checkbox" data-cvl="${esc(a.key)}"${a.on&&a.y!=null&&LK.has(a.key)?' checked':''}${a.on&&a.y!=null?'':' disabled'} aria-label="Label ${esc(a.id)}">${a.on&&LK.has(a.key)&&DR&&!DR.done.has(a.key)?'<span class="cv-noroom" title="No clear space on the chart for this label">no room</span>':''}</td><td class="m">—</td><td class="cv-kind">Finish</td><td class="m">${esc(a.id)}</td><td>${esc(dispName(a.name||''))}</td><td class="m">—</td><td class="m">${fD(a.x)}${a.onlyStart?' (start)':''}${a.fc?' (fcst)':''}</td><td class="m mut" title="${a.how==='held'?'Before the first or after the last plotted activity: held at its delay':'Interpolated between the adjacent plotted activities'}">${a.on&&a.y!=null?`≈ ${sg(a.y)} ${a.how==='held'?'(held)':'(interp.)'}`:'—'}</td><td class="m">—</td>${cd.pts.some(p=>p.alt.length)?'<td></td>':''}</tr>`).join(''):''}${(cd.forks||[]).filter(f=>f.pts.length).map(f=>`<tr class="cv-sep"><td colspan="${11+(cd.pts.some(p=>p.alt.length)?1:0)}"><i class="fksw" style="background:${f.col}"></i>${f.split?`Split of as-planned ${esc(f.pkg)}: as-built ${esc(idOfKey(f.p))} (the path follows ${esc(idOfKey(f.on))})${f.join?`, branching from ${esc(idOfKey(f.join))}`:''}`:`Fork via ${esc(idOfKey(f.p))} into ${esc(idOfKey(f.at))}${f.join?`, leaving the path at ${esc(idOfKey(f.join))}`:''}`}</td></tr>`+f.pts.map(q=>`<tr><td class="cv-cb"></td><td class="cv-cb"></td><td class="cv-cb"><input type="checkbox" data-cvl="${esc(q.r.key)}"${LK.has(q.r.key)?' checked':''} aria-label="Label ${esc(q.r.abId||q.r.id)}">${LK.has(q.r.key)&&DR&&!DR.done.has(q.r.key)?'<span class="cv-noroom">no room</span>':''}</td><td class="m">—</td><td class="cv-kind">Finish</td><td class="m">${esc(q.r.abId||q.r.id)}</td><td>${esc(dispName(q.r.name))}</td><td class="m">${fD(q.r.aF)}</td><td class="m">${fD(q.x)}${q.fc?' (fcst)':''}</td><td class="m ${cls(q.y)}">${sg(q.y)}</td><td class="m">—</td>${cd.pts.some(p=>p.alt.length)?'<td></td>':''}</tr>`).join('')).join('')}</tbody></table></div>`;
   tbl.querySelectorAll('input[data-ind]').forEach(i=>{i.indeterminate=true});
   {const ALLC=cd.forkCands||[],FK=state.curveForks||new Set(),el=$('#cvForks'),view=cd.forkView,FC=ALLC.filter(c=>view==='all'||c.split),nS=ALLC.filter(c=>c.split).length,nR=ALLC.length-nS,nOn=(cd.forks||[]).length;
    el.innerHTML=ALLC.length?`<details${state.cvForksOpen??FK.size?' open':''}><summary><b>Forks</b> · ${[nS?`${nS} split package part${nS===1?'':'s'}`:'',nR?`${nR} fork${nR===1?'':'s'} leaving and rejoining the path`:''].filter(Boolean).join(', ')}${nOn?` · ${nOn} plotted`:''}</summary><p class="sub"><label>Show <select data-fkview><option value="split"${view==='split'?' selected':''}${nS?'':' disabled'}>Split packages only</option><option value="all"${view==='all'?' selected':''}>All forks</option></select></label> A split package is an as-planned activity matched manually to several as-built activities; each part not on the path branches off where the package began. Other forks leave the path at one of its activities and rejoin it at a later one. Only forks with at least one plottable activity are offered. <button class="btn small" type="button" data-fkall="alt"${FC.some(c=>c.alt)?'':' disabled'}>Equal alternatives only</button> <button class="btn small" type="button" data-fkall="all">All shown</button> <button class="btn small" type="button" data-fkall="none">None</button></p><div class="cv-fklist">${FC.map(c=>{const f=(cd.forks||[]).find(x=>x.id===c.id);return `<label class="chk"><input type="checkbox" data-fk="${esc(c.id)}"${FK.has(c.id)?' checked':''}>${f?`<i class="fksw" style="background:${f.col}"></i>`:''} ${c.split?`Split of <b class="m">${esc(c.pkg)}</b>: <b class="m">${esc(idOfKey(c.p))}</b>${c.join?` from <b class="m">${esc(idOfKey(c.join))}</b>`:''}`:`${c.join?`from <b class="m">${esc(idOfKey(c.join))}</b> `:''}via <b class="m">${esc(idOfKey(c.p))}</b> into <b class="m">${esc(idOfKey(c.at))}</b>`}${c.alt?' <span class="cv-alt">(equal alternative)</span>':''}</label>`}).join('')}</div></details>`:'';}
@@ -3089,12 +3129,16 @@ $('#cvTable').addEventListener('change',e=>{
     if(state.opts.curveLab!=='custom'){state.curveLabSet=curveLabelKeys(cd);state.opts.curveLab='custom';$('#cv-lab').value='custom';saveOpts()}
     const L=state.curveLabSet||(state.curveLabSet=new Set());
     if(lk!=null){if(e.target.checked)L.add(lk);else L.delete(lk)}
-    else{for(const p of cd.plot){if(e.target.checked)L.add(p.r.key);else L.delete(p.r.key)}for(const a of cd.aboOn||[]){if(e.target.checked)L.add(a.key);else L.delete(a.key)}}
+    else{for(const p of cd.plot){if(e.target.checked)L.add(p.pk);else L.delete(p.pk)}for(const a of cd.aboOn||[]){if(e.target.checked)L.add(a.key);else L.delete(a.key)}}
     const sc=$('#cvTable .tbl'),t=sc?sc.scrollTop:0;renderCurve();const sc2=$('#cvTable .tbl');if(sc2)sc2.scrollTop=t;return;
   }
-  const k=e.target.dataset.cvk;
+  const k=e.target.dataset.cvk,dk=e.target.dataset.dsk,da=e.target.dataset.dsall;
+  if(dk!=null||da){
+    if(dk!=null){const i=dk.lastIndexOf('|');dsToggle(dk.slice(0,i),dk.slice(i+1),e.target.checked)}
+    else{const R=curveRows(cd);for(const q of R)if(q[da+'Av'])dsToggle(q.akey,da,e.target.checked);if(da==='f')for(const a of cd.abo||[]){if(e.target.checked)ex.delete(a.key);else ex.add(a.key)}}
+    const sc=$('#cvTable .tbl'),t=sc?sc.scrollTop:0;render();const sc2=$('#cvTable .tbl');if(sc2)sc2.scrollTop=t;return;
+  }
   if(k!=null){if(e.target.checked)ex.delete(k);else ex.add(k)}
-  else if(e.target.dataset.cvall){for(const p of cd.pts){if(e.target.checked)ex.delete(p.r.key);else ex.add(p.r.key)}for(const a of cd.abo||[]){if(e.target.checked)ex.delete(a.key);else ex.add(a.key)}}
   else return;
   const sc=$('#cvTable .tbl'),t=sc?sc.scrollTop:0;renderCurve();const sc2=$('#cvTable .tbl');if(sc2)sc2.scrollTop=t;
 });
@@ -3102,7 +3146,7 @@ $('#curveCard').addEventListener('click',async e=>{
   const b=e.target.closest('[data-cv]');if(!b||b.disabled)return;const cd=state.curve;if(!cd||!cd.pts||!cd.pts.length)return;if(b.dataset.cv!=='copy'&&!cd.plot.length)return;
   const U=unit(),nm=BASEN()+'-delay-curve'+(state.rep.on?`-${state.rep.w}mm`:'');
   try{
-    if(b.dataset.cv==='copy'){const rows=curveRows(cd);const LKc=curveLabelKeys(cd);copyText([['Plotted','Labelled','#','Activity ID','Activity name','AP finish','AB finish',`Delay (${U})`,`Change (${U})`,'Equal alternative'].join('\t'),...rows.map(r=>[r.on?'Yes':'No',r.on&&LKc.has(r.key)?'Yes':'No',...r.cells].join('\t')),...(cd.abo||[]).map(a=>[a.on?'Yes':'No',a.on&&LKc.has(a.key)?'Yes':'No','',a.id,dispName(a.name||''),'',fD(a.x)+(a.onlyStart?' (start)':'')+(a.fc?' (fcst)':''),a.on&&a.y!=null?`${a.y} (as built only; ${a.how==='held'?'held':'interpolated'})`:'as built only','',''].join('\t')),...(cd.forks||[]).flatMap(f=>f.pts.map(q=>[f.split?`Split of ${f.pkg}: ${idOfKey(f.p)}`:`Fork via ${idOfKey(f.p)} into ${idOfKey(f.at)}`,LKc.has(q.r.key)?'Yes':'No','',q.r.abId||q.r.id,dispName(q.r.name),fD(q.r.aF),fD(q.x)+(q.fc?' (fcst)':''),q.y,'',''].join('\t')))].join('\n'),'Delay curve table copied');return}
+    if(b.dataset.cv==='copy'){const rows=curveRows(cd);const LKc=curveLabelKeys(cd);copyText([['Plotted','Labelled','#','Delay at','Activity ID','Activity name','AP date','AB date',`Delay (${U})`,`Change (${U})`,'Equal alternative'].join('\t'),...rows.map(r=>[r.on?'Yes':'No',r.on&&LKc.has(r.key)?'Yes':'No',...r.cells].join('\t')),...(cd.abo||[]).map(a=>[a.on?'Yes':'No',a.on&&LKc.has(a.key)?'Yes':'No','','Finish',a.id,dispName(a.name||''),'',fD(a.x)+(a.onlyStart?' (start)':'')+(a.fc?' (fcst)':''),a.on&&a.y!=null?`${a.y} (as built only; ${a.how==='held'?'held':'interpolated'})`:'as built only','',''].join('\t')),...(cd.forks||[]).flatMap(f=>f.pts.map(q=>[f.split?`Split of ${f.pkg}: ${idOfKey(f.p)}`:`Fork via ${idOfKey(f.p)} into ${idOfKey(f.at)}`,LKc.has(q.r.key)?'Yes':'No','','Finish',q.r.abId||q.r.id,dispName(q.r.name),fD(q.r.aF),fD(q.x)+(q.fc?' (fcst)':''),q.y,'',''].join('\t')))].join('\n'),'Delay curve table copied');return}
     const x=curveSvg(cd,state.rep.on);
     if(b.dataset.cv==='svg'){await download(new Blob([x.svg],{type:'image/svg+xml'}),nm+'.svg');return}
     if(state.rep.on){const c=await pageCanvas(x,Math.round(x.wMm/25.4*300));const bl=await canvasBlob(c);await download(new Blob([withPhys(await bl.arrayBuffer(),300)],{type:'image/png'}),nm+'.png')}
@@ -3345,7 +3389,7 @@ function renderOut(){
   nav(1);ex.disabled=false;
   if(k==='curve'){
     let x=null;try{x=curveSvg(cd,state.rep.on)}catch(e){x=null}
-    if(f==='copy'){box.classList.add('doc');const R=curveRows(cd),U=unit();box.innerHTML=`<div class="tbl"><table><thead><tr><th>Plotted</th><th>#</th><th>Activity ID</th><th>Activity name</th><th>AP finish</th><th>AB finish</th><th>Delay (${U})</th><th>Change (${U})</th><th>Equal alternative</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.on?'Yes':'No'}</td>${r.cells.map(c=>`<td>${esc(c==null?'':String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;$('#prevNote').textContent=`Delay curve table: ${R.length} activities on the path, tab-separated when copied.`;return}
+    if(f==='copy'){box.classList.add('doc');const R=curveRows(cd),U=unit();box.innerHTML=`<div class="tbl"><table><thead><tr><th>Plotted</th><th>#</th><th>Delay at</th><th>Activity ID</th><th>Activity name</th><th>AP date</th><th>AB date</th><th>Delay (${U})</th><th>Change (${U})</th><th>Equal alternative</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.on?'Yes':'No'}</td>${r.cells.map(c=>`<td>${esc(c==null?'':String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;$('#prevNote').textContent=`Delay curve table: ${R.length} activities on the path, tab-separated when copied.`;return}
     if(!x){box.innerHTML='<div class="empty">No delay curve is available.</div>';ex.disabled=true;$('#prevNote').textContent='';return}
     $('#prevNote').textContent=state.rep.on?`Delay curve as exported: ${state.rep.w} mm wide.`:'Delay curve, screen-size image.';
     box.innerHTML=img(x.svg,state.rep.on?state.rep.w:0);return;
