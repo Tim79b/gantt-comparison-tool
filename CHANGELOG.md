@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v38 — 03-Dec-26
+
+**Pages and frozen title bar.** The tool is now split into pages, reached from a title bar that stays at the top of the window: Load programmes, Reload last programmes, Gantt chart, Manual matching, Delay curve, Relationships, Outputs and Basis of comparison, with the page width setting. The explanatory subtitle has been removed. The delay curve has its own page (still drawn from the activity selected on the Gantt chart), with a tick box to describe it in the basis of comparison. The new Outputs page brings together the report sizing settings, the chart, table, delay curve and basis exports, and a page-by-page preview of the exported chart. "Load example programmes" has moved to the Load programmes page. In single-programme mode the Manual matching and Delay curve pages are hidden.
+
 ## v37 — 02-Dec-26
 
 **Single-programme mode.** New "Show a single programme" option in the setup panel: load one XER and display it as a Gantt chart on its own, with the comparison functions (variances, delay curve, as-planned bars, manual matching, comparison filters and columns) hidden. Logic tracing, critical path, WBS tree, filters, the activity ID search, the relationships page and all exports remain available, with the summary tiles, legend, tooltip, export caption, spreadsheet columns and basis of presentation reworded for a single programme. The mode is remembered by "Reload last programmes".

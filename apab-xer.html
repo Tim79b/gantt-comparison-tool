@@ -34,8 +34,36 @@ body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-siz
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.top{border-bottom:1px solid var(--rule);background:var(--surface)}
-.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px}
+.top{border-bottom:1px solid var(--rule);background:var(--surface);position:sticky;top:0;z-index:45;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding-block:10px}
+.top h1{font-size:1.15rem;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;align-items:center;flex:1;min-width:0}
+.tab{border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--muted);padding:6px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.tab:hover:not(:disabled){background:var(--band);color:var(--ink)}
+.tab.on,.tab.on:hover{background:var(--accent);color:#fff}
+.tab:disabled{opacity:.45;cursor:default}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tabbtn{border:1px solid var(--rule);padding:6px 10px}
+.tabsep{width:1px;height:22px;background:var(--rule);margin:0 4px}
+.top .pagew select{padding:4px 6px}
+.page[hidden]{display:none!important}
+.page{display:flex;flex-direction:column;gap:16px}
+.outgrid{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.outgrid{grid-template-columns:minmax(0,1fr)}}
+.outcol{display:flex;flex-direction:column;gap:16px}
+.outbtns{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.outbtns button{border:1px solid transparent;background:none;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;display:flex;flex-direction:column;gap:1px;color:var(--ink);font:inherit}
+.outbtns button:hover:not(:disabled),.outbtns button:focus-visible{background:var(--band);border-color:var(--rule)}
+.outbtns button:disabled{opacity:.45;cursor:default}
+.outbtns button b{font-weight:600;font-size:13.5px}
+.outbtns button span{font-size:12px;color:var(--muted)}
+.repbox{padding:4px 0 2px}
+.repbox .expnote{font-size:12px;color:var(--muted)}
+.repbox .expnote.bad{color:var(--late)}
+.outprev{position:sticky;top:calc(var(--toph,60px) + 12px)}
+.prevnav{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.prevbox{background:var(--band);border-radius:6px;padding:14px;overflow:auto;max-height:calc(100vh - var(--toph,60px) - 140px);text-align:center}
+.prevbox img{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18);max-width:100%;height:auto;display:inline-block}
 h1{font-family:var(--f-display);font-weight:600;font-size:1.65rem;line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
 h1 .v{font-style:italic;font-weight:500;color:var(--muted);padding:0 .1em}
 .top p{margin:4px 0 0;color:var(--muted);max-width:62ch}
@@ -184,7 +212,7 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media (max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;min-width:0}
-.curvecard{margin-top:16px}
+.curvecard{margin-top:0}
 .cv-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted)}
 .cv-top h2{margin:0;font-size:16px;color:var(--ink)}
 .cv-head{flex:1 1 320px;min-width:200px;padding:6px 8px;font-size:13px}
@@ -215,7 +243,7 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
 #setup.single #src-ab,#setup.single .cmp-only{display:none}
 #setup.single .sources{grid-template-columns:minmax(0,1fr)}
 body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #nmLegend,body.single #mmLegend{display:none!important}
-.relpage{position:fixed;inset:0;z-index:60;background:var(--bg,#fff);display:flex;flex-direction:column}
+.relpage{display:flex;flex-direction:column;height:calc(100vh - var(--toph,60px) - 32px);min-height:420px;background:var(--surface);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 .relbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--surface)}
 .relbar h2{margin:0;font-size:17px}
 .relbar .relsp{flex:1}
@@ -319,27 +347,31 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
-<header class="top">
+<header class="top" id="topbar">
   <div class="wrap">
-    <div>
-      <h1>As-Planned <span class="v">v</span> As-Built <span class="v">·</span> <span style="font-weight:500">P6 XER</span></h1>
-      <p>Activity-by-activity comparison of a baseline and an update or as-built Primavera P6 programme, read directly from .xer files and matched on Activity ID, with start, finish and duration variances.</p>
-    </div>
-    <div class="actions">
-      <label class="pagew" title="Width of the page as a share of the window. The chart re-fits as the window is resized.">Page width
-        <select id="opt-pagew"><option value="80">80%</option><option value="90">90%</option><option value="96">96%</option><option value="100">100%</option></select>
-      </label>
-      <button class="btn primary" id="btnSetup" type="button">Load programmes</button>
-      <button class="btn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last programmes</button>
-      <button class="btn" id="btnExample" type="button">Reload example</button>
-    </div>
+    <h1>As-Planned <span class="v">v</span> As-Built <span class="v">·</span> <span style="font-weight:500">P6 XER</span></h1>
+    <nav class="tabs" aria-label="Pages">
+      <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
+      <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last programmes</button>
+      <span class="tabsep" aria-hidden="true"></span>
+      <button class="tab" type="button" data-page="gantt">Gantt chart</button>
+      <button class="tab cmp-only" type="button" data-page="match">Manual matching</button>
+      <button class="tab cmp-only" type="button" data-page="curve">Delay curve</button>
+      <button class="tab" type="button" data-page="rel">Relationships</button>
+      <button class="tab" type="button" data-page="out">Outputs</button>
+      <button class="tab" type="button" data-page="basis"><span data-single-label="Basis of presentation">Basis of comparison</span></button>
+    </nav>
+    <label class="pagew" title="Width of the page as a share of the window. The chart re-fits as the window is resized.">Page width
+      <select id="opt-pagew"><option value="80">80%</option><option value="90">90%</option><option value="96">96%</option><option value="100">100%</option></select>
+    </label>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="setup" id="setup" hidden>
+  <div class="page" id="pg-load" data-page="load" hidden>
+  <section class="setup" id="setup">
     <div>
-      <h2>Source programmes</h2>
+      <div class="cardhead"><h2>Source programmes</h2><button class="btn small" id="btnExample" type="button" title="Replace the loaded programmes with the illustrative example">Load example programmes</button></div>
       <p class="lead">Select the baseline (as-planned) and update or as-built Primavera P6 export files (.xer), or drop them onto the panels below. Choose the project in each file and the dates to compare. Activities, the WBS hierarchy, relationships and calendars are read directly from the file. Files are read in your browser only and are not uploaded anywhere.</p>
     </div>
     <div class="modesel" role="radiogroup" aria-label="What to show">
@@ -364,10 +396,12 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
     </div>
     <div class="setup-foot">
       <span id="setupMsg"></span>
-      <button class="btn" id="btnCancel" type="button">Close</button>
+      <button class="btn" id="btnCancel" type="button">Back to Gantt chart</button>
       <button class="btn primary" id="btnCompare" type="button">Compare programmes</button>
     </div>
   </section>
+  </div>
+  <div class="page" id="pg-gantt" data-page="gantt">
 
   <div class="banner" id="exampleNote">
     <span><b>Illustrative example data.</b> The figures shown are invented to demonstrate the tool. Load your own programmes to replace them.</span>
@@ -459,7 +493,6 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
         <label class="chk" title="Show only the selected rows and the activities on their traced logic"><input type="checkbox" id="opt-trailonly"> <span id="trailOnlyLbl">Trail rows only</span></label>
         <button class="btn" type="button" id="btnClearSel" title="Clear the selected rows (Esc)" disabled>Clear selection</button>
         <button class="btn" type="button" id="btnRel" title="Open the Relationships page to view the logic around the selected rows and add relationships">Relationships…</button>
-        <label class="chk cmp-only" title="Plot delay against date for the activities on the traced path to the selected activity"><input type="checkbox" id="opt-curve"> Delay curve</label>
       </span>
     </label>
     <label title="Highlight critical activities. P6 records the definition of a critical activity in each programme (total float at or below a threshold, or the longest path).">Critical path
@@ -482,8 +515,6 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
       <label class="chk" title="Draw a vertical line at the data date of the update programme"><input type="checkbox" id="opt-dd"> Data date line</label>
       <label class="chk cmp-only" title="Show activities that appear only in the as-built programme, with their as-built dates. No variance is calculated for them."><input type="checkbox" id="opt-abonly"> As-built-only activities</label>
     </span>
-    <span class="sp"></span>
-    <button class="btn small" type="button" id="btnCopy" title="Copy the displayed rows as a table for pasting into Excel or Word">Copy table</button>
   </section>
 
   <section class="chartwrap" aria-label="Comparative Gantt chart">
@@ -546,31 +577,7 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
             <button class="btn small" type="button" id="colReset">Reset to Primavera P6 defaults</button>
           </div>
         </div>
-        <div class="expwrap">
-          <button class="btn primary export" type="button" id="btnExport" aria-haspopup="menu" aria-expanded="false" aria-controls="expMenu">Export as…</button>
-          <div class="menu" id="expMenu" role="menu" hidden>
-            <p class="expnote" id="expNote"></p>
-            <div class="repbox">
-              <label class="chk"><input type="checkbox" id="rep-on"> Size images for a report page</label>
-              <label class="chk" style="font-weight:500" title="The only text above the chart. Legend, rows and filters, source files and notes appear once, under the chart (on the last page)."><input type="checkbox" id="rep-title"> Heading above the chart</label>
-              <input type="text" id="rep-heading" class="rephead" aria-label="Export heading" placeholder="As-planned v as-built programme comparison">
-              <div class="reprow" id="repFields">
-                <select id="rep-preset" aria-label="Report page preset"><option value="p150">A4 portrait, 150 mm wide</option><option value="p160">A4 portrait, full text width (160 mm)</option><option value="l247">A4 landscape, 247 mm wide</option><option value="custom">Custom</option></select>
-                <label>Width <input type="number" id="rep-w" min="60" max="400" step="5"> mm</label>
-                <label>Smallest text <input type="number" id="rep-pt" min="5" max="14" step="0.5"> pt</label>
-                <label title="Long charts are split into pages no taller than this, with the column headings repeated">Page height <input type="number" id="rep-h" min="60" max="400" step="5"> mm</label>
-              </div>
-              <p class="expnote" id="repCheck"></p>
-            </div>
-            <hr>
-            <button type="button" role="menuitem" data-x="png"><b>PNG image</b><span>300 dpi at the report size; one file per page</span></button>
-            <button type="button" role="menuitem" data-x="pdf"><b>PDF document</b><span>A4 pages at the report size (or one page sized to the chart)</span></button>
-            <button type="button" role="menuitem" data-x="svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text; one file per page</span></button>
-            <hr>
-            <button type="button" role="menuitem" data-x="xlsx"><b>Variance table (Excel)</b><span>Displayed activities with dates, durations and variances</span></button>
-            <button type="button" role="menuitem" data-x="csv"><b>Variance table (CSV)</b><span>Same table as plain text</span></button>
-          </div>
-        </div>
+        <button class="btn primary export" type="button" id="btnExport" title="Open the Outputs page: export the chart, tables and delay curve">Outputs…</button>
       </div>
     </div>
     <div class="chartbody">
@@ -591,7 +598,9 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
     </div>
   </section>
 
-  <section class="card curvecard" id="curveCard" hidden>
+  </div>
+  <div class="page" id="pg-curve" data-page="curve" hidden>
+  <section class="card curvecard" id="curveCard">
     <div class="cv-top">
       <h2>Delay curve</h2>
       <input type="text" id="cv-head" class="cv-head" aria-label="Delay curve heading">
@@ -599,6 +608,7 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
       <label class="chk" title="Also plot the activities after the selected activity on the path"><input type="checkbox" id="cv-succ"> Include successors</label>
       <label class="chk" title="Plot only the path activities currently shown on the Gantt chart, after the WBS tree, search, filters and other display settings are applied"><input type="checkbox" id="cv-shown"> Shown rows only</label>
       <label class="chk" title="Mark the as-built finish of activities on the path that exist only in the as-built programme on the date axis (no delay can be calculated for them)"><input type="checkbox" id="cv-abo"> As-built-only markers</label>
+      <label class="chk" title="Add a paragraph describing how the delay curve was prepared to the basis of comparison (and so to the exports' notes)"><input type="checkbox" id="opt-curve"> Describe in the basis of comparison</label>
       <span class="cv-act"><button class="btn" type="button" data-cv="copy">Copy table</button><button class="btn" type="button" data-cv="svg">SVG</button><button class="btn" type="button" data-cv="png">PNG</button></span>
     </div>
     <div id="cvPlot" class="cv-plot"></div>
@@ -607,9 +617,58 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
     <div id="cvTable"></div>
   </section>
 
+  </div>
+  <div class="page" id="pg-match" data-page="match" hidden>
   <section class="lower" id="lower"></section>
-</main>
-<section class="relpage" id="relPage" hidden role="dialog" aria-label="Relationships">
+  </div>
+  <div class="page" id="pg-basis" data-page="basis" hidden>
+  <section id="basisArea"></section>
+  </div>
+  <div class="page" id="pg-out" data-page="out" hidden>
+  <div class="outgrid">
+    <div class="outcol">
+      <section class="card">
+        <h2>Gantt chart</h2>
+        <p class="sub" id="expNote"></p>
+            <div class="repbox">
+              <label class="chk"><input type="checkbox" id="rep-on"> Size images for a report page</label>
+              <label class="chk" style="font-weight:500" title="The only text above the chart. Legend, rows and filters, source files and notes appear once, under the chart (on the last page)."><input type="checkbox" id="rep-title"> Heading above the chart</label>
+              <input type="text" id="rep-heading" class="rephead" aria-label="Export heading" placeholder="As-planned v as-built programme comparison">
+              <div class="reprow" id="repFields">
+                <select id="rep-preset" aria-label="Report page preset"><option value="p150">A4 portrait, 150 mm wide</option><option value="p160">A4 portrait, full text width (160 mm)</option><option value="l247">A4 landscape, 247 mm wide</option><option value="custom">Custom</option></select>
+                <label>Width <input type="number" id="rep-w" min="60" max="400" step="5"> mm</label>
+                <label>Smallest text <input type="number" id="rep-pt" min="5" max="14" step="0.5"> pt</label>
+                <label title="Long charts are split into pages no taller than this, with the column headings repeated">Page height <input type="number" id="rep-h" min="60" max="400" step="5"> mm</label>
+              </div>
+              <p class="expnote" id="repCheck"></p>
+            </div>
+        <div class="outbtns"><button type="button" data-x="png"><b>PNG image</b><span>300 dpi at the report size; one file per page</span></button><button type="button" data-x="pdf"><b>PDF document</b><span>A4 pages at the report size (or one page sized to the chart)</span></button><button type="button" data-x="svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text; one file per page</span></button></div>
+      </section>
+      <section class="card">
+        <h2>Tables</h2>
+        <p class="sub">The activities exported with the chart, with their dates, durations<span class="cmp-only"> and variances</span>.</p>
+        <div class="outbtns"><button type="button" data-x="xlsx"><b data-single-label="Activity table (Excel)">Variance table (Excel)</b><span data-single-label="Displayed activities with dates and durations">Displayed activities with dates, durations and variances</span></button><button type="button" data-x="csv"><b data-single-label="Activity table (CSV)">Variance table (CSV)</b><span>Same table as plain text</span></button><button type="button" id="btnCopy"><b>Copy table</b><span>Tab-separated, for pasting into Excel or Word</span></button></div>
+      </section>
+      <section class="card cmp-only" id="outCurve">
+        <h2>Delay curve</h2>
+        <p class="sub" id="outCurveNote"></p>
+        <div class="outbtns"><button type="button" data-cvo="png"><b>PNG image</b><span>As set out on the Delay curve page</span></button><button type="button" data-cvo="svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text</span></button><button type="button" data-cvo="copy"><b>Copy table</b><span>The plotted points, for pasting into Excel or Word</span></button></div>
+      </section>
+      <section class="card">
+        <h2><span data-single-label="Basis of presentation">Basis of comparison</span></h2>
+        <p class="sub">The numbered statement of how the chart was prepared, with the source files.</p>
+        <div class="outbtns"><button type="button" id="btnCopyBasis2"><b>Copy statement</b><span>Plain text, numbered paragraphs</span></button></div>
+      </section>
+    </div>
+    <section class="card outprev">
+      <div class="cardhead"><h2>Preview</h2><span class="prevnav"><button class="btn small" type="button" id="prevPrev" aria-label="Previous page">‹</button><span id="prevPg"></span><button class="btn small" type="button" id="prevNext" aria-label="Next page">›</button></span></div>
+      <p class="sub" id="prevNote"></p>
+      <div class="prevbox" id="prevBox"></div>
+    </section>
+  </div>
+  </div>
+  <div class="page" id="pg-rel" data-page="rel" hidden>
+<section class="relpage" id="relPage" aria-label="Relationships">
   <div class="relbar">
     <h2>Relationships</h2>
     <label title="Which programme's logic a new relationship is added to">Add links to <select id="rel-side"><option value="ab">As-built logic</option><option value="ap" class="cmp-only">As-planned logic</option></select></label>
@@ -618,8 +677,6 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
     <span class="reladd"><input id="rel-add" list="relList" placeholder="Add activity: ID or name" aria-label="Add an activity to the canvas"><datalist id="relList"></datalist></span>
     <button class="btn small" type="button" id="relTidy" title="Lay the canvas out again: predecessors left, successors right">Tidy layout</button>
     <button class="btn small" type="button" id="relClearCanvas">Clear canvas</button>
-    <span class="relsp"></span>
-    <button class="btn primary" type="button" id="relClose">Done</button>
   </div>
   <div class="relbody">
     <div class="relcanvas" id="relCanvas"></div>
@@ -631,6 +688,8 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
     </aside>
   </div>
 </section>
+  </div>
+</main>
 <div class="tip" id="tip" hidden></div>
 
 <script>
@@ -1504,6 +1563,7 @@ const ALT='#c77c00';
 function idOfKey(k){const x=state.rows.find(q=>q.key===k);return x?(x.abId||x.id):k}
 function applySingleUI(){
   const S=!!state.single,o=state.opts;document.body.classList.toggle('single',S);
+  if(S&&(state.page==='match'||state.page==='curve'))showPage('gantt',true);
   document.querySelectorAll('[data-single-label]').forEach(el=>{if(!el.dataset.cmpLabel)el.dataset.cmpLabel=el.textContent;el.textContent=S?el.dataset.singleLabel:el.dataset.cmpLabel});
   document.querySelectorAll('option.cmp-only').forEach(op=>{op.hidden=S;op.disabled=S});
   if(S){
@@ -1556,7 +1616,7 @@ function render(){
     if(!items.length){state.expOut=null;return}
   }
   state.items=items;
-  if(!EX){state.shownKeys=new Set(list.map(r=>r.key));const bo=$('#lower .basis ol');if(bo)bo.innerHTML=basisItems().map(t=>`<li>${esc(t)}</li>`).join('')}
+  if(!EX){state.shownKeys=new Set(list.map(r=>r.key));const bo=$('#basisArea .basis ol');if(bo)bo.innerHTML=basisItems().map(t=>`<li>${esc(t)}</li>`).join('')}
   const nAB=state.rows.filter(r=>r.abOnly).length,nM=state.rows.length-nAB,rowsTxt=state.single?`${state.rows.length} rows`:nAB?`${state.rows.length} rows (${nM} matched, ${nAB} as-built only)`:`${nM} matched rows`;
   const critTxt=(CS.ap||CS.ab)?` · ${[CS.ap?`${list.filter(r=>r.critAP).length} critical as-planned`:'',CS.ab?`${list.filter(r=>r.critAB).length} critical${state.single?'':' as-built'}`:''].filter(Boolean).join(', ')}`:'';
   if(!EX)$('#countNote').textContent=state.rows.length?`${list.length} of ${rowsTxt} shown${critTxt}`:'';
@@ -1582,7 +1642,7 @@ function render(){
   const nameCol=cl.find(c=>c.k==='name'),firstCol=cl.find(c=>c.first);
   if(RP){let Wt=RP.V0-lw-rw;const minW=Math.round(RP.V0*0.3);RP.tight=Wt<minW;if(Wt<minW)Wt=minW;let q=Math.max(0.02,(Wt-LPAD-RPAD)/span);for(let i=0;i<6;i++){const days=span+Math.ceil(LPAD/q)+Math.ceil(RPAD/q);q=Math.max(0.02,(Wt-1)/days)}o.ppd=q}
   $('#lvLegend').hidden=!state.rows.some(r=>r.kind==='WBS');
-  if(!RP&&(state.fit||(state.fitLock&&!EX)||(state.spanShown&&state.autoShown&&!EX))){
+  if(!RP&&$('#scroller').clientWidth>0&&(state.fit||(state.fitLock&&!EX)||(state.spanShown&&state.autoShown&&!EX))){
     const avail=Math.max(300,$('#scroller').clientWidth-(window.innerWidth>760?lw+rw:0)-4);
     o.ppd=Math.min(24,Math.max(0.3,(avail-RPAD-LPAD-state.rpadExtra-12)/span));
     state.fit=false;state.targetW=null;
@@ -2023,12 +2083,14 @@ function renderLower(){
         `<div class="card"><div class="cardhead"><h2>As-built activities (all)</h2><span class="mmqs"><input type="search" class="mmq mmqid" data-side="ab" data-kind="id" placeholder="Activity ID" aria-label="Filter the as-built list by Activity ID" title="Activity ID only: partial IDs, * and ? wildcards, - to exclude"><input type="search" class="mmq" data-side="ab" placeholder="Filter ID or name" aria-label="Filter the as-built list"></span></div><p class="sub">${B.length} activities, ${state.abOnly.filter(r=>r.kind!=='WBS').length} of them unmatched. The last column shows the current match.</p>${listTable(B,'ab',MT.ab)}</div>`})():
     `<div class="card"><div class="cardhead"><h2>In the as-planned programme only</h2><span class="mmqs"><input type="search" class="mmq mmqid" data-side="ap" data-kind="id" placeholder="Activity ID" aria-label="Filter the as-planned only list by Activity ID" title="Activity ID only: partial IDs, * and ? wildcards, - to exclude"><input type="search" class="mmq" data-side="ap" placeholder="Filter ID or name" aria-label="Filter the as-planned only list"></span></div><p class="sub">${state.apOnly.length} activit${state.apOnly.length===1?'y':'ies'} with no corresponding activity in the as-built programme.</p>${listTable(state.apOnly,'ap')}</div>`+
     `<div class="card"><div class="cardhead"><h2>In the as-built programme only</h2><span class="mmqs"><input type="search" class="mmq mmqid" data-side="ab" data-kind="id" placeholder="Activity ID" aria-label="Filter the as-built only list by Activity ID" title="Activity ID only: partial IDs, * and ? wildcards, - to exclude"><input type="search" class="mmq" data-side="ab" placeholder="Filter ID or name" aria-label="Filter the as-built only list"></span></div><p class="sub">${state.abOnly.length} activit${state.abOnly.length===1?'y':'ies'} with no corresponding activity in the as-planned programme.</p>${listTable(state.abOnly,'ab')}</div>`)+
-    `<div class="card basis"><div class="cardhead"><h2>${state.single?'Basis of presentation':'Basis of comparison'}</h2><button class="btn small" type="button" id="btnCopyBasis">Copy statement</button></div><ol>${basisItems().map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`+
+    '';
+  const bel=$('#basisArea');bel.innerHTML=`<div class="card basis"><div class="cardhead"><h2>${state.single?'Basis of presentation':'Basis of comparison'}</h2><button class="btn small" type="button" id="btnCopyBasis">Copy statement</button></div><ol>${basisItems().map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`+
     (state.prov?`<div class="prov">${esc(provLine()).replace(/\n/g,'<br>')}</div>`:'')+
     (state.warn.length?state.warn.map(w=>`<p class="warn">${esc(w)}</p>`).join(''):'')+`</div>`;
   el.querySelectorAll('.mmq').forEach(inp=>{const sd=inp.dataset.side+(inp.dataset.kind==='id'?'id':'');inp.value=(state.mmQ||{})[sd]||'';mmFilter(inp)});
-  $('#btnCopyBasis').onclick=()=>copyText(basisItems().map((s,i)=>`${i+1}. ${s}`).join('\n')+(state.prov?'\n\n'+provLine():''),'Basis statement copied');
+  $('#btnCopyBasis').onclick=copyBasis;
 }
+function copyBasis(){copyText(basisItems().map((s,i)=>`${i+1}. ${s}`).join('\n')+(state.prov?'\n\n'+provLine():''),'Basis statement copied')}
 
 function mmFilter(inp){
   const card=inp.closest('.card'),sd=inp.dataset.side,Q=state.mmQ||(state.mmQ={});Q[sd+(inp.dataset.kind==='id'?'id':'')]=inp.value;
@@ -2104,11 +2166,10 @@ function relOpen(keys){
   if(!keys.length){const sel=state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key);keys=sel.filter(k=>C.has(k))}
   if(keys.length){REL.pos=new Map();keys.forEach(k=>REL.pos.set(k,{x:0,y:0}));const nb=relNeighbours(keys);[...nb.p,...nb.s].forEach(k=>REL.pos.set(k,{x:0,y:0}));relLayout(keys)}
   $('#relList').innerHTML=[...C.values()].slice(0,8000).map(r=>`<option value="${esc((r.abId||r.id)+' — '+dispName(r.name||''))}">`).join('');
-  $('#relPage').hidden=false;document.body.style.overflow='hidden';relRender();
+  showPage('rel',true);relRender();
 }
-function relClose(){$('#relPage').hidden=true;document.body.style.overflow=''}
 function relRender(){
-  const CA=relCands(),cv=$('#relCanvas');if($('#relPage').hidden)return;
+  const CA=relCands(),cv=$('#relCanvas');if(state.page!=='rel')return;
   for(const k of [...REL.pos.keys()])if(!CA.has(k))REL.pos.delete(k);
   const P=REL.pos;let W=600,H=300;for(const p of P.values()){W=Math.max(W,p.x+RW+60);H=Math.max(H,p.y+RH+60)}
   W=Math.max(W,cv.clientWidth-4);H=Math.max(H,cv.clientHeight-4);
@@ -2179,11 +2240,9 @@ $('#rel-add').addEventListener('change',e=>{const v=e.target.value.split(' — '
   if(!r){toast('No activity with that ID');return}if(!REL.pos.has(r.key)){let y=30;for(const p of REL.pos.values())y=Math.max(y,p.y+RH+40);REL.pos.set(r.key,{x:30+(RW+120),y})}e.target.value='';relRender()});
 $('#relTidy').addEventListener('click',()=>{relLayout(null);relRender()});
 $('#relClearCanvas').addEventListener('click',()=>{REL.pos=new Map();relRender()});
-$('#relClose').addEventListener('click',relClose);
 ['#rel-showab','#rel-showap'].forEach(id=>$(id).addEventListener('change',relRender));
 $('#btnRel').addEventListener('click',()=>relOpen(null));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#relPage').hidden&&!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){e.preventDefault();relClose()}},true);
-window.addEventListener('resize',()=>{if(!$('#relPage').hidden)relRender()});
+window.addEventListener('resize',()=>{if(state.page==='rel')relRender()});
 
 /* ---------- tooltip & selection ---------- */
 const tip=$('#tip');
@@ -2651,7 +2710,7 @@ function curveRows(cd){
 }
 function renderCurve(){
   const card=$('#curveCard');if(!card)return;
-  const on=!!state.opts.curve&&state.rows.length>0;card.hidden=!on;
+  const on=!state.single&&state.rows.length>0&&(!!state.opts.curve||state.page==='curve'||state.page==='out');
   const had=!!(state.curve&&state.curve.pts&&state.curve.pts.length);
   if(!on){state.curve=null;if(had)renderLower();return}
   const cd=curveData();state.curve=cd;renderLower();
@@ -2786,11 +2845,11 @@ function syncRep(){
   const R=state.rep;$('#rep-on').checked=!!R.on;$('#rep-title').checked=R.title!==false;$('#rep-heading').value=R.heading??'';$('#rep-heading').disabled=R.title===false;$('#rep-w').value=R.w;$('#rep-pt').value=R.pt;$('#rep-h').value=R.h;$('#rep-preset').value=R.preset||'custom';
   $('#repFields').style.opacity=R.on?1:.5;
 }
-function repChanged(){saveRep();syncRep();clearTimeout(repT);repT=setTimeout(repCheckText,120)}
+function repChanged(){saveRep();syncRep();clearTimeout(repT);repT=setTimeout(()=>{repCheckText();renderOut()},120)}
 let repT;
 $('#rep-on').addEventListener('change',e=>{state.rep.on=e.target.checked;repChanged()});
 $('#rep-title').addEventListener('change',e=>{state.rep.title=e.target.checked;repChanged()});
-$('#rep-heading').addEventListener('input',e=>{state.rep.heading=e.target.value;saveRep();clearTimeout(repT);repT=setTimeout(repCheckText,400)});
+$('#rep-heading').addEventListener('input',e=>{state.rep.heading=e.target.value;saveRep();clearTimeout(repT);repT=setTimeout(()=>{repCheckText();renderOut()},400)});
 $('#rep-preset').addEventListener('change',e=>{const p=REP_PRESETS[e.target.value];state.rep.preset=e.target.value;if(p){state.rep.w=p.w;state.rep.h=p.h}repChanged()});
 [['rep-w','w',60,400],['rep-pt','pt',5,14],['rep-h','h',60,400]].forEach(([id,k,lo,hi])=>$('#'+id).addEventListener('change',e=>{
   const v=+e.target.value;if(!(v>0)){syncRep();return}
@@ -2799,14 +2858,11 @@ $('#rep-preset').addEventListener('change',e=>{const p=REP_PRESETS[e.target.valu
   repChanged();
 }));
 syncRep();
-$('#btnExport').addEventListener('click',()=>{
-  setTimeout(repCheckText,0);
-  const vis=state.items.filter(t=>t.t==='a').length,n=exportRows().length;
-  $('#expNote').textContent=n===vis?`Exports include all ${vis} rows shown.`:`Exports include ${n} of the ${vis} rows shown (ticked in the Export column).`;
-});
-const closeExp=menu($('#btnExport'),$('#expMenu'));
+$('#btnExport').addEventListener('click',()=>showPage('out'));
 menu($('#btnColours'),$('#colMenu'));
-$('#expMenu').querySelectorAll('button[data-x]').forEach(b=>b.addEventListener('click',()=>{closeExp();doExport(b.dataset.x)}));
+$('#pg-out').querySelectorAll('button[data-x]').forEach(b=>b.addEventListener('click',()=>doExport(b.dataset.x)));
+$('#btnCopyBasis2').addEventListener('click',()=>copyBasis());
+$('#outCurve').addEventListener('click',e=>{const b=e.target.closest('[data-cvo]');if(!b||b.disabled)return;const t=$(`#curveCard [data-cv="${b.dataset.cvo}"]`);if(t)t.click()});
 
 /* colours */
 function saveColours(){store.set('xerab-colours',state.colours);store.set('xerab-preset',state.preset)}
@@ -2903,10 +2959,10 @@ $('#same-ab').addEventListener('change',e=>{
 
 function openSetup(){
   if(state.example){state.src={ap:null,ab:null};setSame(false);fillCard('ap');fillCard('ab')}
-  $('#setup').hidden=false;$('#setup').scrollIntoView({behavior:'smooth',block:'start'});
+  showPage('load');
 }
 $('#btnSetup').onclick=openSetup;$('#btnSetup2').onclick=openSetup;
-$('#btnCancel').onclick=()=>{$('#setup').hidden=true};
+$('#btnCancel').onclick=()=>showPage('gantt');
 function runCompare(ap,ab){
   const apR=extractXER(ap,state.opts.ci,state.opts.wbsrows),abR=extractXER(ab,state.opts.ci,state.opts.wbsrows);
   compare(apR,abR);
@@ -2927,9 +2983,8 @@ $('#btnCompare').onclick=()=>{
   saveOpts();
   const pv=s=>({fileName:s.fileName,version:s.data.version,exported:s.data.exported});
   state.prov={ap:pv(ap),ab:pv(ab)};
-  state.example=false;$('#exampleNote').hidden=true;$('#setup').hidden=true;
-  render();
-  $('#summary').scrollIntoView({behavior:'smooth',block:'start'});
+  state.example=false;$('#exampleNote').hidden=true;
+  showPage('gantt',true);render();
   if(!single&&!state.rows.length)toast('No Activity IDs matched between the two programmes.');
   if($('#opt-keeplast').checked)keepLast(ap,ab);else lastDB('delete').then(syncLastBtn);
 };
@@ -2995,7 +3050,7 @@ $('#opt-trailonly').addEventListener('change',e=>{state.opts.trailOnly=e.target.
 $('#opt-crit').addEventListener('change',e=>{state.opts.crit=e.target.value;if(e.target.value==='off'&&state.opts.filter==='crit')state.opts.filter='all';saveOpts();syncToolbar();render()});
 $('#opt-critby').addEventListener('change',e=>{state.opts.critBy=e.target.value;saveOpts();syncToolbar();render()});
 $('#opt-crittf').addEventListener('change',e=>{const v=+e.target.value;state.opts.critTf=isFinite(v)?v:0;saveOpts();render()});
-$('#opt-curve').addEventListener('change',e=>{state.opts.curve=e.target.checked;saveOpts();renderCurve();if(e.target.checked)$('#curveCard').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('#opt-curve').addEventListener('change',e=>{state.opts.curve=e.target.checked;saveOpts();renderCurve()});
 $('#cv-lab').addEventListener('change',e=>{if(e.target.value==='custom'&&state.opts.curveLab!=='custom'&&state.curve&&state.curve.plot)state.curveLabSet=curveLabelKeys(state.curve);state.opts.curveLab=e.target.value;saveOpts();renderCurve()});
 $('#cv-succ').addEventListener('change',e=>{state.opts.curveSucc=e.target.checked;saveOpts();renderCurve()});
 $('#cv-shown').addEventListener('change',e=>{state.opts.curveShown=e.target.checked;saveOpts();renderCurve()});
@@ -3220,10 +3275,47 @@ function loadExample(){
   runCompare(sa,sb);
   state.src={ap:sa,ab:sb};fillCard('ap');fillCard('ab');
   state.prov={ap:{fileName:ap.fileName,version:ap.version,exported:ap.exported},ab:{fileName:ab.fileName,version:ab.version,exported:ab.exported}};
-  state.example=true;state.single=false;setSetupMode(false);$('#exampleNote').hidden=false;
+  state.example=true;state.single=false;setSetupMode(false);$('#exampleNote').hidden=false;if(state.page==='load')showPage('gantt',true);
   render();
 }
-$('#btnExample').onclick=()=>{loadExample();$('#scroller').scrollLeft=0};
+$('#btnExample').onclick=()=>{showPage('gantt',true);loadExample();$('#scroller').scrollLeft=0};
+
+/* ---------- pages ---------- */
+state.page='gantt';
+function showPage(pg,quiet){
+  if(state.single&&(pg==='match'||pg==='curve'))pg='gantt';
+  const prev=state.page;state.page=pg;
+  document.querySelectorAll('.page').forEach(el=>{el.hidden=el.dataset.page!==pg});
+  document.querySelectorAll('#topbar .tab[data-page]').forEach(b=>{const on=b.dataset.page===pg;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(prev!==pg)window.scrollTo(0,0);
+  if(quiet)return;
+  if(pg==='gantt'&&state.res){const sc=$('#scroller'),t=sc.scrollTop,l=sc.scrollLeft;render();sc.scrollTop=t;sc.scrollLeft=l}
+  else if(pg==='curve')renderCurve();
+  else if(pg==='match'||pg==='basis')renderLower();
+  else if(pg==='out'){renderCurve();renderOut()}
+  else if(pg==='rel'){if(!REL.pos.size){const C=relCands(),sel=state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key).filter(k=>C.has(k));if(sel.length){relOpen(sel);return}}$('#relList').innerHTML=[...relCands().values()].slice(0,8000).map(r=>`<option value="${esc((r.abId||r.id)+' — '+dispName(r.name||''))}">`).join('');relRender()}
+}
+showPage(state.page,true);
+$('#topbar').addEventListener('click',e=>{const b=e.target.closest('.tab[data-page]');if(!b)return;if(b.dataset.page==='load'){openSetup();return}showPage(b.dataset.page)});
+{const tb=$('#topbar'),setH=()=>document.documentElement.style.setProperty('--toph',tb.offsetHeight+'px');setH();try{new ResizeObserver(setH).observe(tb)}catch(e){addEventListener('resize',setH)}}
+let outPg=0;
+function renderOut(){
+  if(state.page!=='out')return;
+  const vis=state.items.filter(t=>t.t==='a').length,n=exportRows().length;
+  $('#expNote').textContent=n===vis?`Exports include all ${vis} rows shown on the Gantt chart.`:`Exports include ${n} of the ${vis} rows shown on the Gantt chart (ticked in the Export column).`;
+  repCheckText();
+  {const cd=state.curve,ok=!!(cd&&cd.plot&&cd.plot.length);$('#outCurve').querySelectorAll('[data-cvo]').forEach(b=>b.disabled=b.dataset.cvo==='copy'?!(cd&&cd.pts&&cd.pts.length):!ok);
+   $('#outCurveNote').textContent=ok?`${curveTitle(cd)||'Delay curve'}: ${cd.plot.length} point${cd.plot.length===1?'':'s'} plotted. Settings are on the Delay curve page.`:'No delay curve is available. Select an activity on the Gantt chart and trace its logic, then check the curve on the Delay curve page.'}
+  const box=$('#prevBox');let x=null;try{x=exportSvg()}catch(e){x=null}
+  if(!x||!x.pages||!x.pages.length){box.innerHTML='<div class="empty">No rows are ticked for export.</div>';$('#prevPg').textContent='';$('#prevNote').textContent='';$('#prevPrev').disabled=$('#prevNext').disabled=true;return}
+  const P=x.pages;outPg=Math.max(0,Math.min(outPg,P.length-1));const pg=P[outPg];
+  $('#prevPg').textContent=`Page ${outPg+1} of ${P.length}`;$('#prevPrev').disabled=outPg===0;$('#prevNext').disabled=outPg>=P.length-1;
+  $('#prevNote').textContent=x.screen?'Screen-size image, as exported to PNG, PDF and SVG.':`As exported: ${state.rep.w} mm wide${P.length>1?`, in pages no taller than ${state.rep.h} mm`:''}.`;
+  const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pg.svg);
+  box.innerHTML=`<img alt="Preview of exported page ${outPg+1}" src="${url}" style="${x.screen?'':`width:min(100%,${Math.round(state.rep.w/25.4*96*1.25)}px)`}">`;
+}
+$('#prevPrev').addEventListener('click',()=>{outPg--;renderOut()});
+$('#prevNext').addEventListener('click',()=>{outPg++;renderOut()});
 
 /* ---------- theme ---------- */
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
