@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v36 — 02-Dec-26
+
+**Manual matching help text corrected.** The Manual matching panel's description now says that manual matches are applied first and take precedence over matching on Activity ID or name (the behaviour since v26), rather than only that they are applied before name matching.
+
 ## v35 — 02-Dec-26
 
 **Basis states filters and export exclusions.** The basis of comparison now includes a paragraph stating any limits on the rows displayed (search terms, Activity ID filter, Show filter, minimum finish variance, row type, WBS level, WBS tree selection and focus, collapsed WBS elements, and “Path rows only”), how many displayed rows have been excluded from export, and how many rows are shown or exported out of the whole comparison. Previously this appeared only in the export footnote. The basis now refreshes with each filter change, Activity ID filter terms are quoted as typed, and the manual match paragraph no longer says the matched activities do not share an Activity ID (since v26 they may).
