@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v39 — 03-Dec-26
+
+**Outputs page: page size box, selection and Export button.** The report sizing options now sit in their own Page size box, applying to both the Gantt chart and delay curve images. Clicking an output option (Gantt chart PNG, PDF or SVG; variance table Excel, CSV or copy; delay curve PNG, SVG or copy; basis statement) now selects it and changes the preview to match, without exporting. The preview shows the exported chart pages, the delay curve image, the table to be exported or copied, or the basis statement. A dedicated Export button, labelled with the selection (for example "Export delay curve (PNG)"), carries out the export or copy.
+
 ## v38 — 03-Dec-26
 
 **Pages and frozen title bar.** The tool is now split into pages, reached from a title bar that stays at the top of the window: Load programmes, Reload last programmes, Gantt chart, Manual matching, Delay curve, Relationships, Outputs and Basis of comparison, with the page width setting. The explanatory subtitle has been removed. The delay curve has its own page (still drawn from the activity selected on the Gantt chart), with a tick box to describe it in the basis of comparison. The new Outputs page brings together the report sizing settings, the chart, table, delay curve and basis exports, and a page-by-page preview of the exported chart. "Load example programmes" has moved to the Load programmes page. In single-programme mode the Manual matching and Delay curve pages are hidden.

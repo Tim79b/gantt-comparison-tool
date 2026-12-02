@@ -55,6 +55,13 @@ button,select,input{font:inherit;color:inherit}
 .outbtns button{border:1px solid transparent;background:none;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;display:flex;flex-direction:column;gap:1px;color:var(--ink);font:inherit}
 .outbtns button:hover:not(:disabled),.outbtns button:focus-visible{background:var(--band);border-color:var(--rule)}
 .outbtns button:disabled{opacity:.45;cursor:default}
+.outbtns button.sel{background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:var(--accent)}
+.outbtns button.sel b::before{content:'● ';color:var(--accent)}
+.prevbox.doc{text-align:left;background:var(--surface);border:1px solid var(--rule);padding:0}
+.prevbox.doc .tbl{max-height:none;overflow:visible}
+.prevbox.doc td,.prevbox.doc th{white-space:nowrap}
+.prevbox .prevbasis{margin:0;padding:14px 18px 6px 2.2em;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.prevbox.doc .prov{padding:0 16px 14px}
 .outbtns button b{font-weight:600;font-size:13.5px}
 .outbtns button span{font-size:12px;color:var(--muted)}
 .repbox{padding:4px 0 2px}
@@ -628,8 +635,8 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
   <div class="outgrid">
     <div class="outcol">
       <section class="card">
-        <h2>Gantt chart</h2>
-        <p class="sub" id="expNote"></p>
+        <h2>Page size</h2>
+        <p class="sub">Applies to the Gantt chart and delay curve images.</p>
             <div class="repbox">
               <label class="chk"><input type="checkbox" id="rep-on"> Size images for a report page</label>
               <label class="chk" style="font-weight:500" title="The only text above the chart. Legend, rows and filters, source files and notes appear once, under the chart (on the last page)."><input type="checkbox" id="rep-title"> Heading above the chart</label>
@@ -642,26 +649,30 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
               </div>
               <p class="expnote" id="repCheck"></p>
             </div>
-        <div class="outbtns"><button type="button" data-x="png"><b>PNG image</b><span>300 dpi at the report size; one file per page</span></button><button type="button" data-x="pdf"><b>PDF document</b><span>A4 pages at the report size (or one page sized to the chart)</span></button><button type="button" data-x="svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text; one file per page</span></button></div>
+      </section>
+      <section class="card">
+        <h2>Gantt chart</h2>
+        <p class="sub" id="expNote"></p>
+        <div class="outbtns"><button type="button" data-out="gantt:png"><b>PNG image</b><span>300 dpi at the report size; one file per page</span></button><button type="button" data-out="gantt:pdf"><b>PDF document</b><span>A4 pages at the report size (or one page sized to the chart)</span></button><button type="button" data-out="gantt:svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text; one file per page</span></button></div>
       </section>
       <section class="card">
         <h2>Tables</h2>
         <p class="sub">The activities exported with the chart, with their dates, durations<span class="cmp-only"> and variances</span>.</p>
-        <div class="outbtns"><button type="button" data-x="xlsx"><b data-single-label="Activity table (Excel)">Variance table (Excel)</b><span data-single-label="Displayed activities with dates and durations">Displayed activities with dates, durations and variances</span></button><button type="button" data-x="csv"><b data-single-label="Activity table (CSV)">Variance table (CSV)</b><span>Same table as plain text</span></button><button type="button" id="btnCopy"><b>Copy table</b><span>Tab-separated, for pasting into Excel or Word</span></button></div>
+        <div class="outbtns"><button type="button" data-out="table:xlsx"><b data-single-label="Activity table (Excel)">Variance table (Excel)</b><span data-single-label="Displayed activities with dates and durations">Displayed activities with dates, durations and variances</span></button><button type="button" data-out="table:csv"><b data-single-label="Activity table (CSV)">Variance table (CSV)</b><span>Same table as plain text</span></button><button type="button" data-out="table:copy"><b>Copy table</b><span>Tab-separated, for pasting into Excel or Word</span></button></div>
       </section>
       <section class="card cmp-only" id="outCurve">
         <h2>Delay curve</h2>
         <p class="sub" id="outCurveNote"></p>
-        <div class="outbtns"><button type="button" data-cvo="png"><b>PNG image</b><span>As set out on the Delay curve page</span></button><button type="button" data-cvo="svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text</span></button><button type="button" data-cvo="copy"><b>Copy table</b><span>The plotted points, for pasting into Excel or Word</span></button></div>
+        <div class="outbtns"><button type="button" data-out="curve:png"><b>PNG image</b><span>As set out on the Delay curve page</span></button><button type="button" data-out="curve:svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text</span></button><button type="button" data-out="curve:copy"><b>Copy table</b><span>The plotted points, for pasting into Excel or Word</span></button></div>
       </section>
       <section class="card">
         <h2><span data-single-label="Basis of presentation">Basis of comparison</span></h2>
         <p class="sub">The numbered statement of how the chart was prepared, with the source files.</p>
-        <div class="outbtns"><button type="button" id="btnCopyBasis2"><b>Copy statement</b><span>Plain text, numbered paragraphs</span></button></div>
+        <div class="outbtns"><button type="button" data-out="basis:copy"><b>Copy statement</b><span>Plain text, numbered paragraphs</span></button></div>
       </section>
     </div>
     <section class="card outprev">
-      <div class="cardhead"><h2>Preview</h2><span class="prevnav"><button class="btn small" type="button" id="prevPrev" aria-label="Previous page">‹</button><span id="prevPg"></span><button class="btn small" type="button" id="prevNext" aria-label="Next page">›</button></span></div>
+      <div class="cardhead"><h2>Preview</h2><span class="prevnav"><button class="btn small" type="button" id="prevPrev" aria-label="Previous page">‹</button><span id="prevPg"></span><button class="btn small" type="button" id="prevNext" aria-label="Next page">›</button><button class="btn primary" type="button" id="btnDoExport">Export</button></span></div>
       <p class="sub" id="prevNote"></p>
       <div class="prevbox" id="prevBox"></div>
     </section>
@@ -2830,7 +2841,6 @@ async function doExport(kind){
     toast(err&&err.message==='large'?'The chart is too large for an image. Use SVG, or filter or narrow the timescale.':'Export failed. Try SVG instead.');
   }
 }
-$('#btnCopy').onclick=()=>{const rows=tableRows();copyText(rows.map(r=>r.join('\t')).join('\n'),`Copied ${rows.length-1} rows`)};
 
 /* menus */
 function menu(btn,pop){
@@ -2860,9 +2870,15 @@ $('#rep-preset').addEventListener('change',e=>{const p=REP_PRESETS[e.target.valu
 syncRep();
 $('#btnExport').addEventListener('click',()=>showPage('out'));
 menu($('#btnColours'),$('#colMenu'));
-$('#pg-out').querySelectorAll('button[data-x]').forEach(b=>b.addEventListener('click',()=>doExport(b.dataset.x)));
-$('#btnCopyBasis2').addEventListener('click',()=>copyBasis());
-$('#outCurve').addEventListener('click',e=>{const b=e.target.closest('[data-cvo]');if(!b||b.disabled)return;const t=$(`#curveCard [data-cv="${b.dataset.cvo}"]`);if(t)t.click()});
+state.outSel='gantt:png';
+$('#pg-out').addEventListener('click',e=>{const b=e.target.closest('button[data-out]');if(!b||b.disabled)return;if(state.outSel.split(':')[0]!==b.dataset.out.split(':')[0])outPg=0;state.outSel=b.dataset.out;renderOut()});
+$('#btnDoExport').addEventListener('click',()=>{
+  const [k,f]=state.outSel.split(':');
+  if(k==='gantt'||(k==='table'&&f!=='copy'))return doExport(f);
+  if(k==='table'){const rows=tableRows();copyText(rows.map(r=>r.join('\t')).join('\n'),`Copied ${rows.length-1} rows`);return}
+  if(k==='curve'){const t=$(`#curveCard [data-cv="${f}"]`);if(t)t.click();return}
+  if(k==='basis')copyBasis();
+});
 
 /* colours */
 function saveColours(){store.set('xerab-colours',state.colours);store.set('xerab-preset',state.preset)}
@@ -3304,15 +3320,41 @@ function renderOut(){
   const vis=state.items.filter(t=>t.t==='a').length,n=exportRows().length;
   $('#expNote').textContent=n===vis?`Exports include all ${vis} rows shown on the Gantt chart.`:`Exports include ${n} of the ${vis} rows shown on the Gantt chart (ticked in the Export column).`;
   repCheckText();
-  {const cd=state.curve,ok=!!(cd&&cd.plot&&cd.plot.length);$('#outCurve').querySelectorAll('[data-cvo]').forEach(b=>b.disabled=b.dataset.cvo==='copy'?!(cd&&cd.pts&&cd.pts.length):!ok);
-   $('#outCurveNote').textContent=ok?`${curveTitle(cd)||'Delay curve'}: ${cd.plot.length} point${cd.plot.length===1?'':'s'} plotted. Settings are on the Delay curve page.`:'No delay curve is available. Select an activity on the Gantt chart and trace its logic, then check the curve on the Delay curve page.'}
-  const box=$('#prevBox');let x=null;try{x=exportSvg()}catch(e){x=null}
-  if(!x||!x.pages||!x.pages.length){box.innerHTML='<div class="empty">No rows are ticked for export.</div>';$('#prevPg').textContent='';$('#prevNote').textContent='';$('#prevPrev').disabled=$('#prevNext').disabled=true;return}
-  const P=x.pages;outPg=Math.max(0,Math.min(outPg,P.length-1));const pg=P[outPg];
-  $('#prevPg').textContent=`Page ${outPg+1} of ${P.length}`;$('#prevPrev').disabled=outPg===0;$('#prevNext').disabled=outPg>=P.length-1;
-  $('#prevNote').textContent=x.screen?'Screen-size image, as exported to PNG, PDF and SVG.':`As exported: ${state.rep.w} mm wide${P.length>1?`, in pages no taller than ${state.rep.h} mm`:''}.`;
-  const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pg.svg);
-  box.innerHTML=`<img alt="Preview of exported page ${outPg+1}" src="${url}" style="${x.screen?'':`width:min(100%,${Math.round(state.rep.w/25.4*96*1.25)}px)`}">`;
+  const cd=state.curve,cOk=!!(cd&&cd.plot&&cd.plot.length),cAny=!!(cd&&cd.pts&&cd.pts.length);
+  $('#outCurve').querySelectorAll('[data-out]').forEach(b=>b.disabled=b.dataset.out==='curve:copy'?!cAny:!cOk);
+  $('#outCurveNote').textContent=cOk?`${curveTitle(cd)||'Delay curve'}: ${cd.plot.length} point${cd.plot.length===1?'':'s'} plotted. Settings are on the Delay curve page.`:'No delay curve is available. Select an activity on the Gantt chart and trace its logic, then check the curve on the Delay curve page.';
+  {const sb=$(`#pg-out button[data-out="${state.outSel}"]`);if(!sb||sb.disabled||sb.offsetParent===null)state.outSel='gantt:png'}
+  const [k,f]=state.outSel.split(':');
+  $('#pg-out').querySelectorAll('button[data-out]').forEach(b=>{const on=b.dataset.out===state.outSel;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  const what={gantt:'Gantt chart',curve:'delay curve',table:state.single?'activity table':'variance table',basis:state.single?'basis of presentation':'basis of comparison'}[k],FM={png:'PNG',pdf:'PDF',svg:'SVG',xlsx:'Excel',csv:'CSV'};
+  const ex=$('#btnDoExport');ex.textContent=f==='copy'?(k==='basis'?'Copy statement':k==='curve'?'Copy delay curve table':`Copy ${what}`):`Export ${what} (${FM[f]})`;ex.title=f==='copy'?'Copy to the clipboard':'Download the file';
+  const box=$('#prevBox'),nav=(n)=>{$('#prevPg').textContent=n>1?`Page ${outPg+1} of ${n}`:'';$('#prevPrev').hidden=$('#prevNext').hidden=n<=1;$('#prevPrev').disabled=outPg===0;$('#prevNext').disabled=outPg>=n-1};
+  const img=(svg,wmm)=>`<img alt="Preview" src="${'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}" style="${wmm?`width:min(100%,${Math.round(wmm/25.4*96*1.25)}px)`:''}">`;
+  box.classList.toggle('doc',k==='table'||k==='basis');
+  if(k==='gantt'){
+    let x=null;try{x=exportSvg()}catch(e){x=null}
+    if(!x||!x.pages||!x.pages.length){box.innerHTML='<div class="empty">No rows are ticked for export.</div>';nav(0);$('#prevNote').textContent='';ex.disabled=true;return}
+    ex.disabled=false;const P=x.pages;outPg=Math.max(0,Math.min(outPg,P.length-1));nav(P.length);
+    $('#prevNote').textContent=(x.screen?'Gantt chart, screen-size image.':`Gantt chart as exported: ${state.rep.w} mm wide${P.length>1?`, in pages no taller than ${state.rep.h} mm`:''}.`)+(f==='pdf'?' The PDF holds these pages on A4 sheets.':f==='png'?' One PNG file per page.':' One SVG file per page.');
+    box.innerHTML=img(P[outPg].svg,x.screen?0:state.rep.w);return;
+  }
+  nav(1);ex.disabled=false;
+  if(k==='curve'){
+    let x=null;try{x=curveSvg(cd,state.rep.on)}catch(e){x=null}
+    if(f==='copy'){box.classList.add('doc');const R=curveRows(cd),U=unit();box.innerHTML=`<div class="tbl"><table><thead><tr><th>Plotted</th><th>#</th><th>Activity ID</th><th>Activity name</th><th>AP finish</th><th>AB finish</th><th>Delay (${U})</th><th>Change (${U})</th><th>Equal alternative</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.on?'Yes':'No'}</td>${r.cells.map(c=>`<td>${esc(c==null?'':String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;$('#prevNote').textContent=`Delay curve table: ${R.length} activities on the path, tab-separated when copied.`;return}
+    if(!x){box.innerHTML='<div class="empty">No delay curve is available.</div>';ex.disabled=true;$('#prevNote').textContent='';return}
+    $('#prevNote').textContent=state.rep.on?`Delay curve as exported: ${state.rep.w} mm wide.`:'Delay curve, screen-size image.';
+    box.innerHTML=img(x.svg,state.rep.on?state.rep.w:0);return;
+  }
+  if(k==='table'){
+    const rows=tableRows(),N=Math.min(rows.length-1,40);
+    $('#prevNote').textContent=`${f==='xlsx'?'Excel workbook':f==='csv'?'CSV file':'Copied table'}: ${rows.length-1} row${rows.length===2?'':'s'} and ${rows[0].length} columns${rows.length-1>N?`; the first ${N} rows are shown`:''}.`;
+    box.innerHTML=`<div class="tbl"><table><thead><tr>${rows[0].map(h=>`<th>${esc(String(h))}</th>`).join('')}</tr></thead><tbody>${rows.slice(1,N+1).map(r=>`<tr>${r.map(c=>`<td>${esc(c==null?'':String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;return;
+  }
+  if(k==='basis'){
+    $('#prevNote').textContent='Copied as plain text, with numbered paragraphs and the source files.';
+    box.innerHTML=`<ol class="prevbasis">${basisItems().map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${state.prov?`<div class="prov">${esc(provLine()).replace(/\n/g,'<br>')}</div>`:''}`;
+  }
 }
 $('#prevPrev').addEventListener('click',()=>{outPg--;renderOut()});
 $('#prevNext').addEventListener('click',()=>{outPg++;renderOut()});
