@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v44 — 03-Dec-26
+
+**Manually drawn delay curve.** The Delay curve page has a switch between Automatic (the logic path, as before and still the default) and Manual. In manual mode the activities shown on the Gantt chart are plotted as an x-y scatter of delay against as-built date (finish delays, and start delays where ticked), and the line is drawn by clicking points in sequence; hovering over a point shows its Activity ID, name and delay, and clicking a point already on the line takes it out. Undo last point, Clear line and Finish drawing / Edit line buttons control the drawing, and once finished the points not on the line can be shown or hidden. The table lists the line in sequence, with labels and an x to take out a point, and the copied table, exports and basis of comparison describe the manually drawn line, stating that the selection and order of points are a matter of judgment rather than derived from the programme logic. The manual line is kept in saved views.
+
 ## v43 — 03-Dec-26
 
 **Saved views.** A new Views menu in the title bar saves the display set-up for the loaded programmes as a JSON file, and loads it again. A view records the page shown; the filters, sort, columns, timescale, WBS tree and level, logic and critical path settings; the selected activities, export ticks and start and finish delay ticks; the delay curve settings, labels and forks; report sizing, colours and column widths; manual matches, added relationships and the Relationships page layout; and the projects and data dates it was saved for. The programme files can optionally be included, so that one file restores the programmes and the view together. Loading a view onto different programmes lists the differences and asks before applying it. "Reload last programmes" is now labelled "Reload last". Also fixed: editing a manual match no longer resets the start and finish delay ticks, chosen forks or WBS level setting.

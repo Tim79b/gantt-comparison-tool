@@ -72,6 +72,17 @@ button,select,input{font:inherit;color:inherit}
 .prevbox.doc .tbl{max-height:none;overflow:visible}
 .prevbox.doc td,.prevbox.doc th{white-space:nowrap}
 .cv-kind{font-size:12px;color:var(--muted)}
+.cv-mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--rule-soft)}
+.cv-mode [data-cvmode].on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cv-man{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:12px}
+.cv-hint{font-size:12.5px;color:var(--muted);margin-right:4px}
+.cv-hint b{color:var(--accent)}
+#curveCard.manual .cv-auto{display:none}
+#cvPlot.drawing svg [data-pk]{cursor:pointer}
+#cvPlot svg [data-pk]:hover .hl{stroke:var(--accent);stroke-width:2.5}
+.cvtip{position:fixed;z-index:80;pointer-events:none;background:var(--surface);border:1px solid var(--rule);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:6px 9px;font-size:12.5px;max-width:360px}
+.cvtip b{font-family:var(--mono,monospace)}
+.cvtip .h{color:var(--muted);font-size:11.5px;margin-top:2px}
 #cvTable input:disabled{opacity:.25}
 tr.cv-start td{background:color-mix(in srgb,var(--band) 55%,transparent)}
 .prevbox .prevbasis{margin:0;padding:14px 18px 6px 2.2em;display:flex;flex-direction:column;gap:6px;font-size:13px}
@@ -637,13 +648,21 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
   </div>
   <div class="page" id="pg-curve" data-page="curve" hidden>
   <section class="card curvecard" id="curveCard">
+    <div class="cv-mode" role="group" aria-label="How the delay curve is drawn">
+      <button class="btn small" type="button" data-cvmode="auto" title="Plot the activities on the logic path traced to the activity selected on the Gantt chart">Automatic (logic path)</button><button class="btn small" type="button" data-cvmode="manual" title="Show the activities on the Gantt chart as a scatter plot and draw the line by clicking points in sequence">Manual (draw the line)</button>
+      <span class="cv-man" id="cvManBar" hidden>
+        <span class="cv-hint" id="cvHint"></span>
+        <button class="btn small" type="button" data-cvm="undo">Undo last point</button><button class="btn small" type="button" data-cvm="clear">Clear line</button><button class="btn small primary" type="button" data-cvm="draw">Finish drawing</button>
+        <label class="chk" id="cvOffLbl" title="Show the activities shown on the Gantt chart that are not on the drawn line, as grey points"><input type="checkbox" id="cv-off"> Show points not on the line</label>
+      </span>
+    </div>
     <div class="cv-top">
       <h2>Delay curve</h2>
       <input type="text" id="cv-head" class="cv-head" aria-label="Delay curve heading">
       <label>Labels <select id="cv-lab"><option value="changes">Where delay changes</option><option value="all">All points</option><option value="none">Selected activity only</option><option value="custom">Chosen in table</option></select></label>
-      <label class="chk" title="Also plot the activities after the selected activity on the path"><input type="checkbox" id="cv-succ"> Include successors</label>
-      <label class="chk" title="Plot only the path activities currently shown on the Gantt chart, after the WBS tree, search, filters and other display settings are applied"><input type="checkbox" id="cv-shown"> Shown rows only</label>
-      <label class="chk" title="Mark the as-built finish of activities on the path that exist only in the as-built programme on the date axis (no delay can be calculated for them)"><input type="checkbox" id="cv-abo"> As-built-only markers</label>
+      <label class="chk cv-auto" title="Also plot the activities after the selected activity on the path"><input type="checkbox" id="cv-succ"> Include successors</label>
+      <label class="chk cv-auto" title="Plot only the path activities currently shown on the Gantt chart, after the WBS tree, search, filters and other display settings are applied"><input type="checkbox" id="cv-shown"> Shown rows only</label>
+      <label class="chk cv-auto" title="Mark the as-built finish of activities on the path that exist only in the as-built programme on the date axis (no delay can be calculated for them)"><input type="checkbox" id="cv-abo"> As-built-only markers</label>
       <label class="chk" title="Add a paragraph describing how the delay curve was prepared to the basis of comparison (and so to the exports' notes)"><input type="checkbox" id="opt-curve"> Describe in the basis of comparison</label>
       <span class="cv-act"><button class="btn" type="button" data-cv="copy">Copy table</button><button class="btn" type="button" data-cv="svg">SVG</button><button class="btn" type="button" data-cv="png">PNG</button></span>
     </div>
@@ -1059,7 +1078,7 @@ function compare(apRes,abRes){
     if(used.size){for(const arr of [apOnly,abOnly]){const keep=arr.filter(r=>!used.has(r));arr.length=0;arr.push(...keep)}}
     state.nameStat={n:used.size/2,amb,ambActs,mode:nm};
   }
-  state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;state.curveExcl=new Set();state.dS=new Set();state.dFoff=new Set();state.curveLabSet=new Set();state.curveForks=new Set();if(state.opts.curveLab==='custom')state.opts.curveLab='changes';
+  state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;state.curveExcl=new Set();state.dS=new Set();state.dFoff=new Set();state.cvMan=[];state.cvDrawing=true;state.curveLabSet=new Set();state.curveForks=new Set();if(state.opts.curveLab==='custom')state.opts.curveLab='changes';
   state.abRows=abOnly.map(b=>{const path=b.path||'';return {key:b.key,id:b.id,abId:b.id,abOnly:true,match:'abonly',kind:b.kind||'Act',atype:b.atype,apAtype:null,abStat:b.stat,name:b.name,nameSrc:'ab',group:b.group,path,wbsCode:b.wbsCode,lvl:lvlOf(path),apS:null,apF:null,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal,tf:b.tf,apTf:null,apTfh:null,apDp:false,abTfh:b.tfh,abDp:!!b.dp,apHpd:8,abHpd:b.cal?b.cal.hpd:8,ord:1e6+(b.ord||0),apName:''}});
   syncRows();
   const apOnlyK=new Set(apOnly.map(r=>r.key));
@@ -2083,10 +2102,10 @@ function mmEditEnd(){state.mmEdit=null;state.mmAll=!!state.mmAllPrev;state.mSel=
 function saveManual(){if(state.manualFor)store.set(state.manualFor,(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})))}
 function recompare(){
   if(!state.res)return;
-  const k={sel:state.sel,collapsed:state.collapsed,wsel:state.wsel,focus:state.focus,excl:state.excl,cx:state.curveExcl,cl:state.curveLabSet,lab:state.opts.curveLab,dS:state.dS,dFoff:state.dFoff,fk:state.curveForks,wtL:state.opts.wtL,acts:state.opts.acts};
+  const k={sel:state.sel,collapsed:state.collapsed,wsel:state.wsel,focus:state.focus,excl:state.excl,cx:state.curveExcl,cl:state.curveLabSet,lab:state.opts.curveLab,dS:state.dS,dFoff:state.dFoff,fk:state.curveForks,wtL:state.opts.wtL,acts:state.opts.acts,cvMan:state.cvMan,cvDrawing:state.cvDrawing};
   const sc=$('#scroller'),l=sc.scrollLeft,t=sc.scrollTop,y=window.scrollY;
   compare(state.res.ap,state.res.ab);
-  Object.assign(state,{sel:k.sel,collapsed:k.collapsed,wsel:k.wsel,focus:k.focus,excl:k.excl,curveExcl:k.cx,curveLabSet:k.cl,dS:k.dS,dFoff:k.dFoff,curveForks:k.fk});state.opts.curveLab=k.lab;state.opts.wtL=k.wtL;state.opts.acts=k.acts;
+  Object.assign(state,{sel:k.sel,collapsed:k.collapsed,wsel:k.wsel,focus:k.focus,excl:k.excl,curveExcl:k.cx,curveLabSet:k.cl,dS:k.dS,dFoff:k.dFoff,curveForks:k.fk,cvMan:k.cvMan,cvDrawing:k.cvDrawing});state.opts.curveLab=k.lab;state.opts.wtL=k.wtL;state.opts.acts=k.acts;
   render();sc.scrollLeft=l;sc.scrollTop=t;window.scrollTo(0,y);
 }
 const FIELDNAMES={ap:{cur:['Start','Finish'],tgt:['Planned Start','Planned Finish'],early:['Early Start','Early Finish'],late:['Late Start','Late Finish']},ab:{act:['Actual Start','Actual Finish'],cur:['Start','Finish']}};
@@ -2154,7 +2173,7 @@ function basisItems0(){
       ?`Variances and durations are expressed in working days, counted using the P6 calendar assigned to each activity in the as-built programme (or, where none is assigned, the project default calendar), having regard to the working days of the week and the holiday and exception dates recorded in that calendar. Variances for WBS summary rows, group rows, the overall finish and path lengths are counted on the calendar of the relevant row or, failing that, the project default calendar of the as-built programme${state.defCal?` ("${state.defCal.name}")`:''}. A day is treated as a working day if any working hours are assigned to it, and the number of working hours in the day has been disregarded. Durations are measured inclusive of both the start and finish dates and accordingly differ from the P6 Original and At Completion durations, which are recorded in hours.`
       :`Variances and durations are expressed in calendar days. Durations are measured inclusive of both the start and finish dates.`,
     ...(ls&&ls.shown?[`Logic links are drawn from the relationships recorded in the ${ls.side==='ap'?'as-planned':'as-built'} programme and are drawn between the ${ls.side==='ap'?'as-planned':'as-built'} bars. Relationships to activities not displayed in the chart, and to activities in other projects, are omitted. Relationship lags, which P6 records in hours, have been converted to days at the working hours per day of ${lagTxt(R[ls.side]?R[ls.side].lagCal:'')}, consistent with the scheduling option recorded in the programme; lags are stated in the activity details but are not depicted graphically.${tr&&tr.sel.size?` The links shown are limited to the ${({direct:'direct predecessors and successors',trail:'complete predecessor and successor logic chains',pred:'complete predecessor logic chain',succ:'complete successor logic chain',path:`shortest logic path${tr.sel.size>1?'s':''} (fewest relationships) from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,long:`longest logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`,float:`lowest float logic path${tr.sel.size>1?'s':''} from an activity without predecessors to an activity without successors that pass${tr.sel.size>1?'':'es'} through`})[tr.scope]} ${/^(path|long|float)$/.test(tr.scope)?'':'of '}the ${tr.sel.size>1?tr.sel.size+' ':''}selected activit${tr.sel.size===1?'y':'ies'}${/^(path|long|float)$/.test(tr.scope)&&tr.sel.size>1?' (one path for each)':''}${o.trailOnly?', and only activities on that logic are displayed':''}.${tr.scope==='long'?` Path length is measured as the sum of the ${tr.side==='ap'?'as-planned':'as-built'} durations of the activities on the path plus any relationship lags, in ${o.basis==='cal'?'calendar days':'working days'}; activities without both a start and finish date in that programme, and milestones, contribute no duration, and overlaps arising from start-to-start and finish-to-finish relationships are not deducted. This is not the P6 longest path, which is determined by the scheduler from total float and driving relationships.`:''}${tr.scope==='float'?` The lowest float path has been traced from the selected activit${tr.sel.size===1?'y':'ies'} backwards, at each step to the predecessor having the lowest total float recorded in the ${tr.side==='ap'?'as-planned':'as-built'} programme, until an activity without predecessors is reached, and forwards in the same manner through successors until an activity without successors is reached. Total float has been taken as recorded in the programme at its data date and converted from hours to days at the working hours per day of each activity’s calendar. Where two or more predecessors have equal total float, or no total float is recorded (as is the case for completed activities), the predecessor whose relationship bears latest on the activity's dates has been taken; where successors are tied, the successor with the earliest start has been taken. The path so traced follows the recorded float values; it is not the P6 "multiple float path" analysis, which is calculated by the scheduler from free float or relationship float, and it has not been verified against that analysis.`:''}${tr&&tr.sel.size&&tr.alts&&tr.alts.length?` At ${tr.altAt.size} point${tr.altAt.size===1?'':'s'} on the traced path, another activity was equally ${tr.scope==='long'?'long (the path through it having the same length)':'low in total float'} as the activity the trace took, so that an alternative path of equal standing exists: ${tr.alts.map(x=>`${idOfKey(x.alt)} as an alternative to ${idOfKey(x.chosen)} (${x.dir==='pred'?'predecessor':'successor'} of ${idOfKey(x.at)})`).join('; ')}. The trace has taken ${tr.scope==='long'?'the activity with the earlier start (or, where the starts coincide, the lower Activity ID)':'the activity whose relationship bears latest on its successor (or, for successors, the earliest start)'}; the alternative activities are marked in the chart and have not been analysed separately.`:''}`:''}`]:[]),
-    ...(o.curve&&state.curve&&state.curve.pts&&state.curve.pts.length?[(()=>{const cd=state.curve,sc={path:'shortest',long:'longest',float:'lowest float'}[cd.scope],om=cd.omit.length;return `The delay curve plots, for each activity on the ${sc} logic path ${cd.succ?'through':'to and including'} activity ${cd.sel.abId||cd.sel.id} (${dispName(cd.sel.name)}), traced on the ${cd.side==='ap'?'as-planned':'as-built'} logic as described above, ${(()=>{const S=cd.plot.some(p=>p.kind==='s'),F=cd.plot.some(p=>p.kind==='f'),u=o.basis==='cal'?'calendar days':'working days';const fs=`its finish variance (as-built finish less as-planned finish) in ${u} against its as-built finish date${state.fcMode?', or its forecast finish date where marked':''}`,ss=`its start variance (as-built start less as-planned start) in ${u} against its as-built start date${state.fcMode?', or its forecast start date where marked':''}`;return S&&F?`${fs} and, for the ${new Set(cd.plot.filter(p=>p.kind==='s').map(p=>p.r.key)).size} activit${new Set(cd.plot.filter(p=>p.kind==='s').map(p=>p.r.key)).size===1?'y':'ies'} so selected, ${ss}; start delays are marked with square points and finish delays with round points.`:S?`${ss}.`:`${fs}.`})()} The points are joined by straight lines in date order; the line between two points is drawn for legibility and does not represent the delay at intermediate dates. ${cd.plot.some(p=>p.fc)?`Delay calculated from actual finish dates is shown as a solid line ("calculated delay"); delay calculated from forecast finish dates is shown as a dashed line ("forecast delay"), continuing from the last calculated point. `:''}${state.dataDate!=null?`Where the data date of the as-built programme (${fD(state.dataDate)}) falls within the period plotted, it is marked by a dotted vertical line. `:''}${(()=>{const A=[...new Map(cd.pts.map(p=>[p.r.key,p.r])).values()],on=new Set(cd.plot.map(p=>p.r.key)),off=A.filter(r=>!on.has(r.key));return off.length?`Of the ${A.length} activities on the path with an as-planned and an as-built date to compare, ${off.length} ${off.length===1?'has':'have'} been excluded from the curve by selection (${off.map(r=>r.abId||r.id).join(', ')}); ${off.length===1?'it remains':'they remain'} listed in the table accompanying the curve. `:''})()}${(()=>{const hid=cd.omit.filter(x=>x.hid),oth=cd.omit.filter(x=>!x.hid&&!x.marked),s=[],mk=cd.abo||[],mkOn=mk.filter(x=>x.on);{const FA=(cd.forks||[]).filter(f=>f.pts.length),SP=FA.filter(f=>f.split),FKS=FA.filter(f=>!f.split);
+    ...(o.curve&&state.curve&&state.curve.manual&&state.curve.plot.length?[(()=>{const cd=state.curve,u=o.basis==='cal'?'calendar days':'working days',S=cd.plot.some(p=>p.kind==='s'),F=cd.plot.some(p=>p.kind==='f');return `The delay curve has been drawn manually. It plots the ${S&&F?'start and finish variances':S?'start variance':'finish variance'} (as-built less as-planned) in ${u} of ${cd.plot.length} activit${cd.plot.length===1?'y':'ies'} chosen from those shown on the Gantt chart, each against its as-built ${S&&F?'start or finish':S?'start':'finish'} date${state.fcMode?' (or forecast date where marked)':''}, joined by straight lines in the order in which they were chosen: ${cd.plot.map(p=>(p.r.abId||p.r.id)+(S?(p.kind==='s'?' (start)':' (finish)'):'')).join(', ')}. The selection of these activities, and the order in which they are joined, is a matter of judgment and has not been derived from the programme logic. ${state.opts.cvShowOff!==false&&cd.cands.some(c=>!c.on)?'The other activities shown on the Gantt chart are plotted as grey points for reference. ':''}The line between two points is drawn for legibility and does not represent the delay at intermediate dates.`})()]:o.curve&&state.curve&&!state.curve.manual&&state.curve.pts&&state.curve.pts.length?[(()=>{const cd=state.curve,sc={path:'shortest',long:'longest',float:'lowest float'}[cd.scope],om=cd.omit.length;return `The delay curve plots, for each activity on the ${sc} logic path ${cd.succ?'through':'to and including'} activity ${cd.sel.abId||cd.sel.id} (${dispName(cd.sel.name)}), traced on the ${cd.side==='ap'?'as-planned':'as-built'} logic as described above, ${(()=>{const S=cd.plot.some(p=>p.kind==='s'),F=cd.plot.some(p=>p.kind==='f'),u=o.basis==='cal'?'calendar days':'working days';const fs=`its finish variance (as-built finish less as-planned finish) in ${u} against its as-built finish date${state.fcMode?', or its forecast finish date where marked':''}`,ss=`its start variance (as-built start less as-planned start) in ${u} against its as-built start date${state.fcMode?', or its forecast start date where marked':''}`;return S&&F?`${fs} and, for the ${new Set(cd.plot.filter(p=>p.kind==='s').map(p=>p.r.key)).size} activit${new Set(cd.plot.filter(p=>p.kind==='s').map(p=>p.r.key)).size===1?'y':'ies'} so selected, ${ss}; start delays are marked with square points and finish delays with round points.`:S?`${ss}.`:`${fs}.`})()} The points are joined by straight lines in date order; the line between two points is drawn for legibility and does not represent the delay at intermediate dates. ${cd.plot.some(p=>p.fc)?`Delay calculated from actual finish dates is shown as a solid line ("calculated delay"); delay calculated from forecast finish dates is shown as a dashed line ("forecast delay"), continuing from the last calculated point. `:''}${state.dataDate!=null?`Where the data date of the as-built programme (${fD(state.dataDate)}) falls within the period plotted, it is marked by a dotted vertical line. `:''}${(()=>{const A=[...new Map(cd.pts.map(p=>[p.r.key,p.r])).values()],on=new Set(cd.plot.map(p=>p.r.key)),off=A.filter(r=>!on.has(r.key));return off.length?`Of the ${A.length} activities on the path with an as-planned and an as-built date to compare, ${off.length} ${off.length===1?'has':'have'} been excluded from the curve by selection (${off.map(r=>r.abId||r.id).join(', ')}); ${off.length===1?'it remains':'they remain'} listed in the table accompanying the curve. `:''})()}${(()=>{const hid=cd.omit.filter(x=>x.hid),oth=cd.omit.filter(x=>!x.hid&&!x.marked),s=[],mk=cd.abo||[],mkOn=mk.filter(x=>x.on);{const FA=(cd.forks||[]).filter(f=>f.pts.length),SP=FA.filter(f=>f.split),FKS=FA.filter(f=>!f.split);
       if(SP.length)s.push(`Where an as-planned activity on the path has been matched manually to several as-built activities (a split package), the parts of that package that are not on the path are plotted as separate lines: ${SP.map(f=>`as-built ${idOfKey(f.p)}, a part of as-planned ${f.pkg} (the path following ${idOfKey(f.on)})`).join('; ')}. Each such line is drawn from the activity on the path immediately preceding the package, where that activity is plotted, to the point for that part, being its as-built finish date and its finish variance against the whole of the as-planned package. These lines show the divergence of the package into its as-built parts; they do not rejoin the path and do not form part of it.`);
       if(FKS.length)s.push(`In addition to the path itself, ${FKS.length===1?'one fork is plotted as a separate line':FKS.length+' forks are plotted as separate lines'}: ${FKS.map(f=>`via ${idOfKey(f.p)} into ${idOfKey(f.at)} (${f.pts.map(q=>q.r.abId||q.r.id).join(', ')})`).join('; ')}. Only forks that leave the path at one of its activities and rejoin it at a later activity are shown; branches that do not originate on the path are not. Each fork has been identified by tracing back from the stated predecessor of an activity on the path, by the same rule as the path, until the path is reached; it is drawn from the activity at which it leaves the path (where that activity is plotted) to the activity on the path that it feeds, and its points are calculated in the same way as those on the path.${FKS.some(f=>f.alt)?' Forks marked as equal alternatives are equally long or equally low in float as the path at the point where they join it.':''}`)}
       if(mk.length)s.push(`${mk.length} activit${mk.length===1?'y':'ies'} on the path ${mk.length===1?'exists':'exist'} only in the as-built programme (${mk.map(x=>x.id).join(', ')}). Having no as-planned finish, no delay can be calculated for ${mk.length===1?'it':'them'}.${mkOn.length?` For legibility, ${mkOn.map(x=>x.id).join(', ')} ${mkOn.length===1?'is':'are'} nonetheless shown on the curve as ${mkOn.length===1?'a distinct point':'distinct points'} (grey diamonds${mkOn.some(x=>x.fc)?', hollow where the date is a forecast':''}) at ${mkOn.length===1?'its':'their'} as-built finish date${mkOn.some(x=>x.onlyStart)?' (or as-built start, where no finish is recorded)':''}, with the delay value read off the straight line between the adjacent plotted activities by linear interpolation${mkOn.some(x=>x.how==='held')?', or, where the activity falls before the first or after the last plotted activity, held at the delay of the nearest plotted activity':''}. That value is a graphical device only: it is not a calculated delay to the activity, and it does not affect the line or any other point.`:''}${mk.length>mkOn.length?` ${mk.filter(x=>!x.on).map(x=>x.id).join(', ')} ${mk.length-mkOn.length===1?'has':'have'} not been plotted by selection.`:''}`);if(cd.shown)s.push(hid.length?`The curve is confined to the activities shown on the accompanying Gantt chart after the filters described above are applied; ${hid.length} activit${hid.length===1?'y':'ies'} on the path ${hid.length===1?'is':'are'} not shown and ${hid.length===1?'has':'have'} been omitted from the curve (${hid.map(x=>x.r?(x.r.abId||x.r.id):x.key).join(', ')}).`:'The curve is confined to the activities shown on the accompanying Gantt chart; every activity on the path is shown.');s.push(oth.length?`${oth.length} activit${oth.length===1?'y':'ies'} on the path ${oth.length===1?'was':'were'} omitted because ${oth.length===1?'it has':'they have'} no as-built finish or ${oth.length===1?'does':'do'} not appear in both programmes.`:'No activity on the path was omitted for want of an as-planned or as-built finish.');return s.join(' ')})()}`})()]:[]),
@@ -2629,7 +2648,21 @@ function screenSvg(e){
 }
 /* ---------- delay curve ---------- */
 const FORKCOL=['#7b4fb3','#2e8b57','#c0392b','#b8860b','#d35d9f','#5d6d7e'];
+function cvPoint(r,kind,on){const S=kind==='s';return {r,kind,pk:S?r.key+'\u0001s':r.key,x:S?r.bS:r.bF,y:S?r.dS:r.dF,fc:S?!!r.fcS:!!r.fc,sel:false,seq:0,sub:S?0:1,alt:[],on}}
+function cvAvail(r,kind){return kind==='s'?r.dS!=null&&r.bS!=null&&r.aS!=null&&!r.apMs&&!r.abMs:r.dF!=null&&r.bF!=null&&r.aF!=null}
+function curveDataManual(){
+  const M=state.cvMan||(state.cvMan=[]),byKey=new Map(state.rows.map(r=>[r.key,r])),inLine=new Set(M);
+  const cands=[];for(const it of state.items){if(it.t!=='a')continue;const r=it.r;if(r.abOnly||r.kind==='WBS')continue;const q=dSel(r.key);
+    for(const kd of ['s','f'])if(q[kd]&&cvAvail(r,kd))cands.push(cvPoint(r,kd,false))}
+  for(const c of cands)c.on=inLine.has(c.pk);
+  const line=[];for(const pk of M){const S=pk.endsWith('\u0001s'),r=byKey.get(S?pk.slice(0,-2):pk);if(r&&cvAvail(r,S?'s':'f'))line.push(cvPoint(r,S?'s':'f',true))}
+  const selR=state.rows.find(r=>state.sel.has(r.id))||null;
+  const cd={manual:true,pts:line,plot:line,cands,abo:[],aboOn:[],forks:[],forkCands:[],omit:[],sel:selR,scope:'',side:state.opts.logic,succ:false,shown:true,keys:line.map(p=>p.r.key)};
+  if(!cands.length&&!line.length)cd.msg='None of the activities shown on the Gantt chart has an as-planned and an as-built date to compare. Widen the filters on the Gantt chart.';
+  return cd;
+}
 function curveData(){
+  if(state.opts.cvMode==='manual')return curveDataManual();
   const T=state.trail,o=state.opts;
   if(o.logic==='off'||!T)return {msg:'Turn on Logic links and choose a “Selected rows: … path through project” option to draw the delay curve.'};
   if(!T.sel||!T.sel.size)return {msg:'Click an activity row to select it. The curve follows the logic path through that activity.'};
@@ -2701,6 +2734,7 @@ function curveLabelKeys(cd){
 }
 function curveTitle(cd){
   const h=(state.opts.curveHead||'').trim();
+  if(!h&&cd&&cd.manual)return 'Delay curve';
   return h||(cd&&cd.sel?`Delay to ${dispName(cd.sel.name)} (${cd.sel.abId||cd.sel.id})`:'Delay curve');
 }
 function niceStep(range,maxTicks){
@@ -2708,17 +2742,19 @@ function niceStep(range,maxTicks){
   for(const m of [1,2,2.5,5,10])if(m*p>=raw)return m*p;return 10*p;
 }
 function drawCurve(cd,opt){
-  const {W,H,FF,fs,report,screen}=opt,U=unit(),pts=cd.plot;
+  const HITS=[],{W,H,FF,fs,report,screen}=opt,U=unit(),pts=cd.plot,MAN=!!cd.manual,showOff=MAN&&((screen&&state.cvDrawing)||state.opts.cvShowOff!==false),OFF=MAN&&showOff?cd.cands.filter(c=>!c.on):[];
   const ttl=wrapText(curveTitle(cd),W-24,`700 ${fs+2}px ${FF}`);
-  const AB=(cd.aboOn||[]).filter(a=>a.y!=null),FKS=(cd.forks||[]).filter(f=>f.pts.length),FP=FKS.flatMap(f=>f.pts),xs=pts.map(p=>p.x).concat(AB.map(a=>a.x),FP.map(p=>p.x)),ys=pts.map(p=>p.y).concat(FP.map(p=>p.y));
+  const AB=(cd.aboOn||[]).filter(a=>a.y!=null),FKS=(cd.forks||[]).filter(f=>f.pts.length),FP=FKS.flatMap(f=>f.pts),xs=pts.map(p=>p.x).concat(AB.map(a=>a.x),FP.map(p=>p.x),OFF.map(p=>p.x)),ys=pts.map(p=>p.y).concat(FP.map(p=>p.y),OFF.map(p=>p.y));
+  if(!xs.length){const d=state.dataDate||0;xs.push(d-30,d);ys.push(0)}
   let x0=Math.min(...xs),x1=Math.max(...xs);const xpad=Math.max(10,Math.round((x1-x0)*0.05));x0-=xpad;x1+=xpad;
   const DD=state.dataDate,ddOn=DD!=null&&DD>=x0&&DD<=x1;
-  const hasS=pts.some(p=>p.kind==='s'),hasF=pts.some(p=>p.kind==='f');
+  const hasS=pts.concat(OFF).some(p=>p.kind==='s'),hasF=pts.concat(OFF).some(p=>p.kind==='f');
   const items=[{k:'act',t:hasS?(hasF?'Calculated finish delay':'Calculated start delay'):'Calculated delay'}];
   if(hasS&&hasF)items.push({k:'st',t:'Calculated start delay'});
   if(pts.some(p=>p.fc))items.push({k:'fc',t:'Forecast delay'});
   if(ddOn)items.push({k:'dd',t:`As-built programme data date (${fD(DD)})`});
   if(AB.length)items.push({k:'abo',t:'As-built-only activity (delay interpolated)'});
+  if(OFF.length)items.push({k:'off',t:'Other activities shown (not on the line)'});
   for(const f of FKS)items.push({k:'fork',f,t:f.split?`Split of ${f.pkg}: ${idOfKey(f.p)}`:`Fork via ${idOfKey(f.p)} into ${idOfKey(f.at)}`});
   const iw=it=>28+tw(it.t,`${fs}px ${FF}`),gap=fs*1.6,legRows=[[]];
   {let wsum=0;const avail=W-fs*6.2;for(const it of items){const w=iw(it);if(legRows[legRows.length-1].length&&wsum+gap+w>avail){legRows.push([]);wsum=0}wsum+=(legRows[legRows.length-1].length?gap:0)+w;legRows[legRows.length-1].push(it)}}
@@ -2749,12 +2785,17 @@ function drawCurve(cd,opt){
   const act=pts.filter(p=>!p.fc),fcs=pts.filter(p=>p.fc);
   if(ddOn){const xd=X(DD);t.push(`<line x1="${xd.toFixed(1)}" x2="${xd.toFixed(1)}" y1="${py0}" y2="${py1}" stroke="${C.dd}" stroke-width="${report?1.4:1.8}" stroke-dasharray="2 3"/>`)}
   const poly=(arr,stroke,dash)=>arr.length>1?`<polyline points="${arr.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${stroke}" stroke-width="${lw}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`:'';
-  t.push(poly(act,col));
-  if(fcs.length)t.push(poly(act.length?[act[act.length-1],...fcs]:fcs,fcol,report?'5 3':'7 4'));
+  for(const p of OFF){const x=X(p.x),y=Y(p.y),r=fs*0.3,g=C.muted;
+    const mk=p.kind==='s'&&hasF?`<rect x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(2*r).toFixed(1)}" fill="${C.surface}" stroke="${g}" stroke-width="1.2"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${C.surface}" stroke="${g}" stroke-width="1.2"/>`;
+    t.push(mk);if(screen)HITS.push(`<g data-pk="${esc(p.pk)}"><circle class="hl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+2.5).toFixed(1)}" fill="none" stroke="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent"/></g>`)}
+  if(MAN)t.push(poly(pts,col));
+  else{t.push(poly(act,col));
+  if(fcs.length)t.push(poly(act.length?[act[act.length-1],...fcs]:fcs,fcol,report?'5 3':'7 4'));}
   for(const p of pts){const x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,c=p.fc?fcol:col;
     if(p.kind==='s'&&hasF){const q=r*1.05;t.push(`<rect x="${(x-q).toFixed(1)}" y="${(y-q).toFixed(1)}" width="${(2*q).toFixed(1)}" height="${(2*q).toFixed(1)}" fill="${C.surface}" stroke="${c}" stroke-width="1.6"/>`)}
     else t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${p.fc?mixHex(fcol,'#ffffff',0.55):col}" stroke="${c}" stroke-width="1.5"/>`);
-    if(p.sel)t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+3).toFixed(1)}" fill="none" stroke="${c}" stroke-width="1"/>`);}
+    if(p.sel)t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+3).toFixed(1)}" fill="none" stroke="${c}" stroke-width="1"/>`);
+    if(MAN&&screen)HITS.push(`<g data-pk="${esc(p.pk)}"><circle class="hl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+2).toFixed(1)}" fill="none" stroke="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent"/></g>`);}
   // forks: each drawn from where it leaves the path (if plotted) through its activities to the activity it feeds
   {const MP=new Map(pts.filter(p=>p.kind==='f').map(p=>[p.r.key,p]));
    for(const f of FKS){const seq=[...(f.join&&MP.has(f.join)?[MP.get(f.join)]:[]),...f.pts,...(MP.has(f.at)?[MP.get(f.at)]:[])];
@@ -2765,7 +2806,7 @@ function drawCurve(cd,opt){
   for(const a of AB)t.push(dia(X(a.x),Y(a.y),a.fc));
   // labels: boxed callouts with leader lines, placed clear of each other and of the points
   const abP=AB.map(a=>({x:a.x,y:a.y,fc:a.fc,abo:a,r:{key:a.key,id:a.id,abId:a.id,name:a.name||''}}));
-  const allP=pts.concat(abP,FP),placed=[],LK=curveLabelKeys(cd),kp=p=>p.pk||p.r.key,want=allP.filter(p=>LK.has(kp(p))),done=new Set();
+  const allP=pts.concat(abP,FP,OFF),placed=[],LK=curveLabelKeys(cd),kp=p=>p.pk||p.r.key,want=allP.filter(p=>LK.has(kp(p))),done=new Set();
   const maxW=(px1-px0)*0.36,LHt=fs*1.2,PADX=fs*0.45,PADY=fs*0.3;
   for(const p of want){
     const px=X(p.x),py=Y(p.y);
@@ -2801,6 +2842,7 @@ function drawCurve(cd,opt){
     if(it.k==='act')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${col}"/>`);
     else if(it.k==='fc')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${fcol}" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${mixHex(fcol,'#ffffff',0.55)}" stroke="${fcol}" stroke-width="1.5"/>`);
     else if(it.k==='abo')t.push(dia(lx+11,ym,false));
+    else if(it.k==='off')t.push(`<circle cx="${lx+11}" cy="${ym}" r="${fs*0.3}" fill="${C.surface}" stroke="${C.muted}" stroke-width="1.2"/>`);
     else if(it.k==='st'){const q=fs*0.35;t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${col}" stroke-width="2"/><rect x="${lx+11-q}" y="${ym-q}" width="${2*q}" height="${2*q}" fill="${C.surface}" stroke="${col}" stroke-width="1.6"/>`)}
     else if(it.k==='fork')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.f.col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.3}" fill="${it.f.col}"/>`);
     else t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${C.dd}" stroke-width="2" stroke-dasharray="2 3"/>`);
@@ -2808,9 +2850,9 @@ function drawCurve(cd,opt){
   }});
   const scopeTxt={path:'shortest',long:'longest',float:'lowest float'}[cd.scope]||'';
   const nx=cd.pts.length-cd.plot.length;
-  const lt=`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of activities on the ${scopeTxt} path ${cd.succ?'through':'to'} ${cd.sel.abId||cd.sel.id} (${cd.side==='ap'?'as-planned':'as-built'} logic)${cd.shown&&cd.omit.some(x=>x.hid)?'; activities shown on the Gantt chart only':''}${nx?`; ${nx} excluded by selection`:''}`;
+  const lt=MAN?`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of activities shown on the Gantt chart; line drawn manually through ${pts.length} point${pts.length===1?'':'s'} in the order selected`:`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of activities on the ${scopeTxt} path ${cd.succ?'through':'to'} ${cd.sel.abId||cd.sel.id} (${cd.side==='ap'?'as-planned':'as-built'} logic)${cd.shown&&cd.omit.some(x=>x.hid)?'; activities shown on the Gantt chart only':''}${nx?`; ${nx} excluded by selection`:''}`;
   t.push(T((px0+px1)/2,H-fs*0.7,fitText(lt,px1-px0,`${fs}px ${FF}`),fs,C.muted,' text-anchor="middle"'));
-  return t.join('');
+  return t.join('')+HITS.join('');
 }
 function mixHex(a,b,t){
   const p=c=>{c=String(c||'').trim();let m=c.match(/^#([0-9a-f]{6})$/i);if(m)return [0,2,4].map(i=>parseInt(m[1].substr(i,2),16));m=c.match(/^#([0-9a-f]{3})$/i);if(m)return [0,1,2].map(i=>parseInt(m[1][i]+m[1][i],16));m=c.match(/rgba?\(([^)]+)\)/i);if(m)return m[1].split(',').slice(0,3).map(v=>+v);return null};
@@ -2838,7 +2880,10 @@ function renderCurve(){
   const cd=curveData();state.curve=cd;renderLower();
   const note=$('#cvNote'),plot=$('#cvPlot'),tbl=$('#cvTable');
   $('#cv-head').placeholder=curveTitle(Object.assign({},cd,{})).replace(/^$/,'Delay curve');
+  {const MAN=!!cd.manual;card.classList.toggle('manual',MAN);card.querySelectorAll('[data-cvmode]').forEach(b=>{const on=b.dataset.cvmode===(MAN?'manual':'auto');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+   $('#cvManBar').hidden=!MAN;if(!MAN){plot.classList.remove('drawing')}}
   if(cd.msg){plot.innerHTML=`<div class="empty">${esc(cd.msg)}</div>`;tbl.innerHTML='';note.textContent='';card.querySelectorAll('[data-cv]').forEach(b=>b.disabled=true);return}
+  if(cd.manual){renderCurveManual(cd);return}
   card.querySelectorAll('[data-cv]').forEach(b=>b.disabled=!cd.plot.length&&b.dataset.cv!=='copy');
   if(!cd.pts.length){plot.innerHTML=`<div class="empty">${cd.shown&&cd.omit.some(x=>x.hid)?'None of the activities on this path that are shown on the Gantt chart has both an as-planned and an as-built finish. Untick “Shown rows only” or widen the filters.':'None of the activities on this path has both an as-planned and an as-built finish.'}</div>`;tbl.innerHTML='';note.textContent='';return}
   plot.innerHTML=cd.plot.length?curveSvg(cd,false).svg:`<div class="empty">No activities are ticked to plot. Tick at least one in the Plot column below.</div>`;
@@ -2850,6 +2895,42 @@ function renderCurve(){
   const omx=cd.omit.filter(x=>!x.marked),om=omx.length,nab=cd.abo.length,nabOn=cd.aboOn.filter(a=>a.y!=null).length;
   note.textContent=`${cd.plot.length} of ${cd.pts.length} point${cd.pts.length===1?'':'s'} plotted from ${cd.succ?'the whole path':'the path up to and including the selected activity'}${cd.shown?' (rows shown on the Gantt only)':''}${nab?`; ${nabOn} of ${nab} as-built-only activit${nab===1?'y':'ies'} plotted with interpolated delay`:''}${om?`; ${om} activit${om===1?'y':'ies'} on the path omitted (${[...new Set(omx.map(x=>x.why))].join('; ')})`:''}${cd.multi?'. Several rows are selected; the curve uses the first.':'.'}`;
 }
+function renderCurveManual(cd){
+  const card=$('#curveCard'),plot=$('#cvPlot'),tbl=$('#cvTable'),note=$('#cvNote'),U=unit(),D=!!state.cvDrawing,n=cd.plot.length;
+  $('#cvForks').innerHTML='';
+  plot.classList.toggle('drawing',D);
+  card.querySelectorAll('[data-cv]').forEach(b=>b.disabled=!n);
+  $('#cvHint').innerHTML=D?(n?`<b>Drawing:</b> click the next point, or a point on the line to take it out.`:`<b>Drawing:</b> click the points the line should pass through, in sequence.`):`Line drawn through ${n} point${n===1?'':'s'}.`;
+  const bU=card.querySelector('[data-cvm="undo"]'),bC=card.querySelector('[data-cvm="clear"]'),bD=card.querySelector('[data-cvm="draw"]');
+  bU.disabled=!n;bC.disabled=!n;bD.textContent=D?'Finish drawing':'Edit line';bD.classList.toggle('primary',D);
+  $('#cvOffLbl').hidden=D;$('#cv-off').checked=state.opts.cvShowOff!==false;
+  plot.innerHTML=curveSvg(cd,false).svg;
+  const LK=curveLabelKeys(cd),R=curveRows(cd);
+  tbl.innerHTML=n?`<div class="tbl"><table><thead><tr><th class="cv-cb"><input type="checkbox" data-cvlaball="1" aria-label="Label all or none"${n&&R.every(r=>LK.has(r.key))?' checked':''} title="Label all or none of the points"> Label</th><th>#</th><th>Delay at</th><th>Activity ID</th><th>Activity name</th><th>AP date</th><th>AB date</th><th>Delay (${U})</th><th>Change (${U})</th><th></th></tr></thead><tbody>${R.map((q,i)=>{const r=q.cells;return `<tr><td class="cv-cb"><input type="checkbox" data-cvl="${esc(q.key)}"${LK.has(q.key)?' checked':''} aria-label="Label ${esc(r[2])}"></td><td class="m">${r[0]}</td><td class="cv-kind">${r[1]}</td><td class="m">${esc(r[2])}</td><td>${esc(r[3])}</td><td class="m">${r[4]}</td><td class="m">${esc(r[5])}</td><td class="m ${cls(r[6])}">${sg(r[6])}</td><td class="m ${r[7]===''?'':cls(r[7])}">${r[7]===''?'—':sg(r[7])}</td><td><button class="mmx" type="button" data-cvrm="${esc(q.key)}" title="Take this point out of the line" aria-label="Take ${esc(r[2])} out of the line">×</button></td></tr>`}).join('')}</tbody></table></div>`:'';
+  note.textContent=`${n} point${n===1?'':'s'} on the line, chosen from ${cd.cands.length} activit${cd.cands.length===1?'y':'ies'} shown on the Gantt chart${cd.cands.some(c=>c.kind==='s')?' (start delays included where ticked)':''}.`;
+}
+{const P=$('#cvPlot');let tip=null;
+  const hide=()=>{if(tip){tip.remove();tip=null}};
+  P.addEventListener('mousemove',e=>{const g=e.target.closest&&e.target.closest('[data-pk]'),cd=state.curve;if(!g||!cd||!cd.manual){hide();return}
+    const pk=g.dataset.pk,p=cd.plot.find(q=>q.pk===pk)||cd.cands.find(q=>q.pk===pk);if(!p){hide();return}
+    if(!tip){tip=document.createElement('div');tip.className='cvtip';document.body.appendChild(tip)}
+    const on=cd.plot.some(q=>q.pk===pk),i=cd.plot.findIndex(q=>q.pk===pk);
+    tip.innerHTML=`<b>${esc(p.r.abId||p.r.id)}</b> ${esc(dispName(p.r.name||''))}<div>${p.kind==='s'?'Start':'Finish'} delay ${sg(p.y)} ${unit()} at ${fD(p.x)}${p.fc?' (forecast)':''}</div>${state.cvDrawing?`<div class="h">${on?`Point ${i+1} on the line; click to take it out`:'Click to add to the line'}</div>`:on?`<div class="h">Point ${i+1} on the line</div>`:''}`;
+    const x=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'});
+  P.addEventListener('mouseleave',hide);
+  P.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-pk]'),cd=state.curve;if(!g||!cd||!cd.manual||!state.cvDrawing)return;
+    const pk=g.dataset.pk,M=state.cvMan||(state.cvMan=[]),i=M.indexOf(pk);if(i>=0)M.splice(i,1);else M.push(pk);hide();renderCurve()});
+}
+$('#curveCard').addEventListener('click',e=>{
+  const mb=e.target.closest('[data-cvmode]');
+  if(mb){const m=mb.dataset.cvmode;if(m===(state.opts.cvMode||'auto'))return;state.opts.cvMode=m;if(m==='manual'&&!(state.cvMan&&state.cvMan.length))state.cvDrawing=true;renderCurve();return}
+  const b=e.target.closest('[data-cvm]');
+  if(b&&!b.disabled){const a=b.dataset.cvm,M=state.cvMan||(state.cvMan=[]);
+    if(a==='undo')M.pop();else if(a==='clear'){M.length=0;state.cvDrawing=true}else if(a==='draw')state.cvDrawing=!state.cvDrawing;renderCurve();return}
+  const rm=e.target.closest('[data-cvrm]');
+  if(rm){const M=state.cvMan||[],i=M.indexOf(rm.dataset.cvrm);if(i>=0)M.splice(i,1);renderCurve();return}
+});
+$('#cv-off').addEventListener('change',e=>{state.opts.cvShowOff=e.target.checked;renderCurve()});
 /* PNG with resolution metadata */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
@@ -3160,7 +3241,7 @@ function buildView(name,withFiles){
   const j={tool:'As-Planned v As-Built (P6 XER)',type:'view',version:1,saved:new Date().toISOString(),name:name||'',programmes:viewIdent(),
     setup:{ci:state.opts.ci,wbsrows:state.opts.wbsrows,namematch:state.opts.namematch},
     page:state.page,opts:JSON.parse(JSON.stringify(state.opts)),fitLock:!!state.fitLock,
-    sets:{collapsed:A(state.collapsed),wsel:A(state.wsel),focus:state.focus||null,sel:A(state.sel),excl:A(state.excl),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks)},
+    sets:{collapsed:A(state.collapsed),wsel:A(state.wsel),focus:state.focus||null,sel:A(state.sel),excl:A(state.excl),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks),cvMan:A(state.cvMan),cvDrawing:!!state.cvDrawing},
     colW:state.colW||{},colours:state.colours||{},preset:state.preset||'',rep:state.rep,
     manual:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})),userLinks:(state.userLinks||[]).map(u=>({side:u.side,f:u.f,t:u.t,type:u.type||'FS',lag:+u.lag||0,...(u.note?{note:u.note}:{})})),
     rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),
@@ -3184,7 +3265,7 @@ function applyView(j){
   if(j.opts){for(const [k,v] of Object.entries(j.opts))if(!VIEW_SKIP.has(k))state.opts[k]=v}
   if(state.mmEdit!=null)mmEditEnd();
   recompare();
-  Object.assign(state,{collapsed:set(S.collapsed),wsel:set(S.wsel),focus:S.focus||null,sel:set(S.sel),excl:set(S.excl),dS:set(S.dS),dFoff:set(S.dFoff),curveExcl:set(S.curveExcl),curveLabSet:set(S.curveLabSet),curveForks:set(S.curveForks)});
+  Object.assign(state,{collapsed:set(S.collapsed),wsel:set(S.wsel),focus:S.focus||null,sel:set(S.sel),excl:set(S.excl),dS:set(S.dS),dFoff:set(S.dFoff),curveExcl:set(S.curveExcl),curveLabSet:set(S.curveLabSet),curveForks:set(S.curveForks),cvMan:Array.isArray(S.cvMan)?S.cvMan.slice():[],cvDrawing:S.cvDrawing!=null?!!S.cvDrawing:!(S.cvMan&&S.cvMan.length)});
   if(j.colW){state.colW=j.colW;saveColW()}
   if(j.colours){state.colours=j.colours;state.preset=j.preset||'';saveColours()}
   if(j.rep){state.rep=Object.assign({},state.rep,j.rep);saveRep();syncRep()}
