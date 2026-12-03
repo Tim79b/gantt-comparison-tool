@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v53 — 04-Dec-26
+
+**As-built date overrides.** As-built start and finish dates can now be overridden, for example where site records show a different date from the as-built programme. Double-click an activity row on the Gantt chart, or use the new Date overrides… button, to enter override dates and an optional source or reason; blank dates keep the programme's own. Overridden dates are treated as actual dates in the variances, the delay curve and the as-built logic trace. On the chart, an overridden end is marked with a small triangle and the programme's own dates are shown as a dashed outline; the legend, tooltip and an Excel/CSV column describe the override. The Date overrides pop-up lists every override with the programme and override dates and its source, with Edit, Remove, Remove all, and an Activity ID field to add more. The basis of comparison lists each override, the date it replaces and its source. Overrides are kept for the pair of programmes in this browser and in saved views.
+
 ## v52 — 04-Dec-26
 
 **Activity ID entry in the matching drawer.** Each box in the manual matching drawer now has an Activity ID entry field as a second way of adding activities, alongside dragging from the Gantt chart. Suggestions from the relevant programme appear while typing; Enter or Add puts the activity in the box, several IDs can be entered at once (separated by commas or spaces), and IDs are matched regardless of case. IDs not found in the programme, or belonging to WBS elements, are reported and left in the field for correction. Activities entered this way need not be shown on the Gantt chart.
