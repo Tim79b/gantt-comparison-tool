@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v52 — 04-Dec-26
+
+**Activity ID entry in the matching drawer.** Each box in the manual matching drawer now has an Activity ID entry field as a second way of adding activities, alongside dragging from the Gantt chart. Suggestions from the relevant programme appear while typing; Enter or Add puts the activity in the box, several IDs can be entered at once (separated by commas or spaces), and IDs are matched regardless of case. IDs not found in the programme, or belonging to WBS elements, are reported and left in the field for correction. Activities entered this way need not be shown on the Gantt chart.
+
 ## v51 — 04-Dec-26
 
 **Manually matched rows tinted.** Rows matched manually are now lightly tinted (a pale lavender) across the whole row on the Gantt chart, including in the exports, so they stand out from rows matched on Activity ID or name. The tint is shown in the legend against Matched manually. WBS rows keep their band colours.

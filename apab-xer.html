@@ -66,6 +66,8 @@ body.mmdragging .mmd-box{background:color-mix(in srgb,var(--accent) 5%,transpare
 .mmd-sum ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:3px}
 .mmd-sum .mmd-pair{font-weight:600}
 .mmdrawer>*{flex-shrink:0}
+.mmd-add{display:flex;gap:6px;margin-top:4px}
+.mmd-add input{flex:1;min-width:0;padding:4px 7px;font:inherit;font-size:12.5px;font-family:var(--mono,monospace)}
 .mmd-foot{display:flex;justify-content:space-between;gap:8px;margin-top:auto;padding:8px 0 2px;position:sticky;bottom:-12px;background:var(--surface);border-top:1px solid var(--rule-soft);padding-bottom:12px}
 .mmd-edit{font-size:12.5px;background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:6px;padding:6px 8px}
 .mmghost{position:fixed;z-index:90;pointer-events:none;background:var(--surface);border:1px solid var(--accent);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:5px 9px;font-size:12.5px;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2125,7 +2127,7 @@ function mmDrawerHTML(){
   const M=state.manual||[],S=state.mSel||{},ED=state.mmEdit!=null&&M[state.mmEdit]?state.mmEdit:null;
   const A=[...(S.ap||[])].map(k=>mmRec('ap',k)).filter(Boolean),B=[...(S.ab||[])].map(k=>mmRec('ab',k)).filter(Boolean),ok=A.length&&B.length&&(A.length===1||B.length===1);
   const chips=(arr,sd)=>arr.map(r=>`<div class="mmd-chip"><b>${esc(r.id)}</b><span>${esc(dispName(r.name||''))}</span><button class="mmx" type="button" data-mmun="${sd}|${esc(r.key)}" title="Take ${esc(r.id)} out" aria-label="Take ${esc(r.id)} out">×</button></div>`).join('');
-  const box=(sd,arr,lbl)=>`<div class="mmd-box" data-mmdrop="${sd}"><div class="mmd-t">${lbl}</div>${arr.length?chips(arr,sd):`<div class="mmd-ph">Drag ${lbl.toLowerCase()} activities here from the Gantt chart</div>`}</div>`;
+  const box=(sd,arr,lbl)=>`<div class="mmd-box" data-mmdrop="${sd}"><div class="mmd-t">${lbl}</div>${arr.length?chips(arr,sd):`<div class="mmd-ph">Drag ${lbl.toLowerCase()} activities here from the Gantt chart, or enter their Activity IDs below</div>`}<div class="mmd-add"><input type="text" data-mmadd="${sd}" list="mmdl-${sd}" placeholder="Activity ID(s)" aria-label="Add ${lbl.toLowerCase()} activities by Activity ID" title="Type an Activity ID (suggestions appear as you type) and press Enter or Add. Several IDs can be entered at once, separated by commas or spaces."><button class="btn small" type="button" data-mmact="add" data-side="${sd}">Add</button></div></div>`;
   const N=x=>normId(x),notes=[];
   if(A.length>1&&B.length>1)notes.push('<li class="late">A match can have several activities on one side only. Take out activities until one side has a single activity.</li>');
   if(A.length+B.length&&(!A.length||!B.length))notes.push(`<li>Add ${A.length?'the as-built':'the as-planned'} activit${(A.length?A:B).length>1?'y':'y or activities'} to complete the match.</li>`);
@@ -2142,14 +2144,28 @@ function mmDrawerHTML(){
     if(i>=0)notes.push(`<li>Apply will add these to manual match ${i+1} rather than create a new match.</li>`)}
   const o=state.opts;
   return `<div class="mmd-head"><h2>Manual matching</h2><button class="mmx" type="button" data-mmact="hide" title="Close the drawer" aria-label="Close the matching drawer">×</button></div>
-  <p class="mmd-hint">Drag activity rows from the Gantt chart into the boxes (selected rows are dragged together). A matched row contributes its as-planned or as-built activity, according to the box it is dropped in.</p>
+  <p class="mmd-hint">Drag activity rows from the Gantt chart into the boxes (selected rows are dragged together), or type Activity IDs into a box and press Enter. A matched row contributes its as-planned or as-built activity, according to the box it is dropped in.</p>
   <div class="mmd-show"><label class="chk"><input type="checkbox" data-mmact="aponly"${o.aponly?' checked':''}> Show as-planned-only</label><label class="chk"><input type="checkbox" data-mmact="abonly"${o.abonly?' checked':''}> Show as-built-only</label></div>
   ${ED!=null?`<div class="mmd-edit"><b>Editing manual match ${ED+1}</b>: add or take out activities, then Update match, or Reset to leave it unchanged.</div>`:''}
   ${box('ap',A,'As-planned')}${box('ab',B,'As-built')}
   <div class="mmd-sum"><div class="mmd-t">Summary</div>${A.length||B.length?`<div class="mmd-pair">${esc(A.map(r=>r.id).join(' + ')||'…')} ↔ ${esc(B.map(r=>r.id).join(' + ')||'…')}${ok?` <span class="mut">(${A.length} to ${B.length})</span>`:''}</div>`:'<div class="mut">Nothing selected yet.</div>'}${notes.length?`<ul>${notes.join('')}</ul>`:''}<div class="mut">${M.length} manual match${M.length===1?'':'es'} so far. <a href="#" data-mmact="summary">View all</a></div></div>
   <div class="mmd-foot"><button class="btn" type="button" data-mmact="reset"${A.length||B.length||ED!=null?'':' disabled'}>Reset</button><button class="btn primary" type="button" data-mmact="apply"${ok?'':' disabled'}>${ED!=null?'Update match':'Apply'}</button></div>`;
 }
-function mmDrawerRender(){const d=$('#mmDrawer');if(!d)return;const on=!!state.mmDrawer&&!state.single&&!!state.res;d.hidden=!on;document.body.classList.toggle('mmdrawer-on',on);const b=$('#btnMatch');if(b){b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}if(on)d.innerHTML=mmDrawerHTML()}
+function mmDatalists(){
+  if(!state.res||state._mmdlFor===state.res)return;state._mmdlFor=state.res;
+  let h=$('#mmDL');if(!h){h=document.createElement('div');h.id='mmDL';h.hidden=true;document.body.appendChild(h)}
+  h.innerHTML=['ap','ab'].map(sd=>`<datalist id="mmdl-${sd}">${[...state.res[sd].recs.values()].filter(r=>r.kind!=='WBS').map(r=>`<option value="${esc(r.id)}">${esc(dispName(r.name||''))}</option>`).join('')}</datalist>`).join('');
+}
+function mmAddIds(sd,txt){
+  const R=state.res&&state.res[sd];if(!R)return;const toks=String(txt||'').split(/[\s,;]+/).map(t=>t.trim()).filter(Boolean);if(!toks.length)return;
+  const S=state.mSel||(state.mSel={}),set=S[sd]||(S[sd]=new Set()),bad=[],wbs=[];let n=0;
+  for(const t of toks){let r=R.recs.get(normId(t));if(!r){const u=t.toUpperCase();for(const x of R.recs.values())if(String(x.id).toUpperCase()===u){r=x;break}}
+    if(!r){bad.push(t);continue}if(r.kind==='WBS'){wbs.push(t);continue}if(!set.has(r.key)){set.add(r.key);n++}}
+  mmDrawerRender();const inp=$(`#mmDrawer input[data-mmadd="${sd}"]`);if(inp){if(bad.length||wbs.length)inp.value=bad.concat(wbs).join(' ');inp.focus()}
+  const P=sd==='ap'?'as-planned':'as-built';
+  if(bad.length)toast(`Not found in the ${P} programme: ${bad.join(', ')}`);else if(wbs.length)toast(`${wbs.join(', ')} ${wbs.length===1?'is a WBS element':'are WBS elements'}, not ${wbs.length===1?'an activity':'activities'}`);
+}
+function mmDrawerRender(){const d=$('#mmDrawer');if(!d)return;mmDatalists();const on=!!state.mmDrawer&&!state.single&&!!state.res;d.hidden=!on;document.body.classList.toggle('mmdrawer-on',on);const b=$('#btnMatch');if(b){b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}if(on)d.innerHTML=mmDrawerHTML()}
 function mmDrawerOpen(open){const was=!!state.mmDrawer;state.mmDrawer=open;if(state.page!=='gantt')showPage('gantt',true);mmDrawerRender();if(was!==open){if(state.fitLock)state.fit=true;const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t}}
 function openMatchDlg(){renderLower();const d=$('#mmDlg');if(!d.open)d.showModal()}
 function mmDropRows(rows,sd){const S=state.mSel||(state.mSel={}),set=S[sd]||(S[sd]=new Set());let n=0;const skip=[];
@@ -2314,6 +2330,7 @@ function mmClick(e){
   const b=e.target.closest('[data-mmact]');if(!b||b.disabled)return;let act=b.dataset.mmact;
   if(act==='aponly'||act==='abonly')return;
   if(act==='hide'){mmDrawerOpen(false);return}
+  if(act==='add'){const sd=b.dataset.side,i=$(`#mmDrawer input[data-mmadd="${sd}"]`);mmAddIds(sd,i?i.value:'');return}
   if(act==='drawer'){const d=$('#mmDlg');if(d.open)d.close();mmDrawerOpen(true);return}
   if(act==='close'){const d=$('#mmDlg');if(d.open)d.close();return}
   if(act==='summary'){e.preventDefault();openMatchDlg();return}
@@ -2339,6 +2356,7 @@ function mmClick(e){
 $('#lower').addEventListener('click',mmClick);$('#mmDrawer').addEventListener('click',mmClick);
 $('#mmDrawer').addEventListener('change',e=>{const a=e.target.dataset&&e.target.dataset.mmact;if(a==='aponly'||a==='abonly'){const id='#opt-'+a;$(id).checked=e.target.checked;$(id).dispatchEvent(new Event('change'))}});
 $('#btnMatch').addEventListener('click',()=>mmDrawerOpen(!state.mmDrawer));
+$('#mmDrawer').addEventListener('keydown',e=>{const i=e.target.closest&&e.target.closest('input[data-mmadd]');if(i&&e.key==='Enter'){e.preventDefault();mmAddIds(i.dataset.mmadd,i.value)}});
 {let dg=null,ghost=null,zone=null,suppress=false;
   const G=$('#grid');
   G.addEventListener('pointerdown',e=>{
