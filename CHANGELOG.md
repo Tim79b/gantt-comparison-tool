@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v47 — 04-Dec-26
+
+**Delay curve from ticked delays when no logic path is traced.** When no logic path is traced (logic links off, or no activity selected), the automatic delay curve now plots the start and finish delays ticked in the S and F columns against the activities shown on the Gantt chart, joined in date order, instead of asking for a selection. The path-only options are hidden in this case, and the note, footnote and basis of comparison state that the curve has not been derived from a logic path and that the choice of activities is a matter of judgment. Manual drawing uses the same ticked points. Selecting an activity and tracing its logic path plots the path as before. The Automatic button is relabelled from "Automatic (logic path)".
+
 ## v46 — 03-Dec-26
 
 **Table of points for the manual delay curve.** In manual mode the table below the curve again lists every available point (those on the automatic curve and its plotted forks) in date order, not only the points on the line. Each row shows an On line tick box, its position in the line, a Label tick box, the delay, the change from the previous point on the line, and whether the point is on the path or a fork. Ticking a point in the table adds it to the line in date order; unticking takes it out; the header box puts every point on the line or clears it. Clicking on the chart still adds points in the order clicked.
