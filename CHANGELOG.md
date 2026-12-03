@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v50 — 04-Dec-26
+
+**Fix: matching drawer layout.** Fixed: when the matching drawer held more activities than fit its height, the boxes were squeezed and overlapped one another. The drawer now scrolls, with Reset and Apply kept visible at the bottom. The notes listing activities currently matched on Activity ID (or name) are combined into a single line.
+
 ## v49 — 04-Dec-26
 
 **Fix: dragging matched rows into the matching drawer.** Fixed: dragging an activity matched on Activity ID into the manual matching drawer was refused with a message that it was not in the as-planned (or as-built) programme. Rows matched on Activity ID now carry their as-planned and as-built activities, so they can be dragged into either box. The drawer's note that an activity is currently matched on Activity ID now names the activity it is matched to.
