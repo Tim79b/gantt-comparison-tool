@@ -45,6 +45,7 @@ button,select,input{font:inherit;color:inherit}
 .tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .tabbtn{border:1px solid var(--rule);padding:6px 10px}
 .vwrap{position:relative;display:inline-flex}
+.legend .sw.mmsw{background:color-mix(in srgb,#7a5af8 18%,var(--surface));border:1px solid color-mix(in srgb,#7a5af8 40%,var(--surface))}
 .vdlg.mmdlg{max-width:1100px}
 .mmdlg .lower{display:block;padding:0}
 .mmdlg .mmcard{border:0;box-shadow:none;margin:0;padding:20px 22px}
@@ -600,7 +601,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
         <span><i class="sw ms"></i>Milestone</span>
         <span id="fcLegend" hidden><i class="sw fc"></i>Forecast (not yet actual)</span>
         <span id="nmLegend" hidden title="Activity IDs differ; matched on activity name. Shown as as-built ID ≈ as-planned ID">≈ Matched on name</span>
-        <span id="mmLegend" hidden title="Activity IDs differ; matched manually. Shown as as-built ID ↔ as-planned ID">↔ Matched manually</span>
+        <span id="mmLegend" hidden title="Matched manually: the row is lightly tinted, and where the Activity IDs differ it is shown as as-built ID ↔ as-planned ID"><i class="sw mmsw"></i>↔ Matched manually</span>
         <span id="critLegend" hidden><i class="sw critap"></i><i class="sw crit"></i><span id="critLegendTxt">Critical</span></span>
         <span id="ddLegend" hidden><i class="sw dd"></i><span data-single-label="Data date">Data date (update)</span></span>
         <span><i class="sw wb"></i>WBS component</span>
@@ -1451,14 +1452,18 @@ function mix(a,b,t){
   const x=h(a),y=h(b);if(!x||!y)return a;
   return '#'+x.map((c,i)=>Math.round(c*t+y[i]*(1-t)).toString(16).padStart(2,'0')).join('');
 }
+const MMTINT='#7a5af8';
+function mmTint(it){return it&&it.t==='a'&&it.r&&it.r.match==='manual'?mix(MMTINT,C.surface,0.09):null}
 function timeFill(it){
   const k=lvlKey(it),m=state.opts.band;
+  if(!k){const t=mmTint(it);if(t)return t}
   if(!k||m==='none')return C.surface;
   return m==='full'?C[k]:mix(C[k],C.surface,0.22);
 }
 function rowFill(it){
   const k=lvlKey(it);
   if(k)return C[k];
+  {const t=mmTint(it);if(t)return t}
   return C.surface;
 }
 function trunc(s,w,px){const max=Math.floor((w-12)/px);s=String(s||'');return s.length>max?s.slice(0,Math.max(1,max-1))+'…':s}
@@ -2670,7 +2675,7 @@ function legendItems(){
     if(cs.ap)L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="8" fill="${C['planned-tint']}" stroke="${C.crit}" stroke-width="2"/>`,w:22,t:'Critical (as-planned)'});
     if(cs.ab)L.push({sw:(x,y)=>`<rect x="${x}" y="${y-4}" width="22" height="9" fill="${C.crit}"/>`,w:22,t:SG?'Critical':'Critical (as-built)'});}
   if(state.rows.some(r=>r.match==='name'))L.push({sw:()=>'',w:0,t:'≈ matched on activity name'});
-  if(state.items.some(it=>it.t==='a'&&it.r.match==='manual'))L.push({sw:()=>'',w:0,t:state.items.some(it=>it.t==='a'&&it.r.grp)?'↔ matched manually; [n/N] part n of a one-to-several match':'↔ matched manually'});
+  if(state.items.some(it=>it.t==='a'&&it.r.match==='manual'))L.push({sw:()=>'',w:0,t:state.items.some(it=>it.t==='a'&&it.r.grp)?'↔ matched manually (row tinted); [n/N] part n of a one-to-several match':'↔ matched manually (row tinted)'});
   if(state.items.some(it=>it.t==='a'&&it.r.abOnly))L.push({sw:()=>'',w:0,t:'“as-built only”: not in the as-planned programme; no variance'});
   if(state.items.some(it=>it.t==='a'&&it.r.apOnly))L.push({sw:()=>'',w:0,t:'“as-planned only”: not in the as-built programme; no variance'});
   {const T=state.trail;if(T&&T.alts&&T.alts.length&&state.items.some(it=>it.t==='a'&&(T.altAt.has(it.r.key)||T.altNodes.has(it.r.key)))){

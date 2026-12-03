@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v51 — 04-Dec-26
+
+**Manually matched rows tinted.** Rows matched manually are now lightly tinted (a pale lavender) across the whole row on the Gantt chart, including in the exports, so they stand out from rows matched on Activity ID or name. The tint is shown in the legend against Matched manually. WBS rows keep their band colours.
+
 ## v50 — 04-Dec-26
 
 **Fix: matching drawer layout.** Fixed: when the matching drawer held more activities than fit its height, the boxes were squeezed and overlapped one another. The drawer now scrolls, with Reset and Apply kept visible at the bottom. The notes listing activities currently matched on Activity ID (or name) are combined into a single line.
