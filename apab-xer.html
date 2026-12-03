@@ -1085,7 +1085,7 @@ function compare(apRes,abRes){
     const b=abRes.recs.get(k);
     if(!b||used.has(b)){apOnly.push(a);continue}
     const path=b.path||a.path;
-    rows.push({key:k,id:b.id||a.id,kind:b.kind||a.kind,atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:b.name?'ab':a.name?'ap':'',group:b.group||a.group,path,wbsCode:b.kind==='WBS'?b.wbsCode:(b.wbsCode||a.wbsCode),lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,apTfh:a.tfh,apDp:!!a.dp,abTfh:b.tfh,abDp:!!b.dp,apHpd:a.cal?a.cal.hpd:8,abHpd:b.cal?b.cal.hpd:8,ord:a.ord,apName:a.name});
+    rows.push({key:k,apKey:a.key,abKey:b.key,id:b.id||a.id,kind:b.kind||a.kind,atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:b.name?'ab':a.name?'ap':'',group:b.group||a.group,path,wbsCode:b.kind==='WBS'?b.wbsCode:(b.wbsCode||a.wbsCode),lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,apTfh:a.tfh,apDp:!!a.dp,abTfh:b.tfh,abDp:!!b.dp,apHpd:a.cal?a.cal.hpd:8,abHpd:b.cal?b.cal.hpd:8,ord:a.ord,apName:a.name});
   }
   for(const [k,b] of abRes.recs){if(used.has(b))continue;const a=apRes.recs.get(k);if(!a||used.has(a))abOnly.push(b)}
   /* fallback: match remaining activities on activity name */
@@ -2127,7 +2127,7 @@ function mmDrawerHTML(){
     const i=M.findIndex((m,j)=>j!==ED&&mmArr(m[sd]).some(x=>N(x)===N(r.id)));
     if(i>=0){notes.push(`<li>${esc(r.id)} is already in manual match ${i+1} (${esc(mmTxt(M[i]))}).</li>`);continue}
     const row=state.rows.find(q=>q.match!=='manual'&&(sd==='ap'?q.apKey:q.abKey)===r.key&&!q.abOnly&&!q.apOnly);
-    if(row)notes.push(`<li>${esc(r.id)} is currently matched on ${row.match==='name'?'activity name':'Activity ID'} to ${esc(sd==='ap'?row.abId:row.apId)}; the manual match will take precedence.</li>`);
+    if(row)notes.push(`<li>${esc(r.id)} is currently matched on ${row.match==='name'?'activity name':'Activity ID'} to ${esc((sd==='ap'?row.abId:row.apId)||row.id)}; the manual match will take precedence.</li>`);
   }
   if(ok&&ED==null){const na=A.map(r=>r.id),nb=B.map(r=>r.id);const i=M.findIndex(e=>{const ea=mmArr(e.ap),eb=mmArr(e.ab);return (na.length===1&&ea.length===1&&N(na[0])===N(ea[0]))||(nb.length===1&&eb.length===1&&N(nb[0])===N(eb[0]))});
     if(i>=0)notes.push(`<li>Apply will add these to manual match ${i+1} rather than create a new match.</li>`)}
