@@ -45,6 +45,31 @@ button,select,input{font:inherit;color:inherit}
 .tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .tabbtn{border:1px solid var(--rule);padding:6px 10px}
 .vwrap{position:relative;display:inline-flex}
+.vdlg.mmdlg{max-width:1100px}
+.mmdlg .lower{display:block;padding:0}
+.mmdlg .mmcard{border:0;box-shadow:none;margin:0;padding:20px 22px}
+.mmdrawer{flex:0 0 340px;max-height:74vh;overflow:auto;border-left:1px solid var(--rule);background:var(--surface);display:flex;flex-direction:column;gap:12px;padding:12px 14px}
+.mmd-head{display:flex;align-items:center;justify-content:space-between}
+.mmd-head h2{margin:0;font-size:1.05rem}
+.mmd-hint{margin:0;font-size:12.5px;color:var(--muted)}
+.mmd-show{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px}
+.mmd-box{border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:8px;padding:10px;min-height:96px;display:flex;flex-direction:column;gap:6px;transition:background .12s,border-color .12s}
+.mmd-box.over{background:color-mix(in srgb,var(--accent) 12%,transparent);border-style:solid;border-color:var(--accent)}
+body.mmdragging .mmd-box{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.mmd-t{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mmd-ph{font-size:12.5px;color:var(--muted);text-align:center;margin:auto 0}
+.mmd-chip{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;background:var(--band);border-radius:5px;padding:4px 4px 4px 8px}
+.mmd-chip b{font-family:var(--mono,monospace);font-weight:600;white-space:nowrap}
+.mmd-chip span{flex:1;min-width:0}
+.mmd-sum{border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:12.5px;display:flex;flex-direction:column;gap:6px;min-height:80px}
+.mmd-sum ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:3px}
+.mmd-sum .mmd-pair{font-weight:600}
+.mmd-foot{display:flex;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
+.mmd-edit{font-size:12.5px;background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:6px;padding:6px 8px}
+.mmghost{position:fixed;z-index:90;pointer-events:none;background:var(--surface);border:1px solid var(--accent);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:5px 9px;font-size:12.5px;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mmdragging,body.mmdragging *{user-select:none!important;cursor:grabbing!important}
+body.mmdrawer-on #grid .lbody g[data-r]{cursor:grab}
+@media (max-width:760px){.mmdrawer{flex-basis:auto;border-left:0;border-top:1px solid var(--rule)}}
 .vwrap .menu{left:0;right:auto}
 .vdlg{border:1px solid var(--rule);border-radius:10px;padding:0;max-width:560px;width:calc(100vw - 40px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .vdlg::backdrop{background:rgba(0,0,0,.35)}
@@ -385,6 +410,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
+<dialog id="mmDlg" class="vdlg mmdlg" aria-label="Manual matches"><section class="lower" id="lower"></section></dialog>
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
@@ -401,7 +427,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       </span>
       <span class="tabsep" aria-hidden="true"></span>
       <button class="tab" type="button" data-page="gantt">Gantt chart</button>
-      <button class="tab cmp-only" type="button" data-page="match">Manual matching</button>
+      <button class="tab cmp-only" type="button" id="tabMatch" data-pop="match" title="Summary of the manual matches: check, edit or remove them">Manual matching</button>
       <button class="tab cmp-only" type="button" data-page="curve">Delay curve</button>
       <button class="tab" type="button" data-page="rel">Relationships</button>
       <button class="tab" type="button" data-page="out">Outputs</button>
@@ -483,6 +509,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
         <option value="byname" class="cmp-only">Matched on activity name (no common ID)</option>
         <option value="manual" class="cmp-only">Matched manually</option>
         <option value="abonly" class="cmp-only">As-built only (not in as-planned)</option>
+        <option value="aponly" class="cmp-only">As-planned only (not in as-built)</option>
         <option value="crit">Critical activities (per Critical path setting)</option>
       </select>
     </label>
@@ -560,6 +587,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       <label class="chk"><input type="checkbox" id="opt-group"> Group by WBS</label>
       <label class="chk" title="Draw a vertical line at the data date of the update programme"><input type="checkbox" id="opt-dd"> Data date line</label>
       <label class="chk cmp-only" title="Show activities that appear only in the as-built programme, with their as-built dates. No variance is calculated for them."><input type="checkbox" id="opt-abonly"> As-built-only activities</label>
+      <label class="chk cmp-only" title="Show activities that appear only in the as-planned programme (unmatched), with their as-planned dates. No variance is calculated for them. They can be dragged into the manual matching drawer."><input type="checkbox" id="opt-aponly"> As-planned-only activities</label>
     </span>
   </section>
 
@@ -584,6 +612,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       <div class="chart-tools">
         <span id="countNote"></span>
         <button class="btn" type="button" id="btnTree" aria-pressed="false" title="Show or hide the WBS tree">WBS tree</button>
+        <button class="btn cmp-only" type="button" id="btnMatch" aria-pressed="false" title="Open the manual matching drawer: drag activities from the Gantt chart to match them">Match…</button>
         <div class="colwrap">
           <button class="btn" type="button" id="btnColours" aria-expanded="false" aria-controls="colMenu">Colours</button>
           <div class="menu colpanel" id="colMenu" hidden>
@@ -642,6 +671,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
         <div class="wt-rz" id="wtRz" role="separator" aria-orientation="vertical" aria-label="Resize the WBS tree" tabindex="0" title="Drag to resize the WBS tree. Double-click to reset."></div>
       </aside>
       <div class="scroller" id="scroller"><div class="grid" id="grid"></div></div>
+      <aside class="mmdrawer" id="mmDrawer" aria-label="Manual matching" hidden></aside>
     </div>
   </section>
 
@@ -672,9 +702,6 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
     <div id="cvTable"></div>
   </section>
 
-  </div>
-  <div class="page" id="pg-match" data-page="match" hidden>
-  <section class="lower" id="lower"></section>
   </div>
   <div class="page" id="pg-basis" data-page="basis" hidden>
   <section id="basisArea"></section>
@@ -1027,7 +1054,7 @@ function buildLinks(res){
   }
   return [...L.values()];
 }
-function pairRow(a,b,match){const path=b.path||a.path;return {key:b.key,id:b.id+(match==='manual'?' \u2194 ':' \u2248 ')+a.id,abId:b.id,apId:a.id,match,kind:'Act',atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:'ab',group:b.group||a.group,path,wbsCode:b.wbsCode||a.wbsCode,lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,apTfh:a.tfh,apDp:!!a.dp,abTfh:b.tfh,abDp:!!b.dp,apHpd:a.cal?a.cal.hpd:8,abHpd:b.cal?b.cal.hpd:8,ord:a.ord,apName:a.name}}
+function pairRow(a,b,match){const path=b.path||a.path;return {key:b.key,apKey:a.key,abKey:b.key,id:b.id+(match==='manual'?' \u2194 ':' \u2248 ')+a.id,abId:b.id,apId:a.id,match,kind:'Act',atype:b.atype||a.atype,apAtype:a.atype,abStat:b.stat,name:b.name||a.name,nameSrc:'ab',group:b.group||a.group,path,wbsCode:b.wbsCode||a.wbsCode,lvl:lvlOf(path),apS:a.s,apF:a.f,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:null,cal:b.cal||a.cal,tf:b.tf,apTf:a.tf,apTfh:a.tfh,apDp:!!a.dp,abTfh:b.tfh,abDp:!!b.dp,apHpd:a.cal?a.cal.hpd:8,abHpd:b.cal?b.cal.hpd:8,ord:a.ord,apName:a.name}}
 function mmArr(v){return (Array.isArray(v)?v:[v]).filter(x=>x!=null&&String(x).trim()!=='').map(x=>String(x).trim())}
 function mmTxt(m){return mmArr(m.ap).join(' + ')+' \u2194 '+mmArr(m.ab).join(' + ')}
 function normId(v){v=String(v||'').trim().replace(/\s+/g,' ');return state.opts.ci?v.toUpperCase():v}
@@ -1079,7 +1106,8 @@ function compare(apRes,abRes){
     state.nameStat={n:used.size/2,amb,ambActs,mode:nm};
   }
   state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;state.curveExcl=new Set();state.dS=new Set();state.dFoff=new Set();state.cvMan=[];state.cvDrawing=true;state.curveLabSet=new Set();state.curveForks=new Set();if(state.opts.curveLab==='custom')state.opts.curveLab='changes';
-  state.abRows=abOnly.map(b=>{const path=b.path||'';return {key:b.key,id:b.id,abId:b.id,abOnly:true,match:'abonly',kind:b.kind||'Act',atype:b.atype,apAtype:null,abStat:b.stat,name:b.name,nameSrc:'ab',group:b.group,path,wbsCode:b.wbsCode,lvl:lvlOf(path),apS:null,apF:null,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal,tf:b.tf,apTf:null,apTfh:null,apDp:false,abTfh:b.tfh,abDp:!!b.dp,apHpd:8,abHpd:b.cal?b.cal.hpd:8,ord:1e6+(b.ord||0),apName:''}});
+  state.abRows=abOnly.map(b=>{const path=b.path||'';return {key:b.key,abKey:b.key,id:b.id,abId:b.id,abOnly:true,match:'abonly',kind:b.kind||'Act',atype:b.atype,apAtype:null,abStat:b.stat,name:b.name,nameSrc:'ab',group:b.group,path,wbsCode:b.wbsCode,lvl:lvlOf(path),apS:null,apF:null,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal,tf:b.tf,apTf:null,apTfh:null,apDp:false,abTfh:b.tfh,abDp:!!b.dp,apHpd:8,abHpd:b.cal?b.cal.hpd:8,ord:1e6+(b.ord||0),apName:''}});
+  state.apRows=apOnly.filter(a=>a.kind!=='WBS').map(a=>{const path=a.path||'';return {key:abRes.recs.has(a.key)?'\u0003'+a.key:a.key,apKey:a.key,id:a.id,apId:a.id,apOnly:true,match:'aponly',kind:a.kind||'Act',atype:a.atype,apAtype:a.atype,abStat:null,name:a.name,nameSrc:'ap',group:a.group,path,wbsCode:a.wbsCode,lvl:lvlOf(path),apS:a.s,apF:a.f,abS:null,abF:null,abSA:false,abFA:false,abLast:null,cal:a.cal,tf:null,apTf:a.tf,apTfh:a.tfh,apDp:!!a.dp,abTfh:null,abDp:false,apHpd:a.cal?a.cal.hpd:8,abHpd:8,ord:a.ord,apName:a.name}});
   syncRows();
   const apOnlyK=new Set(apOnly.map(r=>r.key));
   const remap=k=>apMap.get(k)||(apOnlyK.has(k)&&abRes.recs.has(k)?'\u0003'+k:k);
@@ -1142,7 +1170,7 @@ function critDesc(side){
   const d=(+P.critHrs||0);return `with total float of ${d?`${d} hours`:'zero'} or less (the definition of critical activities recorded in that programme)`;
 }
 const critShow=()=>{const c=state.opts.crit||'off';return {ap:c==='ap'||c==='both',ab:c==='ab'||c==='both'}};
-function syncRows(){const m=state.matched||[];state.rows=state.opts.abonly&&state.abRows?m.concat(state.abRows):m;if(state.links)treeFromRows()}
+function syncRows(){let m=state.matched||[];if(state.opts.abonly&&state.abRows)m=m.concat(state.abRows);if(state.opts.aponly&&state.apRows)m=m.concat(state.apRows);state.rows=m;if(state.links)treeFromRows()}
 function treeFromRows(){const rs=state.rows;state.hasGroup=rs.some(r=>r.group);state.maxLvl=rs.reduce((m,r)=>Math.max(m,r.lvl||0),0);state.tree=buildTree(rs)}
 function calcRow(r){
   CUR=r.cal||null;
@@ -1161,7 +1189,7 @@ function calcRow(r){
   r.critAP=critOf('ap',r);r.critAB=critOf('ab',r);
   r.fc=state.fcMode&&r.state==='done'&&(r.abMs?!(r.abSA||r.abFA):(r.abF!=null&&!r.abFA));
   r.fcS=state.fcMode&&r.bS!=null&&!(r.abMs?(r.abSA||r.abFA):r.abSA);
-  r.status=r.abOnly?'abonly':r.state!=='done'?r.state:(r.fc?'fc':'')+(r.dF>0?'late':r.dF<0?'early':'ontime');
+  r.status=r.abOnly?'abonly':r.apOnly?'aponly':r.state!=='done'?r.state:(r.fc?'fc':'')+(r.dF>0?'late':r.dF<0?'early':'ontime');
   CUR=null;
 }
 function idTerms(q){return String(q||'').split(/[\s,;]+/).filter(Boolean).map(t=>{const neg=t.length>1&&t[0]==='-';if(neg)t=t.slice(1);const raw=t;
@@ -1187,6 +1215,7 @@ function passes(r){
     case 'byname':if(r.match!=='name')return false;break;
     case 'manual':if(r.match!=='manual')return false;break;
     case 'abonly':if(!r.abOnly)return false;break;
+    case 'aponly':if(!r.apOnly)return false;break;
     case 'crit':{const cs=critShow();if(!((cs.ap&&r.critAP)||(cs.ab&&r.critAB)||((state.opts.crit||'off')==='off'&&(r.critAP||r.critAB))))return false;break}
   }
   if(o.thr>0&&!(r.dF!=null&&Math.abs(r.dF)>=o.thr))return false;
@@ -1635,7 +1664,7 @@ const ALT='#c77c00';
 function idOfKey(k){const x=state.rows.find(q=>q.key===k);return x?(x.abId||x.id):k}
 function applySingleUI(){
   const S=!!state.single,o=state.opts;document.body.classList.toggle('single',S);
-  if(S&&(state.page==='match'||state.page==='curve'))showPage('gantt',true);
+  if(S&&state.page==='curve')showPage('gantt',true);
   document.querySelectorAll('[data-single-label]').forEach(el=>{if(!el.dataset.cmpLabel)el.dataset.cmpLabel=el.textContent;el.textContent=S?el.dataset.singleLabel:el.dataset.cmpLabel});
   document.querySelectorAll('option.cmp-only').forEach(op=>{op.hidden=S;op.disabled=S});
   if(S){
@@ -1645,6 +1674,7 @@ function applySingleUI(){
     if(['dF','dS','dD','ab'].includes(o.sort)){o.sort='ap';$('#opt-sort').value='ap'}
     if(o.curve){o.curve=false;$('#opt-curve').checked=false}
     if(o.abonly){o.abonly=false;$('#opt-abonly').checked=false}
+    if(o.aponly){o.aponly=false;$('#opt-aponly').checked=false}
     if(o.thr){o.thr=0;$('#opt-thr').value=0}
     const want=['bS','bF','abDur'];if(!state._colsCmp)state._colsCmp=(o.cols||[]).slice();o.cols=(o.cols||[]).filter(k=>want.includes(k));if(!o.cols.length)o.cols=['abDur'];
     if(typeof syncCols==='function')syncCols();
@@ -1689,7 +1719,7 @@ function render(){
   }
   state.items=items;
   if(!EX){state.shownKeys=new Set(list.map(r=>r.key));const bo=$('#basisArea .basis ol');if(bo)bo.innerHTML=basisItems().map(t=>`<li>${esc(t)}</li>`).join('')}
-  const nAB=state.rows.filter(r=>r.abOnly).length,nM=state.rows.length-nAB,rowsTxt=state.single?`${state.rows.length} rows`:nAB?`${state.rows.length} rows (${nM} matched, ${nAB} as-built only)`:`${nM} matched rows`;
+  const nAB=state.rows.filter(r=>r.abOnly).length,nAP=state.rows.filter(r=>r.apOnly).length,nM=state.rows.length-nAB-nAP,rowsTxt=state.single?`${state.rows.length} rows`:nAB||nAP?`${state.rows.length} rows (${[`${nM} matched`,nAB?`${nAB} as-built only`:'',nAP?`${nAP} as-planned only`:''].filter(Boolean).join(', ')})`:`${nM} matched rows`;
   const critTxt=(CS.ap||CS.ab)?` · ${[CS.ap?`${list.filter(r=>r.critAP).length} critical as-planned`:'',CS.ab?`${list.filter(r=>r.critAB).length} critical${state.single?'':' as-built'}`:''].filter(Boolean).join(', ')}`:'';
   if(!EX)$('#countNote').textContent=state.rows.length?`${list.length} of ${rowsTxt} shown${critTxt}`:'';
 
@@ -1766,7 +1796,7 @@ function render(){
     const vis=items.filter(t=>t.t==='a'),nin=vis.filter(t=>!state.excl.has(t.r.key)).length;
     cn.push(cbox(8,HEAD-15,nin===vis.length?1:nin?2:0,'all','Include or exclude all rows shown in exports'));
     cn.push(`<text x="8" y="${DSW?13:16}" font-family="${FB}" font-size="9" font-weight="600" letter-spacing=".5" fill="${C.muted}">EXPORT</text>`);
-    if(DSW){const va=vis.filter(t=>!t.r.abOnly),cnt=kd=>va.filter(t=>dSel(t.r.key)[kd]).length,ns=cnt('s'),nf=cnt('f'),st=n=>n&&n===va.length?1:n?2:0;
+    if(DSW){const va=vis.filter(t=>!t.r.abOnly&&!t.r.apOnly),cnt=kd=>va.filter(t=>dSel(t.r.key)[kd]).length,ns=cnt('s'),nf=cnt('f'),st=n=>n&&n===va.length?1:n?2:0;
       cn.push(`<g><title>Delay shown for each activity: S = start, F = finish. Sets the variance figures on the bars and the points on the delay curve.</title><text x="52" y="13" font-family="${FB}" font-size="9" font-weight="600" letter-spacing=".5" fill="${C.late}">DELAY</text><text x="40" y="24" font-family="${FB}" font-size="9" font-weight="700" fill="${C.late}" text-anchor="middle">S</text><text x="57" y="24" font-family="${FB}" font-size="9" font-weight="700" fill="${C.late}" text-anchor="middle">F</text></g>`);
       cn.push(dbox(34,HEAD-15,st(ns),'all|s','Show or hide the start delay for all rows shown'));
       cn.push(dbox(51,HEAD-15,st(nf),'all|f','Show or hide the finish delay for all rows shown'));}
@@ -1854,7 +1884,7 @@ function render(){
     if(!EX){
       const st=isG?(d.rows.every(r=>!state.excl.has(r.key))?1:d.rows.some(r=>!state.excl.has(r.key))?2:0):(state.excl.has(d.key)?0:1);
       lb.push(cbox(8,cy,st,i,isG?'Include or exclude this group in exports':'Include in export (Shift-click to apply to a range)'));
-      if(DSW&&!isG&&!d.abOnly){const q=dSel(d.key);
+      if(DSW&&!isG&&!d.abOnly&&!d.apOnly){const q=dSel(d.key);
         lb.push(dbox(34,cy,q.s?1:0,d.key+'|s','Start delay: show the start variance at the bar start and plot it on the delay curve',true));
         lb.push(dbox(51,cy,q.f?1:0,d.key+'|f','Finish delay: show the finish variance at the bar end and plot it on the delay curve',true));}
     }
@@ -1916,7 +1946,7 @@ function render(){
         endX=Math.max(endX,a+bw);
         B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">${wb?'incomplete':SG?'no finish date':'no actual finish'}</text>`);
       }else{
-        B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">${state.single?'no dates':'no actual dates'}</text>`);
+        B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">${d.apOnly?'as-planned only':state.single?'no dates':'no actual dates'}</text>`);
       }
     }
     if(!isG&&sOn(d)){
@@ -2027,7 +2057,7 @@ function renderSummarySingle(el){
 }
 function renderSummary(){
   if(state.single&&state.res){renderSummarySingle($('#summary'));return}
-  const rs=state.rows.filter(r=>!r.abOnly),U=unit(),el=$('#summary');
+  const rs=state.rows.filter(r=>!r.abOnly&&!r.apOnly),U=unit(),el=$('#summary');
   if(!rs.length&&!state.apOnly.length){el.innerHTML='';return}
   const nW=rs.filter(r=>r.kind==='WBS').length;
   const act=nW?rs.filter(r=>r.kind!=='WBS'):rs;
@@ -2067,6 +2097,7 @@ function mmPanel(){
   const ED=state.mmEdit!=null&&M[state.mmEdit]?state.mmEdit:null;
   const nmx=(side,ids,i)=>ids.map(id=>{const r=recOf(side,id);return `<span><b class="m">${esc(id)}</b> ${esc(r?dispName(r.name||''):'(not found)')}${ids.length>1&&ED==null?`<button class="mmx" type="button" data-mmrm="${i}|${side}|${esc(id)}" title="Remove ${esc(id)} from this match" aria-label="Remove ${esc(id)} from this match">×</button>`:''}</span>`}).join('');
   const pickx=(arr,side,sd)=>arr.length?`<span class="mmpick">${arr.map(r=>`<span><b class="m">${esc(r.id)}</b> ${esc(dispName(r.name||''))}<button class="mmx" type="button" data-mmun="${sd}|${esc(r.key)}" title="Deselect ${esc(r.id)}" aria-label="Deselect ${esc(r.id)}">×</button></span>`).join('')}</span>`:`<span class="mmpick none">Select one or more activities in the ${side} list below</span>`;
+  return mmSummary();
   return `<div class="card mmcard"><div class="cardhead"><h2>Manual matching</h2><span class="mmbtns"><button class="btn small" type="button" data-mmact="save"${M.length?'':' disabled'}>Save matches…</button><button class="btn small" type="button" data-mmact="load">Load matches…</button><button class="btn small" type="button" data-mmact="clear"${M.length?'':' disabled'}>Remove all</button></span></div>
   <p class="sub">Pair as-planned activities with as-built activities that represent the same work, where matching on Activity ID or name has left them unmatched or has paired them wrongly. Click to select in the lists below, or drag an activity onto one in the other list; click again to deselect. One activity may be matched to several on the other side (for example, a planned activity split into stages); each of the several is then compared separately against the single counterpart. Manual matches are applied first and take precedence over matching on Activity ID or name; they are kept for this pair of projects in this browser, and can be saved to a file and loaded again.</p>
   <label class="chk mmall"><input type="checkbox" data-mmact="all"${state.mmAll?' checked':''}> Include activities already matched (on Activity ID, name or manually) in the lists below; a manual match takes precedence over any existing match</label>
@@ -2074,6 +2105,48 @@ function mmPanel(){
   <div class="mmrow${ED!=null?' mmediting':''}"><span class="mmside">As-planned</span>${pickx(A,'as-planned','ap')}<span class="mmarrow">↔</span><span class="mmside">As-built</span>${pickx(B,'as-built','ab')}<span class="mmgo">${A.length>1&&B.length>1?'<span class="late mmwarn">Select a single activity on one side</span>':''}${ED!=null?`<button class="btn small" type="button" data-mmact="cancel">Cancel</button><button class="btn primary small" type="button" data-mmact="update"${ok?'':' disabled'}>Update match${ok&&(A.length>1||B.length>1)?` (${A.length} to ${B.length})`:''}</button>`:`<button class="btn primary small" type="button" data-mmact="match"${ok?'':' disabled'}>Match${ok&&(A.length>1||B.length>1)?` (${A.length} to ${B.length})`:''}</button>`}</span></div>
   ${M.length?`<div class="tbl"><table><thead><tr><th>As-planned</th><th></th><th>As-built</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr${i===ED?' class="mmediting"':''}><td class="mmlist">${nmx('ap',mmArr(m.ap),i)}</td><td>↔</td><td class="mmlist">${nmx('ab',mmArr(m.ab),i)}</td><td>${kindTxt(m)}</td><td class="${m._ok?'':'late'}">${m._ok?'Applied':'Not applied'}</td><td class="mmact">${m._ok?`<button class="btn small" type="button" data-mmrel="${i}" title="Open the Relationships page for this match">Relationships…</button>`:''}${i===ED?'<span class="mut">Editing…</span>':`<button class="btn small" type="button" data-mmedit="${i}" title="Load this match into the selection above to add or take out activities">Edit</button><button class="btn small" type="button" data-mmdel="${i}" title="Remove this match">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>`:''}
   <input type="file" id="mmFile" accept=".json,application/json" hidden></div>`;
+}
+function mmRecOfId(side,id){const R=state.res&&state.res[side];return R?R.recs.get(normId(id)):null}
+function mmSummary(){
+  const M=state.manual||[],ED=state.mmEdit!=null&&M[state.mmEdit]?state.mmEdit:null;
+  const nmx=(side,ids,i)=>ids.map(id=>{const r=mmRecOfId(side,id);return `<span><b class="m">${esc(id)}</b> ${esc(r?dispName(r.name||''):'(not found)')}${ids.length>1&&ED==null?`<button class="mmx" type="button" data-mmrm="${i}|${side}|${esc(id)}" title="Take ${esc(id)} out of this match" aria-label="Take ${esc(id)} out of this match">×</button>`:''}</span>`}).join('');
+  return `<div class="card mmcard"><div class="cardhead"><h2>Manual matches</h2><span class="mmbtns"><button class="btn small primary" type="button" data-mmact="drawer">Open matching drawer</button><button class="btn small" type="button" data-mmact="save"${M.length?'':' disabled'}>Save matches…</button><button class="btn small" type="button" data-mmact="load">Load matches…</button><button class="btn small" type="button" data-mmact="clear"${M.length?'':' disabled'}>Remove all</button><button class="btn small" type="button" data-mmact="close">Close</button></span></div>
+  <p class="sub">Manual matches pair as-planned activities with as-built activities that represent the same work, where matching on Activity ID or name has left them unmatched or paired them wrongly. They are applied first and take precedence over matching on Activity ID or name, and are kept for this pair of projects in this browser. To make a new match, open the matching drawer on the Gantt chart and drag activities into it. <b>Check</b> shows a match's activities on the Gantt chart; <b>Edit</b> loads it into the drawer.</p>
+  ${M.length?`<div class="tbl"><table><thead><tr><th>#</th><th>As-planned</th><th></th><th>As-built</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr${i===ED?' class="mmediting"':''}><td class="m">${i+1}</td><td class="mmlist">${nmx('ap',mmArr(m.ap),i)}</td><td>↔</td><td class="mmlist">${nmx('ab',mmArr(m.ab),i)}</td><td>${mmArr(m.ap).length} to ${mmArr(m.ab).length}</td><td class="${m._ok?'':'late'}">${m._ok?'Applied':'Not applied'}</td><td class="mmact"><button class="btn small" type="button" data-mmchk="${i}" title="Show this match's activities on the Gantt chart">Check</button>${m._ok?`<button class="btn small" type="button" data-mmrel="${i}" title="Open the Relationships page for this match">Relationships…</button>`:''}${i===ED?'<span class="mut">Editing in the drawer…</span>':`<button class="btn small" type="button" data-mmedit="${i}" title="Load this match into the matching drawer to add or take out activities">Edit</button><button class="btn small" type="button" data-mmdel="${i}" title="Remove this match">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No manual matches have been made for these programmes.</p>'}
+  <input type="file" id="mmFile" accept=".json,application/json" hidden></div>`;
+}
+function mmDrawerHTML(){
+  const M=state.manual||[],S=state.mSel||{},ED=state.mmEdit!=null&&M[state.mmEdit]?state.mmEdit:null;
+  const A=[...(S.ap||[])].map(k=>mmRec('ap',k)).filter(Boolean),B=[...(S.ab||[])].map(k=>mmRec('ab',k)).filter(Boolean),ok=A.length&&B.length&&(A.length===1||B.length===1);
+  const chips=(arr,sd)=>arr.map(r=>`<div class="mmd-chip"><b>${esc(r.id)}</b><span>${esc(dispName(r.name||''))}</span><button class="mmx" type="button" data-mmun="${sd}|${esc(r.key)}" title="Take ${esc(r.id)} out" aria-label="Take ${esc(r.id)} out">×</button></div>`).join('');
+  const box=(sd,arr,lbl)=>`<div class="mmd-box" data-mmdrop="${sd}"><div class="mmd-t">${lbl}</div>${arr.length?chips(arr,sd):`<div class="mmd-ph">Drag ${lbl.toLowerCase()} activities here from the Gantt chart</div>`}</div>`;
+  const N=x=>normId(x),notes=[];
+  if(A.length>1&&B.length>1)notes.push('<li class="late">A match can have several activities on one side only. Take out activities until one side has a single activity.</li>');
+  if(A.length+B.length&&(!A.length||!B.length))notes.push(`<li>Add ${A.length?'the as-built':'the as-planned'} activit${(A.length?A:B).length>1?'y':'y or activities'} to complete the match.</li>`);
+  for(const [sd,arr] of [['ap',A],['ab',B]])for(const r of arr){
+    const i=M.findIndex((m,j)=>j!==ED&&mmArr(m[sd]).some(x=>N(x)===N(r.id)));
+    if(i>=0){notes.push(`<li>${esc(r.id)} is already in manual match ${i+1} (${esc(mmTxt(M[i]))}).</li>`);continue}
+    const row=state.rows.find(q=>q.match!=='manual'&&(sd==='ap'?q.apKey:q.abKey)===r.key&&!q.abOnly&&!q.apOnly);
+    if(row)notes.push(`<li>${esc(r.id)} is currently matched on ${row.match==='name'?'activity name':'Activity ID'} to ${esc(sd==='ap'?row.abId:row.apId)}; the manual match will take precedence.</li>`);
+  }
+  if(ok&&ED==null){const na=A.map(r=>r.id),nb=B.map(r=>r.id);const i=M.findIndex(e=>{const ea=mmArr(e.ap),eb=mmArr(e.ab);return (na.length===1&&ea.length===1&&N(na[0])===N(ea[0]))||(nb.length===1&&eb.length===1&&N(nb[0])===N(eb[0]))});
+    if(i>=0)notes.push(`<li>Apply will add these to manual match ${i+1} rather than create a new match.</li>`)}
+  const o=state.opts;
+  return `<div class="mmd-head"><h2>Manual matching</h2><button class="mmx" type="button" data-mmact="hide" title="Close the drawer" aria-label="Close the matching drawer">×</button></div>
+  <p class="mmd-hint">Drag activity rows from the Gantt chart into the boxes (selected rows are dragged together). A matched row contributes its as-planned or as-built activity, according to the box it is dropped in.</p>
+  <div class="mmd-show"><label class="chk"><input type="checkbox" data-mmact="aponly"${o.aponly?' checked':''}> Show as-planned-only</label><label class="chk"><input type="checkbox" data-mmact="abonly"${o.abonly?' checked':''}> Show as-built-only</label></div>
+  ${ED!=null?`<div class="mmd-edit"><b>Editing manual match ${ED+1}</b>: add or take out activities, then Update match, or Reset to leave it unchanged.</div>`:''}
+  ${box('ap',A,'As-planned')}${box('ab',B,'As-built')}
+  <div class="mmd-sum"><div class="mmd-t">Summary</div>${A.length||B.length?`<div class="mmd-pair">${esc(A.map(r=>r.id).join(' + ')||'…')} ↔ ${esc(B.map(r=>r.id).join(' + ')||'…')}${ok?` <span class="mut">(${A.length} to ${B.length})</span>`:''}</div>`:'<div class="mut">Nothing selected yet.</div>'}${notes.length?`<ul>${notes.join('')}</ul>`:''}<div class="mut">${M.length} manual match${M.length===1?'':'es'} so far. <a href="#" data-mmact="summary">View all</a></div></div>
+  <div class="mmd-foot"><button class="btn" type="button" data-mmact="reset"${A.length||B.length||ED!=null?'':' disabled'}>Reset</button><button class="btn primary" type="button" data-mmact="apply"${ok?'':' disabled'}>${ED!=null?'Update match':'Apply'}</button></div>`;
+}
+function mmDrawerRender(){const d=$('#mmDrawer');if(!d)return;const on=!!state.mmDrawer&&!state.single&&!!state.res;d.hidden=!on;document.body.classList.toggle('mmdrawer-on',on);const b=$('#btnMatch');if(b){b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}if(on)d.innerHTML=mmDrawerHTML()}
+function mmDrawerOpen(open){const was=!!state.mmDrawer;state.mmDrawer=open;if(state.page!=='gantt')showPage('gantt',true);mmDrawerRender();if(was!==open){if(state.fitLock)state.fit=true;const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t}}
+function openMatchDlg(){renderLower();const d=$('#mmDlg');if(!d.open)d.showModal()}
+function mmDropRows(rows,sd){const S=state.mSel||(state.mSel={}),set=S[sd]||(S[sd]=new Set());let n=0;const skip=[];
+  for(const r of rows){if(r.kind==='WBS')continue;const k=sd==='ap'?r.apKey:r.abKey;if(k==null||(sd==='ap'&&r.abOnly)||(sd==='ab'&&r.apOnly)){skip.push(r.abId||r.apId||r.id);continue}if(!set.has(k)){set.add(k);n++}}
+  mmDrawerRender();
+  if(skip.length)toast(`${skip.join(', ')} ${skip.length===1?'is':'are'} not in the ${sd==='ap'?'as-planned':'as-built'} programme`);
 }
 function mmKeyOf(side,id){const R=state.res&&state.res[side];if(!R)return null;const r=R.recs.get(normId(id));if(r)return r.key;for(const x of R.recs.values())if(x.id===id)return x.key;return null}
 function mmMake(A,B){return {ap:A.length===1?A[0]:A,ab:B.length===1?B[0]:B}}
@@ -2093,12 +2166,11 @@ function mmAddMatch(m){
   M.push(m);return {merged:null,added:[]};
 }
 function mmEditStart(i){const m=state.manual[i];if(!m)return;
-  if(state.mmEdit==null)state.mmAllPrev=!!state.mmAll;state.mmEdit=i;state.mmAll=true;
+  state.mmEdit=i;
   const S={ap:new Set(),ab:new Set()};for(const sd of ['ap','ab'])for(const id of mmArr(m[sd])){const k=mmKeyOf(sd,id);if(k!=null)S[sd].add(k)}
-  state.mSel=S;renderLower();
-  const c=$('#lower .mmcard');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});
+  state.mSel=S;const d=$('#mmDlg');if(d.open)d.close();renderLower();mmDrawerOpen(true);
 }
-function mmEditEnd(){state.mmEdit=null;state.mmAll=!!state.mmAllPrev;state.mSel={}}
+function mmEditEnd(){state.mmEdit=null;state.mSel={}}
 function saveManual(){if(state.manualFor)store.set(state.manualFor,(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})))}
 function recompare(){
   if(!state.res)return;
@@ -2165,6 +2237,7 @@ function basisItems0(){
       if(nx)parts.push(`${nx} of the rows displayed ${nx===1?'has':'have'} been excluded from the exported figures and tables`);
       return parts.length?[`In the chart and in the figures and tables exported from it, ${parts.join('; and ')}. ${it.length-nx} row${it.length-nx===1?' is':'s are'} accordingly ${nx?'exported':'shown'}, of ${state.rows.length} rows in the comparison.`]:[]})()),
     ...(o.wbsrows?[`WBS summary rows have been derived from the WBS hierarchy recorded in each programme. WBS elements have been matched on their WBS code, being the WBS short names beneath the project node joined by full stops; the project node itself has been matched irrespective of its project code. The dates shown for each WBS element are the earliest start and the latest finish of the activities assigned to that element and to the elements beneath it.${ab&&ab.basis==='act'?' An as-built finish is shown for a WBS element only where every activity within it has an actual finish (or, in the case of a start milestone, an actual start).':''} The outline numbering (WBS path) follows the WBS sequence recorded in the as-built programme.`]:[]),
+    ...(o.aponly&&state.apRows&&state.apRows.length?[`Activities appearing only in the as-planned programme (not matched to an as-built activity) are also shown, identified as "as-planned only", with their as-planned dates. No variance is reported for them.`]:[]),
     ...(o.abonly&&state.abRows&&state.abRows.length?[`Activities${o.wbsrows?' and WBS elements':''} appearing only in the as-built programme are also shown, identified as "as-built only", with their as-built dates. No variance is reported for them, and they are excluded from the summary figures.`]:[]),
     `Each variance is expressed as the as-built value less the corresponding as-planned value. A positive figure indicates that the as-built date occurred later than, or the as-built duration was longer than, the as-planned figure. A negative figure indicates the converse.`,
     o.basis==='wd'
@@ -2193,13 +2266,8 @@ function provLine(){
 }
 function renderLower(){
   const el=$('#lower');
-  el.innerHTML=
-    (state.res&&!state.single?mmPanel():'')+(state.single?'':state.mmAll&&state.res?(()=>{const MT=mmMatchedTo(),all=sd=>[...state.res[sd].recs.values()].filter(r=>r.kind!=='WBS');const A=all('ap'),B=all('ab');
-      return `<div class="card"><div class="cardhead"><h2>As-planned activities (all)</h2><span class="mmqs"><input type="search" class="mmq mmqid" data-side="ap" data-kind="id" placeholder="Activity ID" aria-label="Filter the as-planned list by Activity ID" title="Activity ID only: partial IDs, * and ? wildcards, - to exclude"><input type="search" class="mmq" data-side="ap" placeholder="Filter ID or name" aria-label="Filter the as-planned list"></span></div><p class="sub">${A.length} activities, ${state.apOnly.filter(r=>r.kind!=='WBS').length} of them unmatched. The last column shows the current match.</p>${listTable(A,'ap',MT.ap)}</div>`+
-        `<div class="card"><div class="cardhead"><h2>As-built activities (all)</h2><span class="mmqs"><input type="search" class="mmq mmqid" data-side="ab" data-kind="id" placeholder="Activity ID" aria-label="Filter the as-built list by Activity ID" title="Activity ID only: partial IDs, * and ? wildcards, - to exclude"><input type="search" class="mmq" data-side="ab" placeholder="Filter ID or name" aria-label="Filter the as-built list"></span></div><p class="sub">${B.length} activities, ${state.abOnly.filter(r=>r.kind!=='WBS').length} of them unmatched. The last column shows the current match.</p>${listTable(B,'ab',MT.ab)}</div>`})():
-    `<div class="card"><div class="cardhead"><h2>In the as-planned programme only</h2><span class="mmqs"><input type="search" class="mmq mmqid" data-side="ap" data-kind="id" placeholder="Activity ID" aria-label="Filter the as-planned only list by Activity ID" title="Activity ID only: partial IDs, * and ? wildcards, - to exclude"><input type="search" class="mmq" data-side="ap" placeholder="Filter ID or name" aria-label="Filter the as-planned only list"></span></div><p class="sub">${state.apOnly.length} activit${state.apOnly.length===1?'y':'ies'} with no corresponding activity in the as-built programme.</p>${listTable(state.apOnly,'ap')}</div>`+
-    `<div class="card"><div class="cardhead"><h2>In the as-built programme only</h2><span class="mmqs"><input type="search" class="mmq mmqid" data-side="ab" data-kind="id" placeholder="Activity ID" aria-label="Filter the as-built only list by Activity ID" title="Activity ID only: partial IDs, * and ? wildcards, - to exclude"><input type="search" class="mmq" data-side="ab" placeholder="Filter ID or name" aria-label="Filter the as-built only list"></span></div><p class="sub">${state.abOnly.length} activit${state.abOnly.length===1?'y':'ies'} with no corresponding activity in the as-planned programme.</p>${listTable(state.abOnly,'ab')}</div>`)+
-    '';
+  el.innerHTML=state.res&&!state.single?mmSummary():'';
+  mmDrawerRender();
   const bel=$('#basisArea');bel.innerHTML=`<div class="card basis"><div class="cardhead"><h2>${state.single?'Basis of presentation':'Basis of comparison'}</h2><button class="btn small" type="button" id="btnCopyBasis">Copy statement</button></div><ol>${basisItems().map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`+
     (state.prov?`<div class="prov">${esc(provLine()).replace(/\n/g,'<br>')}</div>`:'')+
     (state.warn.length?state.warn.map(w=>`<p class="warn">${esc(w)}</p>`).join(''):'')+`</div>`;
@@ -2214,7 +2282,7 @@ function mmFilter(inp){
   card.querySelectorAll('tbody tr').forEach(tr=>{tr.hidden=(!!q&&!(tr.dataset.q||'').includes(q))||(T.length>0&&!idMatches([tr.dataset.id],T))});
 }
 $('#lower').addEventListener('input',e=>{if(e.target.classList.contains('mmq'))mmFilter(e.target)});
-$('#lower').addEventListener('click',e=>{
+function mmClick(e){
   const tr=e.target.closest('tr[data-mm]');
   if(tr){const sd=tr.dataset.mm,k=tr.dataset.k,S=state.mSel||(state.mSel={}),set=S[sd]||(S[sd]=new Set());
     if(set.has(k))set.delete(k);else set.add(k);tr.classList.toggle('mmsel',set.has(k));
@@ -2231,7 +2299,17 @@ $('#lower').addEventListener('click',e=>{
   if(ed){mmEditStart(+ed.dataset.mmedit);return}
   const del=e.target.closest('[data-mmdel]');
   if(del){const i=+del.dataset.mmdel,m=state.manual[i];state.manual.splice(i,1);if(state.mmEdit!=null)mmEditEnd();saveManual();recompare();toast(`Manual match ${mmTxt(m)} removed`);return}
-  const b=e.target.closest('[data-mmact]');if(!b||b.disabled)return;const act=b.dataset.mmact;
+  const ck=e.target.closest('[data-mmchk]');
+  if(ck){const m=state.manual[+ck.dataset.mmchk];if(!m)return;const ids=[...new Set(mmArr(m.ap).concat(mmArr(m.ab)))];const d=$('#mmDlg');if(d.open)d.close();
+    state.opts.qid=ids.join(' ');$('#opt-qid').value=state.opts.qid;showPage('gantt');toast(`Showing manual match ${+ck.dataset.mmchk+1}; clear the Activity ID box to show all rows`);return}
+  const b=e.target.closest('[data-mmact]');if(!b||b.disabled)return;let act=b.dataset.mmact;
+  if(act==='aponly'||act==='abonly')return;
+  if(act==='hide'){mmDrawerOpen(false);return}
+  if(act==='drawer'){const d=$('#mmDlg');if(d.open)d.close();mmDrawerOpen(true);return}
+  if(act==='close'){const d=$('#mmDlg');if(d.open)d.close();return}
+  if(act==='summary'){e.preventDefault();openMatchDlg();return}
+  if(act==='reset'){mmEditEnd();renderLower();return}
+  if(act==='apply')act=state.mmEdit!=null?'update':'match';
   if(act==='all'){state.mmAll=b.checked;if(state.mmEdit!=null)state.mmAllPrev=b.checked;renderLower();return}
   if(act==='cancel'){mmEditEnd();renderLower();return}
   if(act==='update'){const i=state.mmEdit,S=state.mSel||{},A=[...(S.ap||[])].map(k=>mmRec('ap',k)).filter(Boolean),B=[...(S.ab||[])].map(k=>mmRec('ab',k)).filter(Boolean);
@@ -2248,7 +2326,33 @@ $('#lower').addEventListener('click',e=>{
     const j={tool:'As-Planned v As-Built (P6 XER)',type:'manual-matches',saved:new Date().toISOString(),ap:P('ap'),ab:P('ab'),matches:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab}))};
     download(new Blob([JSON.stringify(j,null,2)],{type:'application/json'}),`manual-matches-${(j.ap.project||'ap').replace(/[^\w.-]+/g,'_')}-${(j.ab.project||'ab').replace(/[^\w.-]+/g,'_')}.json`);return}
   if(act==='load'){$('#mmFile').click();return}
-});
+}
+$('#lower').addEventListener('click',mmClick);$('#mmDrawer').addEventListener('click',mmClick);
+$('#mmDrawer').addEventListener('change',e=>{const a=e.target.dataset&&e.target.dataset.mmact;if(a==='aponly'||a==='abonly'){const id='#opt-'+a;$(id).checked=e.target.checked;$(id).dispatchEvent(new Event('change'))}});
+$('#btnMatch').addEventListener('click',()=>mmDrawerOpen(!state.mmDrawer));
+{let dg=null,ghost=null,zone=null,suppress=false;
+  const G=$('#grid');
+  G.addEventListener('pointerdown',e=>{
+    if(!state.mmDrawer||e.button!==0||e.target.closest('[data-cb],[data-ds],.rz'))return;
+    const g=e.target.closest('[data-r]');if(!g)return;const it=state.items[+g.dataset.r];if(!it||it.t!=='a'||it.r.kind==='WBS')return;
+    let rows=[it.r];if(state.sel.has(it.r.id)&&state.sel.size>1)rows=state.items.filter(t=>t.t==='a'&&t.r.kind!=='WBS'&&state.sel.has(t.r.id)).map(t=>t.r);
+    dg={x:e.clientX,y:e.clientY,rows,on:false};e.preventDefault();
+  });
+  const setZone=z=>{if(zone===z)return;if(zone)zone.classList.remove('over');zone=z;if(zone)zone.classList.add('over')};
+  window.addEventListener('pointermove',e=>{
+    if(!dg)return;
+    if(!dg.on){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<6)return;dg.on=true;document.body.classList.add('mmdragging');
+      ghost=document.createElement('div');ghost.className='mmghost';const r=dg.rows[0];
+      ghost.textContent=dg.rows.length>1?`${dg.rows.length} activities (${dg.rows.slice(0,3).map(q=>q.abId||q.apId||q.id).join(', ')}${dg.rows.length>3?', …':''})`:`${r.abId&&r.apId&&r.abId!==r.apId?r.apId+' / '+r.abId:(r.abId||r.apId||r.id)}  ${dispName(r.name||'')}`;document.body.appendChild(ghost)}
+    ghost.style.left=(e.clientX+14)+'px';ghost.style.top=(e.clientY+12)+'px';
+    const el=document.elementFromPoint(e.clientX,e.clientY);setZone(el&&el.closest?el.closest('#mmDrawer [data-mmdrop]'):null);
+  });
+  const end=e=>{if(!dg)return;const d=dg;dg=null;if(!d.on)return;suppress=true;setTimeout(()=>{suppress=false},0);
+    document.body.classList.remove('mmdragging');if(ghost){ghost.remove();ghost=null}
+    const z=zone;setZone(null);if(z&&e.type==='pointerup')mmDropRows(d.rows,z.dataset.mmdrop)};
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+  G.addEventListener('click',e=>{if(suppress){e.stopImmediatePropagation();e.preventDefault();suppress=false}},true);
+}
 $('#lower').addEventListener('change',async e=>{
   if(e.target.id!=='mmFile'||!e.target.files[0])return;
   try{const j=JSON.parse(await e.target.files[0].text());const arr=Array.isArray(j)?j:j.matches;if(!Array.isArray(arr))throw 0;
@@ -2452,7 +2556,7 @@ gridEl.addEventListener('mousedown',e=>{if(e.shiftKey&&e.target.closest('[data-c
 gridEl.addEventListener('click',e=>{
   const tw=e.target.closest('[data-tw]');if(tw){toggleNode(tw.dataset.tw);return}
   const dsb=e.target.closest('[data-ds]');if(dsb){const [k,kd]=dsb.dataset.ds.split('|');
-    if(k==='all'){const va=state.items.filter(t=>t.t==='a'&&!t.r.abOnly),allOn=va.every(t=>dSel(t.r.key)[kd]);va.forEach(t=>dsToggle(t.r.key,kd,!allOn))}
+    if(k==='all'){const va=state.items.filter(t=>t.t==='a'&&!t.r.abOnly&&!t.r.apOnly),allOn=va.every(t=>dSel(t.r.key)[kd]);va.forEach(t=>dsToggle(t.r.key,kd,!allOn))}
     else dsToggle(k,kd,!dSel(k)[kd]);
     const sc=$('#scroller'),t=sc.scrollTop,l=sc.scrollLeft;render();sc.scrollTop=t;sc.scrollLeft=l;return}
   const cb=e.target.closest('[data-cb]');if(cb){toggleCb(cb.dataset.cb,e.shiftKey);return}
@@ -2542,7 +2646,7 @@ function exportCaption(){
   const R2=state.res,bt=R2?(state.single?` Dates: ${(BASES.ap[R2.ab.basis]||BASES.ab[R2.ab.basis]).label}.`:` AP dates: ${BASES.ap[R2.ap.basis].label}. AB dates: ${BASES.ab[R2.ab.basis].label}.`):'';
   return {
     title:repHeading(),
-    desc:`${shown} of ${(()=>{if(state.single)return `${state.rows.length} rows`;const a=state.rows.filter(r=>r.abOnly).length;return `${state.rows.length-a} matched rows${a?` and ${a} as-built-only rows`:''}`})()}${flt?' ('+flt+')':''}${nx?`; ${nx} further row${nx===1?'':'s'} omitted by selection`:''}. ${state.single?'Durations':'Variances'} in ${Ut}.`,
+    desc:`${shown} of ${(()=>{if(state.single)return `${state.rows.length} rows`;const a=state.rows.filter(r=>r.abOnly).length,p=state.rows.filter(r=>r.apOnly).length;return `${state.rows.length-a-p} matched rows${a?`${p?',':' and'} ${a} as-built-only rows`:''}${p?` and ${p} as-planned-only rows`:''}`})()}${flt?' ('+flt+')':''}${nx?`; ${nx} further row${nx===1?'':'s'} omitted by selection`:''}. ${state.single?'Durations':'Variances'} in ${Ut}.`,
     src,
     foot:`${state.single?'':'Variance (Δ) = as-built less as-planned. '}Durations inclusive of start and finish dates. Dates shown dd-mmm-yy.${bt} Produced ${fD(Math.floor(Date.now()/864e5))}.`
   };
@@ -2564,6 +2668,7 @@ function legendItems(){
   if(state.rows.some(r=>r.match==='name'))L.push({sw:()=>'',w:0,t:'≈ matched on activity name'});
   if(state.items.some(it=>it.t==='a'&&it.r.match==='manual'))L.push({sw:()=>'',w:0,t:state.items.some(it=>it.t==='a'&&it.r.grp)?'↔ matched manually; [n/N] part n of a one-to-several match':'↔ matched manually'});
   if(state.items.some(it=>it.t==='a'&&it.r.abOnly))L.push({sw:()=>'',w:0,t:'“as-built only”: not in the as-planned programme; no variance'});
+  if(state.items.some(it=>it.t==='a'&&it.r.apOnly))L.push({sw:()=>'',w:0,t:'“as-planned only”: not in the as-built programme; no variance'});
   {const T=state.trail;if(T&&T.alts&&T.alts.length&&state.items.some(it=>it.t==='a'&&(T.altAt.has(it.r.key)||T.altNodes.has(it.r.key)))){
     L.push({sw:(x,y)=>`<path d="M${x+5} ${y-5}l5 5l-5 5l-5 -5z" fill="${ALT}"/>`,w:10,t:`Path activity with an equally ${T.scope==='long'?'long':'low float'} alternative`});
     L.push({sw:(x,y)=>`<path d="M${x+5} ${y-4.5}l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="none" stroke="${ALT}" stroke-width="1.6"/>`,w:10,t:'Alternative activity not taken by the trace'});}}
@@ -3346,8 +3451,8 @@ function applyPageW(){
   h.addEventListener('dblclick',()=>{set(280);done()});
   h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
 })();
-function saveOpts(){const o=state.opts;store.set('xerab-opts',{band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
-function syncToolbar(){const o=state.opts;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-crit').value=o.crit||'off';$('#opt-critby').value=o.critBy||'prog';$('#opt-crittf').value=+o.critTf||0;$('#opt-crittf').hidden=o.critBy!=='tf';$('#opt-critby').disabled=$('#opt-crittf').disabled=(o.crit||'off')==='off';$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-shown').checked=!!o.curveShown;$('#cv-abo').checked=o.curveAbo!==false;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-qid').value=o.qid||'';$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
+function saveOpts(){const o=state.opts;store.set('xerab-opts',{aponly:!!o.aponly,band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode})}
+function syncToolbar(){const o=state.opts;$('#opt-aponly').checked=!!o.aponly;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-crit').value=o.crit||'off';$('#opt-critby').value=o.critBy||'prog';$('#opt-crittf').value=+o.critTf||0;$('#opt-crittf').hidden=o.critBy!=='tf';$('#opt-critby').disabled=$('#opt-crittf').disabled=(o.crit||'off')==='off';$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-shown').checked=!!o.curveShown;$('#cv-abo').checked=o.curveAbo!==false;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-qid').value=o.qid||'';$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode}
 $('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
 $('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
 $('#opt-logic').addEventListener('change',e=>{state.opts.logic=e.target.value;saveOpts();render()});
@@ -3495,6 +3600,7 @@ $('#btnRzReset').addEventListener('click',()=>{state.colW={};saveColW();state.fi
 syncCols();
 $('#opt-group').addEventListener('change',e=>{state.opts.group=e.target.checked;saveOpts();render()});
 $('#opt-dd').addEventListener('change',e=>{state.opts.dd=e.target.checked;saveOpts();render()});
+$('#opt-aponly').addEventListener('change',e=>{state.opts.aponly=e.target.checked;syncRows();if(!e.target.checked&&state.opts.filter==='aponly')state.opts.filter='all';saveOpts();fillLvl();fillKind();syncToolbar();render()});
 $('#opt-abonly').addEventListener('change',e=>{state.opts.abonly=e.target.checked;syncRows();if(!e.target.checked&&state.opts.filter==='abonly')state.opts.filter='all';saveOpts();fillLvl();fillKind();syncToolbar();render()});
 let zT;
 $('#opt-zoom').addEventListener('input',e=>{
@@ -3596,7 +3702,8 @@ $('#btnExample').onclick=()=>{showPage('gantt',true);loadExample();$('#scroller'
 /* ---------- pages ---------- */
 state.page='gantt';
 function showPage(pg,quiet){
-  if(state.single&&(pg==='match'||pg==='curve'))pg='gantt';
+  if(pg==='match'){if(!state.single)openMatchDlg();return}
+  if(state.single&&pg==='curve')pg='gantt';
   const prev=state.page;state.page=pg;
   document.querySelectorAll('.page').forEach(el=>{el.hidden=el.dataset.page!==pg});
   document.querySelectorAll('#topbar .tab[data-page]').forEach(b=>{const on=b.dataset.page===pg;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -3604,12 +3711,12 @@ function showPage(pg,quiet){
   if(quiet)return;
   if(pg==='gantt'&&state.res){const sc=$('#scroller'),t=sc.scrollTop,l=sc.scrollLeft;render();sc.scrollTop=t;sc.scrollLeft=l}
   else if(pg==='curve')renderCurve();
-  else if(pg==='match'||pg==='basis')renderLower();
+  else if(pg==='basis')renderLower();
   else if(pg==='out'){renderCurve();renderOut()}
   else if(pg==='rel'){if(!REL.pos.size){const C=relCands(),sel=state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key).filter(k=>C.has(k));if(sel.length){relOpen(sel);return}}$('#relList').innerHTML=[...relCands().values()].slice(0,8000).map(r=>`<option value="${esc((r.abId||r.id)+' — '+dispName(r.name||''))}">`).join('');relRender()}
 }
 showPage(state.page,true);
-$('#topbar').addEventListener('click',e=>{const b=e.target.closest('.tab[data-page]');if(!b)return;if(b.dataset.page==='load'){openSetup();return}showPage(b.dataset.page)});
+$('#topbar').addEventListener('click',e=>{if(e.target.closest('[data-pop="match"]')){openMatchDlg();return}const b=e.target.closest('.tab[data-page]');if(!b)return;if(b.dataset.page==='load'){openSetup();return}showPage(b.dataset.page)});
 {const tb=$('#topbar'),setH=()=>document.documentElement.style.setProperty('--toph',tb.offsetHeight+'px');setH();try{new ResizeObserver(setH).observe(tb)}catch(e){addEventListener('resize',setH)}}
 let outPg=0;
 function renderOut(){

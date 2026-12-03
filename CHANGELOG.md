@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v48 — 04-Dec-26
+
+**Manual matching drawer.** Manual matching now happens in a drawer beside the Gantt chart, opened with the new Match… button; the chart narrows to make room. Activity rows are dragged from the Gantt chart into the drawer's As-planned and As-built boxes (selected rows are dragged together; a matched row contributes its as-planned or as-built activity according to the box). A summary shows the pending match and notes any activity already in a manual match or currently matched on Activity ID or name, and whether Apply will add to an existing match; Reset clears the drawer. A new As-planned-only activities tick box (and matching Show option) shows activities found only in the as-planned programme on the Gantt chart, with their as-planned bars, so that they can be dragged. The Manual matching item in the title bar now opens a pop-up summary of the existing matches, from which each can be checked (shown on the Gantt chart), edited in the drawer, opened on the Relationships page or removed, with save, load and remove-all. The separate Manual matching page and its unmatched lists have been removed.
+
 ## v47 — 04-Dec-26
 
 **Delay curve from ticked delays when no logic path is traced.** When no logic path is traced (logic links off, or no activity selected), the automatic delay curve now plots the start and finish delays ticked in the S and F columns against the activities shown on the Gantt chart, joined in date order, instead of asking for a selection. The path-only options are hidden in this case, and the note, footnote and basis of comparison state that the curve has not been derived from a logic path and that the choice of activities is a matter of judgment. Manual drawing uses the same ticked points. Selecting an activity and tracing its logic path plots the path as before. The Automatic button is relabelled from "Automatic (logic path)".
