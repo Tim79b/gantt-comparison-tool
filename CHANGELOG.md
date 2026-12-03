@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v42 — 03-Dec-26
+
+**Editing manual matches.** Manual matches can now be changed without removing and recreating them. Each match has an Edit button, which loads its activities into the selection (with the lists widened to include already-matched activities) so that activities can be added or taken out by clicking them, followed by Update match or Cancel. Each activity in a one-to-several match has an × to take it out of the match directly, and selected activities have an × to deselect them. Matching an activity that is already the single side of an existing match now adds the new activities to that match, rather than creating a second, conflicting match.
+
 ## v41 — 03-Dec-26
 
 **Start and finish delay tick boxes.** Each activity now has a pair of Delay tick boxes, S (start) and F (finish), beside the Export tick box on the Gantt chart, with header boxes to set all rows shown. They control both the variance figures on the bars (the finish variance at the bar end, and the start variance at the bar start with a dotted line from the as-planned to the as-built start) and the points plotted on the delay curve. Finish only is the default, so existing charts are unchanged. The delay curve table has matching Start and Finish columns, kept in step with the Gantt chart, and lists each plotted delay with a Delay at column. Start and finish delays are joined in one line in date order, with start delays marked by square points. The legend, curve labels, copied table and basis of comparison describe the start delays where selected.

@@ -279,6 +279,11 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
 .mmrow .mmpick{min-width:180px;flex:1 1 200px;display:flex;flex-direction:column;gap:2px}
 .mmrow .mmgo{display:flex;gap:8px;align-items:center}
 .mmlist span{display:block}
+.mmx{border:0;background:none;color:var(--muted);font:inherit;font-size:14px;line-height:1;padding:0 4px;margin-left:4px;border-radius:3px;cursor:pointer;vertical-align:baseline}
+.mmx:hover,.mmx:focus-visible{color:var(--late);background:var(--band)}
+.mmrow.mmediting{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.mmedithd{margin:10px 0 -4px;font-size:13px}
 .mmall{font-size:13px;margin:4px 0 0}
 .cv-forks details{margin:6px 0 10px;font-size:13px}
 .cv-forks summary{cursor:pointer}
@@ -993,7 +998,7 @@ function compare(apRes,abRes){
   const rows=[],apOnly=[],abOnly=[];
   const apMap=new Map();
   /* manual matches, as directed by the user: applied first, and take precedence over matching on Activity ID or name */
-  {const mk=manualKey(apRes,abRes);if(state.manualFor!==mk){state.manualFor=mk;state.manual=store.get(mk,[])||[]}}
+  {const mk=manualKey(apRes,abRes);if(state.manualFor!==mk){state.manualFor=mk;state.manual=store.get(mk,[])||[];if(state.mmEdit!=null){state.mmEdit=null;state.mmAll=!!state.mmAllPrev}}}
   state.manualStat=null;const used=new Set();
   if(state.manual&&state.manual.length){
     const apI=new Map([...apRes.recs.values()].filter(r=>r.kind!=='WBS').map(r=>[r.key,r])),abI=new Map([...abRes.recs.values()].filter(r=>r.kind!=='WBS').map(r=>[r.key,r])),miss=[];let n=0;
@@ -2021,13 +2026,41 @@ function mmPanel(){
   const pick=(arr,side)=>arr.length?`<span class="mmpick">${arr.map(r=>`<span><b class="m">${esc(r.id)}</b> ${esc(dispName(r.name||''))}</span>`).join('')}</span>`:`<span class="mmpick none">Select one or more activities in the ${side} list below</span>`;
   const nm=(side,ids)=>ids.map(id=>{const r=recOf(side,id);return `<span><b class="m">${esc(id)}</b> ${esc(r?dispName(r.name||''):'(not found)')}</span>`}).join('');
   const kindTxt=m=>{const a=mmArr(m.ap).length,b=mmArr(m.ab).length;return `${a} to ${b}`};
+  const ED=state.mmEdit!=null&&M[state.mmEdit]?state.mmEdit:null;
+  const nmx=(side,ids,i)=>ids.map(id=>{const r=recOf(side,id);return `<span><b class="m">${esc(id)}</b> ${esc(r?dispName(r.name||''):'(not found)')}${ids.length>1&&ED==null?`<button class="mmx" type="button" data-mmrm="${i}|${side}|${esc(id)}" title="Remove ${esc(id)} from this match" aria-label="Remove ${esc(id)} from this match">×</button>`:''}</span>`}).join('');
+  const pickx=(arr,side,sd)=>arr.length?`<span class="mmpick">${arr.map(r=>`<span><b class="m">${esc(r.id)}</b> ${esc(dispName(r.name||''))}<button class="mmx" type="button" data-mmun="${sd}|${esc(r.key)}" title="Deselect ${esc(r.id)}" aria-label="Deselect ${esc(r.id)}">×</button></span>`).join('')}</span>`:`<span class="mmpick none">Select one or more activities in the ${side} list below</span>`;
   return `<div class="card mmcard"><div class="cardhead"><h2>Manual matching</h2><span class="mmbtns"><button class="btn small" type="button" data-mmact="save"${M.length?'':' disabled'}>Save matches…</button><button class="btn small" type="button" data-mmact="load">Load matches…</button><button class="btn small" type="button" data-mmact="clear"${M.length?'':' disabled'}>Remove all</button></span></div>
   <p class="sub">Pair as-planned activities with as-built activities that represent the same work, where matching on Activity ID or name has left them unmatched or has paired them wrongly. Click to select in the lists below, or drag an activity onto one in the other list; click again to deselect. One activity may be matched to several on the other side (for example, a planned activity split into stages); each of the several is then compared separately against the single counterpart. Manual matches are applied first and take precedence over matching on Activity ID or name; they are kept for this pair of projects in this browser, and can be saved to a file and loaded again.</p>
   <label class="chk mmall"><input type="checkbox" data-mmact="all"${state.mmAll?' checked':''}> Include activities already matched (on Activity ID, name or manually) in the lists below; a manual match takes precedence over any existing match</label>
-  <div class="mmrow"><span class="mmside">As-planned</span>${pick(A,'as-planned only')}<span class="mmarrow">↔</span><span class="mmside">As-built</span>${pick(B,'as-built only')}<span class="mmgo">${A.length>1&&B.length>1?'<span class="late mmwarn">Select a single activity on one side</span>':''}<button class="btn primary small" type="button" data-mmact="match"${ok?'':' disabled'}>Match${ok&&(A.length>1||B.length>1)?` (${A.length} to ${B.length})`:''}</button></span></div>
-  ${M.length?`<div class="tbl"><table><thead><tr><th>As-planned</th><th></th><th>As-built</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr><td class="mmlist">${nm('ap',mmArr(m.ap))}</td><td>↔</td><td class="mmlist">${nm('ab',mmArr(m.ab))}</td><td>${kindTxt(m)}</td><td class="${m._ok?'':'late'}">${m._ok?'Applied':'Not applied'}</td><td class="mmact">${m._ok?`<button class="btn small" type="button" data-mmrel="${i}" title="Open the Relationships page for this match">Relationships…</button>`:''}<button class="btn small" type="button" data-mmdel="${i}" title="Remove this match">Remove</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${ED!=null?`<p class="mmedithd"><b>Editing match ${ED+1}</b> (${esc(mmTxt(M[ED]))}). Click activities in the lists below to add them to the match or take them out, or use × to take one out here; then click Update match.</p>`:''}
+  <div class="mmrow${ED!=null?' mmediting':''}"><span class="mmside">As-planned</span>${pickx(A,'as-planned','ap')}<span class="mmarrow">↔</span><span class="mmside">As-built</span>${pickx(B,'as-built','ab')}<span class="mmgo">${A.length>1&&B.length>1?'<span class="late mmwarn">Select a single activity on one side</span>':''}${ED!=null?`<button class="btn small" type="button" data-mmact="cancel">Cancel</button><button class="btn primary small" type="button" data-mmact="update"${ok?'':' disabled'}>Update match${ok&&(A.length>1||B.length>1)?` (${A.length} to ${B.length})`:''}</button>`:`<button class="btn primary small" type="button" data-mmact="match"${ok?'':' disabled'}>Match${ok&&(A.length>1||B.length>1)?` (${A.length} to ${B.length})`:''}</button>`}</span></div>
+  ${M.length?`<div class="tbl"><table><thead><tr><th>As-planned</th><th></th><th>As-built</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr${i===ED?' class="mmediting"':''}><td class="mmlist">${nmx('ap',mmArr(m.ap),i)}</td><td>↔</td><td class="mmlist">${nmx('ab',mmArr(m.ab),i)}</td><td>${kindTxt(m)}</td><td class="${m._ok?'':'late'}">${m._ok?'Applied':'Not applied'}</td><td class="mmact">${m._ok?`<button class="btn small" type="button" data-mmrel="${i}" title="Open the Relationships page for this match">Relationships…</button>`:''}${i===ED?'<span class="mut">Editing…</span>':`<button class="btn small" type="button" data-mmedit="${i}" title="Load this match into the selection above to add or take out activities">Edit</button><button class="btn small" type="button" data-mmdel="${i}" title="Remove this match">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>`:''}
   <input type="file" id="mmFile" accept=".json,application/json" hidden></div>`;
 }
+function mmKeyOf(side,id){const R=state.res&&state.res[side];if(!R)return null;const r=R.recs.get(normId(id));if(r)return r.key;for(const x of R.recs.values())if(x.id===id)return x.key;return null}
+function mmMake(A,B){return {ap:A.length===1?A[0]:A,ab:B.length===1?B[0]:B}}
+/* add a new match to the list, merging it into an existing set that shares its single activity */
+function mmAddMatch(m){
+  const M=state.manual||(state.manual=[]),na=mmArr(m.ap),nb=mmArr(m.ab),N=x=>normId(x);
+  for(const e of M){const ea=mmArr(e.ap),eb=mmArr(e.ab);
+    let side=null;if(na.length===1&&ea.length===1&&N(na[0])===N(ea[0]))side='ab';else if(nb.length===1&&eb.length===1&&N(nb[0])===N(eb[0]))side='ap';
+    if(!side)continue;
+    const cur=side==='ab'?eb:ea,add=(side==='ab'?nb:na).filter(x=>!cur.some(y=>N(y)===N(x)));
+    if(!add.length)return {merged:e,added:[],dup:true};
+    if(side==='ab'&&ea.length>1&&cur.length+add.length>1)continue;
+    if(side==='ap'&&eb.length>1&&cur.length+add.length>1)continue;
+    const all=cur.concat(add);if(side==='ab')e.ab=all.length===1?all[0]:all;else e.ap=all.length===1?all[0]:all;
+    return {merged:e,added:add};
+  }
+  M.push(m);return {merged:null,added:[]};
+}
+function mmEditStart(i){const m=state.manual[i];if(!m)return;
+  if(state.mmEdit==null)state.mmAllPrev=!!state.mmAll;state.mmEdit=i;state.mmAll=true;
+  const S={ap:new Set(),ab:new Set()};for(const sd of ['ap','ab'])for(const id of mmArr(m[sd])){const k=mmKeyOf(sd,id);if(k!=null)S[sd].add(k)}
+  state.mSel=S;renderLower();
+  const c=$('#lower .mmcard');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});
+}
+function mmEditEnd(){state.mmEdit=null;state.mmAll=!!state.mmAllPrev;state.mSel={}}
 function saveManual(){if(state.manualFor)store.set(state.manualFor,(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})))}
 function recompare(){
   if(!state.res)return;
@@ -2151,16 +2184,28 @@ $('#lower').addEventListener('click',e=>{
   const rb=e.target.closest('[data-mmrel]');
   if(rb){const m=state.manual[+rb.dataset.mmrel],A=new Set(mmArr(m.ap).map(normId)),B=new Set(mmArr(m.ab).map(normId));
     relOpen(state.rows.filter(r=>r.match==='manual'&&A.has(normId(r.apId))&&B.has(normId(r.abId))).map(r=>r.key));return}
+  const un=e.target.closest('[data-mmun]');
+  if(un){const [sd,...k]=un.dataset.mmun.split('|'),key=k.join('|'),S=state.mSel||{};if(S[sd])S[sd].delete(key);renderLower();return}
+  const rm=e.target.closest('[data-mmrm]');
+  if(rm){const [i,sd,...id0]=rm.dataset.mmrm.split('|'),id=id0.join('|'),m=state.manual[+i];if(!m)return;const left=mmArr(m[sd]).filter(x=>x!==id);if(!left.length)return;
+    m[sd]=left.length===1?left[0]:left;saveManual();recompare();toast(`${id} taken out of the match; now ${mmTxt(m)}`);return}
+  const ed=e.target.closest('[data-mmedit]');
+  if(ed){mmEditStart(+ed.dataset.mmedit);return}
   const del=e.target.closest('[data-mmdel]');
-  if(del){const i=+del.dataset.mmdel,m=state.manual[i];state.manual.splice(i,1);saveManual();recompare();toast(`Manual match ${mmTxt(m)} removed`);return}
+  if(del){const i=+del.dataset.mmdel,m=state.manual[i];state.manual.splice(i,1);if(state.mmEdit!=null)mmEditEnd();saveManual();recompare();toast(`Manual match ${mmTxt(m)} removed`);return}
   const b=e.target.closest('[data-mmact]');if(!b||b.disabled)return;const act=b.dataset.mmact;
-  if(act==='all'){state.mmAll=b.checked;renderLower();return}
+  if(act==='all'){state.mmAll=b.checked;if(state.mmEdit!=null)state.mmAllPrev=b.checked;renderLower();return}
+  if(act==='cancel'){mmEditEnd();renderLower();return}
+  if(act==='update'){const i=state.mmEdit,S=state.mSel||{},A=[...(S.ap||[])].map(k=>mmRec('ap',k)).filter(Boolean),B=[...(S.ab||[])].map(k=>mmRec('ab',k)).filter(Boolean);
+    if(i==null||!state.manual[i]||!A.length||!B.length||(A.length>1&&B.length>1))return;
+    const old=mmTxt(state.manual[i]),m=mmMake(A.map(r=>r.id),B.map(r=>r.id));state.manual[i]=m;mmEditEnd();saveManual();recompare();
+    toast(old===mmTxt(m)?'Match unchanged':`Match updated: ${mmTxt(m)}${!m._ok?' — not applied; see the warning in the basis of comparison':''}`);return}
   if(act==='match'){const S=state.mSel||{},A=[...(S.ap||[])].map(k=>mmRec('ap',k)).filter(Boolean),B=[...(S.ab||[])].map(k=>mmRec('ab',k)).filter(Boolean);if(!A.length||!B.length||(A.length>1&&B.length>1))return;
-    const m={ap:A.length===1?A[0].id:A.map(r=>r.id),ab:B.length===1?B[0].id:B.map(r=>r.id)};
+    const m0=mmMake(A.map(r=>r.id),B.map(r=>r.id));
     const was=state.manualStat&&state.manualStat.disp?state.manualStat.disp.length:0;
-    (state.manual||(state.manual=[])).push(m);state.mSel={};saveManual();recompare();const now=state.manualStat&&state.manualStat.disp?state.manualStat.disp.length:0;
-    toast(`Matched ${mmTxt(m)}${!m._ok?' — not applied; see the warning in the basis of comparison':now>was?`; ${now-was} activit${now-was===1?'y':'ies'} that shared an Activity ID now unmatched`:''}`);return}
-  if(act==='clear'){if(!confirmInline(b,'Remove all manual matches?'))return;state.manual=[];saveManual();recompare();toast('All manual matches removed');return}
+    const res=mmAddMatch(m0),m=res.merged||m0;state.mSel={};saveManual();recompare();const now=state.manualStat&&state.manualStat.disp?state.manualStat.disp.length:0;
+    toast(res.dup?`Already matched: ${mmTxt(m)}`:`${res.merged?`Added ${res.added.join(', ')} to the existing match; now ${mmTxt(m)}`:`Matched ${mmTxt(m)}`}${!m._ok?' — not applied; see the warning in the basis of comparison':now>was?`; ${now-was} activit${now-was===1?'y':'ies'} that shared an Activity ID now unmatched`:''}`);return}
+  if(act==='clear'){if(!confirmInline(b,'Remove all manual matches?'))return;if(state.mmEdit!=null)mmEditEnd();state.manual=[];saveManual();recompare();toast('All manual matches removed');return}
   if(act==='save'){const R=state.res,P=x=>({file:(state.prov&&state.prov[x]&&state.prov[x].fileName)||'',project:(R[x].proj&&R[x].proj.code)||''});
     const j={tool:'As-Planned v As-Built (P6 XER)',type:'manual-matches',saved:new Date().toISOString(),ap:P('ap'),ab:P('ab'),matches:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab}))};
     download(new Blob([JSON.stringify(j,null,2)],{type:'application/json'}),`manual-matches-${(j.ap.project||'ap').replace(/[^\w.-]+/g,'_')}-${(j.ab.project||'ab').replace(/[^\w.-]+/g,'_')}.json`);return}
@@ -2180,13 +2225,14 @@ $('#lower').addEventListener('change',async e=>{
   L.addEventListener('dragleave',e=>{const tr=e.target.closest&&e.target.closest('tr.mmdrop');if(tr&&!tr.contains(e.relatedTarget))tr.classList.remove('mmdrop')});
   L.addEventListener('dragend',()=>{dragSrc=null;L.querySelectorAll('tr.mmdrop').forEach(x=>x.classList.remove('mmdrop'))});
   L.addEventListener('drop',e=>{const tr=e.target.closest('tr[data-mm]');if(!tr||!dragSrc||tr.dataset.mm===dragSrc.side)return;e.preventDefault();
+    if(state.mmEdit!=null){dragSrc=null;toast('Finish editing the match first: click activities to add them, then Update match or Cancel.');return}
     const S=state.mSel||{},pickSide=(sd,k)=>{const set=S[sd];return set&&set.has(k)&&set.size>1?[...set]:[k]};
     const src=pickSide(dragSrc.side,dragSrc.key),dst=pickSide(tr.dataset.mm,tr.dataset.k);
     const apK=dragSrc.side==='ap'?src:dst,abK=dragSrc.side==='ap'?dst:src;dragSrc=null;
     if(apK.length>1&&abK.length>1){toast('Several activities cannot be matched to several; select a single activity on one side.');return}
     const A=apK.map(k=>mmRec('ap',k)).filter(Boolean),B=abK.map(k=>mmRec('ab',k)).filter(Boolean);if(!A.length||!B.length)return;
-    const m={ap:A.length===1?A[0].id:A.map(r=>r.id),ab:B.length===1?B[0].id:B.map(r=>r.id)};
-    (state.manual||(state.manual=[])).push(m);state.mSel={};saveManual();recompare();toast(`Matched ${mmTxt(m)}`)});
+    const res=mmAddMatch(mmMake(A.map(r=>r.id),B.map(r=>r.id))),m=res.merged||mmMake(A.map(r=>r.id),B.map(r=>r.id));state.mSel={};saveManual();recompare();
+    toast(res.dup?`Already matched: ${mmTxt(m)}`:res.merged?`Added ${res.added.join(', ')} to the existing match; now ${mmTxt(m)}`:`Matched ${mmTxt(m)}`)});
 }
 function confirmInline(btn,msg){if(btn.dataset.armed){delete btn.dataset.armed;return true}btn.dataset.armed='1';const t=btn.textContent;btn.textContent='Click again to confirm';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},3000);return false}
 
