@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v45 — 03-Dec-26
+
+**Manual delay curve limited to the automatic curve and its forks.** In manual mode, the points available to draw through are now limited to those on the automatic delay curve (the logic path traced to the activity selected on the Gantt chart, with start delays where ticked) and on any forks plotted from it, rather than every activity shown on the Gantt chart. The tooltip names the fork a point lies on. If no automatic curve is available, the page explains that one is needed. Points chosen earlier that are no longer on the automatic curve are left out of the line and noted. The legend, footnote and basis of comparison describe the points as chosen from the automatic curve and its forks, and the curve takes the automatic curve's default title.
+
 ## v44 — 03-Dec-26
 
 **Manually drawn delay curve.** The Delay curve page has a switch between Automatic (the logic path, as before and still the default) and Manual. In manual mode the activities shown on the Gantt chart are plotted as an x-y scatter of delay against as-built date (finish delays, and start delays where ticked), and the line is drawn by clicking points in sequence; hovering over a point shows its Activity ID, name and delay, and clicking a point already on the line takes it out. Undo last point, Clear line and Finish drawing / Edit line buttons control the drawing, and once finished the points not on the line can be shown or hidden. The table lists the line in sequence, with labels and an x to take out a point, and the copied table, exports and basis of comparison describe the manually drawn line, stating that the selection and order of points are a matter of judgment rather than derived from the programme logic. The manual line is kept in saved views.
