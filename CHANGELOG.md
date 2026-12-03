@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v55 — 04-Dec-26
+
+**Overridden dates highlighted on the Gantt chart.** Overridden as-built dates are now highlighted in amber on the Gantt chart: in the AB Start and AB Finish columns the overridden date has an amber background and bold text (with the programme date on hover), and on the bar the overridden end has an amber edge and an amber marker, alongside the dashed outline of the programme's own dates. The legend's marker is amber to match. The highlighting carries into the exports.
+
 ## v54 — 04-Dec-26
 
 **Override date fields start at the programme's dates.** The start and finish date fields in the as-built date override panel now start at the programme's own dates (or the current override), rather than blank. Only a date changed from the programme's is recorded as an override; a date left unchanged, or cleared, is not overridden, and saving with no change records nothing.
