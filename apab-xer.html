@@ -1201,16 +1201,17 @@ function ovOpen(id){
   const st=rec.sA?'actual':rec.s!=null?'forecast':'',ft=rec.fA?'actual':rec.f!=null?'forecast':'';
   f.innerHTML=`<h2>Override as-built dates</h2><p><b class="m">${esc(rec.id)}</b> ${esc(dispName(rec.name||''))}</p>
    <div class="ovgrid"><span></span><span class="h">In the ${state.single?'':'as-built '}programme</span><span class="h">Override</span>
-    <span class="h">Start</span><span>${fD(rec.s)}${st?` <span class="mut">(${st})</span>`:''}</span><input type="date" name="s" value="${esc(cur.s||'')}">
-    <span class="h">Finish</span><span>${fD(rec.f)}${ft?` <span class="mut">(${ft})</span>`:''}</span><input type="date" name="f" value="${esc(cur.f||'')}"></div>
-   <p>Leave a date blank to keep the programme's date. Overridden dates are treated as actual dates for the variances, the delay curve and the logic trace.</p>
+    <span class="h">Start</span><span>${fD(rec.s)}${st?` <span class="mut">(${st})</span>`:''}</span><input type="date" name="s" value="${esc(cur.s||isoD(rec.s))}">
+    <span class="h">Finish</span><span>${fD(rec.f)}${ft?` <span class="mut">(${ft})</span>`:''}</span><input type="date" name="f" value="${esc(cur.f||isoD(rec.f))}"></div>
+   <p>The fields start at the programme's dates (or the current override). Change the date to be overridden; a date left the same as the programme's, or cleared, is not overridden. Overridden dates are treated as actual dates for the variances, the delay curve and the logic trace.</p>
    <label>Source or reason (recorded in the basis of comparison)<textarea name="note" maxlength="400" placeholder="e.g. Site diary 14-Mar-25; Daily report DR-112">${esc(cur.note||'')}</textarea></label>
    <div class="vfoot">${cur.s||cur.f?'<button class="btn" value="clear" type="submit">Remove override</button>':''}<button class="btn" value="cancel" type="submit">Cancel</button><button class="btn primary" value="ok" type="submit">Save override</button></div>`;
   f.onsubmit=e=>{const v=e.submitter&&e.submitter.value;if(v==='cancel')return;e.preventDefault();
     const O=state.ovr||(state.ovr={});
     if(v==='clear'){delete O[k];saveOvr();d.close();ovChanged(`Override for ${rec.id} removed`);return}
-    const s=f.s.value||'',fi=f.f.value||'',note=f.note.value.trim();
-    if(!s&&!fi){delete O[k];saveOvr();d.close();ovChanged(cur.s||cur.f?`Override for ${rec.id} removed`:'No dates entered; nothing overridden');return}
+    const s0=f.s.value||'',f0=f.f.value||'',note=f.note.value.trim();
+    const s=s0&&s0!==isoD(rec.s)?s0:'',fi=f0&&f0!==isoD(rec.f)?f0:'';
+    if(!s&&!fi){delete O[k];saveOvr();d.close();ovChanged(cur.s||cur.f?`Override for ${rec.id} removed`:'No date was changed from the programme; nothing overridden');return}
     const sd=s?parseDate(s):(rec.s),fd=fi?parseDate(fi):(rec.f);
     if(sd!=null&&fd!=null&&fd<sd){toast('The finish cannot be before the start.');return}
     O[k]={id:rec.id,s:s||null,f:fi||null,note};saveOvr();d.close();ovChanged(`As-built ${[s?'start':'',fi?'finish':''].filter(Boolean).join(' and ')} of ${rec.id} overridden`)};
