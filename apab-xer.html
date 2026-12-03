@@ -36,7 +36,7 @@ button,select,input{font:inherit;color:inherit}
 
 .top{border-bottom:1px solid var(--rule);background:var(--surface);position:sticky;top:0;z-index:45;box-shadow:0 1px 6px rgba(0,0,0,.05)}
 .top .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding-block:10px}
-.top h1{font-size:1.15rem;white-space:nowrap}
+.top h1{font-size:1.1rem;white-space:nowrap}
 .tabs{display:flex;flex-wrap:wrap;gap:2px;align-items:center;flex:1;min-width:0}
 .tab{border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--muted);padding:6px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .tab:hover:not(:disabled){background:var(--band);color:var(--ink)}
@@ -44,6 +44,17 @@ button,select,input{font:inherit;color:inherit}
 .tab:disabled{opacity:.45;cursor:default}
 .tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .tabbtn{border:1px solid var(--rule);padding:6px 10px}
+.vwrap{position:relative;display:inline-flex}
+.vwrap .menu{left:0;right:auto}
+.vdlg{border:1px solid var(--rule);border-radius:10px;padding:0;max-width:560px;width:calc(100vw - 40px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.vdlg::backdrop{background:rgba(0,0,0,.35)}
+.vdlg form{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.vdlg h2{margin:0;font-size:1.15rem}
+.vdlg p{margin:0;font-size:13px;color:var(--muted)}
+.vdlg .vfoot{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:6px}
+.vdlg input[type=text]{width:100%;padding:6px 8px;font:inherit}
+.vdlg ul{margin:0;padding-left:1.2em;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.vdlg .late{color:var(--late)}
 .tabsep{width:1px;height:22px;background:var(--rule);margin:0 4px}
 .top .pagew select{padding:4px 6px}
 .page[hidden]{display:none!important}
@@ -363,12 +374,20 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
+<dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
     <h1>As-Planned <span class="v">v</span> As-Built <span class="v">·</span> <span style="font-weight:500">P6 XER</span></h1>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
-      <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last programmes</button>
+      <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
+      <span class="vwrap"><button class="tab tabbtn" id="btnViews" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="viewsMenu">Views <span class="caret" aria-hidden="true">▾</span></button>
+        <div class="menu" id="viewsMenu" hidden>
+          <button type="button" id="vSave"><b>Save view…</b><span>The display set-up for these programmes, as a file</span></button>
+          <button type="button" id="vLoad"><b>Load view…</b><span>Apply a saved view file</span></button>
+        </div>
+        <input type="file" id="vFile" accept=".json,application/json" hidden>
+      </span>
       <span class="tabsep" aria-hidden="true"></span>
       <button class="tab" type="button" data-page="gantt">Gantt chart</button>
       <button class="tab cmp-only" type="button" data-page="match">Manual matching</button>
@@ -407,7 +426,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
           <option value="wbs">Match on identical activity name within the same WBS element</option>
         </select>
       </label>
-      <label class="chk" title="Keeps a copy of the two XER files, with the projects, date bases and matching options chosen, in this browser's own storage on this computer, so that “Reload last programmes” can open them again. Untick to remove the stored copy."><input type="checkbox" id="opt-keeplast" checked> Keep a copy in this browser for “Reload last programmes”</label>
+      <label class="chk" title="Keeps a copy of the two XER files, with the projects, date bases and matching options chosen, in this browser's own storage on this computer, so that “Reload last” can open them again. Untick to remove the stored copy."><input type="checkbox" id="opt-keeplast" checked> Keep a copy in this browser for “Reload last”</label>
       <label class="chk" title="Adds a summary row for each WBS element, with dates taken from the activities within it, so the chart reads like a P6 Gantt with WBS bands"><input type="checkbox" id="opt-wbsrows" checked> Include WBS summary rows</label>
     </div>
     <div class="setup-foot">
@@ -2064,10 +2083,10 @@ function mmEditEnd(){state.mmEdit=null;state.mmAll=!!state.mmAllPrev;state.mSel=
 function saveManual(){if(state.manualFor)store.set(state.manualFor,(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})))}
 function recompare(){
   if(!state.res)return;
-  const k={sel:state.sel,collapsed:state.collapsed,wsel:state.wsel,focus:state.focus,excl:state.excl,cx:state.curveExcl,cl:state.curveLabSet,lab:state.opts.curveLab};
+  const k={sel:state.sel,collapsed:state.collapsed,wsel:state.wsel,focus:state.focus,excl:state.excl,cx:state.curveExcl,cl:state.curveLabSet,lab:state.opts.curveLab,dS:state.dS,dFoff:state.dFoff,fk:state.curveForks,wtL:state.opts.wtL,acts:state.opts.acts};
   const sc=$('#scroller'),l=sc.scrollLeft,t=sc.scrollTop,y=window.scrollY;
   compare(state.res.ap,state.res.ab);
-  Object.assign(state,{sel:k.sel,collapsed:k.collapsed,wsel:k.wsel,focus:k.focus,excl:k.excl,curveExcl:k.cx,curveLabSet:k.cl});state.opts.curveLab=k.lab;
+  Object.assign(state,{sel:k.sel,collapsed:k.collapsed,wsel:k.wsel,focus:k.focus,excl:k.excl,curveExcl:k.cx,curveLabSet:k.cl,dS:k.dS,dFoff:k.dFoff,curveForks:k.fk});state.opts.curveLab=k.lab;state.opts.wtL=k.wtL;state.opts.acts=k.acts;
   render();sc.scrollLeft=l;sc.scrollTop=t;window.scrollTo(0,y);
 }
 const FIELDNAMES={ap:{cur:['Start','Finish'],tgt:['Planned Start','Planned Finish'],early:['Early Start','Early Finish'],late:['Late Start','Late Finish']},ab:{act:['Actual Start','Actual Finish'],cur:['Start','Finish']}};
@@ -3112,9 +3131,7 @@ async function syncLastBtn(){
   const b=$('#btnLast');let r=null;try{r=await lastDB('get')}catch(e){}
   b.disabled=!r;b.title=r?`Reload ${r.ap.fileName}${r.single?' (single programme)':r.same?' (both projects)':' and '+r.ab.fileName}, as last ${r.single?'shown':'compared'} on ${new Date(r.saved).toLocaleString('en-AU',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})}. This is the copy kept in this browser, not the file on disk: if a file has changed since, load it again.`:'No programmes have been kept in this browser yet';
 }
-$('#btnLast').onclick=async()=>{
-  let r=null;try{r=await lastDB('get')}catch(e){}
-  if(!r){toast('No programmes have been kept in this browser.');syncLastBtn();return}
+function loadRec(r){
   try{
     const apD=loadXERText(r.ap.text,r.ap.fileName),abD=r.same?apD:loadXERText(r.ab.text,r.ab.fileName);
     apD.text=r.ap.text;apD.lastMod=r.ap.lastMod;abD.text=r.same?r.ap.text:r.ab.text;abD.lastMod=r.same?r.ap.lastMod:r.ab.lastMod;
@@ -3123,12 +3140,100 @@ $('#btnLast').onclick=async()=>{
     setSetupMode(!!r.single);setSame(!r.single&&!!r.same);state.src=r.single?{ap:sa,ab:null}:{ap:sa,ab:sb};fillCard('ap');fillCard('ab');
     ['ap','ab'].forEach(sd=>{if(!state.src[sd])return;const sel=$('#proj-'+sd),bs=$('#basis-'+sd);if(sel)sel.value=state.src[sd].proj;if(bs)bs.value=state.src[sd].basis});
     state.sameOk=true;$('#btnCompare').onclick();
-    toast(`Reloaded ${r.ap.fileName}${r.same?'':' and '+r.ab.fileName} (copy kept ${new Date(r.saved).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'2-digit'})})`);
-  }catch(e){toast('The kept copy could not be read. Load the programmes again.')}
+    return !!state.res;
+  }catch(e){console.error(e);toast('The programmes could not be read. Load them again.');return false}
+}
+$('#btnLast').onclick=async()=>{
+  let r=null;try{r=await lastDB('get')}catch(e){}
+  if(!r){toast('No programmes have been kept in this browser.');syncLastBtn();return}
+  if(loadRec(r))toast(`Reloaded ${r.ap.fileName}${r.same||r.single?'':' and '+r.ab.fileName} (copy kept ${new Date(r.saved).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'2-digit'})})`);
 };
 $('#opt-keeplast').checked=store.get('xerab-keeplast',true)!==false;
 $('#opt-keeplast').addEventListener('change',e=>{store.set('xerab-keeplast',e.target.checked);if(!e.target.checked)lastDB('delete').then(()=>{syncLastBtn();toast('Stored copy removed from this browser')}).catch(()=>{})});
 syncLastBtn();
+
+/* ---------- saved views ---------- */
+const VIEW_SKIP=new Set(['ci','wbsrows','namematch','pagew']);
+function viewIdent(){const R=state.res;if(!R)return null;const one=sd=>{const P=R[sd].proj||{};return {file:(state.prov&&state.prov[sd]&&state.prov[sd].fileName)||'',code:P.code||'',name:P.name||'',dataDate:R[sd].dd!=null?fD(R[sd].dd):''}};return {single:!!state.single,ap:one('ap'),ab:state.single?null:one('ab')}}
+function buildView(name,withFiles){
+  const A=x=>x?[...x]:[];
+  const j={tool:'As-Planned v As-Built (P6 XER)',type:'view',version:1,saved:new Date().toISOString(),name:name||'',programmes:viewIdent(),
+    setup:{ci:state.opts.ci,wbsrows:state.opts.wbsrows,namematch:state.opts.namematch},
+    page:state.page,opts:JSON.parse(JSON.stringify(state.opts)),fitLock:!!state.fitLock,
+    sets:{collapsed:A(state.collapsed),wsel:A(state.wsel),focus:state.focus||null,sel:A(state.sel),excl:A(state.excl),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks)},
+    colW:state.colW||{},colours:state.colours||{},preset:state.preset||'',rep:state.rep,
+    manual:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})),userLinks:(state.userLinks||[]).map(u=>({side:u.side,f:u.f,t:u.t,type:u.type||'FS',lag:+u.lag||0,...(u.note?{note:u.note}:{})})),
+    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),
+    scroll:{top:$('#scroller').scrollTop,left:$('#scroller').scrollLeft}};
+  delete j.opts.ci;delete j.opts.wbsrows;delete j.opts.namematch;delete j.opts.pagew;
+  if(withFiles){const S=state.src,one=s=>s&&s.data&&s.data.text?{fileName:s.fileName,proj:s.proj,basis:s.basis,lastMod:s.data.lastMod||null,text:s.data.text}:null;
+    const same=!state.single&&S.ap&&S.ab&&S.ap.data===S.ab.data;j.files={single:!!state.single,same,ap:one(S.ap),ab:state.single||same?null:one(S.ab)};}
+  return j;
+}
+function srcHasText(){const S=state.src;return !!(S&&S.ap&&S.ap.data&&S.ap.data.text&&(state.single||(S.ab&&S.ab.data&&S.ab.data.text)))&&!state.example}
+function viewDiffs(j){const P=j.programmes,N=viewIdent(),d=[];if(!P||!N)return d;
+  if(!!P.single!==!!N.single)d.push(P.single?'The view is for a single programme; two programmes are loaded.':'The view is for a comparison; a single programme is loaded.');
+  for(const sd of ['ap','ab']){const a=P[sd],b=N[sd];if(!a||!b)continue;const L=N.single?'Programme':sd==='ap'?'As-planned':'As-built';
+    if(a.code!==b.code)d.push(`${L} project: view ${a.code||'(none)'}, loaded ${b.code||'(none)'}`);
+    else if(a.dataDate!==b.dataDate)d.push(`${L} data date: view ${a.dataDate||'—'}, loaded ${b.dataDate||'—'}`);}
+  return d;}
+function applyView(j){
+  const S=j.sets||{},set=(a)=>new Set(Array.isArray(a)?a:[]);
+  if(Array.isArray(j.manual)){state.manual=j.manual.map(m=>({ap:m.ap,ab:m.ab}));saveManual()}
+  if(Array.isArray(j.userLinks)){state.userLinks=j.userLinks.map(u=>({...u}));saveUL()}
+  if(j.opts){for(const [k,v] of Object.entries(j.opts))if(!VIEW_SKIP.has(k))state.opts[k]=v}
+  if(state.mmEdit!=null)mmEditEnd();
+  recompare();
+  Object.assign(state,{collapsed:set(S.collapsed),wsel:set(S.wsel),focus:S.focus||null,sel:set(S.sel),excl:set(S.excl),dS:set(S.dS),dFoff:set(S.dFoff),curveExcl:set(S.curveExcl),curveLabSet:set(S.curveLabSet),curveForks:set(S.curveForks)});
+  if(j.colW){state.colW=j.colW;saveColW()}
+  if(j.colours){state.colours=j.colours;state.preset=j.preset||'';saveColours()}
+  if(j.rep){state.rep=Object.assign({},state.rep,j.rep);saveRep();syncRep()}
+  if(Array.isArray(j.rel)){REL.pos=new Map(j.rel.filter(x=>Array.isArray(x)&&x.length===3).map(([k,x,y])=>[k,{x,y}]))}
+  if(j.fitLock){state.fitLock=true;state.fit=true}else{state.fitLock=false;state.fit=false}
+  saveOpts();syncToolbar();if(typeof syncCols==='function')syncCols();
+  const pg=j.page&&document.querySelector(`.page[data-page="${j.page}"]`)?j.page:'gantt';
+  showPage('gantt',true);render();
+  if(j.scroll){const sc=$('#scroller');sc.scrollTop=+j.scroll.top||0;sc.scrollLeft=+j.scroll.left||0}
+  if(pg!=='gantt')showPage(pg);
+}
+function vDialog(html,onOk){const d=$('#vDlg'),f=$('#vForm');f.innerHTML=html;
+  f.onsubmit=e=>{const v=e.submitter&&e.submitter.value;if(v==='ok'){e.preventDefault();d.close();onOk(f)}};
+  d.showModal();const first=f.querySelector('input[type=text],button[value=ok]');if(first)first.focus()}
+const closeViews=menu($('#btnViews'),$('#viewsMenu'));
+$('#vSave').addEventListener('click',()=>{closeViews();
+  if(!state.res){toast('Load programmes first.');return}
+  const can=srcHasText(),I=viewIdent(),nm=I?(I.single?I.ap.code:`${I.ap.code} v ${I.ab.code}`):'';
+  vDialog(`<h2>Save view</h2><p>Saves the display set-up for ${esc(nm||'these programmes')} as a file: the page shown, filters, sort, columns, WBS tree, logic and critical path settings, the selection and export ticks, the start and finish delay ticks, delay curve settings, report sizing, colours, manual matches and added relationships.</p>
+    <label>Name (optional)<input type="text" name="vname" maxlength="120" placeholder="e.g. Pavements delay, longest path to PC"></label>
+    <label class="chk"><input type="checkbox" name="vfiles"${can?'':' disabled'}> Include the programme files${can?'':' (not available for the example programmes)'}</label>
+    <p>With the files included, loading the view restores the programmes as well, in one step; the view file is then about the size of the XER files${state.src&&state.src.ap&&state.src.ap.data&&state.src.ap.data.text?` (${Math.round((state.src.ap.data.text.length+(state.single||!state.src.ab||state.src.ab.data===state.src.ap.data?0:state.src.ab.data.text.length))/1024)} KB)`:''}.</p>
+    <div class="vfoot"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok">Save view</button></div>`,f=>{
+    const name=f.vname.value.trim(),wf=!!(f.vfiles&&f.vfiles.checked&&can),j=buildView(name,wf),I=j.programmes||{};
+    const slug=x=>String(x||'').replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'');
+    const fn=`view-${slug(I.ap&&I.ap.code)||'ap'}${I.ab?'-'+(slug(I.ab.code)||'ab'):''}${name?'-'+slug(name).slice(0,40):''}.json`;
+    download(new Blob([JSON.stringify(j,null,wf?0:2)],{type:'application/json'}),fn);toast(`View saved${wf?' with the programme files':''}`)});
+});
+$('#vLoad').addEventListener('click',()=>{closeViews();$('#vFile').value='';$('#vFile').click()});
+$('#vFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;let j;
+  try{j=JSON.parse(await f.text());if(!j||j.type!=='view'||!j.opts)throw 0}catch(err){toast('That file is not a saved view.');return}
+  const label=j.name?`“${esc(j.name)}”`:esc(f.name),when=j.saved?new Date(j.saved).toLocaleString('en-AU',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  const go=()=>{try{applyView(j);toast(`View ${j.name?'“'+j.name+'” ':''}applied`)}catch(err){console.error(err);toast('The view could not be applied in full.')}};
+  if(j.files&&j.files.ap&&j.files.ap.text){
+    vDialog(`<h2>Load view ${label}</h2><p>Saved ${esc(when)}. This view includes the programme files (${esc(j.files.ap.fileName)}${j.files.ab?' and '+esc(j.files.ab.fileName):''}).</p>
+      <div class="vfoot"><button class="btn" value="cancel">Cancel</button><button class="btn" value="ok" data-v="view">Apply to the loaded programmes</button><button class="btn primary" value="ok" data-v="files">Load the programmes and view</button></div>`,()=>{});
+    const fm=$('#vForm');fm.onsubmit=ev=>{const b=ev.submitter;if(!b||b.value!=='ok')return;ev.preventDefault();$('#vDlg').close();
+      if(b.dataset.v==='files'){const F=j.files,r={single:!!F.single,same:!!F.same,ap:F.ap,ab:F.ab||F.ap,opts:j.setup||{}};if(loadRec(r))go();}
+      else check()};
+    return;
+  }
+  check();
+  function check(){const D=viewDiffs(j);
+    if(!state.res){toast('Load the programmes first, then load the view.');return}
+    if(!D.length){go();return}
+    vDialog(`<h2>Load view ${label}</h2><p>Saved ${esc(when)}. The view was saved for different programmes from those loaded:</p><ul>${D.map(x=>`<li class="late">${esc(x)}</li>`).join('')}</ul><p>Settings will still apply, and activities are matched to the view by Activity ID; selections for activities that are not in the loaded programmes are ignored.</p>
+      <div class="vfoot"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok">Apply anyway</button></div>`,go)}
+});
 
 /* ---------- toolbar ---------- */
 function applyPageW(){

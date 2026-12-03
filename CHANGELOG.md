@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v43 — 03-Dec-26
+
+**Saved views.** A new Views menu in the title bar saves the display set-up for the loaded programmes as a JSON file, and loads it again. A view records the page shown; the filters, sort, columns, timescale, WBS tree and level, logic and critical path settings; the selected activities, export ticks and start and finish delay ticks; the delay curve settings, labels and forks; report sizing, colours and column widths; manual matches, added relationships and the Relationships page layout; and the projects and data dates it was saved for. The programme files can optionally be included, so that one file restores the programmes and the view together. Loading a view onto different programmes lists the differences and asks before applying it. "Reload last programmes" is now labelled "Reload last". Also fixed: editing a manual match no longer resets the start and finish delay ticks, chosen forks or WBS level setting.
+
 ## v42 — 03-Dec-26
 
 **Editing manual matches.** Manual matches can now be changed without removing and recreating them. Each match has an Edit button, which loads its activities into the selection (with the lists widened to include already-matched activities) so that activities can be added or taken out by clicking them, followed by Update match or Cancel. Each activity in a one-to-several match has an × to take it out of the match directly, and selected activities have an × to deselect them. Matching an activity that is already the single side of an existing match now adds the new activities to that match, rather than creating a second, conflicting match.
