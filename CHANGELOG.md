@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v46 — 03-Dec-26
+
+**Table of points for the manual delay curve.** In manual mode the table below the curve again lists every available point (those on the automatic curve and its plotted forks) in date order, not only the points on the line. Each row shows an On line tick box, its position in the line, a Label tick box, the delay, the change from the previous point on the line, and whether the point is on the path or a fork. Ticking a point in the table adds it to the line in date order; unticking takes it out; the header box puts every point on the line or clears it. Clicking on the chart still adds points in the order clicked.
+
 ## v45 — 03-Dec-26
 
 **Manual delay curve limited to the automatic curve and its forks.** In manual mode, the points available to draw through are now limited to those on the automatic delay curve (the logic path traced to the activity selected on the Gantt chart, with start delays where ticked) and on any forks plotted from it, rather than every activity shown on the Gantt chart. The tooltip names the fork a point lies on. If no automatic curve is available, the page explains that one is needed. Points chosen earlier that are no longer on the automatic curve are left out of the line and noted. The legend, footnote and basis of comparison describe the points as chosen from the automatic curve and its forks, and the curve takes the automatic curve's default title.
