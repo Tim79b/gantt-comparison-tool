@@ -1234,10 +1234,21 @@ $('#ovSum').addEventListener('click',e=>{const b=e.target.closest('[data-ov]');i
   if(a==='del'){const id=(O[b.dataset.k]||{}).id;delete O[b.dataset.k];saveOvr();ovChanged(`Override for ${id} removed`);return}
   if(a==='clear'){if(!confirmInline(b,'Remove all overrides?'))return;state.ovr={};saveOvr();ovChanged('All overrides removed')}});
 $('#ovSum').addEventListener('keydown',e=>{if(e.target.id==='ovAddId'&&e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();if(v)ovOpen(v)}});
-$('#grid').addEventListener('dblclick',e=>{if(e.target.closest('.rz,[data-cb],[data-ds]'))return;const g=e.target.closest('[data-r]');if(!g)return;const it=state.items[+g.dataset.r];if(!it||it.t!=='a')return;const r=it.r;
-  if(r.kind==='WBS'){toast('WBS rows take their dates from the programme; override the activities instead.');return}
-  if(r.apOnly){toast(`${r.apId||r.id} is not in the as-built programme, so it has no as-built dates to override.`);return}
-  ovOpen(ovAbId(r))});
+/* double-click on a row opens the override panel. Detected from two clicks on the same row, because a click
+   that changes the logic trace redraws the chart, and the browser then does not report a double-click. */
+{let last=null;
+  $('#grid').addEventListener('click',e=>{
+    if(e.target.closest('.rz,[data-cb],[data-ds],[data-tw]')){last=null;return}
+    const g=e.target.closest('[data-r]');if(!g){last=null;return}const it=state.items[+g.dataset.r];if(!it||it.t!=='a'){last=null;return}
+    const now=Date.now(),key=it.r.key;
+    if(last&&last.key===key&&now-last.t<450&&Math.abs(e.clientX-last.x)<8&&Math.abs(e.clientY-last.y)<8){last=null;const r=it.r;
+      setTimeout(()=>{
+        if(r.kind==='WBS'){toast('WBS rows take their dates from the programme; override the activities instead.');return}
+        if(r.apOnly){toast(`${r.apId||r.id} is not in the as-built programme, so it has no as-built dates to override.`);return}
+        if(!$('#ovDlg').open)ovOpen(ovAbId(r))},0);return}
+    last={key,t:now,x:e.clientX,y:e.clientY};
+  },true);
+}
 function saveOvr(){if(state.ovFor)store.set(state.ovFor,state.ovr||{})}
 const isoD=d=>{if(d==null)return '';const [y,m,dd]=ymd(d);return `${y}-${String(m+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`};
 function calcRow(r){

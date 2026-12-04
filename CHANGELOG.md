@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v56 — 04-Dec-26
+
+**Fix: date override from the chart with a logic path showing.** Double-clicking a row now opens the as-built date override panel when a logic path is traced. Previously the first click redrew the chart for the trace, so the browser did not register the double-click; the tool now detects the two clicks itself. Saving an override with a trace showing updates the trace and the chart straight away.
+
 ## v55 — 04-Dec-26
 
 **Overridden dates highlighted on the Gantt chart.** Overridden as-built dates are now highlighted in amber on the Gantt chart: in the AB Start and AB Finish columns the overridden date has an amber background and bold text (with the programme date on hover), and on the bar the overridden end has an amber edge and an amber marker, alongside the dashed outline of the programme's own dates. The legend's marker is amber to match. The highlighting carries into the exports.
