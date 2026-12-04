@@ -59,7 +59,9 @@ button,select,input{font:inherit;color:inherit}
 .cagrid input,.cagrid select{font:inherit;padding:4px 6px}
 .carels h3{font-size:13px;margin:10px 0 4px}.carow{display:flex;gap:6px;align-items:center;margin:3px 0}.carow input[data-f=id]{flex:1}.carow input[data-f=lag]{width:84px}
 .caflag{color:#0d9488;font-weight:700}
-#cvTable .cv-cat select{font:inherit;font-size:12px;padding:2px 4px;max-width:170px}.cv-cats{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+#cvTable .cv-cat{white-space:normal;min-width:120px}.cvchips{display:flex;flex-wrap:wrap;gap:3px}
+.cvchip{display:inline-flex;align-items:center;font-size:11.5px;line-height:1;padding:3px 7px;border-radius:10px;border:1px solid var(--cc);color:var(--cc);cursor:pointer;user-select:none;white-space:nowrap;background:var(--surface)}
+.cvchip.on{background:var(--cc);color:#fff}.cvchip input{position:absolute;opacity:0;width:0;height:0}.cvchip:focus-within{outline:2px solid var(--accent);outline-offset:1px}.cv-cats{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
 .cctbl input[type=text]{font:inherit;padding:3px 6px;width:260px}.cctbl input[type=color]{width:42px;height:26px;padding:0;border:1px solid var(--rule);background:none}
 #cvCatDlg{min-width:min(620px,92vw)}
 #ovForm textarea{width:100%;min-height:54px;font:inherit;padding:6px 8px}
@@ -3017,36 +3019,41 @@ function curveDataManual(){
 function curveData(){return state.opts.cvMode==='manual'?curveDataManual():curveDataAuto()}
 /* ---------- delay curve categories ---------- */
 const CATCOLS=['#2563eb','#dc2626','#16a34a','#9333ea','#ea580c','#0891b2','#ca8a04','#db2777','#4b5563','#65a30d'];
-function cvCatClean(v){const c=v&&typeof v==='object'?v:{};const cats=(Array.isArray(c.cats)?c.cats:[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),name:String(x.name||'Category'),col:/^#[0-9a-f]{6}$/i.test(x.col||'')?x.col:'#2563eb'}));const ids=new Set(cats.map(x=>x.id)),of={};for(const [k,v2] of Object.entries(c.of||{}))if(ids.has(v2))of[k]=v2;return {cats,of}}
+function cvCatClean(v){const c=v&&typeof v==='object'?v:{};const cats=(Array.isArray(c.cats)?c.cats:[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),name:String(x.name||'Category'),col:/^#[0-9a-f]{6}$/i.test(x.col||'')?x.col:'#2563eb'}));const ids=new Set(cats.map(x=>x.id)),of={};for(const [k,v2] of Object.entries(c.of||{})){const a=[...new Set((Array.isArray(v2)?v2:[v2]).map(String))].filter(x=>ids.has(x));if(a.length)of[k]=a}return {cats,of}}
 function saveCC(){if(state.ccFor)store.set(state.ccFor,cvCatClean(state.cvCat))}
 function cvCats(){return (state.cvCat&&state.cvCat.cats)||[]}
-function cvCatOf(pk){const c=state.cvCat;if(!c||!c.of)return null;const id=c.of[pk];return id&&cvCats().some(x=>x.id===id)?id:null}
-function cvCatObj(pk){const id=cvCatOf(pk);return id?cvCats().find(x=>x.id===id):null}
+/* the categories of a point: a point may belong to several, so the category lines link and fork at it */
+function cvCatIds(pk){const c=state.cvCat;if(!c||!c.of)return [];const v=c.of[pk];if(v==null)return [];const a=Array.isArray(v)?v:[v],cats=cvCats();return cats.filter(x=>a.includes(x.id)).map(x=>x.id)}
+function cvCatOf(pk){return cvCatIds(pk).length>0}
+function cvCatObjs(pk){const a=cvCatIds(pk);return cvCats().filter(x=>a.includes(x.id))}
+function cvCatShared(cd){return ((cd&&cd.plot)||[]).some(p=>cvCatIds(p.pk).length>1)}
 function cvCatSeries(cd){
   const v=state.opts.cvCatView||'off',cats=cvCats(),pts=(cd&&cd.plot)||[];
   if(v==='off'||!cats.length||!pts.length||!pts.some(p=>cvCatOf(p.pk)))return null;
   const S=[];
-  if(v==='joined'){for(const c of cats){const a=pts.filter(p=>cvCatOf(p.pk)===c.id);if(a.length)S.push({c,pts:a.map(p=>({x:p.x,y:p.y,own:true,p}))})}}
+  if(v==='joined'){for(const c of cats){const a=pts.filter(p=>cvCatIds(p.pk).includes(c.id));if(a.length)S.push({c,pts:a.map(p=>({x:p.x,y:p.y,own:true,p}))})}}
   else{const U={id:'',name:'Uncategorised',col:'#9ca3af',u:true},all=[...cats,U],acc=new Map(all.map(c=>[c.id,0])),ser=new Map(all.map(c=>[c.id,[]]));let prev=0;
-    pts.forEach(p=>{const d=p.y-prev;prev=p.y;const id=cvCatOf(p.pk)||'';acc.set(id,acc.get(id)+d);for(const c of all)ser.get(c.id).push({x:p.x,y:Math.round(acc.get(c.id)*10)/10,own:c.id===id,p})});
+    pts.forEach(p=>{const d=p.y-prev;prev=p.y;const ids=cvCatIds(p.pk);if(!ids.length)ids.push('');for(const id of ids)acc.set(id,acc.get(id)+d);for(const c of all)ser.get(c.id).push({x:p.x,y:Math.round(acc.get(c.id)*10)/10,own:ids.includes(c.id),p})});
     for(const c of all){const a=ser.get(c.id),i=a.findIndex(q=>q.own);if(i<0||(c.u&&!a.some(q=>q.y!==0)))continue;S.push({c,pts:a.slice(Math.max(0,i-1))})}}
   return {view:v,S,main:state.opts.cvCatMain!==false};
 }
+const NUMW=['no','one','two','three','four','five','six','seven','eight','nine','ten'],numW=n=>n<=10?NUMW[n]:String(n),capW=n=>{const w=numW(n);return w[0].toUpperCase()+w.slice(1)};
 function cvCatBasis(){
   const cd=state.curve;if(!state.opts.curve||!cd||!cd.plot||!cd.plot.length)return null;const CS=cvCatSeries(cd);if(!CS)return null;
   const nm=p=>(p.r.abId||p.r.id)+(p.kind==='s'?' (start)':'');
-  const grp=cvCats().map(c=>({c,ids:cd.plot.filter(p=>cvCatOf(p.pk)===c.id).map(nm)})).filter(g=>g.ids.length),un=cd.plot.filter(p=>!cvCatOf(p.pk)).map(nm);
-  let t=`The points on the delay curve have been assigned, as a matter of judgment, to ${grp.length===1?'one category':grp.length+' categories'}: ${grp.map(g=>`${g.c.name} (${g.ids.join(', ')})`).join('; ')}${un.length?`; the remaining point${un.length===1?'':'s'} (${un.join(', ')}) ${un.length===1?'is':'are'} not assigned to a category`:''}. `;
+  const grp=cvCats().map(c=>({c,ids:cd.plot.filter(p=>cvCatIds(p.pk).includes(c.id)).map(nm)})).filter(g=>g.ids.length),un=cd.plot.filter(p=>!cvCatOf(p.pk)).map(nm);
+  const sh=cd.plot.filter(p=>cvCatIds(p.pk).length>1);
+  let t=`The points on the delay curve have been assigned, as a matter of judgment, to ${grp.length===1?'one category':numW(grp.length)+' categories'}: ${grp.map(g=>`${g.c.name} (${g.ids.join(', ')})`).join('; ')}${un.length?`; the remaining point${un.length===1?'':'s'} (${un.join(', ')}) ${un.length===1?'is':'are'} not assigned to a category`:''}. ${sh.length?`${sh.length===1?'One point has':capW(sh.length)+' points have'} been assigned to more than one category (${sh.map(p=>`${nm(p)}: ${cvCatObjs(p.pk).map(c=>c.name).join(' and ')}`).join('; ')}), so that the category lines link and fork at ${sh.length===1?'that point':'those points'}. `:''}`;
   t+=CS.view==='joined'?`The points of each category are also joined, in the order in which they appear on the curve, by a separate line in the colour shown in the legend. Each such line shows the delay recorded at that category's points; the line between two points is drawn for legibility and does not represent the delay at intermediate dates.`
-    :`For each category, a separate line shows the cumulative contribution of that category to the delay: the change in delay at each point (from the previous point on the curve or, for the first point, from zero) is attributed to the category of that point and accumulated over the points in the order in which they appear on the curve${CS.S.some(s=>s.c.u)?', points not assigned to a category being shown as "Uncategorised"':''}. At each point, the category lines sum to the overall curve. The attribution follows the categories assigned and does not of itself establish the cause of, or responsibility for, the delay.`;
+    :`For each category, a separate line shows the cumulative contribution of that category to the delay: the change in delay at each point (from the previous point on the curve or, for the first point, from zero) is attributed to the category of that point and accumulated over the points in the order in which they appear on the curve${CS.S.some(s=>s.c.u)?', points not assigned to a category being shown as "Uncategorised"':''}. ${sh.length?'The whole of the change in delay at a point assigned to more than one category is attributed to each of those categories; the category lines therefore do not sum to the overall curve once such a point is reached, and the change at that point is counted more than once across the categories.':'At each point, the category lines sum to the overall curve.'} The attribution follows the categories assigned and does not of itself establish the cause of, or responsibility for, the delay.`;
   if(!CS.main)t+=' The overall curve is not shown.';
   return t;
 }
-function cvCatSel(pk){const cats=cvCats(),cur=cvCatOf(pk),o=cvCatObj(pk);return `<td class="cv-cat"><select data-cvcat="${esc(pk)}" aria-label="Category"${o?` style="border-left:5px solid ${o.col}"`:''}><option value="">—</option>${cats.map(c=>`<option value="${esc(c.id)}"${c.id===cur?' selected':''}>${esc(c.name)}</option>`).join('')}</select></td>`}
+function cvCatSel(pk){const cur=cvCatIds(pk);return `<td class="cv-cat"><span class="cvchips">${cvCats().map(c=>{const on=cur.includes(c.id);return `<label class="cvchip${on?' on':''}" style="--cc:${esc(c.col)}" title="${on?'Remove from':'Add to'} ${esc(c.name)}"><input type="checkbox" data-cvcat="${esc(pk)}" value="${esc(c.id)}"${on?' checked':''}>${esc(c.name)}</label>`}).join('')}</span></td>`}
 function cvCatRender(){
-  const C=state.cvCat||(state.cvCat={cats:[],of:{}}),cnt=id=>Object.values(C.of).filter(v=>v===id).length;
+  const C=state.cvCat||(state.cvCat={cats:[],of:{}}),cnt=id=>Object.values(C.of).filter(v=>(Array.isArray(v)?v:[v]).includes(id)).length;
   $('#cvCatBody').innerHTML=`<div class="cardhead"><h2>Delay curve categories</h2><span class="mmbtns"><button class="btn small primary" type="button" data-cc="add">Add category</button><button class="btn small" type="button" data-cc="close">Close</button></span></div>
-  <p class="sub">Define categories, for example by cause of delay or by party, then assign each point to a category in the Category column of the table under the delay curve. Choose under “Category curves” whether each category's points are joined by their own line, or whether each category's cumulative contribution to the delay is shown. The categories and the assignments are kept for these programmes in this browser and in saved views.</p>
+  <p class="sub">Define categories, for example by cause of delay or by party, then assign each point to one or more categories in the Category column of the table under the delay curve. Choose under “Category curves” whether each category's points are joined by their own line, or whether each category's cumulative contribution to the delay is shown. The categories and the assignments are kept for these programmes in this browser and in saved views.</p>
   ${C.cats.length?`<div class="tbl"><table class="cctbl"><thead><tr><th>Colour</th><th>Name</th><th>Points assigned</th><th></th></tr></thead><tbody>${C.cats.map((c,i)=>`<tr><td><input type="color" data-ccf="col" data-i="${i}" value="${esc(c.col)}" aria-label="Colour"></td><td><input type="text" data-ccf="name" data-i="${i}" value="${esc(c.name)}" maxlength="60" aria-label="Category name"></td><td class="m">${cnt(c.id)}</td><td class="mmact"><button class="btn small" type="button" data-cc="del" data-i="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No categories have been defined.</p>'}`;
 }
 function cvCatOpen(){cvCatRender();const d=$('#cvCatDlg');if(!d.open)d.showModal()}
@@ -3194,8 +3201,9 @@ function drawCurve(cd,opt){
   if(CS)for(const s of CS.S){const q=s.pts;if(q.length>1)t.push(`<polyline points="${q.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${s.c.col}" stroke-width="${CJ?lw:lw+0.4}" stroke-linejoin="round"${s.c.u?' stroke-dasharray="5 3"':''}/>`);
     if(!CJ)for(const p of q)if(p.own)t.push(`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${(fs*0.3).toFixed(1)}" fill="${s.c.col}" stroke="${C.surface}" stroke-width="1"/>`)}
   for(const p of pts){if(HM&&!CJ){if(MAN&&screen){const x=X(p.x),y=Y(p.y);HITS.push(`<g data-pk="${esc(p.pk)}"><circle class="hl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(fs*0.33+2).toFixed(1)}" fill="none" stroke="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent"/></g>`)}continue}
-    const x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,cc=CJ?cvCatObj(p.pk):null,col=cc?cc.col:(HM?C.muted:C.built),c=p.fc&&!cc?fcol:col;
+    const CC=CJ?cvCatObjs(p.pk):[],cc=CC[0]||null,x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,col=cc?cc.col:(HM?C.muted:C.built),c=p.fc&&!cc?fcol:col;
     if(p.kind==='s'&&hasF){const q=r*1.05;t.push(`<rect x="${(x-q).toFixed(1)}" y="${(y-q).toFixed(1)}" width="${(2*q).toFixed(1)}" height="${(2*q).toFixed(1)}" fill="${C.surface}" stroke="${c}" stroke-width="1.6"/>`)}
+    else if(CC.length>1){const R1=r+0.8,n=CC.length;CC.forEach((k,i)=>{const a0=-Math.PI/2+2*Math.PI*i/n,a1=a0+2*Math.PI/n;t.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${(x+R1*Math.cos(a0)).toFixed(2)} ${(y+R1*Math.sin(a0)).toFixed(2)}A${R1.toFixed(2)} ${R1.toFixed(2)} 0 0 1 ${(x+R1*Math.cos(a1)).toFixed(2)} ${(y+R1*Math.sin(a1)).toFixed(2)}Z" fill="${k.col}"/>`)});t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R1.toFixed(1)}" fill="none" stroke="${C.surface}" stroke-width=".8"/>`)}
     else t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${p.fc?mixHex(fcol,'#ffffff',0.55):col}" stroke="${c}" stroke-width="1.5"/>`);
     if(p.sel)t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+3).toFixed(1)}" fill="none" stroke="${c}" stroke-width="1"/>`);
     if(MAN&&screen)HITS.push(`<g data-pk="${esc(p.pk)}"><circle class="hl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+2).toFixed(1)}" fill="none" stroke="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent"/></g>`);}
@@ -3764,7 +3772,7 @@ $('#cvCatBtn').addEventListener('click',cvCatOpen);
 $('#cvCatDlg').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;const C=state.cvCat||(state.cvCat={cats:[],of:{}}),a=b.dataset.cc;
   if(a==='close'){$('#cvCatDlg').close();return}
   if(a==='add'){let n=1;while(C.cats.some(c=>c.id==='c'+n))n++;const used=new Set(C.cats.map(c=>c.col));C.cats.push({id:'c'+n,name:'Category '+(C.cats.length+1),col:CATCOLS.find(x=>!used.has(x))||CATCOLS[C.cats.length%CATCOLS.length]});cvCatRender();cvCatChanged();const ins=$('#cvCatBody').querySelectorAll('input[data-ccf=name]');const last=ins[ins.length-1];if(last){last.focus();last.select()}return}
-  if(a==='del'){const c=C.cats.splice(+b.dataset.i,1)[0];if(c)for(const k of Object.keys(C.of))if(C.of[k]===c.id)delete C.of[k];cvCatRender();cvCatChanged()}});
+  if(a==='del'){const c=C.cats.splice(+b.dataset.i,1)[0];if(c)for(const k of Object.keys(C.of)){const a=(Array.isArray(C.of[k])?C.of[k]:[C.of[k]]).filter(x=>x!==c.id);if(a.length)C.of[k]=a;else delete C.of[k]}cvCatRender();cvCatChanged()}});
 $('#cvCatDlg').addEventListener('change',e=>{const f=e.target.dataset.ccf;if(!f)return;const c=(state.cvCat.cats||[])[+e.target.dataset.i];if(!c)return;if(f==='name')c.name=e.target.value.trim()||c.name;else c.col=e.target.value;cvCatChanged()});
 $('#cvCatDlg').addEventListener('input',e=>{if(e.target.dataset.ccf==='col'){const c=(state.cvCat.cats||[])[+e.target.dataset.i];if(c){c.col=e.target.value;renderCurve()}}});
 $('#cv-shown').addEventListener('change',e=>{state.opts.curveShown=e.target.checked;saveOpts();renderCurve()});
@@ -3775,7 +3783,7 @@ $('#cvForks').addEventListener('change',e=>{if(e.target.matches('[data-fkview]')
 $('#cvForks').addEventListener('click',e=>{const b=e.target.closest('[data-fkall]');if(!b)return;e.preventDefault();const cd=state.curve;if(!cd||!cd.forkCands)return;const F=state.curveForks=new Set();
   for(const c of cd.forkCands)if(cd.forkView==='all'||c.split)if(b.dataset.fkall==='all'||(b.dataset.fkall==='alt'&&c.alt))F.add(c.id);renderCurve()});
 $('#cvTable').addEventListener('change',e=>{
-  {const cc=e.target.dataset.cvcat;if(cc!=null){const C=state.cvCat||(state.cvCat={cats:[],of:{}});if(e.target.value)C.of[cc]=e.target.value;else delete C.of[cc];cvCatChanged();return}}
+  {const cc=e.target.dataset.cvcat;if(cc!=null){const C=state.cvCat||(state.cvCat={cats:[],of:{}}),a=cvCatIds(cc).filter(x=>x!==e.target.value);if(e.target.checked)a.push(e.target.value);const ord=cvCats().map(x=>x.id).filter(x=>a.includes(x));if(ord.length)C.of[cc]=ord;else delete C.of[cc];cvCatChanged();return}}
   {const cd=state.curve,on=e.target.dataset.cvon,all=e.target.dataset.cvonall;
    if(cd&&cd.manual&&(on!=null||all)){const M=state.cvMan||(state.cvMan=[]);
      if(on!=null){const i=M.indexOf(on);if(e.target.checked){if(i<0){const X=new Map(cd.cands.map(p=>[p.pk,p])),me=X.get(on),k=me?cd.plot.findIndex(q=>q.x>me.x||(q.x===me.x&&q.sub>me.sub)):-1;if(k<0)M.push(on);else M.splice(M.indexOf(cd.plot[k].pk),0,on)}}else if(i>=0)M.splice(i,1)}
@@ -3804,7 +3812,7 @@ $('#curveCard').addEventListener('click',async e=>{
   const b=e.target.closest('[data-cv]');if(!b||b.disabled)return;const cd=state.curve;if(!cd||!cd.pts||!cd.pts.length)return;if(b.dataset.cv!=='copy'&&!cd.plot.length)return;
   const U=unit(),nm=BASEN()+'-delay-curve'+(state.rep.on?`-${state.rep.w}mm`:'');
   try{
-    if(b.dataset.cv==='copy'){const rows=curveRows(cd);const LKc=curveLabelKeys(cd);copyText([['Plotted','Labelled','#','Delay at','Activity ID','Activity name','AP date','AB date',`Delay (${U})`,`Change (${U})`,'Equal alternative',...(cvCats().length?['Category']:[])].join('\t'),...rows.map(r=>[r.on?'Yes':'No',r.on&&LKc.has(r.key)?'Yes':'No',...r.cells,...(cvCats().length?[(cvCatObj(r.key)||{}).name||'']:[])].join('\t')),...(cd.abo||[]).map(a=>[a.on?'Yes':'No',a.on&&LKc.has(a.key)?'Yes':'No','','Finish',a.id,dispName(a.name||''),'',fD(a.x)+(a.onlyStart?' (start)':'')+(a.fc?' (fcst)':''),a.on&&a.y!=null?`${a.y} (as built only; ${a.how==='held'?'held':'interpolated'})`:'as built only','',''].join('\t')),...(cd.forks||[]).flatMap(f=>f.pts.map(q=>[f.split?`Split of ${f.pkg}: ${idOfKey(f.p)}`:`Fork via ${idOfKey(f.p)} into ${idOfKey(f.at)}`,LKc.has(q.r.key)?'Yes':'No','','Finish',q.r.abId||q.r.id,dispName(q.r.name),fD(q.r.aF),fD(q.x)+(q.fc?' (fcst)':''),q.y,'',''].join('\t')))].join('\n'),'Delay curve table copied');return}
+    if(b.dataset.cv==='copy'){const rows=curveRows(cd);const LKc=curveLabelKeys(cd);copyText([['Plotted','Labelled','#','Delay at','Activity ID','Activity name','AP date','AB date',`Delay (${U})`,`Change (${U})`,'Equal alternative',...(cvCats().length?['Category']:[])].join('\t'),...rows.map(r=>[r.on?'Yes':'No',r.on&&LKc.has(r.key)?'Yes':'No',...r.cells,...(cvCats().length?[cvCatObjs(r.key).map(c=>c.name).join(' + ')]:[])].join('\t')),...(cd.abo||[]).map(a=>[a.on?'Yes':'No',a.on&&LKc.has(a.key)?'Yes':'No','','Finish',a.id,dispName(a.name||''),'',fD(a.x)+(a.onlyStart?' (start)':'')+(a.fc?' (fcst)':''),a.on&&a.y!=null?`${a.y} (as built only; ${a.how==='held'?'held':'interpolated'})`:'as built only','',''].join('\t')),...(cd.forks||[]).flatMap(f=>f.pts.map(q=>[f.split?`Split of ${f.pkg}: ${idOfKey(f.p)}`:`Fork via ${idOfKey(f.p)} into ${idOfKey(f.at)}`,LKc.has(q.r.key)?'Yes':'No','','Finish',q.r.abId||q.r.id,dispName(q.r.name),fD(q.r.aF),fD(q.x)+(q.fc?' (fcst)':''),q.y,'',''].join('\t')))].join('\n'),'Delay curve table copied');return}
     const x=curveSvg(cd,state.rep.on);
     if(b.dataset.cv==='svg'){await download(new Blob([x.svg],{type:'image/svg+xml'}),nm+'.svg');return}
     if(state.rep.on){const c=await pageCanvas(x,Math.round(x.wMm/25.4*300));const bl=await canvasBlob(c);await download(new Blob([withPhys(await bl.arrayBuffer(),300)],{type:'image/png'}),nm+'.png')}

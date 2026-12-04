@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v59 — 04-Dec-26
+
+**Several categories per delay curve point.** A point on the delay curve can now be assigned to more than one category: the Category column of the curve table shows each category as a coloured chip, clicked to add or remove the point. In the Points joined by category view, each category's line runs through the shared point, so that the lines link and fork there; the point is drawn divided into its categories' colours. In the Cumulative contribution view, the whole change in delay at a shared point is attributed to each of its categories, so that the category lines no longer sum to the overall curve once such a point is reached; the basis of comparison lists the shared points and says so. Categories saved by v58 are carried over.
+
 ## v58 — 04-Dec-26
 
 **Delay curve categories.** Points on the delay curve can be assigned to user-defined categories (name and colour, set under Categories… on the Delay curve page) in a new Category column of the curve table, in automatic and manual modes. Under Category curves, either each category's points are joined by their own line, or each category's cumulative contribution to the delay is shown: each point's change in delay is attributed to its category, and the category lines sum to the overall curve. The overall curve can be shown or hidden. Categories appear in the legend, the copied table and the exports and, where the curve is described, in the basis of comparison; they are kept in this browser and in saved views.
