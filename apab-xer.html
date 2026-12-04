@@ -1320,10 +1320,18 @@ function caSumRender(){
 }
 function caSumOpen(){if(!state.res){toast('Load the programmes first.');return}mmDatalists();caSumRender();const d=$('#caSum');if(!d.open)d.showModal()}
 function caRelRow(p){return `<div class="carow"><input type="text" list="mmdl-ab" data-f="id" value="${esc(p.id||'')}" placeholder="Activity ID" aria-label="Activity ID"><select data-f="type">${['FS','SS','FF','SF'].map(t=>`<option${(p.type||'FS')===t?' selected':''}>${t}</option>`).join('')}</select><input type="number" step="0.5" data-f="lag" value="${+p.lag||''}" placeholder="Lag (days)" aria-label="Lag in days"><button class="btn small" type="button" data-carm title="Remove">×</button></div>`}
+/* default WBS element for a new custom activity: that of the row last selected on the Gantt chart, else the WBS element focused or ticked in the WBS tree */
+function caDefaultWbs(W){
+  const byPath=p=>{p=pathKey(p);while(p){const w=W.find(x=>pathKey(x.path)===p);if(w)return w.code;const i=p.lastIndexOf('.');if(i<0)break;p=p.slice(0,i)}return null};
+  const sel=[...(state.sel||[])];for(let i=sel.length-1;i>=0;i--){const r=(state.rows||[]).find(x=>x.id===sel[i]);if(r&&r.path){const c=byPath(r.path);if(c!=null)return c}}
+  if(state.focus){const c=byPath(state.focus);if(c!=null)return c}
+  if(state.wsel&&state.wsel.size){const T=state.tree,top=[...state.wsel].filter(x=>{const n=T&&T.nodes.get(x);return !(n&&n.parent&&state.wsel.has(n.parent))});if(top.length===1){const c=byPath(top[0]);if(c!=null)return c}}
+  return '';
+}
 function caOpen(id){
   if(!state.res)return;const R=state.res.ab,L=state.custom||(state.custom=[]);mmDatalists();
   const idx=id==null?-1:L.findIndex(c=>normId(c.id)===normId(id)),c=idx>=0?L[idx]:{id:'',name:'',wbs:'',ms:false,s:null,f:null,preds:[],succs:[],note:''};
-  const W=caWbsList(R),d=$('#caDlg'),f=$('#caForm'),P=state.single?'':'as-built ';
+  const W=caWbsList(R),d=$('#caDlg'),f=$('#caForm'),P=state.single?'':'as-built ';if(idx<0)c.wbs=caDefaultWbs(W);
   f.innerHTML=`<h2>${idx>=0?'Edit':'Add'} custom activity</h2>
    <p class="sub">Added to the ${P}programme by the analyst and flagged on the chart (<span class="caflag">✚</span>). Its dates are treated as actual dates.</p>
    <div class="cagrid"><label>Activity ID<input type="text" name="caid" value="${esc(c.id)}" required maxlength="60"></label>
@@ -1334,7 +1342,7 @@ function caOpen(id){
    <div class="carels"><h3>Predecessors <span class="mut">(activities in the ${P}programme, or other custom activities)</span></h3><div data-rel="preds">${(c.preds||[]).map(caRelRow).join('')}</div><button class="btn small" type="button" data-caadd="preds">Add predecessor</button>
     <h3>Successors</h3><div data-rel="succs">${(c.succs||[]).map(caRelRow).join('')}</div><button class="btn small" type="button" data-caadd="succs">Add successor</button></div>
    <label style="display:block;margin-top:10px">Source or reason (recorded in the basis of ${state.single?'presentation':'comparison'})<textarea name="note" maxlength="400" placeholder="e.g. Site diary 14-Mar-25; Notice of delay NOD-07">${esc(c.note||'')}</textarea></label>
-   <div class="vfoot">${idx>=0?'<button class="btn" value="del" type="submit">Remove activity</button>':''}<button class="btn" value="cancel" type="submit">Cancel</button><button class="btn primary" value="ok" type="submit">${idx>=0?'Save changes':'Add activity'}</button></div>`;
+   <div class="vfoot">${idx>=0?'<button class="btn" value="del" type="submit" formnovalidate>Remove activity</button>':''}<button class="btn" value="cancel" type="submit" formnovalidate>Cancel</button><button class="btn primary" value="ok" type="submit">${idx>=0?'Save changes':'Add activity'}</button></div>`;
   f.ms.onchange=()=>{f.f.disabled=!!f.ms.value};
   f.onclick=e=>{const a=e.target.closest('[data-caadd]');if(a){f.querySelector(`[data-rel="${a.dataset.caadd}"]`).insertAdjacentHTML('beforeend',caRelRow({}));f.querySelector(`[data-rel="${a.dataset.caadd}"] .carow:last-child input`).focus();return}
     const x=e.target.closest('[data-carm]');if(x)x.closest('.carow').remove()};
