@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v58 — 04-Dec-26
+
+**Delay curve categories.** Points on the delay curve can be assigned to user-defined categories (name and colour, set under Categories… on the Delay curve page) in a new Category column of the curve table, in automatic and manual modes. Under Category curves, either each category's points are joined by their own line, or each category's cumulative contribution to the delay is shown: each point's change in delay is attributed to its category, and the category lines sum to the overall curve. The overall curve can be shown or hidden. Categories appear in the legend, the copied table and the exports and, where the curve is described, in the basis of comparison; they are kept in this browser and in saved views.
+
 ## v57 — 04-Dec-26
 
 **Custom activities.** Activities that are not in the as-built programme can be added by the analyst (Custom activities… on the Gantt chart toolbar), each with an Activity ID, name, WBS element, start and finish (or a milestone date), predecessors and successors (with type and lag) and a source or reason. They are treated as part of the as-built programme for the comparison and the logic trace, can be matched manually to as-planned activities, and extend the dates of their WBS summary rows. They are flagged on the chart (✚ before the Activity ID, teal row tint, dashed teal outline on the bar, legend entry), listed in the basis of comparison, and kept for the programmes in this browser and in saved views; double-click one on the chart to edit it. Also, the row count above the chart is now kept to one line, so that it no longer shifts the chart between clicks.
