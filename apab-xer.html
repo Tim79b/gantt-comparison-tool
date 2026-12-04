@@ -257,7 +257,7 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .wt-tw:hover{color:var(--ink);background:var(--rule-soft)}
 .wt-tw.leaf{visibility:hidden}
 .wt-lab{flex:1 1 auto;min-width:0;border:0;background:none;text-align:left;padding:2px 4px;cursor:pointer;border-radius:4px;display:flex;gap:6px;align-items:baseline;color:var(--ink)}
-.wt-lab .c{font-family:var(--f-mono);font-size:11px;color:var(--muted);flex:none}
+.wt-lab .c{font-family:var(--f-mono);font-size:11px;color:var(--muted);flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wt-lab .n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wt-lab .k{flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .wt-row.col .wt-lab .n{font-style:italic}
@@ -1465,6 +1465,7 @@ function buildTree(rows){
     const seg=p.split('.'),full=!hasKind||r.kind==='WBS';
     for(let i=1;i<=seg.length;i++){if(i===seg.length&&!full)break;node(seg.slice(0,i).join('.'))}
     if(r.kind==='WBS'){const n=node(p);if(!n.wbsRow)n.wbsRow=r}
+    {const n=nodes.get(p);if(n&&r.wbsCode!=null&&(r.kind==='WBS'||n.code==null))n.code=r.wbsCode}
   }
   for(const n of nodes.values()){if(n.parent){const pn=nodes.get(n.parent);if(pn)pn.children.push(n);else n.parent=null}}
   for(const n of nodes.values())n.children.sort((a,b)=>pathCmp(a.path,b.path));
@@ -1480,6 +1481,9 @@ function buildTree(rows){
 }
 function nodeHasKids(n){return n.children.length>0||!!n.direct}
 function nodeLabel(n){return n.wbsRow?dispName(n.wbsRow.name):n.name}
+/* the WBS code of a tree node, as recorded in the programme (the project node shows the project code); the outline position where no code is known */
+function nodeCode(n){if(!n)return '';if(!n.parent){const P=state.res&&state.res.ab&&state.res.ab.proj;return (n.wbsRow&&n.wbsRow.id)||(P&&P.code)||n.path}return n.code||n.path}
+function wbsCodeOf(path){const T=state.tree,n=T&&T.nodes.get(path);return n?nodeCode(n):path}
 function renderTree(){
   const T=state.tree,box=$('#wbsTree'),on=!!(T&&T.size)&&state.opts.tree!==false;
   box.hidden=!on;$('#btnTree').hidden=!(T&&T.size);
@@ -1491,9 +1495,9 @@ function renderTree(){
   const row=n=>{
     const k=kids(n),col=state.collapsed.has(n.path),foc=state.focus===n.path,cs=stOf(n);
     let h=`<li><div class="wt-row${foc?' on':''}${col?' col':''}${W.size&&!cs.any?' unsel':''}" style="--d:${n.lvl-1}">`+
-      `<input type="checkbox" class="wt-cb" data-wt-cb="${esc(n.path)}"${cs.all?' checked':''}${cs.any&&!cs.all?' data-ind="1"':''} aria-label="Display WBS ${esc(n.path)}" title="${cs.all?'Untick to hide this WBS element and everything beneath it':'Tick to display this WBS element and everything beneath it'}">`+
-      `<button type="button" class="wt-tw${k?'':' leaf'}" data-wt-tw="${esc(n.path)}" aria-label="${col?'Expand':'Collapse'} ${esc(n.path)}" aria-expanded="${!col}">${col?'▶':'▼'}</button>`+
-      `<button type="button" class="wt-lab" data-wt-f="${esc(n.path)}" title="${foc?'Show the whole programme':'Show only this WBS element'}"><span class="c">${esc(n.path)}</span><span class="n">${esc(nodeLabel(n)||'')}</span><span class="k">${n.count}</span></button></div>`;
+      `<input type="checkbox" class="wt-cb" data-wt-cb="${esc(n.path)}"${cs.all?' checked':''}${cs.any&&!cs.all?' data-ind="1"':''} aria-label="Display WBS ${esc(nodeCode(n))}" title="${cs.all?'Untick to hide this WBS element and everything beneath it':'Tick to display this WBS element and everything beneath it'}">`+
+      `<button type="button" class="wt-tw${k?'':' leaf'}" data-wt-tw="${esc(n.path)}" aria-label="${col?'Expand':'Collapse'} ${esc(nodeCode(n))}" aria-expanded="${!col}">${col?'▶':'▼'}</button>`+
+      `<button type="button" class="wt-lab" data-wt-f="${esc(n.path)}" title="${foc?'Show the whole programme':'Show only this WBS element'}"><span class="c">${esc(nodeCode(n))}</span><span class="n">${esc(nodeLabel(n)||'')}</span><span class="k">${n.count}</span></button></div>`;
     if(n.children.length&&!col)h+=`<ul>${n.children.map(row).join('')}</ul>`;
     return h+'</li>';
   };
@@ -1506,7 +1510,7 @@ function renderTree(){
   sel.value=String(state.opts.wtL||0);$('#wtActs').checked=state.opts.acts!==false;
   const f=$('#wtFocus');
   const parts=[];
-  if(state.focus){const n=T.nodes.get(state.focus);parts.push(`Showing <b>${esc(state.focus)}</b>${n&&nodeLabel(n)?' '+esc(nodeLabel(n)):''} only`)}
+  if(state.focus){const n=T.nodes.get(state.focus);parts.push(`Showing <b>${esc(wbsCodeOf(state.focus))}</b>${n&&nodeLabel(n)?' '+esc(nodeLabel(n)):''} only`)}
   if(W.size){parts.push(`<b>${W.size}</b> of ${T.size} WBS elements ticked`)}
   if(parts.length){f.hidden=false;f.innerHTML=parts.join(' · ')+` <button type="button" class="btn small" id="wtClear">Show all</button>`}
   else{f.hidden=true;f.innerHTML=''}
@@ -1553,8 +1557,8 @@ function filterDesc(){
     if(pos.length)p.push(`search: ${pos.length>1?(o.qmode==='all'?'all of ':'any of '):''}${pos.join(', ')}`);
     if(neg.length)p.push(`excluding ${neg.join(', ')}`);}
   if(o.qid){const T=idTerms(o.qid),pos=T.filter(x=>!x.neg).map(x=>x.raw),neg=T.filter(x=>x.neg).map(x=>x.raw);if(pos.length)p.push(`Activity ID ${pos.length>1?'any of ':''}${pos.join(', ')}`);if(neg.length)p.push(`excluding Activity ID ${neg.join(', ')}`)}
-  if(state.focus)p.push(`WBS ${state.focus} only`);
-  if(state.wsel.size){const T=state.tree,top=[...state.wsel].filter(x=>{const n=T&&T.nodes.get(x);return !(n&&n.parent&&state.wsel.has(n.parent))}).sort(pathCmp);p.push(`selected WBS element${top.length===1?'':'s'} ${top.slice(0,6).join(', ')}${top.length>6?` and ${top.length-6} more`:''}`)}
+  if(state.focus)p.push(`WBS ${wbsCodeOf(state.focus)} only`);
+  if(state.wsel.size){const T=state.tree,top=[...state.wsel].filter(x=>{const n=T&&T.nodes.get(x);return !(n&&n.parent&&state.wsel.has(n.parent))}).sort(pathCmp).map(wbsCodeOf);p.push(`selected WBS element${top.length===1?'':'s'} ${top.slice(0,6).join(', ')}${top.length>6?` and ${top.length-6} more`:''}`)}
   if(state.collapsed.size)p.push(`${state.collapsed.size} WBS element${state.collapsed.size===1?'':'s'} collapsed`);
   if(o.wtL>0)p.push(o.wtL===1?'WBS element rows at level 1 only':`WBS element rows at levels 1 to ${o.wtL} only`);
   if(o.acts===false)p.push('activity rows hidden (WBS element rows only)');
