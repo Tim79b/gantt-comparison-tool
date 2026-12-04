@@ -54,6 +54,11 @@ button,select,input{font:inherit;color:inherit}
 .ovgrid{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 12px;align-items:center;font-size:13px}
 .ovgrid .h{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .ovgrid input[type=date]{font:inherit;padding:4px 6px}
+#caForm{min-width:min(720px,90vw)}#caForm textarea{width:100%;min-height:48px;font:inherit;padding:6px 8px}
+.cagrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:8px 0}.cagrid label{display:flex;flex-direction:column;gap:3px;font-size:12.5px}.cagrid .wide{grid-column:1/-1}
+.cagrid input,.cagrid select{font:inherit;padding:4px 6px}
+.carels h3{font-size:13px;margin:10px 0 4px}.carow{display:flex;gap:6px;align-items:center;margin:3px 0}.carow input[data-f=id]{flex:1}.carow input[data-f=lag]{width:84px}
+.caflag{color:#0d9488;font-weight:700}
 #ovForm textarea{width:100%;min-height:54px;font:inherit;padding:6px 8px}
 #btnOvr.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .mmdlg .lower{display:block;padding:0}
@@ -217,7 +222,7 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .sw.lg::after{content:"";position:absolute;right:-1px;top:-3px;border:4px solid transparent;border-left:5px solid var(--logic);border-right:0}
 .sw.wb{height:5px;background:var(--summary);box-shadow:0 -6px 0 -1px var(--planned)}
 .sw.ms{width:10px;height:10px;transform:rotate(45deg);background:var(--built)}
-#countNote{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+#countNote{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:1 1 220px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scroller{overflow:auto;max-height:74vh;position:relative;overscroll-behavior:contain;flex:1 1 0;min-width:0}
 .chartbody{display:flex;align-items:stretch;min-width:0}
 .wbstree{flex:0 0 var(--treew,280px);max-height:74vh;display:flex;flex-direction:column;border-right:1px solid var(--rule);background:var(--surface);min-width:0;position:relative}
@@ -424,6 +429,8 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <dialog id="ovDlg" class="vdlg"><form method="dialog" id="ovForm"></form></dialog>
+<dialog id="caDlg" class="vdlg cadlg"><form method="dialog" id="caForm"></form></dialog>
+<dialog id="caSum" class="vdlg mmdlg" aria-label="Custom activities"><div id="caSumBody" class="ovsum"></div></dialog>
 <dialog id="ovSum" class="vdlg mmdlg" aria-label="As-built date overrides"><div id="ovSumBody" class="ovsum"></div></dialog>
 <dialog id="mmDlg" class="vdlg mmdlg" aria-label="Manual matches"><section class="lower" id="lower"></section></dialog>
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
@@ -615,6 +622,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
         <span id="fcLegend" hidden><i class="sw fc"></i>Forecast (not yet actual)</span>
         <span id="nmLegend" hidden title="Activity IDs differ; matched on activity name. Shown as as-built ID ≈ as-planned ID">≈ Matched on name</span>
         <span id="ovLegend" hidden title="As-built date replaced by an override (amber edge and ▼ on the bar; amber highlight in the date columns); the dashed outline shows the as-built programme's own dates"><b style="color:#d97706">▼</b> As-built date overridden (dashed: programme date)</span>
+      <span id="caLegend" hidden title="Activity added by the analyst; it is not in the programme. ✚ before the Activity ID, row tinted, bar outlined"><b style="color:#0d9488">✚</b> Custom activity (added; not in the programme)</span>
       <span id="mmLegend" hidden title="Matched manually: the row is lightly tinted, and where the Activity IDs differ it is shown as as-built ID ↔ as-planned ID"><i class="sw mmsw"></i>↔ Matched manually</span>
         <span id="critLegend" hidden><i class="sw critap"></i><i class="sw crit"></i><span id="critLegendTxt">Critical</span></span>
         <span id="ddLegend" hidden><i class="sw dd"></i><span data-single-label="Data date">Data date (update)</span></span>
@@ -628,6 +636,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       <div class="chart-tools">
         <span id="countNote"></span>
         <button class="btn" type="button" id="btnTree" aria-pressed="false" title="Show or hide the WBS tree">WBS tree</button>
+        <button class="btn" type="button" id="btnCA" title="Add, edit or remove custom activities: activities added to the as-built programme by the analyst, with their own dates and relationships">Custom activities…</button>
         <button class="btn" type="button" id="btnOvr" title="Review, add or remove overrides of as-built dates. Double-click a row on the chart to override its dates.">Date overrides…</button>
         <button class="btn cmp-only" type="button" id="btnMatch" aria-pressed="false" title="Open the manual matching drawer: drag activities from the Gantt chart to match them">Match…</button>
         <div class="colwrap">
@@ -1081,6 +1090,7 @@ function compare(apRes,abRes){
   const apMap=new Map();
   /* manual matches, as directed by the user: applied first, and take precedence over matching on Activity ID or name */
   {const ok='xerab-ov:'+manualKey(apRes,abRes).slice(9);if(state.ovFor!==ok){state.ovFor=ok;state.ovr=store.get(ok,{})||{}}}
+  {const ck='xerab-ca:'+manualKey(apRes,abRes).slice(9);if(state.caFor!==ck){state.caFor=ck;state.custom=store.get(ck,[])||[]}}caInject(abRes);
   {const mk=manualKey(apRes,abRes);if(state.manualFor!==mk){state.manualFor=mk;state.manual=store.get(mk,[])||[];if(state.mmEdit!=null){state.mmEdit=null;state.mmAll=!!state.mmAllPrev}}}
   state.manualStat=null;const used=new Set();
   if(state.manual&&state.manual.length){
@@ -1126,6 +1136,7 @@ function compare(apRes,abRes){
   state.matched=rows;state.apOnly=apOnly;state.abOnly=abOnly;state.curveExcl=new Set();state.dS=new Set();state.dFoff=new Set();state.cvMan=[];state.cvDrawing=true;state.curveLabSet=new Set();state.curveForks=new Set();if(state.opts.curveLab==='custom')state.opts.curveLab='changes';
   state.abRows=abOnly.map(b=>{const path=b.path||'';return {key:b.key,abKey:b.key,id:b.id,abId:b.id,abOnly:true,match:'abonly',kind:b.kind||'Act',atype:b.atype,apAtype:null,abStat:b.stat,name:b.name,nameSrc:'ab',group:b.group,path,wbsCode:b.wbsCode,lvl:lvlOf(path),apS:null,apF:null,abS:b.s,abF:b.f,abSA:!!b.sA,abFA:!!b.fA,abLast:b.lastA??null,cal:b.cal,tf:b.tf,apTf:null,apTfh:null,apDp:false,abTfh:b.tfh,abDp:!!b.dp,apHpd:8,abHpd:b.cal?b.cal.hpd:8,ord:1e6+(b.ord||0),apName:''}});
   state.apRows=apOnly.filter(a=>a.kind!=='WBS').map(a=>{const path=a.path||'';return {key:abRes.recs.has(a.key)?'\u0003'+a.key:a.key,apKey:a.key,id:a.id,apId:a.id,apOnly:true,match:'aponly',kind:a.kind||'Act',atype:a.atype,apAtype:a.atype,abStat:null,name:a.name,nameSrc:'ap',group:a.group,path,wbsCode:a.wbsCode,lvl:lvlOf(path),apS:a.s,apF:a.f,abS:null,abF:null,abSA:false,abFA:false,abLast:null,cal:a.cal,tf:null,apTf:a.tf,apTfh:a.tfh,apDp:!!a.dp,abTfh:null,abDp:false,apHpd:a.cal?a.cal.hpd:8,abHpd:8,ord:a.ord,apName:a.name}});
+  for(const r of rows.concat(state.abRows)){const b=abRes.recs.get(r.abKey);if(b&&b.custom){r.custom=true;r.caNote=b.caNote||''}}
   syncRows();
   const apOnlyK=new Set(apOnly.map(r=>r.key));
   const remap=k=>apMap.get(k)||(apOnlyK.has(k)&&abRes.recs.has(k)?'\u0003'+k:k);
@@ -1167,6 +1178,8 @@ function compare(apRes,abRes){
   if(state.fcMode&&state.dataDate==null)w.push('The update programme has no data date recorded, so forecast bars are not divided at the data date.');
   if(state.ulStat&&state.ulStat.miss.length)w.push(`Relationships: ${state.ulStat.miss.length} added relationship${state.ulStat.miss.length>1?'s':''} could not be applied because an activity is no longer present (${state.ulStat.miss.slice(0,8).map(u=>u.f.slice(3)+' \u2192 '+u.t.slice(3)).join(', ')}).`);
   if(state.ulStat&&state.ulStat.dup.length)w.push(`Relationships: ${state.ulStat.dup.length} added relationship${state.ulStat.dup.length>1?'s duplicate':' duplicates'} a relationship already recorded in the programme and ${state.ulStat.dup.length>1?'have':'has'} been disregarded.`);
+  {const cs=state.caStat;if(cs){if(cs.dup.length)w.push(`Custom activities: ${cs.dup.length} custom activit${cs.dup.length>1?'ies have':'y has'} the same Activity ID as an activity in the ${state.single?'':'as-built '}programme and ${cs.dup.length>1?'were':'was'} not added (${cs.dup.slice(0,8).map(c=>c.id).join(', ')}).`);
+    if(cs.miss.length)w.push(`Custom activities: ${cs.miss.length} relationship${cs.miss.length>1?'s':''} of custom activities could not be applied because the other activity is not present (${cs.miss.slice(0,8).map(m=>m.c+' / '+m.id).join(', ')}).`)}}
   if(state.manualStat&&state.manualStat.miss.length)w.push(`Manual matching: ${state.manualStat.miss.length} saved pair${state.manualStat.miss.length>1?'s':''} could not be applied because an activity is not present, is already matched or paired twice, or several activities are paired with several (${state.manualStat.miss.slice(0,8).map(mmTxt).join(', ')}${state.manualStat.miss.length>8?', …':''}).`);
   state.warn=w;state.fitLock=true;state.collapsed=new Set();state.opts.wtL=0;state.opts.acts=true;state.wsel=new Set();state.focus=null;state.sel=new Set();state.excl=new Set();state.lastCb=null;state.fit=true;state.rpadExtra=0;
 }
@@ -1188,7 +1201,7 @@ function critDesc(side){
   const d=(+P.critHrs||0);return `with total float of ${d?`${d} hours`:'zero'} or less (the definition of critical activities recorded in that programme)`;
 }
 const critShow=()=>{const c=state.opts.crit||'off';return {ap:c==='ap'||c==='both',ab:c==='ab'||c==='both'}};
-function syncRows(){let m=state.matched||[];if(state.opts.abonly&&state.abRows)m=m.concat(state.abRows);if(state.opts.aponly&&state.apRows)m=m.concat(state.apRows);state.rows=m;if(state.links)treeFromRows()}
+function syncRows(){let m=state.matched||[];if(state.abRows)m=m.concat(state.opts.abonly?state.abRows:state.abRows.filter(r=>r.custom));if(state.opts.aponly&&state.apRows)m=m.concat(state.apRows);state.rows=m;if(state.links)treeFromRows()}
 function treeFromRows(){const rs=state.rows;state.hasGroup=rs.some(r=>r.group);state.maxLvl=rs.reduce((m,r)=>Math.max(m,r.lvl||0),0);state.tree=buildTree(rs)}
 function ndOf(side){const nd=(state.nodeDates||{})[side]||new Map();if(side!=='ab'||!state.ovr||!Object.keys(state.ovr).length)return nd;
   const m=new Map(nd),R=state.res&&state.res.ab;if(!R)return nd;for(const o of Object.values(state.ovr)){const r=ovRec(o.id);if(!r)continue;const e=m.get(r.key);if(!e)continue;m.set(r.key,{...e,s:o.s?parseDate(o.s):e.s,f:o.f?parseDate(o.f):e.f})}return m}
@@ -1197,6 +1210,7 @@ function ovOf(r){const id=ovAbId(r);if(id==null||!state.ovr)return null;return s
 function ovRec(id){const R=state.res&&state.res.ab;if(!R)return null;let r=R.recs.get(normId(id));if(!r){const u=String(id).toUpperCase();for(const x of R.recs.values())if(String(x.id).toUpperCase()===u){r=x;break}}return r&&r.kind!=='WBS'?r:null}
 function ovOpen(id){
   const rec=ovRec(id);if(!rec){toast(`${id} is not an activity in the ${state.single?'':'as-built '}programme`);return}
+  if(rec.custom){caOpen(rec.id);return}
   const k=normId(rec.id),cur=(state.ovr||{})[k]||{},d=$('#ovDlg'),f=$('#ovForm');
   const st=rec.sA?'actual':rec.s!=null?'forecast':'',ft=rec.fA?'actual':rec.f!=null?'forecast':'';
   f.innerHTML=`<h2>Override as-built dates</h2><p><b class="m">${esc(rec.id)}</b> ${esc(dispName(rec.name||''))}</p>
@@ -1245,11 +1259,102 @@ $('#ovSum').addEventListener('keydown',e=>{if(e.target.id==='ovAddId'&&e.key==='
       setTimeout(()=>{
         if(r.kind==='WBS'){toast('WBS rows take their dates from the programme; override the activities instead.');return}
         if(r.apOnly){toast(`${r.apId||r.id} is not in the as-built programme, so it has no as-built dates to override.`);return}
+        if(r.custom){if(!$('#caDlg').open)caOpen(r.abId||r.id);return}
         if(!$('#ovDlg').open)ovOpen(ovAbId(r))},0);return}
     last={key,t:now,x:e.clientX,y:e.clientY};
   },true);
 }
 function saveOvr(){if(state.ovFor)store.set(state.ovFor,state.ovr||{})}
+/* ---------- custom activities: added to the as-built programme by the analyst ---------- */
+function caClean(L){return (Array.isArray(L)?L:[]).map(c=>({id:String(c.id||'').trim(),name:String(c.name||''),wbs:String(c.wbs||''),ms:!!c.ms,s:c.s||null,f:c.f||null,preds:(c.preds||[]).map(p=>({id:String(p.id||'').trim(),type:p.type||'FS',lag:+p.lag||0})).filter(p=>p.id),succs:(c.succs||[]).map(p=>({id:String(p.id||'').trim(),type:p.type||'FS',lag:+p.lag||0})).filter(p=>p.id),note:String(c.note||'')})).filter(c=>c.id)}
+function saveCA(){if(state.caFor)store.set(state.caFor,caClean(state.custom))}
+function caWbsList(R){const m=new Map();
+  for(const r of R.recs.values()){if(r.custom)continue;const code=r.wbsCode||'';const e=m.get(code)||{code,ord:-Infinity};
+    if(r.kind==='WBS'){e.name=r.name;e.wpath=r.path;e.word=r.ord}else{e.path=r.path;e.group=r.group;e.ord=Math.max(e.ord,r.ord)}m.set(code,e)}
+  const pc=(a,b)=>{const A=a.split('.').map(Number),B=b.split('.').map(Number);for(let i=0;i<Math.max(A.length,B.length);i++){const d=(A[i]??-1)-(B[i]??-1);if(d)return d}return 0};
+  return [...m.values()].map(e=>({code:e.code,path:e.path||e.wpath||'1',group:e.path?(e.group||''):(e.code?(e.name||''):''),name:e.name||e.group||'',ord:isFinite(e.ord)?e.ord:(e.word!=null?e.word+0.4:0)})).sort((a,b)=>pc(a.path,b.path))}
+function caWbs(R,code){const L=caWbsList(R);return L.find(w=>w.code===code)||L.find(w=>w.code==='')||L[0]||{code:'',path:'1',group:'',name:'',ord:0}}
+function caInject(R){
+  for(const [k,r] of [...R.recs])if(r.custom)R.recs.delete(k);
+  for(const r of R.recs.values())if(r._ca0){r.s=r._ca0.s;r.f=r._ca0.f;delete r._ca0}
+  const st={n:0,dup:[],miss:[]};state.caStat=st;
+  const L=state.custom||[];if(!L.length)return;
+  const added=[];
+  L.forEach((c,i)=>{c._ok=false;const id=String(c.id||'').trim().replace(/\s+/g,' ');if(!id)return;
+    const key=normId(id);if(R.recs.has(key)){st.dup.push(c);return}
+    const w=caWbs(R,c.wbs||''),ms=!!c.ms;let s=c.s?parseDate(c.s):null,f=ms?null:(c.f?parseDate(c.f):null);if(ms&&s==null&&c.f)s=parseDate(c.f);
+    const done=ms?s!=null:f!=null;
+    const rec={id,key,kind:'Act',atype:ms?'TT_Mile':'TT_Task',stat:done?'TK_Complete':s!=null?'TK_Active':'TK_NotStart',name:String(c.name||'').trim(),group:w.group,path:w.path,wbsCode:w.code,s,f,sA:s!=null,fA:f!=null,cal:R.projCal,tf:null,tfh:null,dp:false,preds:[],succs:[],ord:w.ord+0.1+i*1e-3,custom:true,caNote:c.note||'',_c:c};
+    R.recs.set(key,rec);added.push(rec);c._ok=true;st.n++});
+  const lg=v=>{const d=Math.round((+v||0)*10)/10;return d?(d>0?'+':'')+d+'d':''};
+  for(const r of added){const c=r._c;
+    for(const [arr,dst] of [[c.preds,r.preds],[c.succs,r.succs]])for(const p of arr||[]){const o=R.recs.get(normId(p.id));if(!o||o.kind==='WBS'||o===r){st.miss.push({c:r.id,id:p.id});continue}dst.push({id:o.id,type:/^(FS|SS|FF|SF)$/.test(p.type)?p.type:'FS',lag:lg(p.lag)})}}
+  /* WBS summary rows take in the dates of the added activities */
+  for(const r of added){const a=r.s??r.f,b=r.f??r.s;
+    for(const w of R.recs.values()){if(w.kind!=='WBS'||!(r.path===w.path||r.path.startsWith(w.path+'.')))continue;if(!w._ca0)w._ca0={s:w.s,f:w.f};
+      if(a!=null&&(w.s==null||a<w.s))w.s=a;if(b!=null&&w.f!=null&&b>w.f)w.f=b}}
+}
+function caBasis(){
+  const R=state.res&&state.res.ab;if(!R)return null;const L=(state.custom||[]).filter(c=>c._ok).map(c=>R.recs.get(normId(c.id))).filter(Boolean);if(!L.length)return null;
+  const P=state.single?'':'as-built ',rel=a=>a.map(p=>`${p.id} (${p.type}${p.lag?' '+p.lag:''})`).join(', ');
+  const parts=L.map(r=>{const d=r.atype==='TT_Mile'?`on ${fD(r.s)}`:`${fD(r.s)} to ${r.f!=null?fD(r.f):'(not finished)'}`;
+    const rl=[r.preds.length?`predecessor${r.preds.length>1?'s':''} ${rel(r.preds)}`:'',r.succs.length?`successor${r.succs.length>1?'s':''} ${rel(r.succs)}`:''].filter(Boolean).join('; ');
+    return `${r.id}${r.name?` “${r.name}”`:''}, ${d}${rl?` (${rl})`:''}${r.caNote?`, on the basis of ${r.caNote.replace(/[.;\s]+$/,'')}`:''}`});
+  return `${L.length===1?'One activity that does':L.length+' activities that do'} not appear in the ${P}programme ${L.length===1?'has':'have'} been added, as directed, as ${L.length===1?'a custom activity':'custom activities'}: ${parts.join('; ')}. ${L.length===1?'It is':'They are'} treated as part of the ${P}programme for the comparison${state.single?'':', the delay curve'} and the logic trace, but ${L.length===1?'does':'do'} not form part of the programme as issued, and ${L.length===1?'is':'are'} flagged on the chart (✚ before the Activity ID, row tinted and bar outlined).`;
+}
+function caChanged(msg){state._mmdlFor=null;recompare();if($('#caSum').open)caSumRender();if(msg)toast(msg)}
+function caSumRender(){
+  const L=state.custom||[],R=state.res&&state.res.ab,rel=a=>(a||[]).map(p=>`${esc(p.id)} <span class="mut">${esc(p.type||'FS')}${+p.lag?(p.lag>0?' +':' ')+p.lag+'d':''}</span>`).join('<br>');
+  const wn=c=>{if(!R)return '';const w=caWbs(R,c.wbs||'');return w.code?`${esc(w.code)}`:'(project)'};
+  $('#caSumBody').innerHTML=`<div class="cardhead"><h2>Custom activities</h2><span class="mmbtns"><button class="btn small primary" type="button" data-ca="add">Add activity…</button><button class="btn small" type="button" data-ca="clear"${L.length?'':' disabled'}>Remove all</button><button class="btn small" type="button" data-ca="close">Close</button></span></div>
+  <p class="sub">A custom activity is added to the ${state.single?'':'as-built '}programme by the analyst, for example an event or item of work recorded in site records that the programme does not contain. It has its own dates and may be linked to programme activities by predecessors and successors, so that it takes part in the logic trace${state.single?'':', the delay curve and manual matching'}. Custom activities are flagged on the chart (<span class="caflag">✚</span>, row tinted, bar outlined), are listed with their source in the basis of ${state.single?'presentation':'comparison'}, and are kept for these programmes in this browser and in saved views. Double-click a custom activity on the chart to edit it.</p>
+  ${L.length?`<div class="tbl"><table><thead><tr><th>Activity ID</th><th>Activity name</th><th>WBS</th><th>Start</th><th>Finish</th><th>Predecessors</th><th>Successors</th><th>Source or reason</th><th></th></tr></thead><tbody>${L.map((c,i)=>`<tr${c._ok===false?' class="late"':''}><td class="m"><span class="caflag">✚</span> ${esc(c.id)}${c._ok===false?'<br><span class="late">not added: ID already in the programme</span>':''}</td><td>${esc(c.name||'')}</td><td class="m">${wn(c)}</td><td class="m">${c.s?fD(parseDate(c.s)):'—'}</td><td class="m">${c.ms?'(milestone)':c.f?fD(parseDate(c.f)):'—'}</td><td class="m">${rel(c.preds)}</td><td class="m">${rel(c.succs)}</td><td>${esc(c.note||'')}</td><td class="mmact"><button class="btn small" type="button" data-ca="edit" data-i="${i}">Edit</button><button class="btn small" type="button" data-ca="del" data-i="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No custom activities have been added.</p>'}`;
+}
+function caSumOpen(){if(!state.res){toast('Load the programmes first.');return}mmDatalists();caSumRender();const d=$('#caSum');if(!d.open)d.showModal()}
+function caRelRow(p){return `<div class="carow"><input type="text" list="mmdl-ab" data-f="id" value="${esc(p.id||'')}" placeholder="Activity ID" aria-label="Activity ID"><select data-f="type">${['FS','SS','FF','SF'].map(t=>`<option${(p.type||'FS')===t?' selected':''}>${t}</option>`).join('')}</select><input type="number" step="0.5" data-f="lag" value="${+p.lag||''}" placeholder="Lag (days)" aria-label="Lag in days"><button class="btn small" type="button" data-carm title="Remove">×</button></div>`}
+function caOpen(id){
+  if(!state.res)return;const R=state.res.ab,L=state.custom||(state.custom=[]);mmDatalists();
+  const idx=id==null?-1:L.findIndex(c=>normId(c.id)===normId(id)),c=idx>=0?L[idx]:{id:'',name:'',wbs:'',ms:false,s:null,f:null,preds:[],succs:[],note:''};
+  const W=caWbsList(R),d=$('#caDlg'),f=$('#caForm'),P=state.single?'':'as-built ';
+  f.innerHTML=`<h2>${idx>=0?'Edit':'Add'} custom activity</h2>
+   <p class="sub">Added to the ${P}programme by the analyst and flagged on the chart (<span class="caflag">✚</span>). Its dates are treated as actual dates.</p>
+   <div class="cagrid"><label>Activity ID<input type="text" name="caid" value="${esc(c.id)}" required maxlength="60"></label>
+    <label>Type<select name="ms"><option value="">Task</option><option value="1"${c.ms?' selected':''}>Milestone</option></select></label>
+    <label class="wide">Activity name<input type="text" name="caname" value="${esc(c.name)}" maxlength="200"></label>
+    <label class="wide">WBS element (where it is shown)<select name="wbs">${W.map(w=>`<option value="${esc(w.code)}"${w.code===(c.wbs||'')?' selected':''}>${esc(w.code?w.code+(w.name?' — '+w.name:''):'(project level)'+(w.name?' — '+w.name:''))}</option>`).join('')}</select></label>
+    <label>Start<input type="date" name="s" value="${esc(c.s||'')}"></label><label class="cafin">Finish<input type="date" name="f" value="${esc(c.f||'')}"${c.ms?' disabled':''}></label></div>
+   <div class="carels"><h3>Predecessors <span class="mut">(activities in the ${P}programme, or other custom activities)</span></h3><div data-rel="preds">${(c.preds||[]).map(caRelRow).join('')}</div><button class="btn small" type="button" data-caadd="preds">Add predecessor</button>
+    <h3>Successors</h3><div data-rel="succs">${(c.succs||[]).map(caRelRow).join('')}</div><button class="btn small" type="button" data-caadd="succs">Add successor</button></div>
+   <label style="display:block;margin-top:10px">Source or reason (recorded in the basis of ${state.single?'presentation':'comparison'})<textarea name="note" maxlength="400" placeholder="e.g. Site diary 14-Mar-25; Notice of delay NOD-07">${esc(c.note||'')}</textarea></label>
+   <div class="vfoot">${idx>=0?'<button class="btn" value="del" type="submit">Remove activity</button>':''}<button class="btn" value="cancel" type="submit">Cancel</button><button class="btn primary" value="ok" type="submit">${idx>=0?'Save changes':'Add activity'}</button></div>`;
+  f.ms.onchange=()=>{f.f.disabled=!!f.ms.value};
+  f.onclick=e=>{const a=e.target.closest('[data-caadd]');if(a){f.querySelector(`[data-rel="${a.dataset.caadd}"]`).insertAdjacentHTML('beforeend',caRelRow({}));f.querySelector(`[data-rel="${a.dataset.caadd}"] .carow:last-child input`).focus();return}
+    const x=e.target.closest('[data-carm]');if(x)x.closest('.carow').remove()};
+  f.onsubmit=e=>{const v=e.submitter&&e.submitter.value;if(v==='cancel')return;e.preventDefault();
+    if(v==='del'){L.splice(idx,1);saveCA();d.close();caChanged(`Custom activity ${c.id} removed`);return}
+    const nid=f.caid.value.trim().replace(/\s+/g,' ');if(!nid){toast('Enter an Activity ID.');f.caid.focus();return}
+    const k=normId(nid);
+    if(L.some((o,i)=>i!==idx&&normId(o.id)===k)){toast(`${nid} is already a custom activity.`);return}
+    {const ex=R.recs.get(k);if(ex&&!ex.custom){toast(`${nid} is already an activity in the ${P}programme. Use a different Activity ID.`);return}}
+    const ms=!!f.ms.value,s=f.s.value||null,fi=ms?null:(f.f.value||null);
+    if(ms&&!s){toast('Enter the milestone date in the Start field.');return}
+    if(s&&fi&&fi<s){toast('The finish cannot be before the start.');return}
+    const rels=sd=>[...f.querySelectorAll(`[data-rel="${sd}"] .carow`)].map(r=>({id:r.querySelector('[data-f=id]').value.trim(),type:r.querySelector('[data-f=type]').value,lag:+r.querySelector('[data-f=lag]').value||0})).filter(p=>p.id);
+    const preds=rels('preds'),succs=rels('succs'),others=new Set(L.filter((o,i)=>i!==idx).map(o=>normId(o.id)));
+    const bad=[...preds,...succs].filter(p=>{const q=normId(p.id);if(q===k)return true;if(others.has(q))return false;const o=R.recs.get(q);return !o||o.kind==='WBS'||(o.custom&&!others.has(q))});
+    if(bad.length){toast(`Not an activity in the ${P}programme: ${[...new Set(bad.map(p=>p.id))].join(', ')}`);return}
+    const nc={id:nid,name:f.caname.value.trim(),wbs:f.wbs.value,ms,s,f:fi,preds,succs,note:f.note.value.trim()};
+    if(idx>=0){if(normId(c.id)!==k)for(const o of L)for(const p of [...(o.preds||[]),...(o.succs||[])])if(normId(p.id)===normId(c.id))p.id=nid;L[idx]=nc}else L.push(nc);
+    saveCA();d.close();caChanged(idx>=0?`Custom activity ${nid} updated`:`Custom activity ${nid} added`)};
+  d.showModal();(idx>=0?f.caname:f.caid).focus();
+}
+$('#btnCA').addEventListener('click',caSumOpen);
+$('#caSum').addEventListener('click',e=>{const b=e.target.closest('[data-ca]');if(!b||b.disabled)return;const a=b.dataset.ca,L=state.custom||(state.custom=[]);
+  if(a==='close'){$('#caSum').close();return}
+  if(a==='add'){caOpen(null);return}
+  if(a==='edit'){caOpen((L[+b.dataset.i]||{}).id);return}
+  if(a==='del'){const c=L.splice(+b.dataset.i,1)[0];saveCA();caChanged(`Custom activity ${c?c.id:''} removed`);return}
+  if(a==='clear'){if(!confirmInline(b,'Remove all custom activities?'))return;state.custom=[];saveCA();caChanged('All custom activities removed')}});
 const isoD=d=>{if(d==null)return '';const [y,m,dd]=ymd(d);return `${y}-${String(m+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`};
 function calcRow(r){
   if(r._ab0===undefined)r._ab0={s:r.abS,f:r.abF,sA:r.abSA,fA:r.abFA};
@@ -1532,8 +1637,8 @@ function mix(a,b,t){
   const x=h(a),y=h(b);if(!x||!y)return a;
   return '#'+x.map((c,i)=>Math.round(c*t+y[i]*(1-t)).toString(16).padStart(2,'0')).join('');
 }
-const MMTINT='#7a5af8',OVCOL='#d97706';
-function mmTint(it){return it&&it.t==='a'&&it.r&&it.r.match==='manual'?mix(MMTINT,C.surface,0.09):null}
+const MMTINT='#7a5af8',OVCOL='#d97706',CACOL='#0d9488';
+function mmTint(it){return it&&it.t==='a'&&it.r&&it.r.custom?mix(CACOL,C.surface,0.10):it&&it.t==='a'&&it.r&&it.r.match==='manual'?mix(MMTINT,C.surface,0.09):null}
 function timeFill(it){
   const k=lvlKey(it),m=state.opts.band;
   if(!k){const t=mmTint(it);if(t)return t}
@@ -1805,7 +1910,7 @@ function render(){
   }
   state.items=items;
   if(!EX){state.shownKeys=new Set(list.map(r=>r.key));const bo=$('#basisArea .basis ol');if(bo)bo.innerHTML=basisItems().map(t=>`<li>${esc(t)}</li>`).join('')}
-  const nAB=state.rows.filter(r=>r.abOnly).length,nAP=state.rows.filter(r=>r.apOnly).length,nM=state.rows.length-nAB-nAP,rowsTxt=state.single?`${state.rows.length} rows`:nAB||nAP?`${state.rows.length} rows (${[`${nM} matched`,nAB?`${nAB} as-built only`:'',nAP?`${nAP} as-planned only`:''].filter(Boolean).join(', ')})`:`${nM} matched rows`;
+  const nCA=state.rows.filter(r=>r.abOnly&&r.custom).length,nAB=state.rows.filter(r=>r.abOnly&&!r.custom).length,nAP=state.rows.filter(r=>r.apOnly).length,nM=state.rows.length-nAB-nAP-nCA,rowsTxt=state.single?`${state.rows.length} rows${nCA?` (${nCA} custom)`:''}`:nAB||nAP||nCA?`${state.rows.length} rows (${[`${nM} matched`,nAB?`${nAB} as-built only`:'',nAP?`${nAP} as-planned only`:'',nCA?`${nCA} custom`:''].filter(Boolean).join(', ')})`:`${nM} matched rows`;
   const critTxt=(CS.ap||CS.ab)?` · ${[CS.ap?`${list.filter(r=>r.critAP).length} critical as-planned`:'',CS.ab?`${list.filter(r=>r.critAB).length} critical${state.single?'':' as-built'}`:''].filter(Boolean).join(', ')}`:'';
   if(!EX)$('#countNote').textContent=state.rows.length?`${list.length} of ${rowsTxt} shown${critTxt}`:'';
 
@@ -1952,7 +2057,7 @@ function render(){
         if(c.first||(c.k==='name'&&!firstCol))L.push(lineText(lines,cx,cy,GFONT,true,ink));
         else if(c.d)L.push(`<text x="${cx}" y="${ty}" font-family="${FM}" font-size="11" fill="${ink}">${fD(d[c.k])}</text>`);
       }else{
-        if(c.first){const v=d[c.k];L.push(`<text x="${cx}" y="${ty}" font-family="${FM}" font-size="11.5" ${banded?'font-weight="600"':''} fill="${ink||(v?C.ink:C.muted)}">${v?esc(fitText(v,c.w-12,'11.5px '+FM)):'—'}</text>`)}
+        if(c.first){const v=d[c.k],cu=!!d.custom;L.push(`<text x="${cx}" y="${ty}" font-family="${FM}" font-size="11.5" ${banded?'font-weight="600"':''} fill="${ink||(v?C.ink:C.muted)}">${cu?`<tspan fill="${CACOL}" font-weight="700">✚ </tspan>`:''}${v?esc(fitText(v,c.w-(cu?26:12),'11.5px '+FM)):'—'}</text>`)}
         else if(c.k==='name'){
           L.push(lineText(lines,cx+ind,cy,NAMEFONT,d.kind==='WBS',ink));
           const pk=pathKey(d.path);
@@ -2028,13 +2133,13 @@ function render(){
           const pa=x(d.aF+1),pb=x(d.bF+1);
           B.push(`<line x1="${pa}" y1="${yA+hA}" x2="${pb}" y2="${yB}" stroke="${d.dF>0?C.late:C.early}" stroke-width="1.2" stroke-dasharray="2 2"/>`);
         }
-        if(d.abOnly||(!SG&&dSel(d.key).f))B.push(d.abOnly?`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">as-built only${d.fc?' (fcst)':''}</text>`:`<text x="${endX+6}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${d.dF==null||d.dF===0?C.muted:d.dF>0?C.late:C.early}"${d.fc?' font-style="italic"':''}>${sg(d.dF)}${d.dF?U:''}${d.fc?' fcst':''}</text>`);
+        if(d.abOnly||(!SG&&dSel(d.key).f))B.push(d.abOnly?`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">${d.custom?'custom activity':'as-built only'}${d.fc?' (fcst)':''}</text>`:`<text x="${endX+6}" y="${ty+1}" font-family="${FM}" font-size="10.5" font-weight="600" fill="${d.dF==null||d.dF===0?C.muted:d.dF>0?C.late:C.early}"${d.fc?' font-style="italic"':''}>${sg(d.dF)}${d.dF?U:''}${d.fc?' fcst':''}</text>`);
       }else if(d.state==='open'){
         const a=x(d.bS),bw=wb&&d.abLast!=null&&d.abLast>=d.bS?Math.max(6,x(d.abLast+1)-a):Math.max(6,3*ppd);B.push(`<rect x="${a}" y="${yB}" width="${bw}" height="${hB}" fill="${wb?C.summary:(CS.ab&&d.critAB?C.crit:C.built)}" opacity=".55"/>`);
         endX=Math.max(endX,a+bw);
         B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">${wb?'incomplete':SG?'no finish date':'no actual finish'}</text>`);
       }else{
-        B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">${d.apOnly?'as-planned only':state.single?'no dates':'no actual dates'}</text>`);
+        B.push(`<text x="${endX+6}" y="${ty+1}" font-family="${FB}" font-size="10.5" font-style="italic" fill="${C.muted}">${d.apOnly?'as-planned only':d.custom?'custom activity (no dates)':state.single?'no dates':'no actual dates'}</text>`);
       }
     }
     if(!isG&&(d.ovS||d.ovF)){
@@ -2047,6 +2152,8 @@ function render(){
       if(d.ovS&&d.bS!=null)B.push(tri(x(d.bS),'As-built start overridden'+(d.ovNote?': '+esc(d.ovNote):'')));
       if(d.ovF&&d.bF!=null)B.push(tri(x(d.bF+1),'As-built finish overridden'+(d.ovNote?': '+esc(d.ovNote):'')));
     }
+    if(!isG&&d.custom&&(d.bS!=null||d.bF!=null)){const a=d.bS??d.bF,b=d.bF??d.bS,gx=x(a)-2,gw=(d.state==='open'?Math.max(6,3*ppd):Math.max(4,x(b+1)-x(a)))+4;
+      B.push(`<rect x="${gx}" y="${yB-2}" width="${gw}" height="${hB+4}" rx="2" fill="none" stroke="${CACOL}" stroke-width="1.4" stroke-dasharray="4 2"><title>Custom activity, added by the analyst${d.caNote?': '+esc(d.caNote):''}</title></rect>`)}
     if(!isG&&sOn(d)){
       const pa=x(d.aS),pb=x(d.bS),lx=Math.min(pa,pb)-5,col=d.dS===0?C.muted:d.dS>0?C.late:C.early;
       if(d.dS!==0)B.push(`<line x1="${pa}" y1="${yA+hA}" x2="${pb}" y2="${yB}" stroke="${col}" stroke-width="1.2" stroke-dasharray="2 2"/>`);
@@ -2085,7 +2192,7 @@ function render(){
     state.ddShown=true;
   }else state.ddShown=false;
   if(!EX){{const on=CS.ap||CS.ab;$('#critLegend').hidden=!on;if(on){$('#critLegend').querySelector('.critap').style.display=CS.ap?'':'none';$('#critLegend').querySelector('.crit').style.display=CS.ab?'':'none';$('#critLegendTxt').textContent=state.single?'Critical':`Critical (${CS.ap&&CS.ab?'as-planned / as-built':CS.ap?'as-planned':'as-built'})`}}}
-  if(!EX){$('#ovLegend').hidden=!state.rows.some(r=>r.ovS||r.ovF);$('#nmLegend').hidden=!state.rows.some(r=>r.match==='name');$('#mmLegend').hidden=!state.rows.some(r=>r.match==='manual');$('#ddLegend').hidden=!state.ddShown;$('#fcLegend').hidden=!state.rows.some(r=>r.fc)}
+  if(!EX){$('#ovLegend').hidden=!state.rows.some(r=>r.ovS||r.ovF);$('#caLegend').hidden=!state.rows.some(r=>r.custom);$('#nmLegend').hidden=!state.rows.some(r=>r.match==='name');$('#mmLegend').hidden=!state.rows.some(r=>r.match==='manual');$('#ddLegend').hidden=!state.ddShown;$('#fcLegend').hidden=!state.rows.some(r=>r.fc)}
   $('#lgLegend').hidden=!(state.linkStat&&state.linkStat.shown);
   if(!EX)$('#ulLegend').hidden=!(state.linkStat&&state.linkStat.user);
   if(!EX)$('#altLegend').hidden=!(trail&&trail.alts&&trail.alts.length);
@@ -2119,6 +2226,7 @@ function render(){
   const corner=cn.join(''),head=th.join(''),left=lb.join(''),bars=bb.join(''),rhead=rn.join(''),right=rb.join('');
   if(EX){state.expOut={lw,W,H,rw,corner,head,left,bars,rhead,right,lay:lay.map(L=>({y:L.y,h:L.h})),tight:RP?RP.tight:false,n:items.filter(t=>t.t==='a').length};return}
   {const nx=state.rows.filter(r=>state.excl.has(r.key)).length;if(nx)$('#countNote').textContent+=` · ${nx} excluded from export`}
+  {const cn=$('#countNote');cn.title=cn.textContent}
   grid.style.gridTemplateColumns=`${lw}px ${W}px`+(rw?` ${rw}px`:'');
   grid.innerHTML=
     `<div class="corner"><svg width="${lw}" height="${HEAD}" viewBox="0 0 ${lw} ${HEAD}">${corner}</svg></div>`+
@@ -2309,7 +2417,7 @@ function ovBasis(){
   return `The ${state.single?'':'as-built '}dates of ${ks.length===1?'one activity':ks.length+' activities'} have been overridden, as directed, in place of the dates recorded in the ${state.single?'':'as-built '}programme: ${parts.join('; ')}. The overridden dates are treated as actual dates in the comparison${state.single?'':', the variances, the delay curve'} and the logic trace, and are marked on the chart (▼), with the programme's own dates shown as a dashed outline.`;
 }
 function basisItems(){
-  const B=basisItems1();const ov=ovBasis();if(ov){const i=B.findIndex(t=>/^The delay curve/.test(t));if(i<0)B.push(ov);else B.splice(i,0,ov)}return B;
+  const B=basisItems1();{const ca=caBasis();if(ca){const i=B.findIndex(t=>/^The delay curve/.test(t));if(i<0)B.push(ca);else B.splice(i,0,ca)}}const ov=ovBasis();if(ov){const i=B.findIndex(t=>/^The delay curve/.test(t));if(i<0)B.push(ov);else B.splice(i,0,ov)}return B;
 }
 function basisItems1(){
   const B=basisItems0();if(!state.single)return B;
@@ -2615,6 +2723,7 @@ function relRows(r){
 }
 function tipHTML(it){
   let h=tipHTML0(it);
+  if(it.t==='a'&&it.r.custom){h=h.replace(/<\/table>(?![\s\S]*<\/table>)/,`<tr><td class="l">Custom activity</td><td>Added by the analyst; not in the programme${it.r.caNote?`<br><span class="mut">Source: ${esc(it.r.caNote)}</span>`:''}</td></tr></table>`)}
   if(it.t==='a'&&(it.r.ovS||it.r.ovF)){const r=it.r,o=r._ab0;h=h.replace(/<\/table>(?![\s\S]*<\/table>)/,`<tr><td class="l">Date override</td><td>${r.ovS?`Start ${fD(r.abS)} (programme ${fD(o.s)})`:''}${r.ovS&&r.ovF?'<br>':''}${r.ovF?`Finish ${fD(r.abF)} (programme ${fD(o.f)})`:''}${r.ovNote?`<br><span class="mut">Source: ${esc(r.ovNote)}</span>`:''}</td></tr></table>`)}
   if(!state.single)return h;
   return h.replace(/<tr><td class="l">(As-planned|Start variance|Finish variance|Duration variance|Total float \(baseline\)|Critical \(as-planned\))[\s\S]*?<\/tr>/g,'')
@@ -2725,7 +2834,7 @@ function tableSpec(){
   const rows=[];
   for(const it of exportRows()){const r=it.r;
     const basis=r.state==='nc'?'':r.fc?(r.fcS?'Forecast':'Actual start; forecast finish'):r.state==='open'?'Actual start':'Actual';
-    rows.push([r.abId||r.id,r.name,r.apName&&r.apName!==r.name?r.apName:'',r.group||'',r.wbsCode||'',r.path||'',r.lvl??'',r.kind==='WBS'?'WBS':'Activity',r.kind==='WBS'?'':ATYPE[r.atype]||r.atype||'',r.aS,r.aF,r.apDur??'',r.bS,r.bF,r.abDur??'',r.dS??'',r.dF??'',r.dD??'',st[r.status]||'',state.fcMode?basis:(r.state==='nc'?'':'Actual'),PSTAT[r.abStat]||r.abStat||'',r.cal&&r.kind!=='WBS'?r.cal.name:'',r.tf??'',r.abOnly?'As-built only (no match)':r.kind==='WBS'?'WBS code':r.match==='name'?'Activity name':r.match==='manual'?'Manual match':'Activity ID',r.apId||'',...(r.kind==='WBS'?['','','','']:[r.abOnly?'':(r.critAP?'Yes':'No'),r.critAB?'Yes':'No',r.abOnly?'':(r.apDp?'Y':'N'),r.abDp?'Y':'N']),(r.ovS||r.ovF)?[r.ovS?`Start (programme ${fD(r._ab0.s)})`:'',r.ovF?`Finish (programme ${fD(r._ab0.f)})`:'',r.ovNote?`Source: ${r.ovNote}`:''].filter(Boolean).join('; '):'']);}
+    rows.push([r.abId||r.id,r.name,r.apName&&r.apName!==r.name?r.apName:'',r.group||'',r.wbsCode||'',r.path||'',r.lvl??'',r.kind==='WBS'?'WBS':'Activity',r.kind==='WBS'?'':ATYPE[r.atype]||r.atype||'',r.aS,r.aF,r.apDur??'',r.bS,r.bF,r.abDur??'',r.dS??'',r.dF??'',r.dD??'',st[r.status]||'',state.fcMode?basis:(r.state==='nc'?'':'Actual'),PSTAT[r.abStat]||r.abStat||'',r.cal&&r.kind!=='WBS'?r.cal.name:'',r.tf??'',r.custom?(r.abOnly?'Custom activity (added; no match)':'Custom activity (added), matched manually'):r.abOnly?'As-built only (no match)':r.kind==='WBS'?'WBS code':r.match==='name'?'Activity name':r.match==='manual'?'Manual match':'Activity ID',r.apId||'',...(r.kind==='WBS'?['','','','']:[r.abOnly?'':(r.critAP?'Yes':'No'),r.critAB?'Yes':'No',r.abOnly?'':(r.apDp?'Y':'N'),r.abDp?'Y':'N']),(r.ovS||r.ovF)?[r.ovS?`Start (programme ${fD(r._ab0.s)})`:'',r.ovF?`Finish (programme ${fD(r._ab0.f)})`:'',r.ovNote?`Source: ${r.ovNote}`:''].filter(Boolean).join('; '):'']);}
   if(state.single){
     const keep=[0,1,3,4,5,6,7,8,12,13,14,19,20,21,22,26,28,head.length-1];
     const ren={1:'Activity Name',12:'Start',13:'Finish',14:`Duration (${U})`,19:'Date Basis',20:'P6 Status',21:'Calendar',22:'Total Float (d)',26:'Critical',28:'P6 Longest Path'};
@@ -2796,6 +2905,7 @@ function legendItems(){
   if(state.rows.some(r=>r.match==='name'))L.push({sw:()=>'',w:0,t:'≈ matched on activity name'});
   if(state.items.some(it=>it.t==='a'&&it.r.match==='manual'))L.push({sw:()=>'',w:0,t:state.items.some(it=>it.t==='a'&&it.r.grp)?'↔ matched manually (row tinted); [n/N] part n of a one-to-several match':'↔ matched manually (row tinted)'});
   if(state.items.some(it=>it.t==='a'&&it.r.abOnly))L.push({sw:()=>'',w:0,t:'“as-built only”: not in the as-planned programme; no variance'});
+  if(state.items.some(it=>it.t==='a'&&it.r.custom))L.push({sw:(x,y)=>`<rect x="${x}" y="${y-5}" width="22" height="11" rx="2" fill="none" stroke="${CACOL}" stroke-width="1.4" stroke-dasharray="4 2"/>`,w:22,t:'✚ custom activity: added by the analyst, not in the programme'});
   if(state.items.some(it=>it.t==='a'&&(it.r.ovS||it.r.ovF)))L.push({sw:()=>'',w:0,t:'▼ as-built date overridden (dashed outline: date in the as-built programme)'});
   if(state.items.some(it=>it.t==='a'&&it.r.apOnly))L.push({sw:()=>'',w:0,t:'“as-planned only”: not in the as-built programme; no variance'});
   {const T=state.trail;if(T&&T.alts&&T.alts.length&&state.items.some(it=>it.t==='a'&&(T.altAt.has(it.r.key)||T.altNodes.has(it.r.key)))){
@@ -3490,7 +3600,7 @@ function buildView(name,withFiles){
     sets:{collapsed:A(state.collapsed),wsel:A(state.wsel),focus:state.focus||null,sel:A(state.sel),excl:A(state.excl),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks),cvMan:A(state.cvMan),cvDrawing:!!state.cvDrawing},
     colW:state.colW||{},colours:state.colours||{},preset:state.preset||'',rep:state.rep,
     manual:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})),userLinks:(state.userLinks||[]).map(u=>({side:u.side,f:u.f,t:u.t,type:u.type||'FS',lag:+u.lag||0,...(u.note?{note:u.note}:{})})),
-    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),ovr:state.ovr||{},
+    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),ovr:state.ovr||{},custom:caClean(state.custom),
     scroll:{top:$('#scroller').scrollTop,left:$('#scroller').scrollLeft}};
   delete j.opts.ci;delete j.opts.wbsrows;delete j.opts.namematch;delete j.opts.pagew;
   if(withFiles){const S=state.src,one=s=>s&&s.data&&s.data.text?{fileName:s.fileName,proj:s.proj,basis:s.basis,lastMod:s.data.lastMod||null,text:s.data.text}:null;
@@ -3509,6 +3619,7 @@ function applyView(j){
   if(Array.isArray(j.manual)){state.manual=j.manual.map(m=>({ap:m.ap,ab:m.ab}));saveManual()}
   if(Array.isArray(j.userLinks)){state.userLinks=j.userLinks.map(u=>({...u}));saveUL()}
   if(j.ovr&&typeof j.ovr==='object'){state.ovr=JSON.parse(JSON.stringify(j.ovr));saveOvr()}
+  if(Array.isArray(j.custom)){state.custom=caClean(j.custom);saveCA();state._mmdlFor=null}
   if(j.opts){for(const [k,v] of Object.entries(j.opts))if(!VIEW_SKIP.has(k))state.opts[k]=v}
   if(state.mmEdit!=null)mmEditEnd();
   recompare();

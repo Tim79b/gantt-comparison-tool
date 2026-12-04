@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v57 — 04-Dec-26
+
+**Custom activities.** Activities that are not in the as-built programme can be added by the analyst (Custom activities… on the Gantt chart toolbar), each with an Activity ID, name, WBS element, start and finish (or a milestone date), predecessors and successors (with type and lag) and a source or reason. They are treated as part of the as-built programme for the comparison and the logic trace, can be matched manually to as-planned activities, and extend the dates of their WBS summary rows. They are flagged on the chart (✚ before the Activity ID, teal row tint, dashed teal outline on the bar, legend entry), listed in the basis of comparison, and kept for the programmes in this browser and in saved views; double-click one on the chart to edit it. Also, the row count above the chart is now kept to one line, so that it no longer shifts the chart between clicks.
+
 ## v56 — 04-Dec-26
 
 **Fix: date override from the chart with a logic path showing.** Double-clicking a row now opens the as-built date override panel when a logic path is traced. Previously the first click redrew the chart for the trace, so the browser did not register the double-click; the tool now detects the two clicks itself. Saving an override with a trace showing updates the trace and the chart straight away.
