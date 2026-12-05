@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v63 — 06-Dec-26
+
+**Split view: activity IDs and names.** The split view panel now shows the Activity ID and activity name of each row as they appear in the programme shown (as-planned or as-built), so that the as-planned IDs and names can be read beside the comparison; rows not in that programme are marked as such. A second selector in the panel chooses the columns: IDs, names and bars (the default), IDs, names, dates and bars, or IDs, names and dates. Where the panel is too narrow, the name column takes priority over the bars.
+
 ## v62 — 06-Dec-26
 
 **Split view: one programme beside the chart.** Split view (Gantt chart toolbar) opens a panel to the left of the chart, taking 25% of the width, which shows one programme on its own: as-planned or as-built, chosen in the panel. The panel has the same rows as the chart, with that programme's start and finish dates and bars on its own timescale fitted to the panel, and scrolls up and down with the chart. Selecting a row in either selects it in both, so that a logic trace can be started from the panel. The divider can be dragged to change the split (double-click to reset to 25%); the setting is remembered. Also, the delay curve category view is now remembered between sessions.

@@ -235,7 +235,7 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .mirror .scroller{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}.mirror .scroller::-webkit-scrollbar{display:none}
 .mirgrid{width:100%}.mir-rz{position:absolute;top:0;bottom:0;right:-6px;width:10px;cursor:col-resize;z-index:5;touch-action:none}.mir-rz:hover,.mir-rz.on{background:color-mix(in srgb,var(--accent) 25%,transparent)}
 .mircorner{position:sticky;top:0;left:0;z-index:3;background:var(--surface)}.mirctl{position:absolute;left:6px;top:4px;display:flex;gap:4px;align-items:center}
-.mirctl select{font:inherit;font-size:12px;font-weight:600;padding:1px 4px}.mirctl .btn{padding:0 7px;min-height:22px;font-size:13px;line-height:1}
+.mirctl select{font:inherit;font-size:12px;font-weight:600;padding:1px 2px;max-width:104px}.mirctl{z-index:4}.mirctl .btn{padding:0 7px;min-height:22px;font-size:13px;line-height:1}
 #btnMirror[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 @media (max-width:760px){.mirror{display:none!important}}
 .wt-rz{position:absolute;top:0;bottom:0;right:-5px;width:10px;cursor:col-resize;z-index:5;touch-action:none}
@@ -2285,51 +2285,63 @@ function renderMirror(){
   M.style.setProperty('--mirw',(Math.max(12,Math.min(60,+o.mirW||25)))+'%');
   if(M.hidden!==!on){M.hidden=!on}
   if(!on||!ctx||!ctx.items.length){if(on)$('#mirGrid').innerHTML='<div class="empty">No rows shown.</div>';return}
-  const {items,lay,H}=ctx,side=o.mirSide==='ab'?'ab':'ap',kS=side==='ap'?'aS':'bS',kF=side==='ap'?'aF':'bF',kM=side==='ap'?'apMs':'abMs';
-  const sc=$('#mirScroller'),Wt=Math.max(200,sc.clientWidth||0),DW=72,lw=DW*2+10,TW=Math.max(60,Wt-lw);
-  let lo=Infinity,hi=-Infinity;for(const it of items){const d=it.t==='g'?it.g:it.r;for(const v of [d[kS],d[kF]])if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v}}
+  const {items,lay,H}=ctx,side=o.mirSide==='ab'?'ab':'ap',kS=side==='ap'?'aS':'bS',kF=side==='ap'?'aF':'bF',kM=side==='ap'?'apMs':'abMs',mc=o.mirCols||'nodates',showD=mc!=='nodates',showB0=mc!=='nobars';
+  const absent=r=>side==='ap'?!!r.abOnly:!!r.apOnly;
+  const idOf=it=>{if(it.t==='g')return '';const r=it.r;if(absent(r))return '';return side==='ap'?(r.apId||r.id):(r.abId||r.id)};
+  const nmOf=it=>{if(it.t==='g')return it.g.name;const r=it.r;if(absent(r))return '';return dispName(side==='ap'?(r.apName||r.name||''):(r.nameSrc==='ap'&&!r.apOnly?'':r.name||''))};
+  const sc=$('#mirScroller'),Wt=Math.max(220,sc.clientWidth||0),DW=showD?70:0,IF='11.5px '+FM;
+  let IDW=0;for(const it of items)IDW=Math.max(IDW,tw(idOf(it),IF));IDW=Math.round(Math.min(120,Math.max(56,IDW+16)));
+  const fixed=8+IDW+2*DW+6,avail=Wt-fixed;let NW=Math.round(showB0?Math.max(90,Math.min(340,avail*0.55)):Math.max(110,avail)),TW=showB0?avail-NW:0;
+  if(showB0&&TW<90){NW=Math.max(90,avail-90);TW=avail-NW}
+  const showB=showB0&&TW>=40,lw=fixed+NW;if(!showB)TW=0;
+  let lo=Infinity,hi=-Infinity;for(const it of items){const d=it.t==='g'?it.g:it.r;if(it.t==='a'&&absent(d))continue;for(const v of [d[kS],d[kF]])if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v}}
   const DD=o.dd&&state.dataDate!=null&&side==='ab'?state.dataDate:null;if(DD!=null&&isFinite(lo)&&DD>hi&&DD<hi+3650)hi=DD;
   const col=side==='ap'?C.planned:C.built,tint=side==='ap'?C['planned-tint']:C.built,lab=side==='ap'?'As-planned':'As-built';
-  const ctl=`<div class="mirctl"><select id="mirSide" aria-label="Programme shown in the panel" title="Programme shown in the panel"><option value="ap"${side==='ap'?' selected':''}>As-planned</option><option value="ab"${side==='ab'?' selected':''}>As-built</option></select><button class="btn small" type="button" id="mirClose" title="Close the panel">×</button></div>`;
-  const cn=[`<rect width="${lw}" height="${HEAD}" fill="${C.surface}"/>`,`<text x="8" y="${HEAD-12}" font-family="${FB}" font-size="10" font-weight="600" letter-spacing=".6" fill="${C.muted}">START</text>`,`<text x="${8+DW}" y="${HEAD-12}" font-family="${FB}" font-size="10" font-weight="600" letter-spacing=".6" fill="${C.muted}">FINISH</text>`,`<line x1="0" x2="${lw}" y1="${HEAD-.5}" y2="${HEAD-.5}" stroke="${C.rule}"/>`];
-  if(!isFinite(lo)){$('#mirGrid').style.gridTemplateColumns='1fr';$('#mirGrid').innerHTML=`<div class="mircorner" style="height:${HEAD}px;position:relative">${ctl}</div><div class="empty">No ${lab.toLowerCase()} dates in the rows shown.</div>`;return}
-  const span=Math.max(1,hi+1-lo),ppd=Math.max(0.02,(TW-24)/span),t0=lo-Math.ceil(10/ppd),t1=hi+1+Math.ceil(14/ppd),W=TW,x=d=>(d-t0)*ppd,T=timeTiers(t0,t1,ppd);
-  const th=[`<rect width="${W}" height="${HEAD}" fill="${C.surface}"/>`];
-  for(const t of T.top){const a=x(t.a),w=x(t.b)-a;th.push(`<line x1="${a}" x2="${a}" y1="0" y2="${HEAD}" stroke="${C.rule}"/>`);const l=w>t.lab.length*7+10?t.lab:(w>t.s.length*7+6?t.s:'');if(l)th.push(`<text x="${a+5}" y="17" font-family="${FB}" font-size="11.5" font-weight="600" fill="${C.ink}">${l}</text>`)}
-  for(const t of T.bot){const a=x(t.a),w=x(t.b)-a;th.push(`<line x1="${a}" x2="${a}" y1="24" y2="${HEAD}" stroke="${C['rule-soft']}"/>`);const l=w>t.lab.length*6.4+6?t.lab:(w>t.s.length*6.4+4?t.s:'');if(l)th.push(`<text x="${a+w/2}" y="40" font-family="${FM}" font-size="10" fill="${C.muted}" text-anchor="middle">${l}</text>`)}
-  th.push(`<text x="${W-6}" y="${HEAD-28}" font-family="${FB}" font-size="10" font-weight="600" fill="${col}" text-anchor="end">${lab}</text><line x1="0" x2="${W}" y1="24.5" y2="24.5" stroke="${C['rule-soft']}"/><line x1="0" x2="${W}" y1="${HEAD-.5}" y2="${HEAD-.5}" stroke="${C.rule}"/>`);
+  const ctl=`<div class="mirctl"><select id="mirSide" aria-label="Programme shown in the panel" title="Programme shown in the panel"><option value="ap"${side==='ap'?' selected':''}>As-planned</option><option value="ab"${side==='ab'?' selected':''}>As-built</option></select><select id="mirCols" aria-label="Columns shown in the panel" title="Columns shown in the panel"><option value="all"${mc==='all'?' selected':''}>IDs, names, dates, bars</option><option value="nodates"${mc==='nodates'?' selected':''}>IDs, names, bars</option><option value="nobars"${mc==='nobars'?' selected':''}>IDs, names, dates</option></select><button class="btn small" type="button" id="mirClose" title="Close the panel">×</button></div>`;
+  const xI=8,xN=8+IDW,xS=xN+NW,xF=xS+DW,hl=(t,xx)=>`<text x="${xx}" y="${HEAD-12}" font-family="${FB}" font-size="10" font-weight="600" letter-spacing=".6" fill="${C.muted}">${t}</text>`;
+  const cn=[`<rect width="${lw}" height="${HEAD}" fill="${C.surface}"/>`,hl('ACTIVITY ID',xI),hl('ACTIVITY NAME',xN),showD?hl('START',xS)+hl('FINISH',xF):'',`<line x1="0" x2="${lw}" y1="${HEAD-.5}" y2="${HEAD-.5}" stroke="${C.rule}"/>`];
   const lb=[],bb=[];
-  items.forEach((it,i)=>{const L=lay[i];bb.push(`<rect x="0" y="${L.y}" width="${W}" height="${L.h}" fill="${timeFill(it)}"/><line x1="0" x2="${W}" y1="${L.y+L.h-.5}" y2="${L.y+L.h-.5}" stroke="${C['rule-soft']}"/>`)});
-  for(const t of T.top)bb.push(`<line x1="${x(t.a)}" x2="${x(t.a)}" y1="0" y2="${H}" stroke="${C.rule}"/>`);
-  if(DD!=null)bb.push(`<line x1="${x(DD+1)}" x2="${x(DD+1)}" y1="0" y2="${H}" stroke="${C.late}" stroke-dasharray="2 3"/>`);
+  const ok=showB&&isFinite(lo),span=ok?Math.max(1,hi+1-lo):1,ppd=ok?Math.max(0.02,(TW-24)/span):1,t0=ok?lo-Math.ceil(10/ppd):0,t1=ok?hi+1+Math.ceil(14/ppd):1,W=TW,x=d=>(d-t0)*ppd,T=ok?timeTiers(t0,t1,ppd):{top:[],bot:[]};
+  const th=[`<rect width="${W}" height="${HEAD}" fill="${C.surface}"/>`];
+  if(showB){
+    for(const t of T.top){const a=x(t.a),w=x(t.b)-a;th.push(`<line x1="${a}" x2="${a}" y1="0" y2="${HEAD}" stroke="${C.rule}"/>`);const l=w>t.lab.length*7+10?t.lab:(w>t.s.length*7+6?t.s:'');if(l)th.push(`<text x="${a+5}" y="17" font-family="${FB}" font-size="11.5" font-weight="600" fill="${C.ink}">${l}</text>`)}
+    for(const t of T.bot){const a=x(t.a),w=x(t.b)-a;th.push(`<line x1="${a}" x2="${a}" y1="24" y2="${HEAD}" stroke="${C['rule-soft']}"/>`);const l=w>t.lab.length*6.4+6?t.lab:(w>t.s.length*6.4+4?t.s:'');if(l)th.push(`<text x="${a+w/2}" y="40" font-family="${FM}" font-size="10" fill="${C.muted}" text-anchor="middle">${l}</text>`)}
+    th.push(`<text x="${W-6}" y="${HEAD-28}" font-family="${FB}" font-size="10" font-weight="600" fill="${col}" text-anchor="end">${lab}</text><line x1="0" x2="${W}" y1="24.5" y2="24.5" stroke="${C['rule-soft']}"/><line x1="0" x2="${W}" y1="${HEAD-.5}" y2="${HEAD-.5}" stroke="${C.rule}"/>`);
+    items.forEach((it,i)=>{const L=lay[i];bb.push(`<rect x="0" y="${L.y}" width="${W}" height="${L.h}" fill="${timeFill(it)}"/><line x1="0" x2="${W}" y1="${L.y+L.h-.5}" y2="${L.y+L.h-.5}" stroke="${C['rule-soft']}"/>`)});
+    for(const t of T.top)bb.push(`<line x1="${x(t.a)}" x2="${x(t.a)}" y1="0" y2="${H}" stroke="${C.rule}"/>`);
+    if(DD!=null&&ok)bb.push(`<line x1="${x(DD+1)}" x2="${x(DD+1)}" y1="0" y2="${H}" stroke="${C.late}" stroke-dasharray="2 3"/>`);
+  }
   const dg=(cx,cy,r,f,st)=>`<path d="M${cx} ${cy-r}L${cx+r} ${cy}L${cx} ${cy+r}L${cx-r} ${cy}Z" fill="${f}" stroke="${st}" stroke-width="1.3"/>`;
   items.forEach((it,i)=>{
-    const {y,h}=lay[i],cy=y+h/2,isG=it.t==='g',d=isG?it.g:it.r,s0=d[kS],f0=d[kF],ink=lvlKey(it)?rowInk(it):null;
-    const sel=!isG&&state.sel.has(d.id);
-    const ov=k=>side==='ab'&&!isG&&(k==='s'?d.ovS:d.ovF);
+    const {y,h}=lay[i],cy=y+h/2,isG=it.t==='g',d=isG?it.g:it.r,ab=!isG&&absent(d),s0=ab?null:d[kS],f0=ab?null:d[kF],ink=lvlKey(it)?rowInk(it):null,wb=isG||d.kind==='WBS';
+    const sel=!isG&&state.sel.has(d.id),ov=k=>side==='ab'&&!isG&&(k==='s'?d.ovS:d.ovF);
     const dt=(v,xx,k)=>`<text x="${xx}" y="${cy+4}" font-family="${FM}" font-size="11.5" ${ov(k)?`font-weight="700" fill="${OVCOL}"`:`fill="${ink||(v==null?C.muted:C.ink)}"`}>${v==null?'—':fD(v)}</text>`;
-    lb.push(`<g data-r="${i}"${sel?' class="sel"':''}><rect class="rb" x="0" y="${y}" width="${lw}" height="${h}" fill="${rowFill(it)}"/>${dt(s0,8,'s')}${dt(f0,8+DW,'f')}<line x1="0" x2="${lw}" y1="${y+h-.5}" y2="${y+h-.5}" stroke="${C['rule-soft']}"/></g>`);
-    if(s0==null&&f0==null)return;
-    const wb=isG||d.kind==='WBS',nm=isG?d.name:`${d[side==='ap'?'apId':'abId']||d.id} ${dispName(d.name||'')}`,tt=`<title>${esc(nm)}: ${lab.toLowerCase()} ${s0!=null?fD(s0):'—'} – ${f0!=null?fD(f0):'—'}</title>`;
+    const id=idOf(it),nm=nmOf(it),font=wb?GFONT:NAMEFONT,maxL=Math.max(1,Math.floor((h-8)/LH)),wr=wrapText(nm,NW-10,font),lines=wr.length>maxL?[...wr.slice(0,maxL-1),fitText(wr.slice(maxL-1).join(' '),NW-10,font)]:wr;
+    const y0=cy-(lines.length-1)*LH/2+4,cu=side==='ab'&&!isG&&d.custom;
+    const nmT=ab?`<text x="${xN}" y="${cy+4}" font-family="${FB}" font-size="11.5" font-style="italic" fill="${C.muted}">not in the ${lab.toLowerCase()} programme</text>`:`<text font-family="${FB}" font-size="12" ${wb?'font-weight="700"':''} fill="${ink||C.ink}">${lines.map((l,k)=>`<tspan x="${xN}" y="${y0+k*LH}">${esc(l)}</tspan>`).join('')}</text>`;
+    lb.push(`<g data-r="${i}"${sel?' class="sel"':''}><rect class="rb" x="0" y="${y}" width="${lw}" height="${h}" fill="${rowFill(it)}"/><text x="${xI}" y="${cy+4}" font-family="${FM}" font-size="11.5" ${wb?'font-weight="600"':''} fill="${ink||C.ink}">${cu?`<tspan fill="${CACOL}" font-weight="700">✚ </tspan>`:''}${esc(fitText(id,IDW-10-(cu?14:0),IF))}</text>${nmT}${showD?dt(s0,xS,'s')+dt(f0,xF,'f'):''}<title>${esc([id,nm].filter(Boolean).join(' '))}</title><line x1="0" x2="${lw}" y1="${y+h-.5}" y2="${y+h-.5}" stroke="${C['rule-soft']}"/></g>`);
+    if(!showB||!ok||(s0==null&&f0==null))return;
+    const tt=`<title>${esc([id,nm].filter(Boolean).join(' '))}: ${lab.toLowerCase()} ${s0!=null?fD(s0):'—'} – ${f0!=null?fD(f0):'—'}</title>`;
     const B=[`<g data-r="${i}"${sel?' class="sel"':''}>`];
     if(!isG&&d[kM]){const v=s0??f0;B.push(dg(x(v+.5),cy,6,side==='ap'?C['planned-tint']:C.built,col))}
     else if(s0!=null&&f0!=null){const a=x(s0),w=Math.max(2,x(f0+1)-a);B.push(wb?`<rect x="${a}" y="${cy-3.5}" width="${w}" height="7" fill="${C.summary}"/>`:`<rect x="${a}" y="${cy-6}" width="${w}" height="12" rx="1.5" fill="${tint}" stroke="${col}" stroke-width="1.1"/>`)}
     else if(s0!=null){const a=x(s0),w=Math.max(6,DD!=null&&DD>=s0?x(DD+1)-a:3*ppd);B.push(`<rect x="${a}" y="${cy-6}" width="${w}" height="12" fill="${wb?C.summary:tint}" opacity=".5"/>`)}
     else{B.push(dg(x(f0+.5),cy,5,C.surface,col))}
-    if(side==='ab'&&!isG&&d.custom){const a=x(s0??f0),w=Math.max(6,x((f0??s0)+1)-a);B.push(`<rect x="${a-2}" y="${cy-8}" width="${w+4}" height="16" fill="none" stroke="${CACOL}" stroke-width="1.3" stroke-dasharray="4 2"/>`)}
+    if(cu){const a=x(s0??f0),w=Math.max(6,x((f0??s0)+1)-a);B.push(`<rect x="${a-2}" y="${cy-8}" width="${w+4}" height="16" fill="none" stroke="${CACOL}" stroke-width="1.3" stroke-dasharray="4 2"/>`)}
     B.push(tt+'</g>');bb.push(B.join(''));
   });
+  {let dx=xN-6;const dv=[`<line x1="${dx}" x2="${dx}" y1="0" y2="${H}" stroke="${C['rule-soft']}"/>`];if(showD){dx=xS-6;dv.push(`<line x1="${dx}" x2="${dx}" y1="0" y2="${H}" stroke="${C.rule}"/>`)}lb.push(dv.join(''))}
   const g=$('#mirGrid'),sb=Math.max(0,$('#scroller').offsetHeight-$('#scroller').clientHeight);
-  g.style.gridTemplateColumns=`${lw}px ${W}px`;g.style.paddingBottom=sb+'px';
+  g.style.gridTemplateColumns=showB?`${lw}px ${W}px`:`${lw}px`;g.style.paddingBottom=sb+'px';
   g.innerHTML=`<div class="corner mircorner" style="position:sticky;height:${HEAD}px"><svg width="${lw}" height="${HEAD}" viewBox="0 0 ${lw} ${HEAD}">${cn.join('')}</svg>${ctl}</div>`+
-    `<div class="thead"><svg width="${W}" height="${HEAD}" viewBox="0 0 ${W} ${HEAD}">${th.join('')}</svg></div>`+
+    (showB?`<div class="thead"><svg width="${W}" height="${HEAD}" viewBox="0 0 ${W} ${HEAD}">${th.join('')}</svg></div>`:'')+
     `<div class="lbody"><svg width="${lw}" height="${H}" viewBox="0 0 ${lw} ${H}">${lb.join('')}</svg></div>`+
-    `<div class="tbody"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bb.join('')}</svg></div>`;
+    (showB?`<div class="tbody"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bb.join('')}</svg></div>`:'');
   sc.scrollTop=$('#scroller').scrollTop;
 }
 function mirToggle(on){state.opts.mirror=on;saveOpts();state.fit=true;const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t;$('#mirScroller').scrollTop=t}
 $('#btnMirror').addEventListener('click',()=>mirToggle(!state.opts.mirror));
-$('#mirGrid').addEventListener('change',e=>{if(e.target.id==='mirSide'){state.opts.mirSide=e.target.value;saveOpts();renderMirror()}});
+$('#mirGrid').addEventListener('change',e=>{if(e.target.id==='mirSide'){state.opts.mirSide=e.target.value;saveOpts();renderMirror()}if(e.target.id==='mirCols'){state.opts.mirCols=e.target.value;saveOpts();renderMirror()}});
 $('#mirGrid').addEventListener('click',e=>{
   if(e.target.closest('#mirClose')){mirToggle(false);return}
   if(e.target.closest('.mirctl'))return;
@@ -3846,7 +3858,7 @@ function applyPageW(){
   h.addEventListener('dblclick',()=>{set(280);done()});
   h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
 })();
-function saveOpts(){const o=state.opts;store.set('xerab-opts',{aponly:!!o.aponly,band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode,mirror:!!o.mirror,mirSide:o.mirSide,mirW:o.mirW,cvCatView:o.cvCatView,cvCatMain:o.cvCatMain})}
+function saveOpts(){const o=state.opts;store.set('xerab-opts',{aponly:!!o.aponly,band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode,mirror:!!o.mirror,mirSide:o.mirSide,mirW:o.mirW,mirCols:o.mirCols,cvCatView:o.cvCatView,cvCatMain:o.cvCatMain})}
 function syncToolbar(){const o=state.opts;$('#opt-aponly').checked=!!o.aponly;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-crit').value=o.crit||'off';$('#opt-critby').value=o.critBy||'prog';$('#opt-crittf').value=+o.critTf||0;$('#opt-crittf').hidden=o.critBy!=='tf';$('#opt-critby').disabled=$('#opt-crittf').disabled=(o.crit||'off')==='off';$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-shown').checked=!!o.curveShown;$('#cv-abo').checked=o.curveAbo!==false;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-qid').value=o.qid||'';$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode;if($('#cv-cat'))syncCatUI()}
 $('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
 $('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
