@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v65 — 06-Dec-26
+
+**Delay curve table fills the window.** On the Delay curve page, the table of points under the curve now grows to the height of the browser window (below the title bar) before it scrolls, in place of the former fixed height of about ten rows; a short table still takes only the room it needs. The table's column headings stay in view while it is scrolled.
+
 ## v64 — 06-Dec-26
 
 **Split view: independent scrolling.** A Linked / Free button in the split view panel sets whether the panel scrolls together with the chart (Linked, the default) or independently (Free), so that a different part of the programme can be viewed in the panel; in Free mode the panel has its own scroll bar. Switching back to Linked realigns the panel with the chart. Selecting a row still selects it in both. The setting is remembered.
