@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v64 — 06-Dec-26
+
+**Split view: independent scrolling.** A Linked / Free button in the split view panel sets whether the panel scrolls together with the chart (Linked, the default) or independently (Free), so that a different part of the programme can be viewed in the panel; in Free mode the panel has its own scroll bar. Switching back to Linked realigns the panel with the chart. Selecting a row still selects it in both. The setting is remembered.
+
 ## v63 — 06-Dec-26
 
 **Split view: activity IDs and names.** The split view panel now shows the Activity ID and activity name of each row as they appear in the programme shown (as-planned or as-built), so that the as-planned IDs and names can be read beside the comparison; rows not in that programme are marked as such. A second selector in the panel chooses the columns: IDs, names and bars (the default), IDs, names, dates and bars, or IDs, names and dates. Where the panel is too narrow, the name column takes priority over the bars.
