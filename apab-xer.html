@@ -93,7 +93,9 @@ body.mmdragging .mmd-box{background:color-mix(in srgb,var(--accent) 5%,transpare
 body.mmdragging,body.mmdragging *{user-select:none!important;cursor:grabbing!important}
 body.mmdrawer-on #grid .lbody g[data-r]{cursor:grab}
 @media (max-width:760px){.mmdrawer{flex-basis:auto;border-left:0;border-top:1px solid var(--rule)}}
-.vwrap .menu{left:0;right:auto}
+.vwrap .menu{left:0;right:auto}.menu .msep{height:1px;background:var(--rule);margin:5px 4px}
+.wfchip{font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wfchip::before{content:'●';margin-right:5px;color:var(--early)}
+.wfchip.busy::before{color:var(--muted)}.wfchip.paused::before{color:#d97706}.wfchip.err::before{color:var(--late)}.wfchip.err,.wfchip.paused{font-weight:600}
 .vdlg{border:1px solid var(--rule);border-radius:10px;padding:0;max-width:560px;width:calc(100vw - 40px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .vdlg::backdrop{background:rgba(0,0,0,.35)}
 .vdlg form{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
@@ -457,9 +459,16 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
         <div class="menu" id="viewsMenu" hidden>
           <button type="button" id="vSave"><b>Save view…</b><span>The display set-up for these programmes, as a file</span></button>
           <button type="button" id="vLoad"><b>Load view…</b><span>Apply a saved view file</span></button>
+          <div class="msep" role="separator"></div>
+          <button type="button" id="wfLink"><b>Save to a work file…</b><span>Keep this analysis in a file that is saved automatically after each change (Chrome or Edge)</span></button>
+          <button type="button" id="wfOpen"><b>Open work file…</b><span>Restore an analysis from its work file and carry on saving to it</span></button>
+          <button type="button" id="wfReopen" hidden><b>Reopen last work file</b><span id="wfReopenS"></span></button>
+          <button type="button" id="wfNow" hidden><b>Save work file now</b><span id="wfNowS"></span></button>
+          <button type="button" id="wfStop" hidden><b>Stop saving to the work file</b><span>The file is kept; changes are no longer written to it</span></button>
         </div>
         <input type="file" id="vFile" accept=".json,application/json" hidden>
       </span>
+      <button class="tab tabbtn wfchip" id="wfChip" type="button" hidden></button>
       <span class="tabsep" aria-hidden="true"></span>
       <button class="tab" type="button" data-page="gantt">Gantt chart</button>
       <button class="tab cmp-only" type="button" id="tabMatch" data-pop="match" title="Summary of the manual matches: check, edit or remove them">Manual matching</button>
@@ -1903,7 +1912,7 @@ function applySingleUI(){
   const h=$('header h1')||document.querySelector('h1');
 }
 function render(){
-  applySingleUI();
+  applySingleUI();if(!state.exporting)wfSoon();
   if(!state.inGuard&&!state.exporting)state.rpadExtra=0; // label margin is re-measured for what is drawn now
   applyColours();readColors();
   const o=state.opts,U=unit();
@@ -3393,7 +3402,7 @@ function curveRows(cd){
   return cd.pts.map((p,i)=>{const r=p.r,S=p.kind==='s';let ch='';if(p.on){ch=prev==null?'':p.y-prev;prev=p.y}return {key:p.pk,akey:r.key,kind:p.kind,on:p.on,sAv:r.dS!=null&&r.bS!=null&&r.aS!=null&&!r.apMs&&!r.abMs,fAv:r.dF!=null&&r.bF!=null&&r.aF!=null,cells:[i+1,S?'Start':'Finish',r.abId||r.id,dispName(r.name),fD(S?r.aS:r.aF),fD(S?r.bS:r.bF)+(p.fc?' (fcst)':''),p.y,ch,p.alt.join(', ')]}});
 }
 function renderCurve(){
-  const card=$('#curveCard');if(!card)return;
+  wfSoon();const card=$('#curveCard');if(!card)return;
   const on=!state.single&&state.rows.length>0&&(!!state.opts.curve||state.page==='curve'||state.page==='out');
   const had=!!(state.curve&&state.curve.pts&&state.curve.pts.length);
   if(!on){state.curve=null;if(had)renderLower();return}
@@ -3824,8 +3833,81 @@ $('#vLoad').addEventListener('click',()=>{closeViews();$('#vFile').value='';$('#
 $('#vFile').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;let j;
   try{j=JSON.parse(await f.text());if(!j||j.type!=='view'||!j.opts)throw 0}catch(err){toast('That file is not a saved view.');return}
-  const label=j.name?`“${esc(j.name)}”`:esc(f.name),when=j.saved?new Date(j.saved).toLocaleString('en-AU',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  const go=()=>{try{applyView(j);toast(`View ${j.name?'“'+j.name+'” ':''}applied`)}catch(err){console.error(err);toast('The view could not be applied in full.')}};
+  openViewJson(j,f.name)});
+/* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
+   Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
+var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
+function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
+  rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
+  rq.onsuccess=()=>{const db=rq.result,tx=db.transaction('kv',op==='get'?'readonly':'readwrite'),st=tx.objectStore('kv');
+    const r=op==='get'?st.get(key):op==='put'?st.put(val,key):st.delete(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);tx.oncomplete=()=>db.close()}})}
+const wfCan=()=>typeof window.showSaveFilePicker==='function';
+function wfIdentKey(){const I=viewIdent();return I?[I.single?'1':'2',I.ap.code,I.ab?I.ab.code:''].join('|'):''}
+function wfNoSupport(e){toast(e&&e.name==='SecurityError'?'Files cannot be written from this page as it is displayed here. Open the tool from its HTML file in Chrome or Edge.':'This browser cannot write to a file on disk. Open the tool in Chrome or Edge, or use Save view.')}
+function wfChip(){
+  const c=$('#wfChip'),on=!!WF.h;c.hidden=!on;['wfNow','wfStop'].forEach(id=>{$('#'+id).hidden=!on});
+  if(!on)return;const t=WF.at?WF.at.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'}):'';
+  c.className='tab tabbtn wfchip'+(WF.st==='ok'||!WF.st?'':' '+WF.st);
+  c.textContent=WF.st==='paused'?'Work file: click to resume saving':WF.st==='err'?'Work file not saved':WF.st==='busy'?'Saving…':t?`Saved ${t}`:'Work file linked';
+  c.title=`Work file: ${WF.h.name}${WF.files?' (with the programme files)':''}.${WF.st==='paused'?' '+WF.msg:WF.st==='err'?' '+WF.msg+' Click to try again.':' Changes are saved to it automatically.'}`;
+  $('#wfNowS').textContent=WF.h.name;
+}
+function wfBuild(){const j=buildView(WF.name,WF.files&&srcHasText());j.workfile=true;return j}
+async function wfWrite(force){
+  if(!WF.h||!state.res||state.example)return;
+  if(wfIdentKey()!==WF.ident){if(WF.st!=='paused'){WF.st='paused';WF.msg='Different programmes are loaded from those in the work file, so it is not being written to. Load its programmes, or open or start another work file.';wfChip()}return}
+  let j;try{j=wfBuild()}catch(e){return}
+  const {saved,scroll,files,...core}=j,sig=JSON.stringify(core);if(!force&&sig===WF.sig&&WF.st==='ok')return;
+  try{
+    const pm=await WF.h.queryPermission({mode:'readwrite'});if(pm!=='granted'){WF.st='paused';WF.msg='The browser needs permission to save to the file again.';wfChip();return}
+    WF.st='busy';wfChip();
+    const w=await WF.h.createWritable();await w.write(JSON.stringify(j,null,WF.files?0:2));await w.close();
+    WF.sig=sig;WF.at=new Date();WF.st='ok';WF.msg='';wfChip();
+  }catch(e){console.error(e);WF.st='err';WF.msg=(e&&e.message)||'The file could not be written.';wfChip()}
+}
+function wfSoon(){if(!WF.h)return;clearTimeout(WF.timer);WF.timer=setTimeout(()=>wfWrite(),1200)}
+async function wfLinkHandle(h,o){
+  WF.h=h;WF.files=!!o.files;WF.name=o.name||'';WF.ident=wfIdentKey();WF.sig='';WF.st='';WF.at=null;
+  try{await kvDB('put','wf',{h,files:WF.files,name:WF.name,ident:WF.ident,fn:h.name})}catch(e){}
+  $('#wfReopen').hidden=true;wfChip();await wfWrite(true);
+}
+async function wfResume(){if(!WF.h)return;try{const p=await WF.h.requestPermission({mode:'readwrite'});if(p!=='granted'){toast('Saving to the work file was not allowed.');return}}catch(e){toast('Saving to the work file was not allowed.');return}
+  if(wfIdentKey()!==WF.ident){toast('Different programmes are loaded from those in the work file. Load its programmes, or open or start another work file.');return}
+  await wfWrite(true);if(WF.st==='ok')toast('Saving to the work file resumed')}
+$('#wfChip').addEventListener('click',()=>{if(WF.st==='paused'||WF.st==='err')wfResume();else $('#btnViews').click()});
+$('#wfLink').addEventListener('click',()=>{closeViews();
+  if(!state.res||state.example){toast('Load your programmes first.');return}
+  if(!wfCan()){wfNoSupport();return}
+  const can=srcHasText(),I=viewIdent(),nm=I?(I.single?I.ap.code:`${I.ap.code} v ${I.ab.code}`):'';
+  vDialog(`<h2>Save to a work file</h2><p>Choose where to keep the work file for ${esc(nm)}, for example in the folder that holds this tool's HTML file. Everything a saved view holds (manual matches, custom activities, date overrides, added relationships, delay curve set-up and categories, filters, selections, colours and the other settings) is then written to it automatically a moment after each change, so that the analysis can be reopened in a later session or on another computer with <b>Views → Open work file</b>.</p>
+    <label>Name (optional)<input type="text" name="wname" maxlength="120" value="${esc(WF.name||'')}" placeholder="e.g. Pavements delay analysis"></label>
+    <label class="chk"><input type="checkbox" name="wfiles"${can?' checked':' disabled'}> Include the programme files${can?'':' (not available)'}</label>
+    <p class="mut">With the files included, opening the work file restores the programmes as well, in one step; the file is then about the size of the XER files and is rewritten in full after each change. Without them, load the programmes first and then open the work file.</p>
+    <div class="vfoot"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok">Choose file…</button></div>`,async f=>{
+    const name=f.wname.value.trim(),wf=!!(f.wfiles&&f.wfiles.checked&&can),slug=x=>String(x||'').replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'');
+    const fn=`work-${slug(I.ap.code)||'ap'}${I.ab?'-'+(slug(I.ab.code)||'ab'):''}${name?'-'+slug(name).slice(0,40):''}.json`;
+    let h;try{h=await window.showSaveFilePicker({suggestedName:fn,types:[{description:'Work file (JSON)',accept:{'application/json':['.json']}}]})}catch(e){if(e&&e.name==='AbortError')return;wfNoSupport(e);return}
+    await wfLinkHandle(h,{files:wf,name});if(WF.st==='ok')toast(`Saving to ${h.name}${wf?' (with the programme files)':''}`)});
+});
+async function wfOpenHandle(h){
+  let j;try{const f=await h.getFile();j=JSON.parse(await f.text());if(!j||j.type!=='view'||!j.opts)throw 0}catch(e){toast('That file is not a work file or saved view.');return}
+  openViewJson(j,h.name,()=>{wfLinkHandle(h,{files:!!(j.files&&j.files.ap),name:j.name||''}).then(()=>{if(WF.st==='paused')toast('Opened. Click “Work file: click to resume saving” at the top to allow saving to it.')})});
+}
+$('#wfOpen').addEventListener('click',async()=>{closeViews();
+  if(typeof window.showOpenFilePicker!=='function'){wfNoSupport();return}
+  let h;try{[h]=await window.showOpenFilePicker({types:[{description:'Work file or saved view (JSON)',accept:{'application/json':['.json']}}],multiple:false})}catch(e){if(e&&e.name==='AbortError')return;wfNoSupport(e);return}
+  try{await h.requestPermission({mode:'readwrite'})}catch(e){}
+  wfOpenHandle(h)});
+$('#wfReopen').addEventListener('click',async()=>{closeViews();let r=null;try{r=await kvDB('get','wf')}catch(e){}
+  if(!r||!r.h){toast('No work file is remembered in this browser.');$('#wfReopen').hidden=true;return}
+  try{const p=await r.h.requestPermission({mode:'readwrite'});if(p!=='granted'){toast('Access to the work file was not allowed.');return}}catch(e){toast('The work file could not be reached. Use Open work file instead.');return}
+  wfOpenHandle(r.h)});
+$('#wfNow').addEventListener('click',()=>{closeViews();if(WF.st==='paused'||WF.st==='err')wfResume();else wfWrite(true).then(()=>{if(WF.st==='ok')toast(`Saved to ${WF.h.name}`)})});
+$('#wfStop').addEventListener('click',async()=>{closeViews();if(!WF.h)return;const n=WF.h.name;await wfWrite();WF.h=null;WF.st='';try{await kvDB('delete','wf')}catch(e){}wfChip();toast(`No longer saving to ${n}; the file is kept`)});
+(async()=>{if(!wfCan())return;try{const r=await kvDB('get','wf');if(r&&r.h){$('#wfReopen').hidden=false;$('#wfReopenS').textContent=r.fn||r.h.name}}catch(e){}})();
+function openViewJson(j,fname,after){
+  const label=j.name?`“${esc(j.name)}”`:esc(fname),when=j.saved?new Date(j.saved).toLocaleString('en-AU',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  const go=()=>{try{applyView(j);toast(`${j.workfile?'Work file':'View'} ${j.name?'“'+j.name+'” ':''}applied`);if(after)after()}catch(err){console.error(err);toast('The view could not be applied in full.')}};
   if(j.files&&j.files.ap&&j.files.ap.text){
     vDialog(`<h2>Load view ${label}</h2><p>Saved ${esc(when)}. This view includes the programme files (${esc(j.files.ap.fileName)}${j.files.ab?' and '+esc(j.files.ab.fileName):''}).</p>
       <div class="vfoot"><button class="btn" value="cancel">Cancel</button><button class="btn" value="ok" data-v="view">Apply to the loaded programmes</button><button class="btn primary" value="ok" data-v="files">Load the programmes and view</button></div>`,()=>{});
@@ -3840,7 +3922,7 @@ $('#vFile').addEventListener('change',async e=>{
     if(!D.length){go();return}
     vDialog(`<h2>Load view ${label}</h2><p>Saved ${esc(when)}. The view was saved for different programmes from those loaded:</p><ul>${D.map(x=>`<li class="late">${esc(x)}</li>`).join('')}</ul><p>Settings will still apply, and activities are matched to the view by Activity ID; selections for activities that are not in the loaded programmes are ignored.</p>
       <div class="vfoot"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok">Apply anyway</button></div>`,go)}
-});
+}
 
 /* ---------- toolbar ---------- */
 function applyPageW(){

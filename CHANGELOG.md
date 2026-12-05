@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v66 — 06-Dec-26
+
+**Work file: automatic saving to a JSON file.** Views → Save to a work file… links the analysis to a JSON file chosen by the analyst (for example beside the tool's HTML file), with the option of including the programme files. Everything a saved view holds (manual matches, custom activities, date overrides, added relationships, delay curve set-up and categories, filters, selections, colours and settings) is then written to the file automatically about a second after each change, and the time of the last save is shown at the top of the page. Views → Open work file… restores an analysis from its work file (with the programmes, if included) and carries on saving to it; Reopen last work file does so in one step in the same browser. Saving pauses, with a notice, if other programmes are loaded or the browser needs permission again. Requires Chrome or Edge, with the tool opened from its HTML file.
+
 ## v65 — 06-Dec-26
 
 **Delay curve table fills the window.** On the Delay curve page, the table of points under the curve now grows to the height of the browser window (below the title bar) before it scrolls, in place of the former fixed height of about ten rows; a short table still takes only the room it needs. The table's column headings stay in view while it is scrolled.
