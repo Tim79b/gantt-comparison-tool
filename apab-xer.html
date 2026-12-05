@@ -36,6 +36,11 @@ button,select,input{font:inherit;color:inherit}
 
 .top{border-bottom:1px solid var(--rule);background:var(--surface);position:sticky;top:0;z-index:45;box-shadow:0 1px 6px rgba(0,0,0,.05)}
 .top .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding-block:10px}
+.statusbar{border-top:1px solid var(--rule-soft);background:color-mix(in srgb,var(--paper) 60%,var(--surface));font-size:12px;color:var(--muted)}
+.statusbar .wrap{display:flex;flex-wrap:wrap;gap:2px 26px;align-items:center;justify-content:flex-start;padding-block:4px}
+.statusbar .si{display:inline-flex;gap:6px;align-items:baseline;white-space:nowrap;min-width:0}.statusbar .si b{color:var(--ink);font-weight:600}
+.statusbar .dd{font-family:var(--f-mono);font-size:12px;color:var(--ink);font-weight:600}.statusbar .sw{width:10px;height:10px;border-radius:2px;display:inline-block;align-self:center}
+.statusbar .fn{max-width:280px;overflow:hidden;text-overflow:ellipsis}.statusbar .ex{font-style:italic}
 .top h1{font-size:1.1rem;white-space:nowrap}
 .tabs{display:flex;flex-wrap:wrap;gap:2px;align-items:center;flex:1;min-width:0}
 .tab{border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--muted);padding:6px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
@@ -481,6 +486,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       <select id="opt-pagew"><option value="80">80%</option><option value="90">90%</option><option value="96">96%</option><option value="100">100%</option></select>
     </label>
   </div>
+  <div class="statusbar" id="statusBar" hidden><div class="wrap" id="statusIn"></div></div>
 </header>
 
 <main class="wrap">
@@ -1911,10 +1917,22 @@ function applySingleUI(){
   }else if(state._colsCmp){o.cols=state._colsCmp;state._colsCmp=null;if(typeof syncCols==='function')syncCols()}
   const h=$('header h1')||document.querySelector('h1');
 }
+/* status bar under the title: the programmes loaded and their data dates */
+function renderStatus(){
+  const b=$('#statusBar');if(!b)return;const R=state.res;if(!R){b.hidden=true;return}
+  const one=(sd,lab,sw)=>{const r=R[sd];if(!r)return '';const P=r.proj||{},fn=(state.src&&state.src[sd]&&state.src[sd].fileName)||'';
+    return `<span class="si" title="${esc([lab,P.code,P.name,fn].filter(Boolean).join(' · '))}"><span class="sw" style="background:${sw}"></span><b>${lab}</b>${P.code?`<span>${esc(P.code)}</span>`:''}<span>data date</span><span class="dd">${r.dd!=null?fD(r.dd):'—'}</span>${fn?`<span class="fn">${esc(fn)}</span>`:''}</span>`};
+  const gap=!state.single&&R.ap.dd!=null&&R.ab.dd!=null?R.ab.dd-R.ap.dd:null;
+  const sig=JSON.stringify([state.single,state.example,R.ap.dd,R.ab&&R.ab.dd,R.ap.proj&&R.ap.proj.code,R.ab&&R.ab.proj&&R.ab.proj.code,state.src&&state.src.ap&&state.src.ap.fileName,state.src&&state.src.ab&&state.src.ab.fileName,C.planned,C.built]);
+  if(b.dataset.sig===sig&&!b.hidden)return;b.dataset.sig=sig;
+  $('#statusIn').innerHTML=(state.single?one('ab','Programme',C.built):one('ap','As-planned',C.planned)+one('ab','As-built',C.built))+
+    (gap!=null?`<span class="si" title="Time between the two data dates"><span>between data dates</span><span class="dd">${gap} d</span></span>`:'')+(state.example?'<span class="si ex">example data</span>':'');
+  b.hidden=false;
+}
 function render(){
-  applySingleUI();if(!state.exporting)wfSoon();
+  applySingleUI();renderStatus();if(!state.exporting)wfSoon();
   if(!state.inGuard&&!state.exporting)state.rpadExtra=0; // label margin is re-measured for what is drawn now
-  applyColours();readColors();
+  applyColours();readColors();if(!state.exporting)renderStatus();
   const o=state.opts,U=unit();
   state.rows.forEach(calcRow);
   const EX=!!state.exporting,DSW=EX||state.single?0:36,CBW=EX?0:26+DSW,RP=EX?state._rp:null,CS=critShow();

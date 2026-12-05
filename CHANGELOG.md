@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v68 — 06-Dec-26
+
+**Status bar with the data dates.** A status bar under the title bar now shows, for each programme loaded, its project code, data date and file name (as-planned and as-built, or the programme alone in single-programme mode), with the number of days between the two data dates. It stays in view with the title bar on every page, and notes when the example data is shown.
+
 ## v67 — 06-Dec-26
 
 **Work file named after, and saved beside, the as-built programme.** The work file is now named after the as-built programme (the programme, when only one is shown), with a .json extension in place of .xer, and the Save dialog opens in the folder that holds that XER file, so that pressing Save puts the work file beside it. For this, the Choose XER file buttons now use the browser's own file dialog in Chrome and Edge, which tells the tool where the file is; dragging a file in does the same where the browser allows, and the location is kept with Reload last. Open work file also starts in that folder. When programmes are loaded for which a work file is remembered in the browser, a Reopen notice appears at the top of the page to restore it in one click.
