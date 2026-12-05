@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v69 — 06-Dec-26
+
+**Delay curve: successors marked; forecast in manual lines.** On the delay curve, activities after the selected activity on the path (plotted when Include successors is ticked) are now drawn with a violet triangle marker, and the line running to them in violet, with a legend entry, so that they are distinguished from the path up to the selected activity; the same applies to those points on a manually drawn line. Manually drawn lines now also show forecast sections dashed, as the automatic curve does: each segment of the line takes the style of the point it runs to.
+
 ## v68 — 06-Dec-26
 
 **Status bar with the data dates.** A status bar under the title bar now shows, for each programme loaded, its project code, data date and file name (as-planned and as-built, or the programme alone in single-programme mode), with the number of days between the two data dates. It stays in view with the title bar on every page, and notes when the example data is shown.

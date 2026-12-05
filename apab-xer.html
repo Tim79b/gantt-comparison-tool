@@ -3142,7 +3142,7 @@ function curveDataManual(){
   const base={manual:true,ticks:!!A.ticks,pts:[],plot:[],cands:[],abo:[],aboOn:[],forks:[],forkCands:[],omit:[],sel:A.sel||null,scope:A.scope||'',side:A.side||state.opts.logic,succ:!!A.succ,shown:!!A.shown,keys:[],nHidden:0};
   if(A.msg){base.msg=A.msg+' Manual drawing uses the points on the automatic curve'+(A.ticks?'.':' and its forks.');return base}
   const C=new Map();
-  for(const p of A.plot||[])if(!C.has(p.pk))C.set(p.pk,{...cvPoint(p.r,p.kind,false),sel:!!p.sel,src:'path'});
+  for(const p of A.plot||[])if(!C.has(p.pk))C.set(p.pk,{...cvPoint(p.r,p.kind,false),sel:!!p.sel,succ:!!p.succ,src:'path'});
   for(const f of A.forks||[])for(const q of f.pts){const pk=q.r.key;if(!C.has(pk)&&cvAvail(q.r,'f'))C.set(pk,{...cvPoint(q.r,'f',false),src:'fork',fork:f.split?`split of ${f.pkg}`:`fork via ${idOfKey(f.p)} into ${idOfKey(f.at)}`})}
   const cands=[...C.values()];for(const c of cands)c.on=inLine.has(c.pk);
   const line=M.filter(pk=>C.has(pk)).map(pk=>({...C.get(pk),on:true}));
@@ -3222,8 +3222,8 @@ function curveDataAuto(){
     if(r.abOnly||(r.aF==null&&r.aS==null)){omit.push({key,r,why:'not in the as-planned programme'});return}
     const hasF=r.dF!=null&&r.bF!=null&&r.aF!=null,hasS=r.dS!=null&&r.bS!=null&&r.aS!=null&&!r.apMs&&!r.abMs,ds=dSel(key),alt=(T.altAt&&T.altAt.get(key)||[]).map(a=>idOfKey(a.alt));
     if(!hasF&&!(hasS&&ds.s)){omit.push({key,r,why:hasS?'no as-built finish (tick Start to plot its start delay)':'no as-built finish'});return}
-    if(hasS&&(ds.s||!hasF))pts.push({r,kind:'s',pk:key+'\u0001s',x:r.bS,y:r.dS,fc:!!r.fcS,sel:key===k&&!hasF,seq:i,sub:0,alt,on:ds.s});
-    if(hasF)pts.push({r,kind:'f',pk:key,x:r.bF,y:r.dF,fc:!!r.fc,sel:key===k,seq:i,sub:1,alt,on:ds.f});
+    if(hasS&&(ds.s||!hasF))pts.push({r,kind:'s',pk:key+'\u0001s',x:r.bS,y:r.dS,fc:!!r.fcS,sel:key===k&&!hasF,seq:i,sub:0,alt,on:ds.s,succ:i>idx});
+    if(hasF)pts.push({r,kind:'f',pk:key,x:r.bF,y:r.dF,fc:!!r.fc,sel:key===k,seq:i,sub:1,alt,on:ds.f,succ:i>idx});
   });
   pts.sort((a,b)=>a.x-b.x||a.seq-b.seq||a.sub-b.sub);
   const ex=state.curveExcl||new Set();
@@ -3291,6 +3291,7 @@ function drawCurve(cd,opt){
   const items=[{k:'act',t:hasS?(hasF?'Calculated finish delay':'Calculated start delay'):'Calculated delay'}];
   if(hasS&&hasF)items.push({k:'st',t:'Calculated start delay'});
   if(pts.some(p=>p.fc))items.push({k:'fc',t:'Forecast delay'});
+  if(!HM&&pts.some(p=>p.succ))items.push({k:'succ',t:'Successor of the selected activity'+(pts.some(p=>p.succ&&p.fc)?' (dashed where forecast)':'')});
   if(ddOn)items.push({k:'dd',t:`As-built programme data date (${fD(DD)})`});
   if(AB.length)items.push({k:'abo',t:'As-built-only activity (delay interpolated)'});
   if(OFF.length)items.push({k:'off',t:'Other points on the automatic curve and forks (not on the line)'});
@@ -3323,20 +3324,22 @@ function drawCurve(cd,opt){
   t.push(T(fs*1.1,py0+(py1-py0)/2,`Delay (${ul})`,fs,C.muted,` text-anchor="middle" transform="rotate(-90 ${fs*1.1} ${(py0+(py1-py0)/2).toFixed(1)})"`));
   // calculated (actual) and forecast series; data date
   const col=C.built,fcol=C.fcst||mixHex(col,'#ffffff',0.38),lw=report?1.6:2;
-  const act=pts.filter(p=>!p.fc),fcs=pts.filter(p=>p.fc);
+  const scol=C.succ||'#7c3aed',tri=(x,y,r,f,st)=>`<path d="M${x.toFixed(1)} ${(y-r*1.2).toFixed(1)}L${(x+r*1.1).toFixed(1)} ${(y+r*0.8).toFixed(1)}L${(x-r*1.1).toFixed(1)} ${(y+r*0.8).toFixed(1)}Z" fill="${f}" stroke="${st}" stroke-width="1.5" stroke-linejoin="round"/>`;
   if(ddOn){const xd=X(DD);t.push(`<line x1="${xd.toFixed(1)}" x2="${xd.toFixed(1)}" y1="${py0}" y2="${py1}" stroke="${C.dd}" stroke-width="${report?1.4:1.8}" stroke-dasharray="2 3"/>`)}
   const poly=(arr,stroke,dash)=>arr.length>1?`<polyline points="${arr.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${stroke}" stroke-width="${lw}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`:'';
   for(const p of OFF){const x=X(p.x),y=Y(p.y),r=fs*0.3,g=C.muted;
     const mk=p.kind==='s'&&hasF?`<rect x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(2*r).toFixed(1)}" fill="${C.surface}" stroke="${g}" stroke-width="1.2"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${C.surface}" stroke="${g}" stroke-width="1.2"/>`;
     t.push(mk);if(screen)HITS.push(`<g data-pk="${esc(p.pk)}"><circle class="hl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+2.5).toFixed(1)}" fill="none" stroke="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent"/></g>`)}
-  if(HM){}else if(MAN)t.push(poly(pts,col));
-  else{t.push(poly(act,col));
-  if(fcs.length)t.push(poly(act.length?[act[act.length-1],...fcs]:fcs,fcol,report?'5 3':'7 4'));}
+  /* the line, segment by segment: a segment takes the style of the point it runs to (forecast: dashed; successor of the selected activity: successor colour), in automatic and manual modes alike */
+  if(!HM){const sc=q=>q.succ?scol:q.fc?fcol:col,sd=q=>q.fc?(report?'5 3':'7 4'):'',runs=[];
+    for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],k=sc(b)+'|'+sd(b),L=runs[runs.length-1];if(L&&L.k===k&&L.arr[L.arr.length-1]===a)L.arr.push(b);else runs.push({k,arr:[a,b],c:sc(b),d:sd(b)})}
+    for(const r of runs)t.push(poly(r.arr,r.c,r.d))}
   if(CS)for(const s of CS.S){const q=s.pts;if(q.length>1)t.push(`<polyline points="${q.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${s.c.col}" stroke-width="${CJ?lw:lw+0.4}" stroke-linejoin="round"${s.c.u?' stroke-dasharray="5 3"':''}/>`);
     if(!CJ)for(const p of q)if(p.own)t.push(`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${(fs*0.3).toFixed(1)}" fill="${s.c.col}" stroke="${C.surface}" stroke-width="1"/>`)}
   for(const p of pts){if(HM&&!CJ){if(MAN&&screen){const x=X(p.x),y=Y(p.y);HITS.push(`<g data-pk="${esc(p.pk)}"><circle class="hl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(fs*0.33+2).toFixed(1)}" fill="none" stroke="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent"/></g>`)}continue}
-    const CC=CJ?cvCatObjs(p.pk):[],cc=CC[0]||null,x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,col=cc?cc.col:(HM?C.muted:C.built),c=p.fc&&!cc?fcol:col;
+    const CC=CJ?cvCatObjs(p.pk):[],cc=CC[0]||null,x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,SU=!!p.succ&&!cc,col=cc?cc.col:(HM?C.muted:SU?scol:C.built),c=p.fc&&!cc&&!SU?fcol:col;
     if(p.kind==='s'&&hasF){const q=r*1.05;t.push(`<rect x="${(x-q).toFixed(1)}" y="${(y-q).toFixed(1)}" width="${(2*q).toFixed(1)}" height="${(2*q).toFixed(1)}" fill="${C.surface}" stroke="${c}" stroke-width="1.6"/>`)}
+    else if(SU){t.push(tri(x,y,r*1.15,p.fc?mixHex(scol,'#ffffff',0.6):scol,scol))}
     else if(CC.length>1){const R1=r+0.8,n=CC.length;CC.forEach((k,i)=>{const a0=-Math.PI/2+2*Math.PI*i/n,a1=a0+2*Math.PI/n;t.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${(x+R1*Math.cos(a0)).toFixed(2)} ${(y+R1*Math.sin(a0)).toFixed(2)}A${R1.toFixed(2)} ${R1.toFixed(2)} 0 0 1 ${(x+R1*Math.cos(a1)).toFixed(2)} ${(y+R1*Math.sin(a1)).toFixed(2)}Z" fill="${k.col}"/>`)});t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R1.toFixed(1)}" fill="none" stroke="${C.surface}" stroke-width=".8"/>`)}
     else t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${p.fc?mixHex(fcol,'#ffffff',0.55):col}" stroke="${c}" stroke-width="1.5"/>`);
     if(p.sel)t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+3).toFixed(1)}" fill="none" stroke="${c}" stroke-width="1"/>`);
@@ -3385,6 +3388,7 @@ function drawCurve(cd,opt){
   let lx=Math.max(fs*0.6,(px0+px1)/2-tot/2);const ly=H-fs*2.3-(legRows.length-1-ri)*fs*1.5,ym=ly-fs*0.35;
   for(const it of row){
     if(it.k==='act')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${col}"/>`);
+    else if(it.k==='succ')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${scol}" stroke-width="2"/>${tri(lx+11,ym,fs*0.36,scol,scol)}`);
     else if(it.k==='fc')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${fcol}" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${mixHex(fcol,'#ffffff',0.55)}" stroke="${fcol}" stroke-width="1.5"/>`);
     else if(it.k==='abo')t.push(dia(lx+11,ym,false));
     else if(it.k==='off')t.push(`<circle cx="${lx+11}" cy="${ym}" r="${fs*0.3}" fill="${C.surface}" stroke="${C.muted}" stroke-width="1.2"/>`);
