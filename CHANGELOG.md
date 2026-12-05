@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v67 — 06-Dec-26
+
+**Work file named after, and saved beside, the as-built programme.** The work file is now named after the as-built programme (the programme, when only one is shown), with a .json extension in place of .xer, and the Save dialog opens in the folder that holds that XER file, so that pressing Save puts the work file beside it. For this, the Choose XER file buttons now use the browser's own file dialog in Chrome and Edge, which tells the tool where the file is; dragging a file in does the same where the browser allows, and the location is kept with Reload last. Open work file also starts in that folder. When programmes are loaded for which a work file is remembered in the browser, a Reopen notice appears at the top of the page to restore it in one click.
+
 ## v66 — 06-Dec-26
 
 **Work file: automatic saving to a JSON file.** Views → Save to a work file… links the analysis to a JSON file chosen by the analyst (for example beside the tool's HTML file), with the option of including the programme files. Everything a saved view holds (manual matches, custom activities, date overrides, added relationships, delay curve set-up and categories, filters, selections, colours and settings) is then written to the file automatically about a second after each change, and the time of the last save is shown at the top of the page. Views → Open work file… restores an analysis from its work file (with the programmes, if included) and carries on saving to it; Reopen last work file does so in one step in the same browser. Saving pauses, with a notice, if other programmes are loaded or the browser needs permission again. Requires Chrome or Edge, with the tool opened from its HTML file.

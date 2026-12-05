@@ -3678,14 +3678,24 @@ async function takeFile(side,f){
   try{const d=await readXER(f);if(!d.projs.length)throw new Error('notask');initSrc(side,d);if(side==='ap'&&state.same)initSrc('ab',d)}
   catch(err){$('#fname-'+side).textContent=xerErr(f.name,err)}
 }
+/* file handles of the XER files, where the browser gives them (Chrome, Edge), so that the work file can be saved beside the as-built programme */
+var XH={ap:null,ab:null};
+const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
 ['ap','ab'].forEach(side=>{
-  $('#file-'+side).addEventListener('change',async e=>{await takeFile(side,e.target.files[0]);e.target.value=''});
+  $('#file-'+side).addEventListener('change',async e=>{XH[side]=null;if(side==='ap'&&state.same)XH.ab=null;await takeFile(side,e.target.files[0]);e.target.value=''});
+  $('#file-'+side).addEventListener('click',async e=>{
+    if(inFrame||typeof window.showOpenFilePicker!=='function')return;e.preventDefault();
+    let h;try{[h]=await window.showOpenFilePicker({types:[{description:'Primavera P6 XER file',accept:{'application/octet-stream':['.xer','.XER','.txt']}}],multiple:false,...(XH[side]||XH.ab||XH.ap?{startIn:XH[side]||XH.ab||XH.ap}:{})})}catch(err){return}
+    XH[side]=h;if(side==='ap'&&state.same)XH.ab=h;await takeFile(side,await h.getFile())});
   $('#proj-'+side).addEventListener('change',e=>{const s=state.src[side];if(!s)return;s.proj=e.target.value;preview(side)});
   $('#basis-'+side).addEventListener('change',e=>{remBasis[side]=e.target.value;store.set('xerab-basis',remBasis);const s=state.src[side];if(s){s.basis=e.target.value;preview(side)}});
   const box=$('#src-'+side);
   box.addEventListener('dragover',e=>{if(side==='ab'&&state.same)return;e.preventDefault();box.classList.add('drop')});
   box.addEventListener('dragleave',e=>{if(!box.contains(e.relatedTarget))box.classList.remove('drop')});
-  box.addEventListener('drop',e=>{e.preventDefault();box.classList.remove('drop');if(side==='ab'&&state.same)return;const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)takeFile(side,f)});
+  box.addEventListener('drop',e=>{e.preventDefault();box.classList.remove('drop');if(side==='ab'&&state.same)return;const f=e.dataTransfer&&e.dataTransfer.files[0];
+    XH[side]=null;if(side==='ap'&&state.same)XH.ab=null;
+    try{const it=e.dataTransfer.items&&e.dataTransfer.items[0];if(it&&typeof it.getAsFileSystemHandle==='function')it.getAsFileSystemHandle().then(h=>{if(h&&h.kind==='file'){XH[side]=h;if(side==='ap'&&state.same)XH.ab=h}}).catch(()=>{})}catch(err){}
+    if(f)takeFile(side,f)});
 });
 function setSame(on){
   state.same=on;$('#same-ab').checked=on;
@@ -3738,6 +3748,7 @@ async function keepLast(ap,ab){
   if(!ap.data.text||!ab.data.text)return;
   const one=s=>({fileName:s.fileName,proj:s.proj,basis:s.basis,lastMod:s.data.lastMod||null});
   const rec={saved:Date.now(),same:ap.data===ab.data,ap:{...one(ap),text:ap.data.text},ab:{...one(ab),text:ap.data===ab.data?null:ab.data.text},opts:{ci:state.opts.ci,wbsrows:state.opts.wbsrows,namematch:state.opts.namematch},single:!!state.single};
+  try{await kvDB('put','xh',{ap:XH.ap,ab:XH.ab})}catch(e){}
   try{await lastDB('put',rec);syncLastBtn()}catch(e){toast('Could not keep a copy of these programmes in this browser (storage full or unavailable).')}
 }
 async function syncLastBtn(){
@@ -3759,6 +3770,7 @@ function loadRec(r){
 $('#btnLast').onclick=async()=>{
   let r=null;try{r=await lastDB('get')}catch(e){}
   if(!r){toast('No programmes have been kept in this browser.');syncLastBtn();return}
+  try{const x=await kvDB('get','xh');XH={ap:(x&&x.ap)||null,ab:(x&&x.ab)||null}}catch(e){XH={ap:null,ab:null}}
   if(loadRec(r))toast(`Reloaded ${r.ap.fileName}${r.same||r.single?'':' and '+r.ab.fileName} (copy kept ${new Date(r.saved).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'2-digit'})})`);
 };
 $('#opt-keeplast').checked=store.get('xerab-keeplast',true)!==false;
@@ -3845,13 +3857,18 @@ const wfCan=()=>typeof window.showSaveFilePicker==='function';
 function wfIdentKey(){const I=viewIdent();return I?[I.single?'1':'2',I.ap.code,I.ab?I.ab.code:''].join('|'):''}
 function wfNoSupport(e){toast(e&&e.name==='SecurityError'?'Files cannot be written from this page as it is displayed here. Open the tool from its HTML file in Chrome or Edge.':'This browser cannot write to a file on disk. Open the tool in Chrome or Edge, or use Save view.')}
 function wfChip(){
-  const c=$('#wfChip'),on=!!WF.h;c.hidden=!on;['wfNow','wfStop'].forEach(id=>{$('#'+id).hidden=!on});
-  if(!on)return;const t=WF.at?WF.at.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'}):'';
+  const c=$('#wfChip'),on=!!WF.h;['wfNow','wfStop'].forEach(id=>{$('#'+id).hidden=!on});
+  if(!on){const R=WF.rem,av=!!(R&&R.h&&state.res&&!state.example&&R.ident===wfIdentKey());c.hidden=!av;if(av){c.className='tab tabbtn wfchip paused';c.textContent=`Reopen ${R.fn||'work file'}`;c.title=`The work file for these programmes, ${R.fn||''}, can be reopened: click to restore its manual matches, custom activities, overrides and settings and carry on saving to it.`}return}
+  c.hidden=false;const t=WF.at?WF.at.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'}):'';
   c.className='tab tabbtn wfchip'+(WF.st==='ok'||!WF.st?'':' '+WF.st);
   c.textContent=WF.st==='paused'?'Work file: click to resume saving':WF.st==='err'?'Work file not saved':WF.st==='busy'?'Saving…':t?`Saved ${t}`:'Work file linked';
   c.title=`Work file: ${WF.h.name}${WF.files?' (with the programme files)':''}.${WF.st==='paused'?' '+WF.msg:WF.st==='err'?' '+WF.msg+' Click to try again.':' Changes are saved to it automatically.'}`;
   $('#wfNowS').textContent=WF.h.name;
 }
+/* the work file is named after the as-built programme (the programme, when only one is shown), and saved beside it where the browser knows its folder */
+function wfBaseFile(){const S=state.src;return state.single||!S.ab||state.same?S.ap:S.ab}
+function wfDefaultName(){const b=wfBaseFile(),n=b&&b.fileName?b.fileName:'';return n?n.replace(/\.[^./\\]+$/,'')+'.json':'work-file.json'}
+function wfStartIn(){return (state.single||state.same?XH.ap:XH.ab)||XH.ab||XH.ap||null}
 function wfBuild(){const j=buildView(WF.name,WF.files&&srcHasText());j.workfile=true;return j}
 async function wfWrite(force){
   if(!WF.h||!state.res||state.example)return;
@@ -3865,28 +3882,28 @@ async function wfWrite(force){
     WF.sig=sig;WF.at=new Date();WF.st='ok';WF.msg='';wfChip();
   }catch(e){console.error(e);WF.st='err';WF.msg=(e&&e.message)||'The file could not be written.';wfChip()}
 }
-function wfSoon(){if(!WF.h)return;clearTimeout(WF.timer);WF.timer=setTimeout(()=>wfWrite(),1200)}
+function wfSoon(){if(!WF.h){if(WF.rem)wfChip();return}clearTimeout(WF.timer);WF.timer=setTimeout(()=>wfWrite(),1200)}
 async function wfLinkHandle(h,o){
   WF.h=h;WF.files=!!o.files;WF.name=o.name||'';WF.ident=wfIdentKey();WF.sig='';WF.st='';WF.at=null;
-  try{await kvDB('put','wf',{h,files:WF.files,name:WF.name,ident:WF.ident,fn:h.name})}catch(e){}
+  WF.rem={h,ident:WF.ident,fn:h.name};try{await kvDB('put','wf',{h,files:WF.files,name:WF.name,ident:WF.ident,fn:h.name})}catch(e){}
   $('#wfReopen').hidden=true;wfChip();await wfWrite(true);
 }
 async function wfResume(){if(!WF.h)return;try{const p=await WF.h.requestPermission({mode:'readwrite'});if(p!=='granted'){toast('Saving to the work file was not allowed.');return}}catch(e){toast('Saving to the work file was not allowed.');return}
   if(wfIdentKey()!==WF.ident){toast('Different programmes are loaded from those in the work file. Load its programmes, or open or start another work file.');return}
   await wfWrite(true);if(WF.st==='ok')toast('Saving to the work file resumed')}
-$('#wfChip').addEventListener('click',()=>{if(WF.st==='paused'||WF.st==='err')wfResume();else $('#btnViews').click()});
+$('#wfChip').addEventListener('click',()=>{if(!WF.h){$('#wfReopen').click();return}if(WF.st==='paused'||WF.st==='err')wfResume();else $('#btnViews').click()});
 $('#wfLink').addEventListener('click',()=>{closeViews();
   if(!state.res||state.example){toast('Load your programmes first.');return}
   if(!wfCan()){wfNoSupport();return}
   const can=srcHasText(),I=viewIdent(),nm=I?(I.single?I.ap.code:`${I.ap.code} v ${I.ab.code}`):'';
-  vDialog(`<h2>Save to a work file</h2><p>Choose where to keep the work file for ${esc(nm)}, for example in the folder that holds this tool's HTML file. Everything a saved view holds (manual matches, custom activities, date overrides, added relationships, delay curve set-up and categories, filters, selections, colours and the other settings) is then written to it automatically a moment after each change, so that the analysis can be reopened in a later session or on another computer with <b>Views → Open work file</b>.</p>
-    <label>Name (optional)<input type="text" name="wname" maxlength="120" value="${esc(WF.name||'')}" placeholder="e.g. Pavements delay analysis"></label>
+  vDialog(`<h2>Save to a work file</h2><p>The work file for ${esc(nm)} is named after the ${state.single?'':'as-built '}programme, <b>${esc(wfDefaultName())}</b>, and ${wfStartIn()?`the Save dialog opens in the folder that holds <b>${esc(wfBaseFile().fileName)}</b>, so that it sits beside it: press Save to accept`:`should be saved beside <b>${esc((wfBaseFile()||{}).fileName||'the programme')}</b>: the browser was not told where that file is, so go to its folder in the Save dialog (choosing the XER file with the Choose XER file button, rather than dragging it in from some places, lets the dialog open there)`}. Everything a saved view holds (manual matches, custom activities, date overrides, added relationships, delay curve set-up and categories, filters, selections, colours and the other settings) is then written to it automatically a moment after each change, so that the analysis can be reopened in a later session or on another computer with <b>Views → Open work file</b>.</p>
+    <label>Description (optional, kept in the file)<input type="text" name="wname" maxlength="120" value="${esc(WF.name||'')}" placeholder="e.g. Pavements delay analysis"></label>
     <label class="chk"><input type="checkbox" name="wfiles"${can?' checked':' disabled'}> Include the programme files${can?'':' (not available)'}</label>
     <p class="mut">With the files included, opening the work file restores the programmes as well, in one step; the file is then about the size of the XER files and is rewritten in full after each change. Without them, load the programmes first and then open the work file.</p>
-    <div class="vfoot"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok">Choose file…</button></div>`,async f=>{
+    <div class="vfoot"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok">Save…</button></div>`,async f=>{
     const name=f.wname.value.trim(),wf=!!(f.wfiles&&f.wfiles.checked&&can),slug=x=>String(x||'').replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'');
-    const fn=`work-${slug(I.ap.code)||'ap'}${I.ab?'-'+(slug(I.ab.code)||'ab'):''}${name?'-'+slug(name).slice(0,40):''}.json`;
-    let h;try{h=await window.showSaveFilePicker({suggestedName:fn,types:[{description:'Work file (JSON)',accept:{'application/json':['.json']}}]})}catch(e){if(e&&e.name==='AbortError')return;wfNoSupport(e);return}
+    const fn=wfDefaultName(),at=wfStartIn();
+    let h;try{h=await window.showSaveFilePicker({suggestedName:fn,types:[{description:'Work file (JSON)',accept:{'application/json':['.json']}}],...(at?{startIn:at}:{})})}catch(e){if(e&&e.name==='AbortError')return;wfNoSupport(e);return}
     await wfLinkHandle(h,{files:wf,name});if(WF.st==='ok')toast(`Saving to ${h.name}${wf?' (with the programme files)':''}`)});
 });
 async function wfOpenHandle(h){
@@ -3895,7 +3912,7 @@ async function wfOpenHandle(h){
 }
 $('#wfOpen').addEventListener('click',async()=>{closeViews();
   if(typeof window.showOpenFilePicker!=='function'){wfNoSupport();return}
-  let h;try{[h]=await window.showOpenFilePicker({types:[{description:'Work file or saved view (JSON)',accept:{'application/json':['.json']}}],multiple:false})}catch(e){if(e&&e.name==='AbortError')return;wfNoSupport(e);return}
+  const at=wfStartIn();let h;try{[h]=await window.showOpenFilePicker({types:[{description:'Work file or saved view (JSON)',accept:{'application/json':['.json']}}],multiple:false,...(at?{startIn:at}:{})})}catch(e){if(e&&e.name==='AbortError')return;wfNoSupport(e);return}
   try{await h.requestPermission({mode:'readwrite'})}catch(e){}
   wfOpenHandle(h)});
 $('#wfReopen').addEventListener('click',async()=>{closeViews();let r=null;try{r=await kvDB('get','wf')}catch(e){}
@@ -3903,8 +3920,8 @@ $('#wfReopen').addEventListener('click',async()=>{closeViews();let r=null;try{r=
   try{const p=await r.h.requestPermission({mode:'readwrite'});if(p!=='granted'){toast('Access to the work file was not allowed.');return}}catch(e){toast('The work file could not be reached. Use Open work file instead.');return}
   wfOpenHandle(r.h)});
 $('#wfNow').addEventListener('click',()=>{closeViews();if(WF.st==='paused'||WF.st==='err')wfResume();else wfWrite(true).then(()=>{if(WF.st==='ok')toast(`Saved to ${WF.h.name}`)})});
-$('#wfStop').addEventListener('click',async()=>{closeViews();if(!WF.h)return;const n=WF.h.name;await wfWrite();WF.h=null;WF.st='';try{await kvDB('delete','wf')}catch(e){}wfChip();toast(`No longer saving to ${n}; the file is kept`)});
-(async()=>{if(!wfCan())return;try{const r=await kvDB('get','wf');if(r&&r.h){$('#wfReopen').hidden=false;$('#wfReopenS').textContent=r.fn||r.h.name}}catch(e){}})();
+$('#wfStop').addEventListener('click',async()=>{closeViews();if(!WF.h)return;const n=WF.h.name;await wfWrite();WF.h=null;WF.st='';WF.rem=null;$('#wfReopen').hidden=true;try{await kvDB('delete','wf')}catch(e){}wfChip();toast(`No longer saving to ${n}; the file is kept`)});
+(async()=>{if(!wfCan())return;try{const r=await kvDB('get','wf');if(r&&r.h){WF.rem={h:r.h,ident:r.ident||'',fn:r.fn||r.h.name};$('#wfReopen').hidden=false;$('#wfReopenS').textContent=r.fn||r.h.name;wfChip()}}catch(e){}})();
 function openViewJson(j,fname,after){
   const label=j.name?`“${esc(j.name)}”`:esc(fname),when=j.saved?new Date(j.saved).toLocaleString('en-AU',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
   const go=()=>{try{applyView(j);toast(`${j.workfile?'Work file':'View'} ${j.name?'“'+j.name+'” ':''}applied`);if(after)after()}catch(err){console.error(err);toast('The view could not be applied in full.')}};
