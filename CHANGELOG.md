@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v70 — 06-Dec-26
+
+**Windows of the analysis on the delay curve.** Windows… on the Delay curve page opens a drawer in which the windows of the analysis are defined: a name; the start of the window, by entering a date (which lists the activities starting on it, to choose from) or an Activity ID (which takes its as-built start); and the end of the window, by a date (listing the activities starting or finishing on it) or an Activity ID with its start or finish; with Save window and Reset. Each window is shown on the delay curve as a shaded band of the plot area, labelled above the plot, and can be shown or hidden individually in the drawer, or all together with the Windows tick box; windows can be edited or removed. Where the curve is described in the basis of comparison, the windows and the activities defining them are listed. Windows are kept for the programmes in this browser, in saved views and in the work file.
+
 ## v69 — 06-Dec-26
 
 **Delay curve: successors marked; forecast in manual lines.** On the delay curve, activities after the selected activity on the path (plotted when Include successors is ticked) are now drawn with a violet triangle marker, and the line running to them in violet, with a legend entry, so that they are distinguished from the path up to the selected activity; the same applies to those points on a manually drawn line. Manually drawn lines now also show forecast sections dashed, as the automatic curve does: each segment of the line takes the style of the point it runs to.

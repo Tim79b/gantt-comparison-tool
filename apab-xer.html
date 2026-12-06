@@ -64,6 +64,19 @@ button,select,input{font:inherit;color:inherit}
 .cagrid input,.cagrid select{font:inherit;padding:4px 6px}
 .carels h3{font-size:13px;margin:10px 0 4px}.carow{display:flex;gap:6px;align-items:center;margin:3px 0}.carow input[data-f=id]{flex:1}.carow input[data-f=lag]{width:84px}
 .caflag{color:#0d9488;font-weight:700}
+.windrawer{position:fixed;top:var(--toph,64px);right:0;bottom:0;width:min(390px,94vw);background:var(--surface);border-left:1px solid var(--rule);box-shadow:-8px 0 24px rgba(0,0,0,.12);z-index:40;overflow:auto;padding:12px 16px 20px;font-size:13px}
+body.windrawer-on #pg-curve{padding-right:min(400px,94vw)}
+.windrawer .wdhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.windrawer h2{font-size:15px;margin:0}.windrawer h3{font-size:13px;margin:16px 0 6px}
+.windrawer .sub{color:var(--muted);font-size:12px;margin:6px 0 10px}
+.winform{display:flex;flex-direction:column;gap:10px}.winform label{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.winform fieldset{border:1px solid var(--rule-soft);border-radius:6px;padding:6px 10px 10px;margin:0;min-width:0;display:flex;flex-direction:column;gap:6px}.winform legend{font-weight:600;font-size:12.5px;padding:0 4px}
+.winform .wrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.winform .wrow input[type=date]{width:140px}.winform .wrow>span{color:var(--muted);font-size:12px}
+.winform input[type=text],.winform input[type=date],.winform select{font:inherit;font-size:12.5px;padding:4px 6px;min-width:0}.winform .wrow input[type=text]{flex:1}
+.winform select{width:100%}.winform .wfoot{display:flex;justify-content:flex-end;gap:8px}.winform .wnote{font-size:11.5px;color:var(--muted);min-height:1em}
+.witem{border:1px solid var(--rule-soft);border-left:5px solid var(--wc);border-radius:6px;padding:6px 8px;margin:6px 0;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.witem label{display:flex;gap:6px;align-items:center;font-weight:600}.witem .wd{grid-column:1/-1;color:var(--muted);font-size:12px}.witem .wb{display:flex;gap:4px}
+.witem.editing{background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.cv-wins{display:inline-flex;gap:6px;align-items:center}
 #cvTable .cv-cat{white-space:normal;min-width:120px}.cvchips{display:flex;flex-wrap:wrap;gap:3px}
 .cvchip{display:inline-flex;align-items:center;font-size:11.5px;line-height:1;padding:3px 7px;border-radius:10px;border:1px solid var(--cc);color:var(--cc);cursor:pointer;user-select:none;white-space:nowrap;background:var(--surface)}
 .cvchip.on{background:var(--cc);color:#fff}.cvchip input{position:absolute;opacity:0;width:0;height:0}.cvchip:focus-within{outline:2px solid var(--accent);outline-offset:1px}.cv-cats{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -732,6 +745,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
   </section>
 
   </div>
+  <aside class="windrawer" id="winDrawer" aria-label="Windows" hidden></aside>
   <div class="page" id="pg-curve" data-page="curve" hidden>
   <section class="card curvecard" id="curveCard">
     <div class="cv-mode" role="group" aria-label="How the delay curve is drawn">
@@ -750,6 +764,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       <label class="chk cv-auto" title="Plot only the path activities currently shown on the Gantt chart, after the WBS tree, search, filters and other display settings are applied"><input type="checkbox" id="cv-shown"> Shown rows only</label>
       <label class="chk cv-auto" title="Mark the as-built finish of activities on the path that exist only in the as-built programme on the date axis (no delay can be calculated for them)"><input type="checkbox" id="cv-abo"> As-built-only markers</label>
       <span class="cv-cats"><label title="Draw a separate curve for each category of points: either each category's points joined, or each category's cumulative contribution to the delay">Category curves <select id="cv-cat"><option value="off">None</option><option value="joined">Points joined by category</option><option value="cum">Cumulative contribution</option></select></label><label class="chk" title="Show the overall delay curve as well as the category curves"><input type="checkbox" id="cv-catmain"> Overall curve</label><button class="btn small" type="button" id="cvCatBtn" title="Define the categories and their colours">Categories…</button></span>
+      <span class="cv-wins"><label class="chk" title="Show the windows defined for these programmes as shaded bands on the delay curve"><input type="checkbox" id="cv-win"> Windows</label><button class="btn small" type="button" id="winBtn" title="Define the windows of the analysis: a name, and a start and end date taken from the activities that open and close each window">Windows…</button></span>
       <label class="chk" title="Add a paragraph describing how the delay curve was prepared to the basis of comparison (and so to the exports' notes)"><input type="checkbox" id="opt-curve"> Describe in the basis of comparison</label>
       <span class="cv-act"><button class="btn" type="button" data-cv="copy">Copy table</button><button class="btn" type="button" data-cv="svg">SVG</button><button class="btn" type="button" data-cv="png">PNG</button></span>
     </div>
@@ -1121,6 +1136,7 @@ function compare(apRes,abRes){
   const apMap=new Map();
   /* manual matches, as directed by the user: applied first, and take precedence over matching on Activity ID or name */
   {const ok='xerab-ov:'+manualKey(apRes,abRes).slice(9);if(state.ovFor!==ok){state.ovFor=ok;state.ovr=store.get(ok,{})||{}}}
+  {const wk='xerab-win:'+manualKey(apRes,abRes).slice(9);if(state.winFor!==wk){state.winFor=wk;state.win=winClean(store.get(wk,[]));state.winEdit=null}}
   {const kk='xerab-cc:'+manualKey(apRes,abRes).slice(9);if(state.ccFor!==kk){state.ccFor=kk;state.cvCat=cvCatClean(store.get(kk,null))}}
   {const ck='xerab-ca:'+manualKey(apRes,abRes).slice(9);if(state.caFor!==ck){state.caFor=ck;state.custom=store.get(ck,[])||[]}}caInject(abRes);
   {const mk=manualKey(apRes,abRes);if(state.manualFor!==mk){state.manualFor=mk;state.manual=store.get(mk,[])||[];if(state.mmEdit!=null){state.mmEdit=null;state.mmAll=!!state.mmAllPrev}}}
@@ -2560,6 +2576,7 @@ function ovBasis(){
 }
 function basisItems(){
   const B=basisItems1();{const ca=caBasis();if(ca){const i=B.findIndex(t=>/^The delay curve/.test(t));if(i<0)B.push(ca);else B.splice(i,0,ca)}}const ov=ovBasis();if(ov){const i=B.findIndex(t=>/^The delay curve/.test(t));if(i<0)B.push(ov);else B.splice(i,0,ov)}
+  {const wb=winBasis();if(wb){const i=B.findIndex(t=>/^The delay curve/.test(t));if(i<0)B.push(wb);else B.splice(i+1,0,wb)}}
   {const cc=cvCatBasis();if(cc){const i=B.findIndex(t=>/^The delay curve/.test(t));if(i<0)B.push(cc);else B.splice(i+1,0,cc)}}return B;
 }
 function basisItems1(){
@@ -3151,6 +3168,82 @@ function curveDataManual(){
   return base;
 }
 function curveData(){return state.opts.cvMode==='manual'?curveDataManual():curveDataAuto()}
+/* ---------- windows of the analysis: named periods from the start of one activity to the start or finish of another (as-built dates) ---------- */
+var WINCOLS=['#f59e0b','#10b981','#6366f1','#ef4444','#06b6d4','#a855f7','#84cc16','#ec4899'];
+function winClean(L){const act=a=>a&&a.id?{id:String(a.id),kind:a.kind==='f'?'f':'s'}:null;
+  return (Array.isArray(L)?L:[]).filter(w=>w&&w.s&&w.f).map((w,i)=>({id:String(w.id||('w'+i)),name:String(w.name||'Window'),s:String(w.s),f:String(w.f),sAct:act(w.sAct),fAct:act(w.fAct),col:/^#[0-9a-f]{6}$/i.test(w.col||'')?w.col:WINCOLS[i%WINCOLS.length],on:w.on!==false}))}
+function saveWin(){if(state.winFor)store.set(state.winFor,winClean(state.win))}
+function winShown(){if(state.opts.winShow===false)return [];return (state.win||[]).filter(w=>w.on).map(w=>({...w,sd:parseDate(w.s),fd:parseDate(w.f)})).filter(w=>w.sd!=null&&w.fd!=null&&w.fd>=w.sd)}
+function winActs(){
+  if(state._winActsFor===state.rows&&state._winActs)return state._winActs;
+  const R=state.res&&state.res.ab;if(!R)return [];const byAb=new Map();for(const r of state.rows||[])if(r.abKey)byAb.set(r.abKey,r);
+  const L=[];for(const rec of R.recs.values()){if(rec.kind==='WBS')continue;const r=byAb.get(rec.key);L.push({id:rec.id,key:rec.key,name:rec.name||'',s:r&&r.bS!=null?r.bS:rec.s,f:r&&r.bF!=null?r.bF:rec.f})}
+  L.sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));state._winActs=L;state._winActsFor=state.rows;return L}
+function winAct(id){const k=normId(id);return winActs().find(a=>a.key===k||normId(a.id)===k)||null}
+function winDesc(w){const ad=(a,end)=>a?` (${state.single?'':'as-built '}${a.kind==='f'?'finish':'start'} of ${a.id})`:'';return `${fD(parseDate(w.s))}${ad(w.sAct)} to ${fD(parseDate(w.f))}${ad(w.fAct)}`}
+function winBasis(){
+  const cd=state.curve;if(!state.opts.curve||!cd||!cd.plot||!cd.plot.length)return null;const W=winShown();if(!W.length)return null;
+  return `The delay curve shows ${W.length===1?'one window':numW(W.length)+' windows'} of the analysis as shaded bands: ${W.map(w=>`${w.name}, from ${winDesc(w)}`).join('; ')}. The window dates are taken from the ${state.single?'':'as-built '}dates of the activities named, as the start and end of each window.`}
+function winSyncUI(){const n=(state.win||[]).length;$('#cv-win').checked=state.opts.winShow!==false;$('#cv-win').disabled=!n;$('#winBtn').textContent=n?`Windows (${n})…`:'Windows…'}
+function winChanged(){saveWin();state._winActs=null;renderCurve();winSyncUI();if(!$('#winDrawer').hidden)winListRender()}
+function winOpen(){if(!state.res){toast('Load the programmes first.');return}mmDatalists();const D=$('#winDrawer');D.hidden=false;document.body.classList.add('windrawer-on');winDrawerRender();renderCurve();const n=D.querySelector('input[name=wname]');if(n)n.focus()}
+function winClose(){$('#winDrawer').hidden=true;document.body.classList.remove('windrawer-on');state.winEdit=null;renderCurve()}
+function winOpts(date,ends){
+  if(date==null)return '<option value="">Enter a date or an Activity ID</option>';
+  const L=[];for(const a of winActs()){if(a.s===date)L.push({v:a.id+'|s',t:`${a.id} — ${a.name}${ends?' (start)':''}`});if(ends&&a.f===date)L.push({v:a.id+'|f',t:`${a.id} — ${a.name} (finish)`})}
+  if(!L.length)return `<option value="">No activity ${ends?'starts or finishes':'starts'} on ${fD(date)}</option>`;
+  return `<option value="">— ${L.length} activit${L.length===1?'y':'ies'} ${ends?'starting or finishing':'starting'} on ${fD(date)}: choose (optional) —</option>`+L.map(o=>`<option value="${esc(o.v)}">${esc(o.t)}</option>`).join('')}
+function winDrawerRender(){
+  const D=$('#winDrawer'),E=state.winEdit,w=E&&E.i!=null?state.win[E.i]:null;
+  D.innerHTML=`<div class="wdhead"><h2>Windows</h2><button class="btn small" type="button" data-wd="close" title="Close">×</button></div>
+  <p class="sub">A window runs from the start of one activity to the start or finish of another, taken from the ${state.single?'':'as-built '}programme. Enter a date to list the activities that start (or, for the end, start or finish) on it, or enter an Activity ID to take the date from that activity. Windows are shown as shaded bands on the delay curve and are kept for these programmes in this browser, in saved views and in the work file.</p>
+  <form class="winform" id="winForm" autocomplete="off">
+    <label>Window name<input type="text" name="wname" maxlength="80" value="${esc(w?w.name:'')}" placeholder="e.g. Window 1 – Earthworks"></label>
+    <fieldset><legend>Start of the window</legend>
+      <div class="wrow"><input type="date" name="ws" value="${esc(w?w.s:'')}" aria-label="Start date"><span>or</span><input type="text" name="wsid" list="mmdl-ab" placeholder="Activity ID" value="${esc(w&&w.sAct?w.sAct.id:'')}" aria-label="Activity ID for the start"></div>
+      <select name="wsact" aria-label="Activity starting on that date">${winOpts(w?parseDate(w.s):null,false)}</select><div class="wnote" data-n="s"></div></fieldset>
+    <fieldset><legend>End of the window</legend>
+      <div class="wrow"><input type="date" name="wf" value="${esc(w?w.f:'')}" aria-label="End date"><span>or</span><input type="text" name="wfid" list="mmdl-ab" placeholder="Activity ID" value="${esc(w&&w.fAct?w.fAct.id:'')}" aria-label="Activity ID for the end"><select name="wfk" aria-label="Start or finish of that activity" style="width:auto"><option value="f"${!w||!w.fAct||w.fAct.kind==='f'?' selected':''}>finish</option><option value="s"${w&&w.fAct&&w.fAct.kind==='s'?' selected':''}>start</option></select></div>
+      <select name="wfact" aria-label="Activity starting or finishing on that date">${winOpts(w?parseDate(w.f):null,true)}</select><div class="wnote" data-n="f"></div></fieldset>
+    <div class="wrow"><label style="flex-direction:row;align-items:center;gap:6px">Colour <input type="color" name="wcol" value="${esc(w?w.col:WINCOLS[(state.win||[]).length%WINCOLS.length])}"></label></div>
+    <div class="wfoot"><button class="btn" type="button" data-wd="reset">${w?'Cancel edit':'Reset'}</button><button class="btn primary" type="submit">${w?'Save changes':'Save window'}</button></div>
+  </form>
+  <h3>Windows defined</h3><div id="winList"></div>`;
+  const f=$('#winForm');
+  if(w){if(w.sAct)f.wsact.value=w.sAct.id+'|s';if(w.fAct)f.wfact.value=w.fAct.id+'|'+w.fAct.kind}
+  const note=(k,t)=>{f.querySelector(`[data-n="${k}"]`).textContent=t||''};
+  f.ws.addEventListener('change',()=>{const d=parseDate(f.ws.value);f.wsact.innerHTML=winOpts(d,false);note('s','');if(f.wsid.value){const a=winAct(f.wsid.value);if(!a||a.s!==d)f.wsid.value=''}});
+  f.wf.addEventListener('change',()=>{const d=parseDate(f.wf.value);f.wfact.innerHTML=winOpts(d,true);note('f','');if(f.wfid.value){const a=winAct(f.wfid.value);if(!a||a[f.wfk.value]!==d)f.wfid.value=''}});
+  f.wsact.addEventListener('change',()=>{const v=f.wsact.value;f.wsid.value=v?v.split('|')[0]:''});
+  f.wfact.addEventListener('change',()=>{const v=f.wfact.value;if(v){const [id,k]=v.split('|');f.wfid.value=id;f.wfk.value=k}else f.wfid.value=''});
+  const byId=(which)=>{const isS=which==='s',inp=isS?f.wsid:f.wfid,id=inp.value.trim();if(!id)return;const a=winAct(id);
+    if(!a){note(which,`${id} is not an activity in the ${state.single?'':'as-built '}programme.`);return}
+    const k=isS?'s':f.wfk.value,d=a[k];if(d==null){note(which,`${a.id} has no ${state.single?'':'as-built '}${k==='s'?'start':'finish'} date.`);return}
+    inp.value=a.id;const di=isS?f.ws:f.wf,sel=isS?f.wsact:f.wfact;di.value=isoD(d);sel.innerHTML=winOpts(d,!isS);sel.value=a.id+'|'+k;note(which,`${fD(d)}: ${k==='s'?'start':'finish'} of ${a.id} ${a.name}`)};
+  f.wsid.addEventListener('change',()=>byId('s'));f.wfid.addEventListener('change',()=>byId('f'));f.wfk.addEventListener('change',()=>{if(f.wfid.value)byId('f')});
+  f.addEventListener('submit',e=>{e.preventDefault();
+    const s=f.ws.value,fi=f.wf.value;if(!s||!fi){toast('Enter the start and end of the window.');return}if(fi<s){toast('The end of the window cannot be before its start.');return}
+    const act=v=>{if(!v)return null;const [id,k]=v.split('|');return {id,kind:k==='f'?'f':'s'}};
+    const L=state.win||(state.win=[]),name=f.wname.value.trim()||`Window ${L.length+(w?0:1)}`;
+    const nw={id:w?w.id:'w'+Date.now().toString(36),name,s,f:fi,sAct:act(f.wsact.value),fAct:act(f.wfact.value),col:f.wcol.value,on:w?w.on:true};
+    if(w)L[E.i]=nw;else L.push(nw);
+    if(state.opts.winShow===false){state.opts.winShow=true;saveOpts()}
+    state.winEdit=null;winChanged();winDrawerRender();toast(`Window “${name}” ${w?'updated':'saved'}`)});
+  winListRender();
+}
+function winListRender(){
+  const L=state.win||[],E=state.winEdit,el=$('#winList');if(!el)return;
+  el.innerHTML=L.length?L.map((w,i)=>{const sd=parseDate(w.s),fd=parseDate(w.f);return `<div class="witem${E&&E.i===i?' editing':''}" style="--wc:${esc(w.col)}"><label title="Show this window on the delay curve"><input type="checkbox" data-won="${i}"${w.on?' checked':''}>${esc(w.name)}</label><span class="wb"><button class="btn small" type="button" data-wd="edit" data-i="${i}">Edit</button><button class="btn small" type="button" data-wd="del" data-i="${i}">Remove</button></span><span class="wd">${esc(winDesc(w))}${sd!=null&&fd!=null?` · ${fd-sd} d`:''}</span></div>`}).join('')+`<div class="wfoot" style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" type="button" data-wd="all">Show all</button><button class="btn small" type="button" data-wd="none">Hide all</button></div>`:'<p class="empty">No windows have been defined.</p>';
+}
+$('#winBtn').addEventListener('click',()=>{if($('#winDrawer').hidden)winOpen();else winClose()});
+$('#cv-win').addEventListener('change',e=>{state.opts.winShow=e.target.checked;saveOpts();renderCurve()});
+$('#winDrawer').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;const a=b.dataset.wd,L=state.win||[];
+  if(a==='close'){winClose();return}
+  if(a==='reset'){state.winEdit=null;winDrawerRender();return}
+  if(a==='edit'){state.winEdit={i:+b.dataset.i};winDrawerRender();$('#winForm').wname.focus();return}
+  if(a==='del'){const w=L.splice(+b.dataset.i,1)[0];if(state.winEdit)state.winEdit=null;winChanged();winDrawerRender();toast(`Window “${w?w.name:''}” removed`);return}
+  if(a==='all'||a==='none'){L.forEach(w=>{w.on=a==='all'});winChanged()}});
+$('#winDrawer').addEventListener('change',e=>{const i=e.target.dataset.won;if(i==null)return;const w=(state.win||[])[+i];if(w){w.on=e.target.checked;winChanged()}});
 /* ---------- delay curve categories ---------- */
 const CATCOLS=['#2563eb','#dc2626','#16a34a','#9333ea','#ea580c','#0891b2','#ca8a04','#db2777','#4b5563','#65a30d'];
 function cvCatClean(v){const c=v&&typeof v==='object'?v:{};const cats=(Array.isArray(c.cats)?c.cats:[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),name:String(x.name||'Category'),col:/^#[0-9a-f]{6}$/i.test(x.col||'')?x.col:'#2563eb'}));const ids=new Set(cats.map(x=>x.id)),of={};for(const [k,v2] of Object.entries(c.of||{})){const a=[...new Set((Array.isArray(v2)?v2:[v2]).map(String))].filter(x=>ids.has(x));if(a.length)of[k]=a}return {cats,of}}
@@ -3284,6 +3377,7 @@ function drawCurve(cd,opt){
   const ttl=wrapText(curveTitle(cd),W-24,`700 ${fs+2}px ${FF}`);
   const CS=cvCatSeries(cd),HM=!!CS&&!CS.main,CJ=!!CS&&CS.view==='joined',HX=HM&&!CJ,AB=HX?[]:(cd.aboOn||[]).filter(a=>a.y!=null),FKS=HX?[]:(cd.forks||[]).filter(f=>f.pts.length),FP=FKS.flatMap(f=>f.pts),xs=pts.map(p=>p.x).concat(AB.map(a=>a.x),FP.map(p=>p.x),OFF.map(p=>p.x)),ys=pts.map(p=>p.y).concat(FP.map(p=>p.y),OFF.map(p=>p.y));
   if(CS)for(const s of CS.S)for(const q of s.pts)ys.push(q.y);
+  const WS=winShown();if(xs.length)for(const w of WS){xs.push(w.sd,w.fd)}
   if(!xs.length){const d=state.dataDate||0;xs.push(d-30,d);ys.push(0)}
   let x0=Math.min(...xs),x1=Math.max(...xs);const xpad=Math.max(10,Math.round((x1-x0)*0.05));x0-=xpad;x1+=xpad;
   const DD=state.dataDate,ddOn=DD!=null&&DD>=x0&&DD<=x1;
@@ -3300,13 +3394,20 @@ function drawCurve(cd,opt){
   for(const f of FKS)items.push({k:'fork',f,t:f.split?`Split of ${f.pkg}: ${idOfKey(f.p)}`:`Fork via ${idOfKey(f.p)} into ${idOfKey(f.at)}`});
   const iw=it=>28+tw(it.t,`${fs}px ${FF}`),gap=fs*1.6,legRows=[[]];
   {let wsum=0;const avail=W-fs*6.2;for(const it of items){const w=iw(it);if(legRows[legRows.length-1].length&&wsum+gap+w>avail){legRows.push([]);wsum=0}wsum+=(legRows[legRows.length-1].length?gap:0)+w;legRows[legRows.length-1].push(it)}}
-  const TT=10+ttl.length*(fs+6),PL=fs*4.6,PR=fs*1.6,PB=fs*6.6+(legRows.length-1)*fs*1.5,PT=TT+fs*1.2;
+  const TT=10+ttl.length*(fs+6),PL=fs*4.6,PR=fs*1.6,PB=fs*6.6+(legRows.length-1)*fs*1.5;
+  /* window labels sit above the plot area, in as many rows as are needed to keep them apart */
+  const WL=[],wlf=`600 ${(fs*0.92).toFixed(1)}px ${FF}`;{const ends=[],Xw=d=>PL+(d-x0)/(x1-x0)*(W-PR-PL);for(const w of WS){const a=Math.max(PL,Xw(w.sd)),b=Math.min(W-PR,Xw(w.fd));if(b<=a+0.5)continue;const txt=fitText(w.name,W-PR-a-14,wlf),wd=tw(txt,wlf)+16;let r=0;while(ends[r]!=null&&ends[r]>a-4)r++;ends[r]=a+wd;WL.push({w,a,b,txt,r})}}
+  const WR=WL.length?Math.max(...WL.map(l=>l.r))+1:0,PT=TT+fs*1.2+WR*fs*1.4;
   const px0=PL,px1=W-PR,py0=PT,py1=H-PB;
   const yMinD=Math.min(0,...ys),yMaxD=Math.max(0,...ys),st=niceStep((yMaxD-yMinD)||10,7);
   const y0=Math.floor(yMinD/st)*st,y1=Math.max(st,Math.ceil(yMaxD/st)*st+(yMaxD%st===0&&yMaxD>0?st:0));
   const X=d=>px0+(d-x0)/(x1-x0)*(px1-px0),Y=v=>py1-(v-y0)/(y1-y0)*(py1-py0);
   const t=[],T=(x,y,s,size,ink,extra)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="${FF}" font-size="${size}" fill="${ink}"${extra||''}>${esc(s)}</text>`;
   t.push(`<rect width="${W}" height="${H}" fill="${C.surface}"/>`);
+  /* windows: shaded bands of the plot area, from the window's start to its end date */
+  for(const L of WL){const {w,a,b,txt,r}=L,yl=py0-fs*0.5-r*fs*1.4,ink=mixHex(w.col,'#000000',0.35);
+    t.push(`<rect x="${a.toFixed(1)}" y="${py0}" width="${(b-a).toFixed(1)}" height="${py1-py0}" fill="${w.col}" fill-opacity="0.13"/><rect x="${a.toFixed(1)}" y="${py0}" width="${(b-a).toFixed(1)}" height="3" fill="${w.col}" fill-opacity=".8"/><line x1="${a.toFixed(1)}" x2="${a.toFixed(1)}" y1="${(yl-fs*0.8).toFixed(1)}" y2="${py1}" stroke="${w.col}" stroke-opacity=".6" stroke-width="1"/><line x1="${b.toFixed(1)}" x2="${b.toFixed(1)}" y1="${py0}" y2="${py1}" stroke="${w.col}" stroke-opacity=".6" stroke-width="1"/>`);
+    if(txt)t.push(`<text x="${(a+5).toFixed(1)}" y="${yl.toFixed(1)}" font-family="${FF}" font-size="${(fs*0.92).toFixed(1)}" font-weight="600" fill="${ink}"><title>${esc(w.name)}: ${fD(w.sd)} to ${fD(w.fd)}</title>${esc(txt)}</text>`)}
   ttl.forEach((l,i)=>t.push(T(W/2,10+fs+2+i*(fs+6),l,fs+2,C.ink,' font-weight="700" text-anchor="middle"')));
   // y grid and labels
   for(let v=y0;v<=y1+1e-9;v+=st){const y=Y(v);t.push(`<line x1="${px0}" x2="${px1}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${v===0?C.muted:C['rule-soft']}" stroke-width="${v===0?1:0.8}"/>`);t.push(T(px0-6,y+fs*0.35,String(+v.toFixed(2)),fs,C.muted,' text-anchor="end"'))}
@@ -3810,7 +3911,7 @@ function buildView(name,withFiles){
     sets:{collapsed:A(state.collapsed),wsel:A(state.wsel),focus:state.focus||null,sel:A(state.sel),excl:A(state.excl),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks),cvMan:A(state.cvMan),cvDrawing:!!state.cvDrawing},
     colW:state.colW||{},colours:state.colours||{},preset:state.preset||'',rep:state.rep,
     manual:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})),userLinks:(state.userLinks||[]).map(u=>({side:u.side,f:u.f,t:u.t,type:u.type||'FS',lag:+u.lag||0,...(u.note?{note:u.note}:{})})),
-    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),ovr:state.ovr||{},custom:caClean(state.custom),cvCat:cvCatClean(state.cvCat),
+    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),ovr:state.ovr||{},custom:caClean(state.custom),cvCat:cvCatClean(state.cvCat),win:winClean(state.win),
     scroll:{top:$('#scroller').scrollTop,left:$('#scroller').scrollLeft}};
   delete j.opts.ci;delete j.opts.wbsrows;delete j.opts.namematch;delete j.opts.pagew;
   if(withFiles){const S=state.src,one=s=>s&&s.data&&s.data.text?{fileName:s.fileName,proj:s.proj,basis:s.basis,lastMod:s.data.lastMod||null,text:s.data.text}:null;
@@ -3829,6 +3930,7 @@ function applyView(j){
   if(Array.isArray(j.manual)){state.manual=j.manual.map(m=>({ap:m.ap,ab:m.ab}));saveManual()}
   if(Array.isArray(j.userLinks)){state.userLinks=j.userLinks.map(u=>({...u}));saveUL()}
   if(j.ovr&&typeof j.ovr==='object'){state.ovr=JSON.parse(JSON.stringify(j.ovr));saveOvr()}
+  if(Array.isArray(j.win)){state.win=winClean(j.win);state.winEdit=null;saveWin()}
   if(j.cvCat&&typeof j.cvCat==='object'){state.cvCat=cvCatClean(j.cvCat);saveCC()}
   if(Array.isArray(j.custom)){state.custom=caClean(j.custom);saveCA();state._mmdlFor=null}
   if(j.opts){for(const [k,v] of Object.entries(j.opts))if(!VIEW_SKIP.has(k))state.opts[k]=v}
@@ -3981,8 +4083,8 @@ function applyPageW(){
   h.addEventListener('dblclick',()=>{set(280);done()});
   h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
 })();
-function saveOpts(){const o=state.opts;store.set('xerab-opts',{aponly:!!o.aponly,band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode,mirror:!!o.mirror,mirSide:o.mirSide,mirW:o.mirW,mirCols:o.mirCols,mirSync:o.mirSync,cvCatView:o.cvCatView,cvCatMain:o.cvCatMain})}
-function syncToolbar(){const o=state.opts;$('#opt-aponly').checked=!!o.aponly;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-crit').value=o.crit||'off';$('#opt-critby').value=o.critBy||'prog';$('#opt-crittf').value=+o.critTf||0;$('#opt-crittf').hidden=o.critBy!=='tf';$('#opt-critby').disabled=$('#opt-crittf').disabled=(o.crit||'off')==='off';$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-shown').checked=!!o.curveShown;$('#cv-abo').checked=o.curveAbo!==false;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-qid').value=o.qid||'';$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode;if($('#cv-cat'))syncCatUI()}
+function saveOpts(){const o=state.opts;store.set('xerab-opts',{aponly:!!o.aponly,band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode,mirror:!!o.mirror,mirSide:o.mirSide,mirW:o.mirW,mirCols:o.mirCols,mirSync:o.mirSync,cvCatView:o.cvCatView,cvCatMain:o.cvCatMain,winShow:o.winShow})}
+function syncToolbar(){const o=state.opts;$('#opt-aponly').checked=!!o.aponly;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-crit').value=o.crit||'off';$('#opt-critby').value=o.critBy||'prog';$('#opt-crittf').value=+o.critTf||0;$('#opt-crittf').hidden=o.critBy!=='tf';$('#opt-critby').disabled=$('#opt-crittf').disabled=(o.crit||'off')==='off';$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-shown').checked=!!o.curveShown;$('#cv-abo').checked=o.curveAbo!==false;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-qid').value=o.qid||'';$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode;if($('#cv-cat'))syncCatUI();if($('#cv-win'))winSyncUI()}
 $('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
 $('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
 $('#opt-logic').addEventListener('change',e=>{state.opts.logic=e.target.value;saveOpts();render()});
@@ -4244,7 +4346,7 @@ state.page='gantt';
 function showPage(pg,quiet){
   if(pg==='match'){if(!state.single)openMatchDlg();return}
   if(state.single&&pg==='curve')pg='gantt';
-  const prev=state.page;state.page=pg;
+  const prev=state.page;state.page=pg;if(pg!=='curve'&&!$('#winDrawer').hidden){$('#winDrawer').hidden=true;document.body.classList.remove('windrawer-on');state.winEdit=null}
   document.querySelectorAll('.page').forEach(el=>{el.hidden=el.dataset.page!==pg});
   document.querySelectorAll('#topbar .tab[data-page]').forEach(b=>{const on=b.dataset.page===pg;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(prev!==pg)window.scrollTo(0,0);
