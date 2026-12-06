@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v73 — 06-Dec-26
+
+**Windows table can be folded up.** The Windows table under the delay curve can now be folded up by clicking its heading, leaving a single line with the number of windows and the total change in delay; clicking again unfolds it. The setting is remembered.
+
 ## v72 — 06-Dec-26
 
 **Windows table under the delay curve.** When windows are shown, a Windows table now appears under the delay curve, summarising each window: its label, start and end dates and the activities defining them, duration, the delay at its start and end (read off the curve as plotted, interpolated between points where needed), the change in delay over the window and the number of points on the curve within it, with the total of the changes. The table can be copied, or downloaded as CSV or Excel, and is included as a Windows sheet in the Excel export.
