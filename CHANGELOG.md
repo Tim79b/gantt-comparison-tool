@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v71 — 06-Dec-26
+
+**Windows: default starts and numbered labels.** A new window now starts by default from the start of the first activity in the project (for the first window) or from the end of the previous window (for each later window), with the defining activity selected; the default can be changed as before. Windows are numbered in the order defined and labelled “Window n: name” (for example “Window 1: Design”) on the delay curve, in the drawer and in the basis of comparison; later windows are renumbered when one is removed.
+
 ## v70 — 06-Dec-26
 
 **Windows of the analysis on the delay curve.** Windows… on the Delay curve page opens a drawer in which the windows of the analysis are defined: a name; the start of the window, by entering a date (which lists the activities starting on it, to choose from) or an Activity ID (which takes its as-built start); and the end of the window, by a date (listing the activities starting or finishing on it) or an Activity ID with its start or finish; with Save window and Reset. Each window is shown on the delay curve as a shaded band of the plot area, labelled above the plot, and can be shown or hidden individually in the drawer, or all together with the Windows tick box; windows can be edited or removed. Where the curve is described in the basis of comparison, the windows and the activities defining them are listed. Windows are kept for the programmes in this browser, in saved views and in the work file.

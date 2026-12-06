@@ -3171,9 +3171,11 @@ function curveData(){return state.opts.cvMode==='manual'?curveDataManual():curve
 /* ---------- windows of the analysis: named periods from the start of one activity to the start or finish of another (as-built dates) ---------- */
 var WINCOLS=['#f59e0b','#10b981','#6366f1','#ef4444','#06b6d4','#a855f7','#84cc16','#ec4899'];
 function winClean(L){const act=a=>a&&a.id?{id:String(a.id),kind:a.kind==='f'?'f':'s'}:null;
-  return (Array.isArray(L)?L:[]).filter(w=>w&&w.s&&w.f).map((w,i)=>({id:String(w.id||('w'+i)),name:String(w.name||'Window'),s:String(w.s),f:String(w.f),sAct:act(w.sAct),fAct:act(w.fAct),col:/^#[0-9a-f]{6}$/i.test(w.col||'')?w.col:WINCOLS[i%WINCOLS.length],on:w.on!==false}))}
+  return (Array.isArray(L)?L:[]).filter(w=>w&&w.s&&w.f).map((w,i)=>({id:String(w.id||('w'+i)),name:String(w.name||''),s:String(w.s),f:String(w.f),sAct:act(w.sAct),fAct:act(w.fAct),col:/^#[0-9a-f]{6}$/i.test(w.col||'')?w.col:WINCOLS[i%WINCOLS.length],on:w.on!==false}))}
 function saveWin(){if(state.winFor)store.set(state.winFor,winClean(state.win))}
-function winShown(){if(state.opts.winShow===false)return [];return (state.win||[]).filter(w=>w.on).map(w=>({...w,sd:parseDate(w.s),fd:parseDate(w.f)})).filter(w=>w.sd!=null&&w.fd!=null&&w.fd>=w.sd)}
+/* windows are numbered in the order defined; the label is "Window n: name" */
+function winLabel(w,i){const n=`Window ${i+1}`,nm=String(w.name||'').trim();return nm&&nm.toLowerCase()!==n.toLowerCase()?`${n}: ${nm}`:n}
+function winShown(){if(state.opts.winShow===false)return [];return (state.win||[]).map((w,i)=>({...w,label:winLabel(w,i),sd:parseDate(w.s),fd:parseDate(w.f)})).filter(w=>w.on).filter(w=>w.sd!=null&&w.fd!=null&&w.fd>=w.sd)}
 function winActs(){
   if(state._winActsFor===state.rows&&state._winActs)return state._winActs;
   const R=state.res&&state.res.ab;if(!R)return [];const byAb=new Map();for(const r of state.rows||[])if(r.abKey)byAb.set(r.abKey,r);
@@ -3183,7 +3185,7 @@ function winAct(id){const k=normId(id);return winActs().find(a=>a.key===k||normI
 function winDesc(w){const ad=(a,end)=>a?` (${state.single?'':'as-built '}${a.kind==='f'?'finish':'start'} of ${a.id})`:'';return `${fD(parseDate(w.s))}${ad(w.sAct)} to ${fD(parseDate(w.f))}${ad(w.fAct)}`}
 function winBasis(){
   const cd=state.curve;if(!state.opts.curve||!cd||!cd.plot||!cd.plot.length)return null;const W=winShown();if(!W.length)return null;
-  return `The delay curve shows ${W.length===1?'one window':numW(W.length)+' windows'} of the analysis as shaded bands: ${W.map(w=>`${w.name}, from ${winDesc(w)}`).join('; ')}. The window dates are taken from the ${state.single?'':'as-built '}dates of the activities named, as the start and end of each window.`}
+  return `The delay curve shows ${W.length===1?'one window':numW(W.length)+' windows'} of the analysis as shaded bands: ${W.map(w=>`${w.label}, from ${winDesc(w)}`).join('; ')}. The window dates are taken from the ${state.single?'':'as-built '}dates of the activities named, as the start and end of each window.`}
 function winSyncUI(){const n=(state.win||[]).length;$('#cv-win').checked=state.opts.winShow!==false;$('#cv-win').disabled=!n;$('#winBtn').textContent=n?`Windows (${n})…`:'Windows…'}
 function winChanged(){saveWin();state._winActs=null;renderCurve();winSyncUI();if(!$('#winDrawer').hidden)winListRender()}
 function winOpen(){if(!state.res){toast('Load the programmes first.');return}mmDatalists();const D=$('#winDrawer');D.hidden=false;document.body.classList.add('windrawer-on');winDrawerRender();renderCurve();const n=D.querySelector('input[name=wname]');if(n)n.focus()}
@@ -3193,15 +3195,21 @@ function winOpts(date,ends){
   const L=[];for(const a of winActs()){if(a.s===date)L.push({v:a.id+'|s',t:`${a.id} — ${a.name}${ends?' (start)':''}`});if(ends&&a.f===date)L.push({v:a.id+'|f',t:`${a.id} — ${a.name} (finish)`})}
   if(!L.length)return `<option value="">No activity ${ends?'starts or finishes':'starts'} on ${fD(date)}</option>`;
   return `<option value="">— ${L.length} activit${L.length===1?'y':'ies'} ${ends?'starting or finishing':'starting'} on ${fD(date)}: choose (optional) —</option>`+L.map(o=>`<option value="${esc(o.v)}">${esc(o.t)}</option>`).join('')}
+/* default start of a new window: the start of the first activity of the project for the first window; the end of the previous window thereafter */
+function winDefaultStart(){
+  const L=state.win||[];
+  if(L.length){const p=L[L.length-1];return {s:p.f,act:p.fAct?{...p.fAct}:null}}
+  let best=null;for(const a of winActs())if(a.s!=null&&(best==null||a.s<best.s||(a.s===best.s&&String(a.id).localeCompare(String(best.id),undefined,{numeric:true})<0)))best=a;
+  return best?{s:isoD(best.s),act:{id:best.id,kind:'s'}}:{s:'',act:null}}
 function winDrawerRender(){
-  const D=$('#winDrawer'),E=state.winEdit,w=E&&E.i!=null?state.win[E.i]:null;
+  const D=$('#winDrawer'),E=state.winEdit,w=E&&E.i!=null?state.win[E.i]:null,ni=w?E.i:(state.win||[]).length,DS=w?null:winDefaultStart();
   D.innerHTML=`<div class="wdhead"><h2>Windows</h2><button class="btn small" type="button" data-wd="close" title="Close">×</button></div>
   <p class="sub">A window runs from the start of one activity to the start or finish of another, taken from the ${state.single?'':'as-built '}programme. Enter a date to list the activities that start (or, for the end, start or finish) on it, or enter an Activity ID to take the date from that activity. Windows are shown as shaded bands on the delay curve and are kept for these programmes in this browser, in saved views and in the work file.</p>
   <form class="winform" id="winForm" autocomplete="off">
-    <label>Window name<input type="text" name="wname" maxlength="80" value="${esc(w?w.name:'')}" placeholder="e.g. Window 1 – Earthworks"></label>
+    <label>Name of Window ${ni+1}<input type="text" name="wname" maxlength="80" value="${esc(w?w.name:'')}" placeholder="e.g. Design"></label>
     <fieldset><legend>Start of the window</legend>
-      <div class="wrow"><input type="date" name="ws" value="${esc(w?w.s:'')}" aria-label="Start date"><span>or</span><input type="text" name="wsid" list="mmdl-ab" placeholder="Activity ID" value="${esc(w&&w.sAct?w.sAct.id:'')}" aria-label="Activity ID for the start"></div>
-      <select name="wsact" aria-label="Activity starting on that date">${winOpts(w?parseDate(w.s):null,false)}</select><div class="wnote" data-n="s"></div></fieldset>
+      <div class="wrow"><input type="date" name="ws" value="${esc(w?w.s:DS.s)}" aria-label="Start date"><span>or</span><input type="text" name="wsid" list="mmdl-ab" placeholder="Activity ID" value="${esc(w&&w.sAct?w.sAct.id:DS&&DS.act?DS.act.id:'')}" aria-label="Activity ID for the start"></div>
+      <select name="wsact" aria-label="Activity starting on that date">${winOpts(w?parseDate(w.s):DS.s?parseDate(DS.s):null,!w&&!!(DS.act&&DS.act.kind==='f'))}</select><div class="wnote" data-n="s">${!w&&DS.s?(ni?`From the end of Window ${ni}${DS.act?` (${DS.act.kind==='f'?'finish':'start'} of ${esc(DS.act.id)})`:''}.`:`From the start of the first activity in the project${DS.act?` (${esc(DS.act.id)})`:''}.`):''}</div></fieldset>
     <fieldset><legend>End of the window</legend>
       <div class="wrow"><input type="date" name="wf" value="${esc(w?w.f:'')}" aria-label="End date"><span>or</span><input type="text" name="wfid" list="mmdl-ab" placeholder="Activity ID" value="${esc(w&&w.fAct?w.fAct.id:'')}" aria-label="Activity ID for the end"><select name="wfk" aria-label="Start or finish of that activity" style="width:auto"><option value="f"${!w||!w.fAct||w.fAct.kind==='f'?' selected':''}>finish</option><option value="s"${w&&w.fAct&&w.fAct.kind==='s'?' selected':''}>start</option></select></div>
       <select name="wfact" aria-label="Activity starting or finishing on that date">${winOpts(w?parseDate(w.f):null,true)}</select><div class="wnote" data-n="f"></div></fieldset>
@@ -3210,7 +3218,8 @@ function winDrawerRender(){
   </form>
   <h3>Windows defined</h3><div id="winList"></div>`;
   const f=$('#winForm');
-  if(w){if(w.sAct)f.wsact.value=w.sAct.id+'|s';if(w.fAct)f.wfact.value=w.fAct.id+'|'+w.fAct.kind}
+  if(w){if(w.sAct)f.wsact.value=w.sAct.id+'|'+w.sAct.kind;if(w.fAct)f.wfact.value=w.fAct.id+'|'+w.fAct.kind}
+  else if(DS&&DS.act)f.wsact.value=DS.act.id+'|'+DS.act.kind;
   const note=(k,t)=>{f.querySelector(`[data-n="${k}"]`).textContent=t||''};
   f.ws.addEventListener('change',()=>{const d=parseDate(f.ws.value);f.wsact.innerHTML=winOpts(d,false);note('s','');if(f.wsid.value){const a=winAct(f.wsid.value);if(!a||a.s!==d)f.wsid.value=''}});
   f.wf.addEventListener('change',()=>{const d=parseDate(f.wf.value);f.wfact.innerHTML=winOpts(d,true);note('f','');if(f.wfid.value){const a=winAct(f.wfid.value);if(!a||a[f.wfk.value]!==d)f.wfid.value=''}});
@@ -3224,16 +3233,16 @@ function winDrawerRender(){
   f.addEventListener('submit',e=>{e.preventDefault();
     const s=f.ws.value,fi=f.wf.value;if(!s||!fi){toast('Enter the start and end of the window.');return}if(fi<s){toast('The end of the window cannot be before its start.');return}
     const act=v=>{if(!v)return null;const [id,k]=v.split('|');return {id,kind:k==='f'?'f':'s'}};
-    const L=state.win||(state.win=[]),name=f.wname.value.trim()||`Window ${L.length+(w?0:1)}`;
+    const L=state.win||(state.win=[]),name=f.wname.value.trim();
     const nw={id:w?w.id:'w'+Date.now().toString(36),name,s,f:fi,sAct:act(f.wsact.value),fAct:act(f.wfact.value),col:f.wcol.value,on:w?w.on:true};
     if(w)L[E.i]=nw;else L.push(nw);
     if(state.opts.winShow===false){state.opts.winShow=true;saveOpts()}
-    state.winEdit=null;winChanged();winDrawerRender();toast(`Window “${name}” ${w?'updated':'saved'}`)});
+    state.winEdit=null;winChanged();winDrawerRender();toast(`${winLabel(nw,w?E.i:L.length-1)} ${w?'updated':'saved'}`)});
   winListRender();
 }
 function winListRender(){
   const L=state.win||[],E=state.winEdit,el=$('#winList');if(!el)return;
-  el.innerHTML=L.length?L.map((w,i)=>{const sd=parseDate(w.s),fd=parseDate(w.f);return `<div class="witem${E&&E.i===i?' editing':''}" style="--wc:${esc(w.col)}"><label title="Show this window on the delay curve"><input type="checkbox" data-won="${i}"${w.on?' checked':''}>${esc(w.name)}</label><span class="wb"><button class="btn small" type="button" data-wd="edit" data-i="${i}">Edit</button><button class="btn small" type="button" data-wd="del" data-i="${i}">Remove</button></span><span class="wd">${esc(winDesc(w))}${sd!=null&&fd!=null?` · ${fd-sd} d`:''}</span></div>`}).join('')+`<div class="wfoot" style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" type="button" data-wd="all">Show all</button><button class="btn small" type="button" data-wd="none">Hide all</button></div>`:'<p class="empty">No windows have been defined.</p>';
+  el.innerHTML=L.length?L.map((w,i)=>{const sd=parseDate(w.s),fd=parseDate(w.f);return `<div class="witem${E&&E.i===i?' editing':''}" style="--wc:${esc(w.col)}"><label title="Show this window on the delay curve"><input type="checkbox" data-won="${i}"${w.on?' checked':''}>${esc(winLabel(w,i))}</label><span class="wb"><button class="btn small" type="button" data-wd="edit" data-i="${i}">Edit</button><button class="btn small" type="button" data-wd="del" data-i="${i}">Remove</button></span><span class="wd">${esc(winDesc(w))}${sd!=null&&fd!=null?` · ${fd-sd} d`:''}</span></div>`}).join('')+`<div class="wfoot" style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" type="button" data-wd="all">Show all</button><button class="btn small" type="button" data-wd="none">Hide all</button></div>`:'<p class="empty">No windows have been defined.</p>';
 }
 $('#winBtn').addEventListener('click',()=>{if($('#winDrawer').hidden)winOpen();else winClose()});
 $('#cv-win').addEventListener('change',e=>{state.opts.winShow=e.target.checked;saveOpts();renderCurve()});
@@ -3241,7 +3250,7 @@ $('#winDrawer').addEventListener('click',e=>{const b=e.target.closest('[data-wd]
   if(a==='close'){winClose();return}
   if(a==='reset'){state.winEdit=null;winDrawerRender();return}
   if(a==='edit'){state.winEdit={i:+b.dataset.i};winDrawerRender();$('#winForm').wname.focus();return}
-  if(a==='del'){const w=L.splice(+b.dataset.i,1)[0];if(state.winEdit)state.winEdit=null;winChanged();winDrawerRender();toast(`Window “${w?w.name:''}” removed`);return}
+  if(a==='del'){const i0=+b.dataset.i,w=L.splice(i0,1)[0];if(state.winEdit)state.winEdit=null;winChanged();winDrawerRender();toast(`${w?winLabel(w,i0):'Window'} removed${i0<L.length?'; the later windows have been renumbered':''}`);return}
   if(a==='all'||a==='none'){L.forEach(w=>{w.on=a==='all'});winChanged()}});
 $('#winDrawer').addEventListener('change',e=>{const i=e.target.dataset.won;if(i==null)return;const w=(state.win||[])[+i];if(w){w.on=e.target.checked;winChanged()}});
 /* ---------- delay curve categories ---------- */
@@ -3396,7 +3405,7 @@ function drawCurve(cd,opt){
   {let wsum=0;const avail=W-fs*6.2;for(const it of items){const w=iw(it);if(legRows[legRows.length-1].length&&wsum+gap+w>avail){legRows.push([]);wsum=0}wsum+=(legRows[legRows.length-1].length?gap:0)+w;legRows[legRows.length-1].push(it)}}
   const TT=10+ttl.length*(fs+6),PL=fs*4.6,PR=fs*1.6,PB=fs*6.6+(legRows.length-1)*fs*1.5;
   /* window labels sit above the plot area, in as many rows as are needed to keep them apart */
-  const WL=[],wlf=`600 ${(fs*0.92).toFixed(1)}px ${FF}`;{const ends=[],Xw=d=>PL+(d-x0)/(x1-x0)*(W-PR-PL);for(const w of WS){const a=Math.max(PL,Xw(w.sd)),b=Math.min(W-PR,Xw(w.fd));if(b<=a+0.5)continue;const txt=fitText(w.name,W-PR-a-14,wlf),wd=tw(txt,wlf)+16;let r=0;while(ends[r]!=null&&ends[r]>a-4)r++;ends[r]=a+wd;WL.push({w,a,b,txt,r})}}
+  const WL=[],wlf=`600 ${(fs*0.92).toFixed(1)}px ${FF}`;{const ends=[],Xw=d=>PL+(d-x0)/(x1-x0)*(W-PR-PL);for(const w of WS){const a=Math.max(PL,Xw(w.sd)),b=Math.min(W-PR,Xw(w.fd));if(b<=a+0.5)continue;const txt=fitText(w.label,W-PR-a-14,wlf),wd=tw(txt,wlf)+16;let r=0;while(ends[r]!=null&&ends[r]>a-4)r++;ends[r]=a+wd;WL.push({w,a,b,txt,r})}}
   const WR=WL.length?Math.max(...WL.map(l=>l.r))+1:0,PT=TT+fs*1.2+WR*fs*1.4;
   const px0=PL,px1=W-PR,py0=PT,py1=H-PB;
   const yMinD=Math.min(0,...ys),yMaxD=Math.max(0,...ys),st=niceStep((yMaxD-yMinD)||10,7);
@@ -3407,7 +3416,7 @@ function drawCurve(cd,opt){
   /* windows: shaded bands of the plot area, from the window's start to its end date */
   for(const L of WL){const {w,a,b,txt,r}=L,yl=py0-fs*0.5-r*fs*1.4,ink=mixHex(w.col,'#000000',0.35);
     t.push(`<rect x="${a.toFixed(1)}" y="${py0}" width="${(b-a).toFixed(1)}" height="${py1-py0}" fill="${w.col}" fill-opacity="0.13"/><rect x="${a.toFixed(1)}" y="${py0}" width="${(b-a).toFixed(1)}" height="3" fill="${w.col}" fill-opacity=".8"/><line x1="${a.toFixed(1)}" x2="${a.toFixed(1)}" y1="${(yl-fs*0.8).toFixed(1)}" y2="${py1}" stroke="${w.col}" stroke-opacity=".6" stroke-width="1"/><line x1="${b.toFixed(1)}" x2="${b.toFixed(1)}" y1="${py0}" y2="${py1}" stroke="${w.col}" stroke-opacity=".6" stroke-width="1"/>`);
-    if(txt)t.push(`<text x="${(a+5).toFixed(1)}" y="${yl.toFixed(1)}" font-family="${FF}" font-size="${(fs*0.92).toFixed(1)}" font-weight="600" fill="${ink}"><title>${esc(w.name)}: ${fD(w.sd)} to ${fD(w.fd)}</title>${esc(txt)}</text>`)}
+    if(txt)t.push(`<text x="${(a+5).toFixed(1)}" y="${yl.toFixed(1)}" font-family="${FF}" font-size="${(fs*0.92).toFixed(1)}" font-weight="600" fill="${ink}"><title>${esc(w.label)}: ${fD(w.sd)} to ${fD(w.fd)}</title>${esc(txt)}</text>`)}
   ttl.forEach((l,i)=>t.push(T(W/2,10+fs+2+i*(fs+6),l,fs+2,C.ink,' font-weight="700" text-anchor="middle"')));
   // y grid and labels
   for(let v=y0;v<=y1+1e-9;v+=st){const y=Y(v);t.push(`<line x1="${px0}" x2="${px1}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${v===0?C.muted:C['rule-soft']}" stroke-width="${v===0?1:0.8}"/>`);t.push(T(px0-6,y+fs*0.35,String(+v.toFixed(2)),fs,C.muted,' text-anchor="end"'))}
