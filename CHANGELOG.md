@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v72 — 06-Dec-26
+
+**Windows table under the delay curve.** When windows are shown, a Windows table now appears under the delay curve, summarising each window: its label, start and end dates and the activities defining them, duration, the delay at its start and end (read off the curve as plotted, interpolated between points where needed), the change in delay over the window and the number of points on the curve within it, with the total of the changes. The table can be copied, or downloaded as CSV or Excel, and is included as a Windows sheet in the Excel export.
+
 ## v71 — 06-Dec-26
 
 **Windows: default starts and numbered labels.** A new window now starts by default from the start of the first activity in the project (for the first window) or from the end of the previous window (for each later window), with the defining activity selected; the default can be changed as before. Windows are numbered in the order defined and labelled “Window n: name” (for example “Window 1: Design”) on the delay curve, in the drawer and in the basis of comparison; later windows are renumbered when one is removed.
