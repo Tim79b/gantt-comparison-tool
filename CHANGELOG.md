@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v77 — 07-Dec-26
+
+**Prospective delay to a milestone on the delay curve.** Prospective delay…, on the Delay curve page, opens a drawer in which the delay to a reference milestone expected at successive dates is entered: the milestone (chosen by Activity ID, milestones listed first), then any number of points, each with a date, the expected delay and its basis (for example a programme update forecast or an extension of time claim); points can be edited or removed. Each point is plotted as it is added, as a square in the series colour with its delay, as a separate series on the delay curve; points ticked Join are joined by a dashed line in date order, so that the line is drawn through the points chosen. More than one milestone can be entered as separate series, each shown or hidden and coloured individually. Where the curve is described, the basis of comparison lists the points and their bases and notes that they are forecasts, not derived from the as-built programme. Kept for the programmes in this browser, in saved views, in the work file and in Undo.
+
 ## v76 — 07-Dec-26
 
 **Undo and redo; new title.** Undo (with Redo) in the title bar reverses the last change to the analysis, up to the last ten: manual matches, relationships, date overrides, custom activities, delay curve set-up, categories and windows, settings, filters and display choices (selecting rows alone is not counted as a change). Changes made within a moment of each other are undone together. The button's note names the change to be undone; Ctrl+Z and Ctrl+Y (or Ctrl+Shift+Z) also work outside text boxes. The title now reads “Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool”, with the version number beneath it linking to the version history.
