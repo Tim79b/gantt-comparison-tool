@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v83 — 08-Dec-26
+
+**Delay axis scale on the delay curve.** The vertical (delay) axis of the delay curve can now be set by hand: a minimum, a maximum and a gridline interval, each optional (a blank box keeps the automatic value, shown in the box). Automatic restores the automatic scale. Points and lines beyond a set range are cut off at the plot edge; the control reports how many points lie outside it, and the date axis caption of the curve and its exports records the range set and any points not shown. The setting is kept with the settings, in saved views and in the work file.
+
 ## v82 — 07-Dec-26
 
 **Okabe-Ito colours on the delay curve.** The delay curve now uses the Okabe-Ito colour-blind-safe palette by default: the calculated delay in blue, forecast delay in sky blue, successors in reddish purple, the data date in black, delay figures in vermillion (late) and bluish green (early), and new categories, forks, windows and prospective delay series in turn from the palette. An Okabe-Ito colours button recolours existing categories, windows and prospective delay series in the palette. The Gantt chart colours are unchanged.
