@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v76 — 07-Dec-26
+
+**Undo and redo; new title.** Undo (with Redo) in the title bar reverses the last change to the analysis, up to the last ten: manual matches, relationships, date overrides, custom activities, delay curve set-up, categories and windows, settings, filters and display choices (selecting rows alone is not counted as a change). Changes made within a moment of each other are undone together. The button's note names the change to be undone; Ctrl+Z and Ctrl+Y (or Ctrl+Shift+Z) also work outside text boxes. The title now reads “Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool”, with the version number beneath it linking to the version history.
+
 ## v75 — 07-Dec-26
 
 **Enter saves in dialogs; Esc twice clears the selection.** In the tool's dialogs (including Save to a work file, Save view, custom activities and date overrides), pressing Enter in a text box now presses the dialog's main button (Save, Add, Apply) rather than closing the dialog. Pressing Esc twice in quick succession now clears the selection on the Gantt chart from anywhere on the page, including from a search or filter box; this replaces the single Esc, which did not reliably clear the selection.

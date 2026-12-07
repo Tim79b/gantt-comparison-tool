@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>As-Planned v As-Built (P6 XER)</title>
+<title>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,8 @@ button,select,input{font:inherit;color:inherit}
 .statusbar .si{display:inline-flex;gap:6px;align-items:baseline;white-space:nowrap;min-width:0}.statusbar .si b{color:var(--ink);font-weight:600}
 .statusbar .dd{font-family:var(--f-mono);font-size:12px;color:var(--ink);font-weight:600}.statusbar .sw{width:10px;height:10px;border-radius:2px;display:inline-block;align-self:center}
 .statusbar .fn{max-width:280px;overflow:hidden;text-overflow:ellipsis}.statusbar .ex{font-style:italic}
-.top h1{font-size:1.1rem;white-space:nowrap}
+.top h1{font-size:1.05rem;white-space:nowrap;line-height:1.2;margin:0}.brand{display:flex;flex-direction:column;gap:1px;min-width:0}.brand .ver{font-size:11.5px;color:var(--muted);text-decoration:none;width:max-content}.brand .ver:hover{color:var(--accent);text-decoration:underline}
+.undob{display:inline-flex;gap:2px}.undob .tabbtn{padding-inline:9px}
 .tabs{display:flex;flex-wrap:wrap;gap:2px;align-items:center;flex:1;min-width:0}
 .tab{border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--muted);padding:6px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .tab:hover:not(:disabled){background:var(--band);color:var(--ink)}
@@ -473,10 +474,11 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <h1>As-Planned <span class="v">v</span> As-Built <span class="v">·</span> <span style="font-weight:500">P6 XER</span></h1>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 76</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
+      <span class="undob"><button class="tab tabbtn" id="btnUndo" type="button" disabled title="Nothing to undo">↶ Undo</button><button class="tab tabbtn" id="btnRedo" type="button" disabled title="Nothing to redo" aria-label="Redo">↷</button></span>
       <span class="vwrap"><button class="tab tabbtn" id="btnViews" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="viewsMenu">Views <span class="caret" aria-hidden="true">▾</span></button>
         <div class="menu" id="viewsMenu" hidden>
           <button type="button" id="vSave"><b>Save view…</b><span>The display set-up for these programmes, as a file</span></button>
@@ -4058,6 +4060,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
+const APP_VERSION='76';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -4092,7 +4095,7 @@ async function wfWrite(force){
     WF.sig=sig;WF.at=new Date();WF.st='ok';WF.msg='';wfChip();
   }catch(e){console.error(e);WF.st='err';WF.msg=(e&&e.message)||'The file could not be written.';wfChip()}
 }
-function wfSoon(){if(!WF.h){if(WF.rem)wfChip();return}clearTimeout(WF.timer);WF.timer=setTimeout(()=>wfWrite(),1200)}
+function wfSoon(){undoSoon();if(!WF.h){if(WF.rem)wfChip();return}clearTimeout(WF.timer);WF.timer=setTimeout(()=>wfWrite(),1200)}
 async function wfLinkHandle(h,o){
   WF.h=h;WF.files=!!o.files;WF.name=o.name||'';WF.ident=wfIdentKey();WF.sig='';WF.st='';WF.at=null;
   WF.rem={h,ident:WF.ident,fn:h.name};try{await kvDB('put','wf',{h,files:WF.files,name:WF.name,ident:WF.ident,fn:h.name})}catch(e){}
@@ -4132,6 +4135,34 @@ $('#wfReopen').addEventListener('click',async()=>{closeViews();let r=null;try{r=
 $('#wfNow').addEventListener('click',()=>{closeViews();if(WF.st==='paused'||WF.st==='err')wfResume();else wfWrite(true).then(()=>{if(WF.st==='ok')toast(`Saved to ${WF.h.name}`)})});
 $('#wfStop').addEventListener('click',async()=>{closeViews();if(!WF.h)return;const n=WF.h.name;await wfWrite();WF.h=null;WF.st='';WF.rem=null;$('#wfReopen').hidden=true;try{await kvDB('delete','wf')}catch(e){}wfChip();toast(`No longer saving to ${n}; the file is kept`)});
 (async()=>{if(!wfCan())return;try{const r=await kvDB('get','wf');if(r&&r.h){WF.rem={h:r.h,ident:r.ident||'',fn:r.fn||r.h.name};$('#wfReopen').hidden=false;$('#wfReopenS').textContent=r.fn||r.h.name;wfChip()}}catch(e){}})();
+/* ---------- undo and redo: the analysis state (as a saved view holds it) is captured once changes settle; the last ten changes can be undone ---------- */
+var UNDO={st:[],re:[],sig:null,snap:null,timer:null,busy:false,ident:''};
+const UNDO_MAX=10,UNDO_LAB={manual:'manual matching',userLinks:'relationships',rel:'relationship layout',ovr:'date overrides',custom:'custom activities',cvCat:'delay curve categories',win:'windows',opts:'settings',sets:'display selections',colW:'column widths',colours:'colours',rep:'output settings',fitLock:'chart fit'};
+function undoCore(){const j=buildView('',false);const c={...j,saved:0,scroll:0,page:0,name:0,programmes:0,sets:{...j.sets,sel:0}};return {j,sig:JSON.stringify(c)}}
+function undoWhat(a,b){const ks=Object.keys(UNDO_LAB).filter(k=>JSON.stringify(k==='sets'?{...a[k],sel:0}:a[k])!==JSON.stringify(k==='sets'?{...b[k],sel:0}:b[k]));return ks.length?ks.map(k=>UNDO_LAB[k]).slice(0,2).join(' and '):'change'}
+function undoSync(){const u=$('#btnUndo'),r=$('#btnRedo');if(!u)return;const a=UNDO.st[UNDO.st.length-1],b=UNDO.re[UNDO.re.length-1];
+  u.disabled=!a;u.title=a?`Undo: ${a.what} (Ctrl+Z) · ${UNDO.st.length} of up to ${UNDO_MAX} changes can be undone`:'Nothing to undo';r.disabled=!b;r.title=b?`Redo: ${b.what} (Ctrl+Y)`:'Nothing to redo'}
+function undoCapture(){
+  clearTimeout(UNDO.timer);UNDO.timer=null;if(UNDO.busy||!state.res)return;
+  const id=wfIdentKey();if(id!==UNDO.ident){UNDO.ident=id;UNDO.st=[];UNDO.re=[];UNDO.sig=null}
+  let c;try{c=undoCore()}catch(e){return}
+  if(UNDO.sig==null){UNDO.sig=c.sig;UNDO.snap=c.j;undoSync();return}
+  if(c.sig===UNDO.sig)return;
+  UNDO.st.push({j:UNDO.snap,what:undoWhat(UNDO.snap,c.j)});if(UNDO.st.length>UNDO_MAX)UNDO.st.shift();UNDO.re=[];UNDO.sig=c.sig;UNDO.snap=c.j;undoSync();
+}
+function undoSoon(){if(!UNDO||UNDO.busy)return;clearTimeout(UNDO.timer);UNDO.timer=setTimeout(undoCapture,600)}
+function undoApply(j){
+  UNDO.busy=true;const sc=$('#scroller'),t=sc.scrollTop,l=sc.scrollLeft,pg=state.page,sel=[...(state.sel||[])];
+  try{const k=JSON.parse(JSON.stringify(j));k.page=pg;k.sets={...k.sets,sel};k.scroll={top:t,left:l};applyView(k)}catch(e){console.error(e)}
+  if(state.page!==pg)showPage(pg,true);sc.scrollTop=t;sc.scrollLeft=l;
+  setTimeout(()=>{try{const c=undoCore();UNDO.sig=c.sig;UNDO.snap=c.j}catch(e){}UNDO.busy=false;undoSync()},0);
+}
+function undo(){if(UNDO.timer)undoCapture();const e=UNDO.st.pop();if(!e){toast('Nothing to undo');return}UNDO.re.push({j:UNDO.snap,what:e.what});undoApply(e.j);toast(`Undone: ${e.what}`);undoSync()}
+function redo(){if(UNDO.timer)undoCapture();const e=UNDO.re.pop();if(!e){toast('Nothing to redo');return}UNDO.st.push({j:UNDO.snap,what:e.what});undoApply(e.j);toast(`Redone: ${e.what}`);undoSync()}
+$('#btnUndo').addEventListener('click',undo);$('#btnRedo').addEventListener('click',redo);
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;
+  const a=document.activeElement;if(a&&(/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)||a.isContentEditable))return;if(document.querySelector('dialog[open]'))return;
+  e.preventDefault();if(k==='y'||e.shiftKey)redo();else undo()});
 function openViewJson(j,fname,after){
   const label=j.name?`“${esc(j.name)}”`:esc(fname),when=j.saved?new Date(j.saved).toLocaleString('en-AU',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
   const go=()=>{try{applyView(j);toast(`${j.workfile?'Work file':'View'} ${j.name?'“'+j.name+'” ':''}applied`);if(after)after()}catch(err){console.error(err);toast('The view could not be applied in full.')}};
