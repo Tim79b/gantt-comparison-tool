@@ -487,7 +487,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 81</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 82</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -794,7 +794,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       <label class="chk cv-auto" title="Plot only the path activities currently shown on the Gantt chart, after the WBS tree, search, filters and other display settings are applied"><input type="checkbox" id="cv-shown"> Shown rows only</label>
       <label class="chk cv-auto" title="Mark the as-built finish of activities on the path that exist only in the as-built programme on the date axis (no delay can be calculated for them)"><input type="checkbox" id="cv-abo"> As-built-only markers</label>
       <span class="cv-cats"><label title="Draw a separate curve for each category of points: either each category's points joined, or each category's cumulative contribution to the delay">Category curves <select id="cv-cat"><option value="off">None</option><option value="joined">Points joined by category</option><option value="cum">Cumulative contribution</option></select></label><label class="chk" title="Show the overall delay curve as well as the category curves"><input type="checkbox" id="cv-catmain"> Overall curve</label><button class="btn small" type="button" id="cvCatBtn" title="Define the categories and their colours">Categories…</button></span>
-      <span class="cv-wins"><label class="chk" title="Show the windows defined for these programmes as shaded bands on the delay curve"><input type="checkbox" id="cv-win"> Windows</label><button class="btn small" type="button" id="pdBtn" title="Enter the prospective (forecast) delay to a milestone at successive dates, and plot it on the delay curve">Prospective delay…</button><button class="btn small" type="button" id="winBtn" title="Define the windows of the analysis: a name, and a start and end date taken from the activities that open and close each window">Windows…</button></span>
+      <span class="cv-wins"><label class="chk" title="Show the windows defined for these programmes as shaded bands on the delay curve"><input type="checkbox" id="cv-win"> Windows</label><button class="btn small" type="button" id="pdBtn" title="Enter the prospective (forecast) delay to a milestone at successive dates, and plot it on the delay curve">Prospective delay…</button><button class="btn small" type="button" id="winBtn" title="Define the windows of the analysis: a name, and a start and end date taken from the activities that open and close each window">Windows…</button><button class="btn small" type="button" id="oiBtn" title="Recolour the existing categories, windows and prospective delay series in the Okabe-Ito colour-blind-safe palette (the default for new ones)">Okabe-Ito colours</button></span>
       <label class="chk" title="Add a paragraph describing how the delay curve was prepared to the basis of comparison (and so to the exports' notes)"><input type="checkbox" id="opt-curve"> Describe in the basis of comparison</label>
       <span class="cv-act"><button class="btn" type="button" data-cv="copy">Copy table</button><button class="btn" type="button" data-cv="svg">SVG</button><button class="btn" type="button" data-cv="png">PNG</button></span>
     </div>
@@ -891,6 +891,8 @@ const MONL=['January','February','March','April','May','June','July','August','S
 let ROW=30;const HEAD=48;
 const FB='Work Sans, Segoe UI, Helvetica, Arial, sans-serif';
 const FM='JetBrains Mono, Consolas, Courier New, monospace';
+/* Okabe-Ito colour-blind-safe palette (Okabe and Ito, 2008): the default colours of the delay curve */
+var OI={black:'#000000',orange:'#E69F00',sky:'#56B4E9',green:'#009E73',yellow:'#F0E442',blue:'#0072B2',verm:'#D55E00',purple:'#CC79A7'};
 const COLKEYS={fcst:'--fcst',crit:'--crit',dd:'--dd',planned:'--planned',plannedFill:'--planned-tint',built:'--built',late:'--late',early:'--early',summary:'--summary',logic:'--logic',lvl1:'--lvl1',lvl2:'--lvl2',lvl3:'--lvl3',lvl4:'--lvl4',lvl5:'--lvl5',lvl1i:'--lvl1i',lvl2i:'--lvl2i',lvl3i:'--lvl3i',lvl4i:'--lvl4i',lvl5i:'--lvl5i'};
 const PRESETS={
   soft:{lvl1:'#c5d3e2',lvl2:'#d3dfeb',lvl3:'#e0e8f1',lvl4:'#ebf0f6',lvl5:'#f3f6fa',lvl1i:'#17202b',lvl2i:'#17202b',lvl3i:'#17202b',lvl4i:'#17202b',lvl5i:'#17202b'},
@@ -3203,7 +3205,7 @@ function screenSvg(e){
   return {pages:[{svg,w,h,wMm:null,hMm:null}],screen:true,w,h,minUnits:9.5};
 }
 /* ---------- delay curve ---------- */
-const FORKCOL=['#7b4fb3','#2e8b57','#c0392b','#b8860b','#d35d9f','#5d6d7e'];
+const FORKCOL=[OI.orange,OI.green,OI.purple,OI.sky,OI.black,OI.yellow];
 function cvPoint(r,kind,on){const S=kind==='s';return {r,kind,pk:S?r.key+'\u0001s':r.key,x:S?r.bS:r.bF,y:S?r.dS:r.dF,fc:S?!!r.fcS:!!r.fc,sel:false,seq:0,sub:S?0:1,alt:[],on}}
 function cvAvail(r,kind){return kind==='s'?r.dS!=null&&r.bS!=null&&r.aS!=null&&!r.apMs&&!r.abMs:r.dF!=null&&r.bF!=null&&r.aF!=null}
 function curveDataManual(){
@@ -3242,7 +3244,7 @@ $('#cvPlot').addEventListener('click',e=>{const g=e.target.closest&&e.target.clo
 $('#cvLabF').addEventListener('change',e=>{const k=e.target.dataset.lf;if(!k)return;const L=cvLabFields();L[k]=e.target.checked;state.opts.cvLab=L;saveOpts();renderCurve()});
 $('#cvLabF').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;if(b.dataset.cl==='reset'){state.cvLabAdj={};saveCL();renderCurve();cvLabSync();toast('Labels returned to automatic placement')}});
 /* ---------- prospective delay: the delay to a milestone forecast at successive dates (each with its basis), plotted as a separate series ---------- */
-var PDCOLS=['#ea580c','#0891b2','#be185d','#4d7c0f'];
+var PDCOLS=[OI.verm,OI.green,OI.purple,OI.orange,OI.sky,OI.black];
 function pdClean(L){return (Array.isArray(L)?L:[]).filter(s=>s&&s.ms&&s.ms.id).map((s,i)=>({id:String(s.id||('p'+i)),ms:{id:String(s.ms.id),name:String(s.ms.name||'')},col:/^#[0-9a-f]{6}$/i.test(s.col||'')?s.col:PDCOLS[i%PDCOLS.length],on:s.on!==false,lab:s.lab!==false,
   pts:(Array.isArray(s.pts)?s.pts:[]).filter(q=>q&&q.d&&isFinite(+q.v)).map((q,k)=>({id:String(q.id||('q'+k)),d:String(q.d),v:Math.round(+q.v*10)/10,basis:String(q.basis||''),join:q.join!==false}))}))}
 function savePd(){if(state.pdFor)store.set(state.pdFor,pdClean(state.pd))}
@@ -3294,7 +3296,7 @@ $('#pdDrawer').addEventListener('click',e=>{const b=e.target.closest('[data-pd]'
   if(a==='joinall'||a==='joinnone'){S.pts.forEach(x=>{x.join=a==='joinall'});pdChanged();return}
   if(a==='delser'){L.splice(state.pdCur||0,1);state.pdCur=0;state.pdEdit=null;pdChanged();toast(`Prospective delay series for ${S.ms.id} removed`)}});
 /* ---------- windows of the analysis: named periods from the start of one activity to the start or finish of another (as-built dates) ---------- */
-var WINCOLS=['#f59e0b','#10b981','#6366f1','#ef4444','#06b6d4','#a855f7','#84cc16','#ec4899'];
+var WINCOLS=[OI.orange,OI.sky,OI.green,OI.yellow,OI.blue,OI.verm,OI.purple,OI.black];
 function winClean(L){const act=a=>a&&a.id?{id:String(a.id),kind:a.kind==='f'?'f':'s'}:null;
   return (Array.isArray(L)?L:[]).filter(w=>w&&w.s&&w.f).map((w,i)=>({id:String(w.id||('w'+i)),name:String(w.name||''),s:String(w.s),f:String(w.f),sAct:act(w.sAct),fAct:act(w.fAct),col:/^#[0-9a-f]{6}$/i.test(w.col||'')?w.col:WINCOLS[i%WINCOLS.length],on:w.on!==false}))}
 function saveWin(){if(state.winFor)store.set(state.winFor,winClean(state.win))}
@@ -3379,9 +3381,11 @@ $('#winDrawer').addEventListener('click',e=>{const b=e.target.closest('[data-wd]
   if(a==='all'||a==='none'){L.forEach(w=>{w.on=a==='all'});winChanged()}});
 $('#winDrawer').addEventListener('change',e=>{const i=e.target.dataset.won;if(i==null)return;const w=(state.win||[])[+i];if(w){w.on=e.target.checked;winChanged()}});
 /* ---------- delay curve categories ---------- */
-const CATCOLS=['#2563eb','#dc2626','#16a34a','#9333ea','#ea580c','#0891b2','#ca8a04','#db2777','#4b5563','#65a30d'];
-function cvCatClean(v){const c=v&&typeof v==='object'?v:{};const cats=(Array.isArray(c.cats)?c.cats:[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),name:String(x.name||'Category'),col:/^#[0-9a-f]{6}$/i.test(x.col||'')?x.col:'#2563eb'}));const ids=new Set(cats.map(x=>x.id)),of={};for(const [k,v2] of Object.entries(c.of||{})){const a=[...new Set((Array.isArray(v2)?v2:[v2]).map(String))].filter(x=>ids.has(x));if(a.length)of[k]=a}return {cats,of}}
+const CATCOLS=[OI.orange,OI.green,OI.purple,OI.sky,OI.verm,OI.black,OI.yellow,OI.blue];
+function cvCatClean(v){const c=v&&typeof v==='object'?v:{};const cats=(Array.isArray(c.cats)?c.cats:[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),name:String(x.name||'Category'),col:/^#[0-9a-f]{6}$/i.test(x.col||'')?x.col:OI.orange}));const ids=new Set(cats.map(x=>x.id)),of={};for(const [k,v2] of Object.entries(c.of||{})){const a=[...new Set((Array.isArray(v2)?v2:[v2]).map(String))].filter(x=>ids.has(x));if(a.length)of[k]=a}return {cats,of}}
 function saveCC(){if(state.ccFor)store.set(state.ccFor,cvCatClean(state.cvCat))}
+$('#oiBtn').addEventListener('click',()=>{let n=0;cvCats().forEach((c,i)=>{c.col=CATCOLS[i%CATCOLS.length];n++});(state.win||[]).forEach((w,i)=>{w.col=WINCOLS[i%WINCOLS.length];n++});(state.pd||[]).forEach((sr,i)=>{sr.col=PDCOLS[i%PDCOLS.length];n++});
+  saveCC();saveWin();savePd();renderCurve();if(typeof winListRender==='function'&&$('#winDrawer')&&!$('#winDrawer').hidden)winListRender();toast(n?`${n} categor${n===1?'y, window or series':'ies, windows and series'} recoloured in the Okabe-Ito palette`:'The curve already uses the Okabe-Ito palette; there are no categories, windows or prospective delay series to recolour')});
 function cvCats(){return (state.cvCat&&state.cvCat.cats)||[]}
 /* the categories of a point: a point may belong to several, so the category lines link and fork at it */
 function cvCatIds(pk){const c=state.cvCat;if(!c||!c.of)return [];const v=c.of[pk];if(v==null)return [];const a=Array.isArray(v)?v:[v],cats=cvCats();return cats.filter(x=>a.includes(x.id)).map(x=>x.id)}
@@ -3598,9 +3602,9 @@ function drawCurve(cd,opt){
   // calculated (actual) and forecast series; data date (clipped to the plot area where a part of the timeline is shown)
   const CID=EXT?'cvclip'+(report?'r':'s')+Math.random().toString(36).slice(2,7):'';
   if(EXT)t.push(`<defs><clipPath id="${CID}"><rect x="${px0}" y="0" width="${px1-px0}" height="${H}"/></clipPath></defs><g clip-path="url(#${CID})">`);
-  const col=C.built,fcol=C.fcst||mixHex(col,'#ffffff',0.38),lw=report?1.6:2;
-  const scol=C.succ||'#7c3aed',tri=(x,y,r,f,st)=>`<path d="M${x.toFixed(1)} ${(y-r*1.2).toFixed(1)}L${(x+r*1.1).toFixed(1)} ${(y+r*0.8).toFixed(1)}L${(x-r*1.1).toFixed(1)} ${(y+r*0.8).toFixed(1)}Z" fill="${f}" stroke="${st}" stroke-width="1.5" stroke-linejoin="round"/>`;
-  if(ddOn){const xd=X(DD);t.push(`<line${HG('dd')} x1="${xd.toFixed(1)}" x2="${xd.toFixed(1)}" y1="${py0}" y2="${py1}" stroke="${C.dd}" stroke-width="${report?1.4:1.8}" stroke-dasharray="2 3"/>`)}
+  const col=OI.blue,fcol=OI.sky,lw=report?1.6:2,DDC=OI.black;
+  const scol=OI.purple,tri=(x,y,r,f,st)=>`<path d="M${x.toFixed(1)} ${(y-r*1.2).toFixed(1)}L${(x+r*1.1).toFixed(1)} ${(y+r*0.8).toFixed(1)}L${(x-r*1.1).toFixed(1)} ${(y+r*0.8).toFixed(1)}Z" fill="${f}" stroke="${st}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  if(ddOn){const xd=X(DD);t.push(`<line${HG('dd')} x1="${xd.toFixed(1)}" x2="${xd.toFixed(1)}" y1="${py0}" y2="${py1}" stroke="${DDC}" stroke-width="${report?1.4:1.8}" stroke-dasharray="2 3"/>`)}
   const poly=(arr,stroke,dash)=>arr.length>1?`<polyline points="${arr.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${stroke}" stroke-width="${lw}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`:'';
   t.push(`<g${HG('off')}>`);for(const p of OFF){const x=X(p.x),y=Y(p.y),r=fs*0.3,g=C.muted;
     const mk=p.kind==='s'&&hasF?`<rect x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(2*r).toFixed(1)}" fill="${C.surface}" stroke="${g}" stroke-width="1.2"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${C.surface}" stroke="${g}" stroke-width="1.2"/>`;
@@ -3614,7 +3618,7 @@ function drawCurve(cd,opt){
     if(!CJ)for(const p of q)if(p.own)t.push(`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${(fs*0.3).toFixed(1)}" fill="${s.c.col}" stroke="${C.surface}" stroke-width="1"/>`);t.push('</g>')}
   t.push(`<g${HG('main')}>`);
   for(const p of pts){if(HM&&!CJ){if(MAN&&screen){const x=X(p.x),y=Y(p.y);HITS.push(`<g data-pk="${esc(p.pk)}"><circle class="hl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(fs*0.33+2).toFixed(1)}" fill="none" stroke="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent"/></g>`)}continue}
-    const CC=CJ?cvCatObjs(p.pk):[],cc=CC[0]||null,x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,SU=!!p.succ&&!cc,col=cc?cc.col:(HM?C.muted:SU?scol:C.built),c=p.fc&&!cc&&!SU?fcol:col;
+    const CC=CJ?cvCatObjs(p.pk):[],cc=CC[0]||null,x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,SU=!!p.succ&&!cc,col=cc?cc.col:(HM?C.muted:SU?scol:OI.blue),c=p.fc&&!cc&&!SU?fcol:col;
     if(p.kind==='s'&&hasF){const q=r*1.05;t.push(`<rect x="${(x-q).toFixed(1)}" y="${(y-q).toFixed(1)}" width="${(2*q).toFixed(1)}" height="${(2*q).toFixed(1)}" fill="${C.surface}" stroke="${c}" stroke-width="1.6"/>`)}
     else if(SU){t.push(tri(x,y,r*1.15,p.fc?mixHex(scol,'#ffffff',0.6):scol,scol))}
     else if(CC.length>1){const R1=r+0.8,n=CC.length;CC.forEach((k,i)=>{const a0=-Math.PI/2+2*Math.PI*i/n,a1=a0+2*Math.PI/n;t.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${(x+R1*Math.cos(a0)).toFixed(2)} ${(y+R1*Math.sin(a0)).toFixed(2)}A${R1.toFixed(2)} ${R1.toFixed(2)} 0 0 1 ${(x+R1*Math.cos(a1)).toFixed(2)} ${(y+R1*Math.sin(a1)).toFixed(2)}Z" fill="${k.col}"/>`)});t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R1.toFixed(1)}" fill="none" stroke="${C.surface}" stroke-width=".8"/>`)}
@@ -3647,7 +3651,7 @@ function drawCurve(cd,opt){
     let l2;
     if(p.abo){const a=[LF.kind?'As built only':'',LF.date?`${fD(p.x)}${p.fc?' (fcst)':''}`:''].filter(Boolean).join(' ');l2=a+(LF.delay?`${a?', ':''}${p.abo.how==='held'?'':'≈ '}${sg(p.y)} ${U} ${p.abo.how==='held'?'(held)':'(interpolated)'}`:'')}
     else{const a=[LF.kind?`${p.fc?'Forecast':'Calculated'} ${hasS&&p.kind?(p.kind==='s'?'start ':'finish '):''}delay`:'',LF.date?fD(p.x):''].filter(Boolean).join(' ');l2=a+(LF.delay?`${a?', ':''}${sg(p.y)} ${U}`:'')}
-    cands.push({key:kp(p),p,px:X(p.x),py:Y(p.y),L:[{t:l1,c:C.ink},{t:l2,c:p.abo?C.muted:p.fork?(FKS.find(f=>f.pts.includes(p))||{}).col||C.muted:p.y>0?C.late:p.y<0?C.early:C.muted}].filter(l=>l.t)});
+    cands.push({key:kp(p),p,px:X(p.x),py:Y(p.y),L:[{t:l1,c:C.ink},{t:l2,c:p.abo?C.muted:p.fork?(FKS.find(f=>f.pts.includes(p))||{}).col||C.muted:p.y>0?OI.verm:p.y<0?OI.green:C.muted}].filter(l=>l.t)});
   }
   for(const sr of PD)if(sr.lab!==false)for(const q of sr.pts){
     const l1=[LF.id?sr.ms.id:'',LF.name?q.basis:''].filter(Boolean).join(' — ');
@@ -3706,7 +3710,7 @@ function drawCurve(cd,opt){
     else if(it.k==='fork')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.f.col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.3}" fill="${it.f.col}"/>`);
     else if(it.k==='cat')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.s.c.col}" stroke-width="2.2"${it.s.c.u?' stroke-dasharray="5 3"':''}/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.32}" fill="${it.s.c.col}"/>`);
     else if(it.k==='catu')t.push(`<circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${C.muted}"/>`);
-    else t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${C.dd}" stroke-width="2" stroke-dasharray="2 3"/>`);
+    else t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${DDC}" stroke-width="2" stroke-dasharray="2 3"/>`);
     t.push(T(lx+28,ly,it.t,fs,C.muted,off?' text-decoration="line-through"':''));if(screen)t.push('</g>');lx+=iw(it)+gap;
   }});
   const scopeTxt={path:'shortest',long:'longest',float:'lowest float'}[cd.scope]||'';
@@ -3750,7 +3754,7 @@ function cvTimeRender(){
   const pts=(cd.plot||[]).filter(p=>p.x!=null&&p.y!=null),pd=pdShown().flatMap(sr=>sr.pts.map(q=>({x:q.x,y:q.y,col:sr.col}))),yy=pts.map(p=>p.y).concat(pd.map(q=>q.y),[0]),ymn=Math.min(...yy),ymx=Math.max(...yy),VY=v=>36-(v-ymn)/((ymx-ymn)||1)*30,VX=d=>(d-a0)/(a1-a0)*1000;
   const span=a1-a0,mo=[1,2,3,6,12,24].find(m=>span/(30.44*m)<=12)||24,ticks=[];{let [y,m]=ymd(a0);m++;if(m>11){m=0;y++}while(m%Math.min(mo,12)){m++;if(m>11){m=0;y++}}
     for(;;){const d=Math.round(Date.UTC(y,m,1)/864e5);if(d>a1)break;ticks.push(d);m+=mo;while(m>11){m-=12;y++}}}
-  const sv=`<svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">${WS.map(w=>`<rect x="${VX(w.sd).toFixed(1)}" y="0" width="${Math.max(0.5,VX(w.fd)-VX(w.sd)).toFixed(1)}" height="40" fill="${w.col||'#999'}" fill-opacity=".14"/>`).join('')}${ticks.map(d=>`<line x1="${VX(d).toFixed(1)}" x2="${VX(d).toFixed(1)}" y1="0" y2="40" stroke="var(--rule-soft)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}<line x1="0" x2="1000" y1="${VY(0).toFixed(1)}" y2="${VY(0).toFixed(1)}" stroke="var(--rule)" stroke-width="1" vector-effect="non-scaling-stroke"/>${pts.length>1?`<polyline points="${pts.map(p=>VX(p.x).toFixed(1)+','+VY(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${C.built}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`:''}${pd.map(q=>`<rect x="${(VX(q.x)-2).toFixed(1)}" y="${(VY(q.y)-2).toFixed(1)}" width="4" height="4" fill="${q.col}"/>`).join('')}</svg>`;
+  const sv=`<svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">${WS.map(w=>`<rect x="${VX(w.sd).toFixed(1)}" y="0" width="${Math.max(0.5,VX(w.fd)-VX(w.sd)).toFixed(1)}" height="40" fill="${w.col||'#999'}" fill-opacity=".14"/>`).join('')}${ticks.map(d=>`<line x1="${VX(d).toFixed(1)}" x2="${VX(d).toFixed(1)}" y1="0" y2="40" stroke="var(--rule-soft)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}<line x1="0" x2="1000" y1="${VY(0).toFixed(1)}" y2="${VY(0).toFixed(1)}" stroke="var(--rule)" stroke-width="1" vector-effect="non-scaling-stroke"/>${pts.length>1?`<polyline points="${pts.map(p=>VX(p.x).toFixed(1)+','+VY(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${OI.blue}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`:''}${pd.map(q=>`<rect x="${(VX(q.x)-2).toFixed(1)}" y="${(VY(q.y)-2).toFixed(1)}" width="4" height="4" fill="${q.col}"/>`).join('')}</svg>`;
   const lab=d=>{const [y,m]=ymd(d);return mo>=12?String(y):MON[m]+'-'+String(y).slice(2)};
   el.innerHTML=`<div class="cvt-bar"><b title="Choose the part of the delay curve shown: drag across the timeline, drag the shaded extent or its handles, or enter the dates. The exports show the same extent.">Timeline</b>
     <label>From <input type="date" data-cvt="a" value="${isoD(S[0])}"></label><label>To <input type="date" data-cvt="b" value="${isoD(S[1])}"></label>
@@ -4263,7 +4267,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='81';
+const APP_VERSION='82';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);

@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v82 — 07-Dec-26
+
+**Okabe-Ito colours on the delay curve.** The delay curve now uses the Okabe-Ito colour-blind-safe palette by default: the calculated delay in blue, forecast delay in sky blue, successors in reddish purple, the data date in black, delay figures in vermillion (late) and bluish green (early), and new categories, forks, windows and prospective delay series in turn from the palette. An Okabe-Ito colours button recolours existing categories, windows and prospective delay series in the palette. The Gantt chart colours are unchanged.
+
 ## v81 — 07-Dec-26
 
 **Timeline control on the delay curve.** A timeline below the delay curve chooses the extent shown. Drag across it to choose a range, drag the shaded extent to move it or its handles to change its ends, or enter the From and To dates; Show window zooms to a defined window, Zoom in and Zoom out halve or double the extent, and Full extent (or a double-click on the timeline) restores the whole curve. The timeline shows the curve, the windows and month gridlines over the whole extent. The vertical axis is fitted to the part shown, points and lines outside it are clipped, and the date axis caption records the extent; the SVG and PNG exports and the outputs show the same extent. The extent is kept with the settings, in saved views and in the work file.
