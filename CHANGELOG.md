@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v81 — 07-Dec-26
+
+**Timeline control on the delay curve.** A timeline below the delay curve chooses the extent shown. Drag across it to choose a range, drag the shaded extent to move it or its handles to change its ends, or enter the From and To dates; Show window zooms to a defined window, Zoom in and Zoom out halve or double the extent, and Full extent (or a double-click on the timeline) restores the whole curve. The timeline shows the curve, the windows and month gridlines over the whole extent. The vertical axis is fitted to the part shown, points and lines outside it are clipped, and the date axis caption records the extent; the SVG and PNG exports and the outputs show the same extent. The extent is kept with the settings, in saved views and in the work file.
+
 ## v80 — 07-Dec-26
 
 **Override and validate as-built dates; wider custom activity dialog.** The date override dialog is now titled Override and Validate as-built dates. Where the dates are checked and found correct, leaving both dates unchanged and entering the source (for example the site diary) records the activity as validated: its row is tinted green, its Activity ID is marked ✓, its tooltip reads Dates validated with the source, a Dates validated entry appears in the legend, the summary lists it as validated, and the basis of comparison records the validation and its source. Changing a date still overrides it, and Remove validation clears a validation. The custom activity dialog is now wide enough to show all its controls without scrolling sideways.

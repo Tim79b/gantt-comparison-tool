@@ -334,6 +334,14 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .cv-top label{display:flex;align-items:center;gap:6px}
 .cv-act{display:flex;gap:6px;margin-left:auto}
 .cv-plot{width:100%;overflow-x:auto}
+.cv-time{margin:4px 0 10px;font-size:12.5px}.cv-time[hidden]{display:none}
+.cvt-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:5px}.cvt-bar label{display:inline-flex;gap:5px;align-items:center}.cvt-st{font-size:12px}
+.cvt-track{position:relative;height:42px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);cursor:crosshair;user-select:none;touch-action:none;overflow:visible}
+.cvt-track>svg{position:absolute;inset:0;width:100%;height:100%}
+.cvt-sel{position:absolute;top:-1px;bottom:-1px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1.5px solid var(--accent);box-sizing:border-box;cursor:grab;border-radius:3px}
+.cvt-sel.full{background:transparent;border-color:transparent;cursor:crosshair}.cvt-sel.full .cvt-h{opacity:.35}
+.cvt-h{position:absolute;top:6px;bottom:6px;width:8px;border-radius:3px;background:var(--accent);cursor:ew-resize}.cvt-h.l{left:-5px}.cvt-h.r{right:-5px}
+.cvt-ax{position:relative;height:16px;font-size:11px;color:var(--muted);margin-top:2px}.cvt-ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .cv-plot svg{display:block}
 .cv-note{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
 .cv-wintbl{margin:10px 0 14px}.wtfold{display:inline-flex;gap:8px;align-items:baseline;border:0;background:none;padding:2px 4px;margin-left:-4px;cursor:pointer;border-radius:4px;color:inherit}.wtfold:hover{background:var(--band)}.wtfold .car{width:12px;color:var(--muted)}.wtfold .mut{font-size:12.5px}.cv-wintbl .cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.cv-wintbl h3{font-size:14px;margin:0}
@@ -479,7 +487,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 80</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 81</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -791,6 +799,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       <span class="cv-act"><button class="btn" type="button" data-cv="copy">Copy table</button><button class="btn" type="button" data-cv="svg">SVG</button><button class="btn" type="button" data-cv="png">PNG</button></span>
     </div>
     <div id="cvPlot" class="cv-plot"></div>
+    <div id="cvTime" class="cv-time" hidden></div>
     <div id="cvWinTable" class="cv-wintbl" hidden></div>
     <div id="cvForks" class="cv-forks"></div>
     <p class="cv-note" id="cvNote"></p>
@@ -3532,6 +3541,13 @@ function drawCurve(cd,opt){
   const PD=pdShown();for(const sr of PD)for(const q of sr.pts){xs.push(q.x);ys.push(q.y)}
   if(!xs.length){const d=state.dataDate||0;xs.push(d-30,d);ys.push(0)}
   let x0=Math.min(...xs),x1=Math.max(...xs);const xpad=Math.max(10,Math.round((x1-x0)*0.05));x0-=xpad;x1+=xpad;
+  /* timeline: the extent chosen on the timeline control replaces the full extent; the y axis is fitted to what falls within it */
+  const XFULL=[x0,x1];let EXT=cvExt();if(EXT&&(EXT[1]<XFULL[0]||EXT[0]>XFULL[1]))EXT=null;
+  if(EXT){const ep=Math.max(0.5,(EXT[1]-EXT[0])*0.02);x0=EXT[0]-ep;x1=EXT[1]+ep;const inX=x=>x>=x0&&x<=x1,Y2=[],add=a=>{for(const p of a)if(inX(p.x))Y2.push(p.y)};add(pts);add(FP);add(OFF);if(CS)for(const sr of CS.S)add(sr.pts);for(const sr of PD)add(sr.pts);
+    const ip=(arr,x)=>{for(let i=1;i<arr.length;i++){const a=arr[i-1],b=arr[i];if(b.x!==a.x&&(a.x-x)*(b.x-x)<=0)return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x)}return null};
+    for(const arr of [HM?[]:pts,...(CS?CS.S.map(sr=>sr.pts):[])])for(const x of [x0,x1]){const v=ip(arr,x);if(v!=null)Y2.push(v)}
+    ys.length=0;ys.push(...(Y2.length?Y2:[0]))}
+  if(screen){state.cvFull=XFULL;state.cvExtOn=EXT}
   const DD=state.dataDate,ddOn=DD!=null&&DD>=x0&&DD<=x1;
   const hasS=pts.concat(OFF).some(p=>p.kind==='s'),hasF=pts.concat(OFF).some(p=>p.kind==='f');
   const items=[{k:'act',t:hasS?(hasF?'Calculated finish delay':'Calculated start delay'):'Calculated delay'}];
@@ -3576,10 +3592,12 @@ function drawCurve(cd,opt){
     t.push(T(x,py1+fs*1.4,MON[mm]+'-'+String(yy).slice(2),fs,C.muted,' text-anchor="middle"'));
     mm+=mo;while(mm>11){mm-=12;yy++}}
   t.push(`<rect x="${px0}" y="${py0}" width="${px1-px0}" height="${py1-py0}" fill="none" stroke="${C.rule}"/>`);
-  t.push(T(px0+(px1-px0)/2,py1+fs*2.9,`Date (as-built ${hasS?(hasF?'start or finish':'start'):'finish'}; forecast where marked)`,fs,C.muted,' text-anchor="middle"'));
+  t.push(T(px0+(px1-px0)/2,py1+fs*2.9,`Date (as-built ${hasS?(hasF?'start or finish':'start'):'finish'}; forecast where marked)${EXT?`; shown from ${fD(EXT[0])} to ${fD(EXT[1])}`:''}`,fs,C.muted,' text-anchor="middle"'));
   const ul=state.opts.basis==='cal'?'calendar days':'working days';
   t.push(T(fs*1.1,py0+(py1-py0)/2,`Delay (${ul})`,fs,C.muted,` text-anchor="middle" transform="rotate(-90 ${fs*1.1} ${(py0+(py1-py0)/2).toFixed(1)})"`));
-  // calculated (actual) and forecast series; data date
+  // calculated (actual) and forecast series; data date (clipped to the plot area where a part of the timeline is shown)
+  const CID=EXT?'cvclip'+(report?'r':'s')+Math.random().toString(36).slice(2,7):'';
+  if(EXT)t.push(`<defs><clipPath id="${CID}"><rect x="${px0}" y="0" width="${px1-px0}" height="${H}"/></clipPath></defs><g clip-path="url(#${CID})">`);
   const col=C.built,fcol=C.fcst||mixHex(col,'#ffffff',0.38),lw=report?1.6:2;
   const scol=C.succ||'#7c3aed',tri=(x,y,r,f,st)=>`<path d="M${x.toFixed(1)} ${(y-r*1.2).toFixed(1)}L${(x+r*1.1).toFixed(1)} ${(y+r*0.8).toFixed(1)}L${(x-r*1.1).toFixed(1)} ${(y+r*0.8).toFixed(1)}Z" fill="${f}" stroke="${st}" stroke-width="1.5" stroke-linejoin="round"/>`;
   if(ddOn){const xd=X(DD);t.push(`<line${HG('dd')} x1="${xd.toFixed(1)}" x2="${xd.toFixed(1)}" y1="${py0}" y2="${py1}" stroke="${C.dd}" stroke-width="${report?1.4:1.8}" stroke-dasharray="2 3"/>`)}
@@ -3619,7 +3637,7 @@ function drawCurve(cd,opt){
   const PDS=[];for(const sr of PD){PDS.push(`<g${HG('pd:'+sr.id)}>`);const J=sr.pts.filter(q=>q.join).sort((a,b)=>a.x-b.x);if(J.length>1)PDS.push(`<polyline points="${J.map(q=>X(q.x).toFixed(1)+','+Y(q.y).toFixed(1)).join(' ')}" fill="none" stroke="${sr.col}" stroke-width="${(lw*0.9).toFixed(2)}" stroke-dasharray="${report?'6 3':'8 4'}" stroke-linejoin="round"/>`);
     const r=fs*0.34;for(const q of sr.pts){const x=X(q.x),y=Y(q.y);PDS.push(`<rect x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(2*r).toFixed(1)}" fill="${q.join?sr.col:C.surface}" stroke="${sr.col}" stroke-width="1.6"><title>${esc(`Prospective delay to ${sr.ms.id}: ${sg(q.y)} d as at ${fD(q.x)}${q.basis?' ('+q.basis+')':''}`)}</title></rect>`);
       }PDS.push('</g>')}
-  t.push(...PDS);
+  t.push(...PDS);if(EXT)t.push('</g>');
   const allP=pts.concat(abP,FP,OFF),placed=[],LK=curveLabelKeys(cd),kp=p=>p.pk||p.r.key,want=HM&&!CJ?[]:allP.filter(p=>LK.has(kp(p))),done=new Set();
   const maxW=(px1-px0)*0.36,LHt=fs*1.2,PADX=fs*0.45,PADY=fs*0.3,LF=cvLabFields(),ADJ=state.cvLabAdj||{},lfont=`${fs}px ${FF}`;
   /* labels: what they show follows the Label text choices; each can be dragged to a new position, and resized by its corner handle (the text re-wraps); double-click returns it to automatic placement */
@@ -3640,7 +3658,7 @@ function drawCurve(cd,opt){
   const FPI=new Map();FKS.forEach((f,i)=>f.pts.forEach(p=>FPI.set(p,i)));
   const grpOf=c=>c.pdq?'pd:'+c.key.split(':')[1]:c.p.abo?'abo':FPI.has(c.p)?'fork:'+FPI.get(c.p):OFF.includes(c.p)?'off':'main';
   for(const c of cands){
-    if(!c.L.length||HD.has(grpOf(c)))continue;
+    if(!c.L.length||HD.has(grpOf(c))||c.px<px0-0.5||c.px>px1+0.5)continue;
     const A=ADJ[c.key]||null,wrapW=A&&A.w?Math.max(fs*4,A.w*fs):null,lines=[];
     for(const l of c.L){if(wrapW)for(const x of wrapText(l.t,wrapW-PADX*2,lfont))lines.push({t:x,c:l.c});else lines.push({t:fitText(l.t,maxW,lfont),c:l.c})}
     const w=wrapW?wrapW:Math.max(...lines.map(l=>tw(l.t,lfont)))+PADX*2,h=LHt*lines.length+PADY*2,px=c.px,py=c.py;
@@ -3670,7 +3688,7 @@ function drawCurve(cd,opt){
   }
   /* the value beside a prospective delay point, where its label is not shown */
   for(const sr of PD){if(HD.has('pd:'+sr.id))continue;const ON=new Set(cands.filter(c=>c.shown&&c.key.startsWith(`pd:${sr.id}:`)).map(c=>c.key));
-    for(const q of sr.pts)if(!ON.has(`pd:${sr.id}:${q.id}`)){const r=fs*0.34,x=X(q.x),y=Y(q.y);t.push(`<text x="${(x+r+3).toFixed(1)}" y="${(y-r-2).toFixed(1)}" font-family="${FF}" font-size="${(fs*0.82).toFixed(1)}" fill="${mixHex(sr.col,'#000000',0.3)}">${sg(q.y)}</text>`)}}
+    for(const q of sr.pts)if(!ON.has(`pd:${sr.id}:${q.id}`)&&X(q.x)>=px0-0.5&&X(q.x)<=px1+0.5){const r=fs*0.34,x=X(q.x),y=Y(q.y);t.push(`<text x="${(x+r+3).toFixed(1)}" y="${(y-r-2).toFixed(1)}" font-family="${FF}" font-size="${(fs*0.82).toFixed(1)}" fill="${mixHex(sr.col,'#000000',0.3)}">${sg(q.y)}</text>`)}}
   if(screen)state.cvDrawn={want:new Set(want.map(kp)),done};
   // legend (centred), then the path description
   legRows.forEach((row,ri)=>{
@@ -3695,7 +3713,8 @@ function drawCurve(cd,opt){
   const nx=cd.pts.length-cd.plot.length;
   const lt=cd.wbs?`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of the WBS elements at level ${cd.wbs.lv}${cd.wbs.par?` within ${cd.wbs.parName}`:''} (summary dates of the activities within each)${MAN?`; line drawn manually through ${pts.length} point${pts.length===1?'':'s'} in the order selected`:', in date order'}`:cd.ticks?`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of the activities ticked on the Gantt chart${MAN?`; line drawn manually through ${pts.length} point${pts.length===1?'':'s'} in the order selected`:', in date order'}`:MAN?`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of activities on the ${scopeTxt} path ${cd.succ?'through':'to'} ${cd.sel?(cd.sel.abId||cd.sel.id):''}${cd.nFork?' and its forks':''}; line drawn manually through ${pts.length} point${pts.length===1?'':'s'} in the order selected`:`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of activities on the ${scopeTxt} path ${cd.succ?'through':'to'} ${cd.sel.abId||cd.sel.id} (${cd.side==='ap'?'as-planned':'as-built'} logic)${cd.shown&&cd.omit.some(x=>x.hid)?'; activities shown on the Gantt chart only':''}${nx?`; ${nx} excluded by selection`:''}`;
   t.push(T((px0+px1)/2,H-fs*0.7,fitText(lt,px1-px0,`${fs}px ${FF}`),fs,C.muted,' text-anchor="middle"'));
-  return t.join('')+HITS.join('');
+  if(screen)state.cvPad={l:px0,r:W-px1,W};
+  return t.join('')+(EXT?`<g clip-path="url(#${CID})">${HITS.join('')}</g>`:HITS.join(''));
 }
 function mixHex(a,b,t){
   const p=c=>{c=String(c||'').trim();let m=c.match(/^#([0-9a-f]{6})$/i);if(m)return [0,2,4].map(i=>parseInt(m[1].substr(i,2),16));m=c.match(/^#([0-9a-f]{3})$/i);if(m)return [0,1,2].map(i=>parseInt(m[1][i]+m[1][i],16));m=c.match(/rgba?\(([^)]+)\)/i);if(m)return m[1].split(',').slice(0,3).map(v=>+v);return null};
@@ -3715,7 +3734,51 @@ function curveRows(cd){
   const U=unit();let prev=null;
   return cd.pts.map((p,i)=>{const r=p.r,S=p.kind==='s';let ch='';if(p.on){ch=prev==null?'':p.y-prev;prev=p.y}return {key:p.pk,akey:r.key,kind:p.kind,on:p.on,sAv:r.dS!=null&&r.bS!=null&&r.aS!=null&&!r.apMs&&!r.abMs,fAv:r.dF!=null&&r.bF!=null&&r.aF!=null,cells:[i+1,S?'Start':'Finish',r.abId||r.id,dispName(r.name),fD(S?r.aS:r.aF),fD(S?r.bS:r.bF)+(p.fc?' (fcst)':''),p.y,ch,p.alt.join(', ')]}});
 }
-function renderCurve(){renderCurve0();winTableRender()}
+function renderCurve(){renderCurve0();cvTimeRender();winTableRender()}
+/* timeline control: the extent of the delay curve shown, kept as two dates (state.opts.cvX); none = the full extent */
+function cvExt(){const e=state.opts.cvX;if(!e||!e[0]||!e[1])return null;const a=parseDate(e[0]),b=parseDate(e[1]);return a!=null&&b!=null&&b>a?[a,b]:null}
+function cvSetExt(a,b){const F=state.cvFull;if(a==null||b==null){delete state.opts.cvX}else{a=Math.round(a);b=Math.round(b);if(b<a)[a,b]=[b,a];if(b-a<1)b=a+1;
+    if(F&&a<=F[0]&&b>=F[1])delete state.opts.cvX;else state.opts.cvX=[isoD(a),isoD(b)]}
+  saveOpts();renderCurve()}
+function cvTimeRender(){
+  const el=$('#cvTime');if(!el)return;const cd=state.curve,F=state.cvFull;
+  if(!cd||cd.msg||!F||!$('#cvPlot svg')){el.hidden=true;return}
+  el.hidden=false;const E=state.cvExtOn||null,S=E||F,a0=Math.min(F[0],S[0]),a1=Math.max(F[1],S[1]);state.cvTimeDom=[a0,a1];
+  const P=state.cvPad||{l:55,r:19,W:900},pc=d=>((d-a0)/(a1-a0)*100);
+  const WS=(state.win||[]).map((w,i)=>({label:winLabel(w,i),sd:parseDate(w.s),fd:parseDate(w.f),col:w.col})).filter(w=>w.sd!=null&&w.fd!=null&&w.fd>=w.sd);
+  /* overview: the plotted points over the whole extent, the windows as bands, and month or year gridlines */
+  const pts=(cd.plot||[]).filter(p=>p.x!=null&&p.y!=null),pd=pdShown().flatMap(sr=>sr.pts.map(q=>({x:q.x,y:q.y,col:sr.col}))),yy=pts.map(p=>p.y).concat(pd.map(q=>q.y),[0]),ymn=Math.min(...yy),ymx=Math.max(...yy),VY=v=>36-(v-ymn)/((ymx-ymn)||1)*30,VX=d=>(d-a0)/(a1-a0)*1000;
+  const span=a1-a0,mo=[1,2,3,6,12,24].find(m=>span/(30.44*m)<=12)||24,ticks=[];{let [y,m]=ymd(a0);m++;if(m>11){m=0;y++}while(m%Math.min(mo,12)){m++;if(m>11){m=0;y++}}
+    for(;;){const d=Math.round(Date.UTC(y,m,1)/864e5);if(d>a1)break;ticks.push(d);m+=mo;while(m>11){m-=12;y++}}}
+  const sv=`<svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">${WS.map(w=>`<rect x="${VX(w.sd).toFixed(1)}" y="0" width="${Math.max(0.5,VX(w.fd)-VX(w.sd)).toFixed(1)}" height="40" fill="${w.col||'#999'}" fill-opacity=".14"/>`).join('')}${ticks.map(d=>`<line x1="${VX(d).toFixed(1)}" x2="${VX(d).toFixed(1)}" y1="0" y2="40" stroke="var(--rule-soft)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}<line x1="0" x2="1000" y1="${VY(0).toFixed(1)}" y2="${VY(0).toFixed(1)}" stroke="var(--rule)" stroke-width="1" vector-effect="non-scaling-stroke"/>${pts.length>1?`<polyline points="${pts.map(p=>VX(p.x).toFixed(1)+','+VY(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${C.built}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`:''}${pd.map(q=>`<rect x="${(VX(q.x)-2).toFixed(1)}" y="${(VY(q.y)-2).toFixed(1)}" width="4" height="4" fill="${q.col}"/>`).join('')}</svg>`;
+  const lab=d=>{const [y,m]=ymd(d);return mo>=12?String(y):MON[m]+'-'+String(y).slice(2)};
+  el.innerHTML=`<div class="cvt-bar"><b title="Choose the part of the delay curve shown: drag across the timeline, drag the shaded extent or its handles, or enter the dates. The exports show the same extent.">Timeline</b>
+    <label>From <input type="date" data-cvt="a" value="${isoD(S[0])}"></label><label>To <input type="date" data-cvt="b" value="${isoD(S[1])}"></label>
+    ${WS.length?`<label>Show window <select data-cvt="w"><option value="">Choose…</option>${WS.map((w,i)=>`<option value="${i}">${esc(w.label)}</option>`).join('')}</select></label>`:''}
+    <button class="btn small" type="button" data-cvt="zin" title="Show the middle half of the current extent">Zoom in</button><button class="btn small" type="button" data-cvt="zout" title="Show twice the current extent"${E?'':' disabled'}>Zoom out</button>
+    <button class="btn small" type="button" data-cvt="full" title="Show the whole delay curve (or double-click the timeline)"${E?'':' disabled'}>Full extent</button>
+    <span class="mut cvt-st">${E?`Showing ${fD(S[0])} to ${fD(S[1])} (${S[1]-S[0]} days) of ${fD(F[0])} to ${fD(F[1])}`:'Showing the full extent. Drag across the timeline to show part of it.'}</span></div>
+   <div class="cvt-wrap" style="margin-left:${(P.l/P.W*100).toFixed(2)}%;margin-right:${(P.r/P.W*100).toFixed(2)}%">
+    <div class="cvt-track" data-cvt="track" title="Drag across to choose the extent shown; drag the shaded extent to move it, or its handles to change its ends; double-click for the full extent">${sv}
+     <div class="cvt-sel${E?'':' full'}" style="left:${pc(S[0]).toFixed(3)}%;width:${(pc(S[1])-pc(S[0])).toFixed(3)}%"><span class="cvt-h l" data-cvh="l"></span><span class="cvt-h r" data-cvh="r"></span></div></div>
+    <div class="cvt-ax">${ticks.filter((d,i)=>ticks.length<=14||i%Math.ceil(ticks.length/14)===0).map(d=>`<span style="left:${pc(d).toFixed(2)}%">${lab(d)}</span>`).join('')}</div></div>`;
+}
+$('#cvTime').addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.cvt;if(!k)return;const F=state.cvFull,S=state.cvExtOn||F;
+  if(k==='a'||k==='b'){const v=t.value?parseDate(t.value):null;if(v==null)return;const a=k==='a'?v:S[0],b=k==='b'?v:S[1];if(b<=a){toast('The To date must be after the From date');cvTimeRender();return}cvSetExt(a,b)}
+  else if(k==='w'&&t.value!==''){const W=(state.win||[]).map((w,i)=>({sd:parseDate(w.s),fd:parseDate(w.f)})).filter(w=>w.sd!=null&&w.fd!=null&&w.fd>=w.sd)[+t.value];if(W){const pad=Math.max(5,Math.round((W.fd-W.sd)*0.05));cvSetExt(W.sd-pad,W.fd+pad)}}});
+$('#cvTime').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-cvt]');if(!b)return;const F=state.cvFull,S=state.cvExtOn||F,m=(S[0]+S[1])/2,h=(S[1]-S[0])/2;
+  if(b.dataset.cvt==='full')cvSetExt(null,null);else if(b.dataset.cvt==='zin')cvSetExt(m-Math.max(3,h/2),m+Math.max(3,h/2));else if(b.dataset.cvt==='zout')cvSetExt(Math.max(F[0],m-h*2),Math.min(F[1],m+h*2))});
+$('#cvTime').addEventListener('dblclick',e=>{if(e.target.closest('.cvt-track'))cvSetExt(null,null)});
+$('#cvTime').addEventListener('pointerdown',e=>{
+  const tr=e.target.closest&&e.target.closest('.cvt-track');if(!tr||e.button!==0)return;e.preventDefault();
+  const D=state.cvTimeDom,F=state.cvFull,S=state.cvExtOn||F,rc=tr.getBoundingClientRect(),dOf=cx=>D[0]+Math.min(1,Math.max(0,(cx-rc.left)/rc.width))*(D[1]-D[0]);
+  const sel=tr.querySelector('.cvt-sel'),st=$('#cvTime .cvt-st'),h=e.target.dataset&&e.target.dataset.cvh,inSel=!h&&e.target.closest('.cvt-sel')&&!sel.classList.contains('full');
+  const mode=h||(inSel?'move':'new'),d0=dOf(e.clientX),x0=e.clientX;let a=S[0],b=S[1],moved=false;
+  const show=()=>{const pc=d=>(d-D[0])/(D[1]-D[0])*100;sel.classList.remove('full');sel.style.left=pc(a).toFixed(3)+'%';sel.style.width=Math.max(0,pc(b)-pc(a)).toFixed(3)+'%';if(st)st.textContent=`${fD(Math.round(a))} to ${fD(Math.round(b))} (${Math.round(b)-Math.round(a)} days)`};
+  const mv=ev=>{if(Math.abs(ev.clientX-x0)>2)moved=true;if(!moved)return;const d=dOf(ev.clientX);
+    if(mode==='l')a=Math.min(d,b-1);else if(mode==='r')b=Math.max(d,a+1);else if(mode==='move'){const w=S[1]-S[0];let na=S[0]+(d-d0);na=Math.max(D[0],Math.min(D[1]-w,na));a=na;b=na+w}else{a=Math.min(d0,d);b=Math.max(d0,d)}show()};
+  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(moved&&b-a>=1)cvSetExt(a,b);else cvTimeRender()};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)});
 /* ---------- table of windows under the delay curve ---------- */
 function cvAt(cd,d){const P=((cd&&cd.plot)||[]).filter(p=>p.y!=null&&p.x!=null).slice().sort((a,b)=>a.x-b.x||a.sub-b.sub);if(!P.length||d<P[0].x||d>P[P.length-1].x)return null;
   let i=0;while(i<P.length-1&&P[i+1].x<=d)i++;const a=P[i];if(a.x===d||i===P.length-1)return a.y;const b=P[i+1];return Math.round((a.y+(b.y-a.y)*(d-a.x)/(b.x-a.x))*10)/10}
@@ -4200,7 +4263,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='80';
+const APP_VERSION='81';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -4340,7 +4403,7 @@ function applyPageW(){
   h.addEventListener('dblclick',()=>{set(280);done()});
   h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
 })();
-function saveOpts(){const o=state.opts;store.set('xerab-opts',{aponly:!!o.aponly,band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode,mirror:!!o.mirror,mirSide:o.mirSide,mirW:o.mirW,mirCols:o.mirCols,mirSync:o.mirSync,cvCatView:o.cvCatView,cvCatMain:o.cvCatMain,winShow:o.winShow,winTblOpen:o.winTblOpen,pdShow:o.pdShow,cvLab:o.cvLab,cvHide:o.cvHide,cvSrc:o.cvSrc,cvWbsLvl:o.cvWbsLvl,cvWbsPar:o.cvWbsPar})}
+function saveOpts(){const o=state.opts;store.set('xerab-opts',{aponly:!!o.aponly,band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode,mirror:!!o.mirror,mirSide:o.mirSide,mirW:o.mirW,mirCols:o.mirCols,mirSync:o.mirSync,cvCatView:o.cvCatView,cvCatMain:o.cvCatMain,winShow:o.winShow,winTblOpen:o.winTblOpen,pdShow:o.pdShow,cvLab:o.cvLab,cvHide:o.cvHide,cvX:o.cvX,cvSrc:o.cvSrc,cvWbsLvl:o.cvWbsLvl,cvWbsPar:o.cvWbsPar})}
 function syncToolbar(){const o=state.opts;$('#opt-aponly').checked=!!o.aponly;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-crit').value=o.crit||'off';$('#opt-critby').value=o.critBy||'prog';$('#opt-crittf').value=+o.critTf||0;$('#opt-crittf').hidden=o.critBy!=='tf';$('#opt-critby').disabled=$('#opt-crittf').disabled=(o.crit||'off')==='off';$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-shown').checked=!!o.curveShown;$('#cv-abo').checked=o.curveAbo!==false;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-qid').value=o.qid||'';$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode;if($('#cv-cat'))syncCatUI();if($('#cv-win'))winSyncUI();if($('#pdBtn'))pdSync();if($('#cvLabF'))cvLabSync()}
 $('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
 $('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
