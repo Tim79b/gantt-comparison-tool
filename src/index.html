@@ -1,0 +1,416 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="styles.css"></head><body>
+<title>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<dialog id="ovDlg" class="vdlg"><form method="dialog" id="ovForm"></form></dialog>
+<dialog id="cvCatDlg" class="vdlg" aria-label="Delay curve categories"><div id="cvCatBody" class="ovsum"></div></dialog>
+<dialog id="caDlg" class="vdlg cadlg"><form method="dialog" id="caForm"></form></dialog>
+<dialog id="caSum" class="vdlg mmdlg" aria-label="Custom activities"><div id="caSumBody" class="ovsum"></div></dialog>
+<dialog id="ovSum" class="vdlg mmdlg" aria-label="As-built date overrides"><div id="ovSumBody" class="ovsum"></div></dialog>
+<dialog id="mmDlg" class="vdlg mmdlg" aria-label="Manual matches"><section class="lower" id="lower"></section></dialog>
+<dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
+<header class="top" id="topbar">
+  <div class="wrap">
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 82</a></div>
+    <nav class="tabs" aria-label="Pages">
+      <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
+      <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
+      <span class="undob"><button class="tab tabbtn" id="btnUndo" type="button" disabled title="Nothing to undo">↶ Undo</button><button class="tab tabbtn" id="btnRedo" type="button" disabled title="Nothing to redo" aria-label="Redo">↷</button></span>
+      <span class="vwrap"><button class="tab tabbtn" id="btnViews" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="viewsMenu">Views <span class="caret" aria-hidden="true">▾</span></button>
+        <div class="menu" id="viewsMenu" hidden>
+          <button type="button" id="vSave"><b>Save view…</b><span>The display set-up for these programmes, as a file</span></button>
+          <button type="button" id="vLoad"><b>Load view…</b><span>Apply a saved view file</span></button>
+          <div class="msep" role="separator"></div>
+          <button type="button" id="wfLink"><b>Save to a work file…</b><span>Keep this analysis in a file that is saved automatically after each change (Chrome or Edge)</span></button>
+          <button type="button" id="wfOpen"><b>Open work file…</b><span>Restore an analysis from its work file and carry on saving to it</span></button>
+          <button type="button" id="wfReopen" hidden><b>Reopen last work file</b><span id="wfReopenS"></span></button>
+          <button type="button" id="wfNow" hidden><b>Save work file now</b><span id="wfNowS"></span></button>
+          <button type="button" id="wfStop" hidden><b>Stop saving to the work file</b><span>The file is kept; changes are no longer written to it</span></button>
+        </div>
+        <input type="file" id="vFile" accept=".json,application/json" hidden>
+      </span>
+      <button class="tab tabbtn wfchip" id="wfChip" type="button" hidden></button>
+      <span class="tabsep" aria-hidden="true"></span>
+      <button class="tab" type="button" data-page="gantt">Gantt chart</button>
+      <button class="tab cmp-only" type="button" id="tabMatch" data-pop="match" title="Summary of the manual matches: check, edit or remove them">Manual matching</button>
+      <button class="tab cmp-only" type="button" data-page="curve">Delay curve</button>
+      <button class="tab" type="button" data-page="rel">Relationships</button>
+      <button class="tab" type="button" data-page="out">Outputs</button>
+      <button class="tab" type="button" data-page="basis"><span data-single-label="Basis of presentation">Basis of comparison</span></button>
+    </nav>
+    <label class="pagew" title="Width of the page as a share of the window. The chart re-fits as the window is resized.">Page width
+      <select id="opt-pagew"><option value="80">80%</option><option value="90">90%</option><option value="96">96%</option><option value="100">100%</option></select>
+    </label>
+  </div>
+  <div class="statusbar" id="statusBar" hidden><div class="wrap" id="statusIn"></div></div>
+</header>
+
+<main class="wrap">
+  <div class="page" id="pg-load" data-page="load" hidden>
+  <section class="setup" id="setup">
+    <div>
+      <div class="cardhead"><h2>Source programmes</h2><button class="btn small" id="btnExample" type="button" title="Replace the loaded programmes with the illustrative example">Load example programmes</button></div>
+      <p class="lead">Select the baseline (as-planned) and update or as-built Primavera P6 export files (.xer), or drop them onto the panels below. Choose the project in each file and the dates to compare. Activities, the WBS hierarchy, relationships and calendars are read directly from the file. Files are read in your browser only and are not uploaded anywhere.</p>
+    </div>
+    <div class="modesel" role="radiogroup" aria-label="What to show">
+      <label class="chk"><input type="radio" name="setupmode" id="mode-cmp" value="cmp" checked> Compare two programmes</label>
+      <label class="chk"><input type="radio" name="setupmode" id="mode-single" value="single"> Show a single programme</label>
+    </div>
+    <div class="sources">
+      <div class="src" id="src-ap"></div>
+      <div class="src" id="src-ab"></div>
+    </div>
+    <div class="opts">
+      <label class="chk cmp-only"><input type="checkbox" id="opt-case" checked> Match Activity IDs regardless of case</label>
+      <label class="cmp-only" title="Applies only to activities left unmatched after matching on Activity ID. A name is used only where it identifies exactly one unmatched activity in each programme.">Where Activity IDs do not match
+        <select id="opt-namematch">
+          <option value="off">Do not match further</option>
+          <option value="name">Match on identical activity name</option>
+          <option value="wbs">Match on identical activity name within the same WBS element</option>
+        </select>
+      </label>
+      <label class="chk" title="Keeps a copy of the two XER files, with the projects, date bases and matching options chosen, in this browser's own storage on this computer, so that “Reload last” can open them again. Untick to remove the stored copy."><input type="checkbox" id="opt-keeplast" checked> Keep a copy in this browser for “Reload last”</label>
+      <label class="chk" title="Adds a summary row for each WBS element, with dates taken from the activities within it, so the chart reads like a P6 Gantt with WBS bands"><input type="checkbox" id="opt-wbsrows" checked> Include WBS summary rows</label>
+    </div>
+    <div class="setup-foot">
+      <span id="setupMsg"></span>
+      <button class="btn" id="btnCancel" type="button">Back to Gantt chart</button>
+      <button class="btn primary" id="btnCompare" type="button">Compare programmes</button>
+    </div>
+  </section>
+  </div>
+  <div class="page" id="pg-gantt" data-page="gantt">
+
+  <div class="banner" id="exampleNote">
+    <span><b>Illustrative example data.</b> The figures shown are invented to demonstrate the tool. Load your own programmes to replace them.</span>
+    <button class="btn small" type="button" id="btnSetup2">Load programmes</button>
+  </div>
+
+  <section class="summary" id="summary" aria-label="Summary"></section>
+
+  <section class="toolbar" aria-label="Chart controls">
+    <label title="Separate several terms with spaces or commas. Put a phrase in quotes. Start a term with - to exclude it. An outline number such as 1.2.1 matches that WBS element and everything beneath it.">Find<span class="qwrap"><input type="search" id="opt-q" placeholder="Terms: ID, name or WBS path"><select id="opt-qmode" title="Show rows matching any of the terms, or all of them"><option value="any">Any term</option><option value="all">All terms</option></select></span></label>
+    <label title="Filter on Activity ID only. Separate several IDs with spaces or commas. A partial ID matches any ID containing it; * and ? are wildcards (A20* matches IDs starting A20); start a term with - to exclude it.">Activity ID<input type="search" id="opt-qid" placeholder="e.g. A20* A3035" class="qid"></label>
+    <label>Order
+      <select id="opt-sort">
+        <option value="ap" data-single-label="Start">As-planned start</option>
+        <option value="path">WBS path (outline order)</option>
+        <option value="ord">As-planned XER order</option>
+        <option value="id">Activity ID</option>
+        <option value="ab" class="cmp-only">As-built start</option>
+        <option value="dF" class="cmp-only">Finish variance (greatest delay first)</option>
+        <option value="dS" class="cmp-only">Start variance (greatest delay first)</option>
+        <option value="dD" class="cmp-only">Duration variance (greatest extension first)</option>
+      </select>
+    </label>
+    <label>Show
+      <select id="opt-filter">
+        <option value="all">All activities</option>
+        <option value="late" class="cmp-only">Finish later than planned</option>
+        <option value="early" class="cmp-only">Finish earlier than planned</option>
+        <option value="ontime" class="cmp-only">Finish as planned</option>
+        <option value="slate" class="cmp-only">Started later than planned</option>
+        <option value="dext" class="cmp-only">Duration extended</option>
+        <option value="open">No actual finish recorded</option>
+        <option value="byname" class="cmp-only">Matched on activity name (no common ID)</option>
+        <option value="manual" class="cmp-only">Matched manually</option>
+        <option value="abonly" class="cmp-only">As-built only (not in as-planned)</option>
+        <option value="aponly" class="cmp-only">As-planned only (not in as-built)</option>
+        <option value="crit">Critical activities (per Critical path setting)</option>
+      </select>
+    </label>
+    <label class="cmp-only" title="Hide activities whose finish variance is smaller than this">Min. finish var.<input type="number" id="opt-thr" min="0" value="0"></label>
+    <label>Measure
+      <select id="opt-basis">
+        <option value="cal">Calendar days</option>
+        <option value="wd">Working days (Mon–Fri)</option>
+        <option value="p6">Working days (P6 activity calendars)</option>
+      </select>
+    </label>
+    <label>Timescale<span class="grp"><input type="range" id="opt-zoom" min="0" max="100" value="40"><button class="btn small" type="button" id="btnFit" title="Fit the whole programme to the window">Fit</button><button class="btn small" type="button" id="btnFitShown" aria-pressed="false" title="Fit the timescale to the rows currently shown. It keeps following your filters until you press Fit, move the slider or type a width">Fit to rows shown</button></span></label>
+    <label title="Width of the timeline area in pixels. Type a value and press Enter; exports use the same width.">Timeline width (px)<input type="number" id="opt-width" min="200" max="20000" step="50" style="width:86px"></label>
+    <label>Row type
+      <select id="opt-kind"><option value="all">All rows</option></select>
+    </label>
+    <label title="Level is the number of segments in the WBS path, e.g. 1.2.1.13 is level 4">WBS level<span class="grp">
+      <select id="opt-lvlmode"><option value="eq">Exactly</option><option value="le">Up to</option></select>
+      <select id="opt-lvl"><option value="0">All</option></select>
+    </span></label>
+    <div class="colpick">
+      <span class="lbl" id="colsLbl">Columns</span>
+      <button class="btn dd" type="button" id="btnCols" aria-haspopup="true" aria-expanded="false" aria-controls="colsMenu" aria-labelledby="colsLbl btnCols"><span id="colsSummary">Columns</span><span class="caret" aria-hidden="true">▾</span></button>
+      <div class="menu checklist" id="colsMenu" hidden>
+        <div class="cl-head"><b>Before the timeline</b><span><button type="button" class="lnk" data-grp="L" data-v="1">All</button><button type="button" class="lnk" data-grp="L" data-v="0">None</button></span></div>
+        <label class="ci cmp-only"><input type="checkbox" data-col="aS"> AP start</label>
+        <label class="ci cmp-only"><input type="checkbox" data-col="aF"> AP finish</label>
+        <label class="ci"><input type="checkbox" data-col="bS"> <span data-single-label="Start">AB start</span></label>
+        <label class="ci"><input type="checkbox" data-col="bF"> <span data-single-label="Finish">AB finish</span></label>
+        <hr>
+        <div class="cl-head"><b>After the timeline</b><span><button type="button" class="lnk" data-grp="R" data-v="1">All</button><button type="button" class="lnk" data-grp="R" data-v="0">None</button></span></div>
+        <label class="ci cmp-only"><input type="checkbox" data-col="apDur"> AP duration</label>
+        <label class="ci"><input type="checkbox" data-col="abDur"> <span data-single-label="Duration">AB duration</span></label>
+        <label class="ci cmp-only"><input type="checkbox" data-col="dS"> Δ start (variance)</label>
+        <label class="ci cmp-only"><input type="checkbox" data-col="dF"> Δ finish (variance)</label>
+        <label class="ci cmp-only"><input type="checkbox" data-col="dD"> Δ duration (variance)</label>
+        <hr>
+        <button type="button" class="lnk rzreset" id="btnRzReset">Reset column widths</button>
+      </div>
+    </div>
+    <label title="Draw predecessor and successor links between the bars">Logic links
+      <span class="grp">
+        <select id="opt-logic"><option value="ab" data-single-label="Programme logic">As-built logic</option><option value="ap" class="cmp-only">As-planned logic</option><option value="off">Off</option></select>
+        <select id="opt-logicscope" title="Click rows in the chart to select them, then choose how much of their logic to trace">
+          <option value="all">All links</option>
+          <option value="direct">Selected rows: direct links</option>
+          <option value="trail">Selected rows: full logic trail</option>
+          <option value="pred">Selected rows: predecessor trail</option>
+          <option value="succ">Selected rows: successor trail</option>
+          <option value="path">Selected rows: shortest path through project</option>
+          <option value="long">Selected rows: longest path through project</option>
+          <option value="float">Selected rows: lowest float path through project</option>
+        </select>
+        <label class="chk" title="Show only the selected rows and the activities on their traced logic"><input type="checkbox" id="opt-trailonly"> <span id="trailOnlyLbl">Trail rows only</span></label>
+        <button class="btn" type="button" id="btnClearSel" title="Clear the selected rows (press Esc twice)" disabled>Clear selection</button>
+        <button class="btn" type="button" id="btnRel" title="Open the Relationships page to view the logic around the selected rows and add relationships">Relationships…</button>
+      </span>
+    </label>
+    <label title="Highlight critical activities. P6 records the definition of a critical activity in each programme (total float at or below a threshold, or the longest path).">Critical path
+      <span class="grp">
+        <select id="opt-crit"><option value="off">Off</option><option value="ap" class="cmp-only">As-planned</option><option value="ab" data-single-label="On">As-built</option><option value="both" class="cmp-only">Both</option></select>
+        <select id="opt-critby"><option value="prog">As defined in the programme</option><option value="tf">Total float ≤</option><option value="lp">P6 longest path flag</option></select>
+        <input type="number" id="opt-crittf" min="-999" max="999" step="1" style="width:64px" title="Total float threshold, in days" hidden>
+      </span>
+    </label>
+    <label>First column
+      <select id="opt-first"><option value="id">Activity ID</option><option value="path">WBS path</option><option value="none">None</option></select>
+    </label>
+    <label>Name column
+      <select id="opt-namew"><option value="200">Narrow</option><option value="280">Medium</option><option value="380">Wide</option></select>
+    </label>
+    <span class="grp">
+      <label class="chk" title="Hides the leading code in each activity name (everything up to the first space), where that code contains a number or a separator such as - . / _"><input type="checkbox" id="opt-strip"> Hide name prefix</label>
+      <label class="chk"><input type="checkbox" id="opt-wrap"> Wrap names</label>
+      <label class="chk"><input type="checkbox" id="opt-group"> Group by WBS</label>
+      <label class="chk" title="Draw a vertical line at the data date of the update programme"><input type="checkbox" id="opt-dd"> Data date line</label>
+      <label class="chk cmp-only" title="Show activities that appear only in the as-built programme, with their as-built dates. No variance is calculated for them."><input type="checkbox" id="opt-abonly"> As-built-only activities</label>
+      <label class="chk cmp-only" title="Show activities that appear only in the as-planned programme (unmatched), with their as-planned dates. No variance is calculated for them. They can be dragged into the manual matching drawer."><input type="checkbox" id="opt-aponly"> As-planned-only activities</label>
+    </span>
+  </section>
+
+  <section class="chartwrap" aria-label="Comparative Gantt chart">
+    <div class="chart-head">
+      <div class="legend">
+        <span><i class="sw ap"></i><span id="lgAp">As-planned</span></span>
+        <span><i class="sw ab"></i><span id="lgAb">As-built</span></span>
+        <span><i class="sw ms"></i>Milestone</span>
+        <span id="fcLegend" hidden><i class="sw fc"></i>Forecast (not yet actual)</span>
+        <span id="nmLegend" hidden title="Activity IDs differ; matched on activity name. Shown as as-built ID ≈ as-planned ID">≈ Matched on name</span>
+        <span id="ovLegend" hidden title="As-built date replaced by an override (amber edge and ▼ on the bar; amber highlight in the date columns); the dashed outline shows the as-built programme's own dates"><b style="color:#d97706">▼</b> As-built date overridden (dashed: programme date)</span>
+      <span id="valLegend" hidden title="As-built dates checked against the records and confirmed without change (Override and validate as-built dates)"><b style="color:#15803d">✓</b> Dates validated</span>
+      <span id="caLegend" hidden title="Activity added by the analyst; it is not in the programme. ✚ before the Activity ID, row tinted, bar outlined"><b style="color:#0d9488">✚</b> Custom activity (added; not in the programme)</span>
+      <span id="mmLegend" hidden title="Matched manually: the row is lightly tinted, and where the Activity IDs differ it is shown as as-built ID ↔ as-planned ID"><i class="sw mmsw"></i>↔ Matched manually</span>
+        <span id="critLegend" hidden><i class="sw critap"></i><i class="sw crit"></i><span id="critLegendTxt">Critical</span></span>
+        <span id="ddLegend" hidden><i class="sw dd"></i><span data-single-label="Data date">Data date (update)</span></span>
+        <span><i class="sw wb"></i>WBS component</span>
+        <span id="lgLegend" hidden><i class="sw lg"></i>Logic link</span>
+        <span id="ulLegend" hidden><svg width="22" height="8" aria-hidden="true"><path d="M0 4h22" stroke="#c77c00" stroke-width="1.6" stroke-dasharray="5 3"/></svg>Relationship added by the analyst</span>
+        <span id="altLegend" hidden><svg width="22" height="10" aria-hidden="true"><path d="M5 0.5l4.5 4.5l-4.5 4.5l-4.5 -4.5z" fill="#c77c00"/><path d="M17 1l4 4l-4 4l-4 -4z" fill="none" stroke="#c77c00" stroke-width="1.6"/></svg>Equal alternative on path / alternative activity</span>
+        <span id="lvLegend" hidden><i class="sw lv"><i style="background:var(--lvl1)"></i><i style="background:var(--lvl2)"></i><i style="background:var(--lvl3)"></i><i style="background:var(--lvl4)"></i><i style="background:var(--lvl5)"></i></i>WBS level 1 → 5+</span>
+        <span class="cmp-only" id="figLegend">Figure at bar end: finish variance</span>
+      </div>
+      <div class="chart-tools">
+        <span id="countNote"></span>
+        <button class="btn" type="button" id="btnTree" aria-pressed="false" title="Show or hide the WBS tree">WBS tree</button>
+        <button class="btn" type="button" id="btnCA" title="Add, edit or remove custom activities: activities added to the as-built programme by the analyst, with their own dates and relationships">Custom activities…</button>
+        <button class="btn" type="button" id="btnOvr" title="Review, add or remove overrides and validations of as-built dates. Double-click a row on the chart to override or validate its dates.">Date overrides…</button>
+        <button class="btn cmp-only" type="button" id="btnMatch" aria-pressed="false" title="Open the manual matching drawer: drag activities from the Gantt chart to match them">Match…</button>
+        <div class="colwrap">
+          <button class="btn" type="button" id="btnMirror" aria-pressed="false" title="Show one programme on its own in a panel to the left of the chart (25:75 split). The panel has the same rows as the chart and scrolls with it (or independently, set in the panel); selecting a row in either selects it in both.">Split view</button>
+          <button class="btn" type="button" id="btnColours" aria-expanded="false" aria-controls="colMenu">Colours</button>
+          <div class="menu colpanel" id="colMenu" hidden>
+            <label class="crow">Preset
+              <select id="colPreset">
+                <option value="">Primavera P6 (default)</option>
+                <option value="soft">Soft blue-grey bands</option>
+                <option value="cb">Colour-blind safe</option>
+                <option value="grey">Greyscale (for printing)</option>
+                <option value="custom" disabled>Custom</option>
+              </select>
+            </label>
+            <div class="crow"><label for="col-planned">As-planned outline</label><input type="color" id="col-planned"></div>
+            <div class="crow"><label for="col-plannedFill">As-planned fill</label><input type="color" id="col-plannedFill"></div>
+            <div class="crow"><label for="col-built">As-built bar</label><input type="color" id="col-built"></div>
+            <div class="crow"><label for="col-late">Later than planned (figures)</label><input type="color" id="col-late"></div>
+            <div class="crow"><label for="col-early">Earlier than planned (figures)</label><input type="color" id="col-early"></div>
+            <div class="crow"><label for="col-summary">WBS summary bars</label><input type="color" id="col-summary"></div>
+            <div class="crow"><label for="col-logic">Logic links</label><input type="color" id="col-logic"></div>
+            <div class="crow"><label for="col-dd">Data date line</label><input type="color" id="col-dd"></div>
+            <div class="crow"><label for="col-crit">Critical activities</label><input type="color" id="col-crit"></div>
+            <div class="crow"><label for="col-fcst">Forecast delay (curve)</label><input type="color" id="col-fcst"></div>
+            <div class="crow note"><span></span><span class="pair"><span>Band</span><span>Text</span></span></div>
+            <div class="crow"><span>WBS level 1</span><span class="pair"><input type="color" id="col-lvl1" title="Level 1 band colour" aria-label="Level 1 band colour"><input type="color" id="col-lvl1i" title="Level 1 text colour" aria-label="Level 1 text colour"></span></div>
+            <div class="crow"><span>WBS level 2</span><span class="pair"><input type="color" id="col-lvl2" title="Level 2 band colour" aria-label="Level 2 band colour"><input type="color" id="col-lvl2i" title="Level 2 text colour" aria-label="Level 2 text colour"></span></div>
+            <div class="crow"><span>WBS level 3</span><span class="pair"><input type="color" id="col-lvl3" title="Level 3 band colour" aria-label="Level 3 band colour"><input type="color" id="col-lvl3i" title="Level 3 text colour" aria-label="Level 3 text colour"></span></div>
+            <div class="crow"><span>WBS level 4</span><span class="pair"><input type="color" id="col-lvl4" title="Level 4 band colour" aria-label="Level 4 band colour"><input type="color" id="col-lvl4i" title="Level 4 text colour" aria-label="Level 4 text colour"></span></div>
+            <div class="crow"><span>WBS level 5+</span><span class="pair"><input type="color" id="col-lvl5" title="Level 5 band colour" aria-label="Level 5 band colour"><input type="color" id="col-lvl5i" title="Level 5 text colour" aria-label="Level 5 text colour"></span></div>
+            <label class="crow">Timeline rows
+              <select id="opt-band">
+                <option value="tint">Light tint of band colour</option>
+                <option value="full">Full band colour</option>
+                <option value="none">No shading</option>
+              </select>
+            </label>
+            <p class="note">Chosen colours apply to the chart, the variance figures and every export, in both light and dark display.</p>
+            <button class="btn small" type="button" id="colReset">Reset to Primavera P6 defaults</button>
+          </div>
+        </div>
+        <button class="btn primary export" type="button" id="btnExport" title="Open the Outputs page: export the chart, tables and delay curve">Outputs…</button>
+      </div>
+    </div>
+    <div class="chartbody">
+      <aside class="wbstree" id="wbsTree" aria-label="WBS tree" hidden>
+        <div class="wt-head">
+          <div class="wt-title"><b>WBS</b><label class="chk" title="Indent activity names in the chart by WBS level"><input type="checkbox" id="opt-indent"> Indent chart</label></div>
+          <div class="wt-tools">
+            <button class="btn" type="button" id="wtExpand" title="Expand every WBS element">Expand all</button>
+            <button class="btn" type="button" id="wtCollapse" title="Collapse to the top level">Collapse all</button>
+            <select id="wtLevel" title="Show WBS element rows down to this level. Activities are not affected; use the Activities tick box to show or hide them."><option value="0">All WBS levels</option></select>
+            <label class="chk wt-acts" title="Show activity rows. Untick to show the WBS element rows only, as a summary chart."><input type="checkbox" id="wtActs" checked> Activities</label>
+          </div>
+          <div class="wt-focus" id="wtFocus" hidden></div>
+        </div>
+        <div class="wt-list" id="wtList"></div>
+        <div class="wt-rz" id="wtRz" role="separator" aria-orientation="vertical" aria-label="Resize the WBS tree" tabindex="0" title="Drag to resize the WBS tree. Double-click to reset."></div>
+      </aside>
+ <aside class="mirror" id="mirror" aria-label="Single programme panel" hidden><div class="scroller" id="mirScroller"><div class="grid mirgrid" id="mirGrid"></div></div><div class="mir-rz" id="mirRz" role="separator" aria-orientation="vertical" aria-label="Resize the single programme panel" tabindex="0" title="Drag to resize the panel. Double-click to reset to 25%."></div></aside>
+      <div class="scroller" id="scroller"><div class="grid" id="grid"></div></div>
+      <aside class="mmdrawer" id="mmDrawer" aria-label="Manual matching" hidden></aside>
+    </div>
+  </section>
+
+  </div>
+  <aside class="windrawer" id="winDrawer" aria-label="Windows" hidden></aside>
+  <aside class="windrawer" id="pdDrawer" aria-label="Prospective delay" hidden></aside>
+  <div class="page" id="pg-curve" data-page="curve" hidden>
+  <section class="card curvecard" id="curveCard">
+    <div class="cv-mode" role="group" aria-label="How the delay curve is drawn">
+      <button class="btn small" type="button" data-cvmode="auto" title="Plot the activities on the logic path traced to the activity selected on the Gantt chart or, with no logic path traced, the start and finish delays ticked on the Gantt chart">Automatic</button><button class="btn small" type="button" data-cvmode="manual" title="Show the activities on the Gantt chart as a scatter plot and draw the line by clicking points in sequence">Manual (draw the line)</button>
+      <span class="cv-man" id="cvManBar" hidden>
+        <span class="cv-hint" id="cvHint"></span>
+        <button class="btn small" type="button" data-cvm="undo">Undo last point</button><button class="btn small" type="button" data-cvm="clear">Clear line</button><button class="btn small primary" type="button" data-cvm="draw">Finish drawing</button>
+        <label class="chk" id="cvOffLbl" title="Show the activities shown on the Gantt chart that are not on the drawn line, as grey points"><input type="checkbox" id="cv-off"> Show points not on the line</label>
+      </span>
+    </div>
+    <div class="cv-top">
+      <h2>Delay curve</h2>
+      <input type="text" id="cv-head" class="cv-head" aria-label="Delay curve heading">
+      <span class="cv-src"><label title="Plot activities (the traced logic path, or the delays ticked on the Gantt chart), or WBS elements at a chosen level for a top-down presentation">Plot <select id="cv-src"><option value="act">Activities</option><option value="wbs">WBS elements</option></select></label><label class="cv-wbsc" title="The WBS level to plot: every WBS element at this level is plotted">at <select id="cv-wbslvl"></select></label><label class="cv-wbsc" title="Limit the WBS elements to those within one WBS element">within <select id="cv-wbspar"></select></label></span>
+      <details class="cvlabf" id="cvLabF"><summary title="Choose what the labels show; labels can also be dragged on the curve, and resized by their corner">Label text</summary><div class="cvlabpop">
+        <label class="chk"><input type="checkbox" data-lf="id"> Activity ID (milestone ID for prospective delay)</label>
+        <label class="chk"><input type="checkbox" data-lf="name"> Activity name (basis for prospective delay)</label>
+        <label class="chk"><input type="checkbox" data-lf="kind"> Type of delay (Calculated, Forecast…)</label>
+        <label class="chk"><input type="checkbox" data-lf="date"> Date</label>
+        <label class="chk"><input type="checkbox" data-lf="delay"> Delay</label>
+        <p class="mut">Drag a label to move it; drag its corner to change its width (the text re-wraps). Double-click a label to return it to automatic placement.</p>
+        <button class="btn small" type="button" data-cl="reset">Reset</button></div></details>
+      <label>Labels <select id="cv-lab"><option value="changes">Where delay changes</option><option value="all">All points</option><option value="none">Selected activity only</option><option value="custom">Chosen in table</option></select></label>
+      <label class="chk cv-auto" title="Also plot the activities after the selected activity on the path"><input type="checkbox" id="cv-succ"> Include successors</label>
+      <label class="chk cv-auto" title="Plot only the path activities currently shown on the Gantt chart, after the WBS tree, search, filters and other display settings are applied"><input type="checkbox" id="cv-shown"> Shown rows only</label>
+      <label class="chk cv-auto" title="Mark the as-built finish of activities on the path that exist only in the as-built programme on the date axis (no delay can be calculated for them)"><input type="checkbox" id="cv-abo"> As-built-only markers</label>
+      <span class="cv-cats"><label title="Draw a separate curve for each category of points: either each category's points joined, or each category's cumulative contribution to the delay">Category curves <select id="cv-cat"><option value="off">None</option><option value="joined">Points joined by category</option><option value="cum">Cumulative contribution</option></select></label><label class="chk" title="Show the overall delay curve as well as the category curves"><input type="checkbox" id="cv-catmain"> Overall curve</label><button class="btn small" type="button" id="cvCatBtn" title="Define the categories and their colours">Categories…</button></span>
+      <span class="cv-wins"><label class="chk" title="Show the windows defined for these programmes as shaded bands on the delay curve"><input type="checkbox" id="cv-win"> Windows</label><button class="btn small" type="button" id="pdBtn" title="Enter the prospective (forecast) delay to a milestone at successive dates, and plot it on the delay curve">Prospective delay…</button><button class="btn small" type="button" id="winBtn" title="Define the windows of the analysis: a name, and a start and end date taken from the activities that open and close each window">Windows…</button><button class="btn small" type="button" id="oiBtn" title="Recolour the existing categories, windows and prospective delay series in the Okabe-Ito colour-blind-safe palette (the default for new ones)">Okabe-Ito colours</button></span>
+      <label class="chk" title="Add a paragraph describing how the delay curve was prepared to the basis of comparison (and so to the exports' notes)"><input type="checkbox" id="opt-curve"> Describe in the basis of comparison</label>
+      <span class="cv-act"><button class="btn" type="button" data-cv="copy">Copy table</button><button class="btn" type="button" data-cv="svg">SVG</button><button class="btn" type="button" data-cv="png">PNG</button></span>
+    </div>
+    <div id="cvPlot" class="cv-plot"></div>
+    <div id="cvTime" class="cv-time" hidden></div>
+    <div id="cvWinTable" class="cv-wintbl" hidden></div>
+    <div id="cvForks" class="cv-forks"></div>
+    <p class="cv-note" id="cvNote"></p>
+    <div id="cvTable"></div>
+  </section>
+
+  </div>
+  <div class="page" id="pg-basis" data-page="basis" hidden>
+  <section id="basisArea"></section>
+  </div>
+  <div class="page" id="pg-out" data-page="out" hidden>
+  <div class="outgrid">
+    <div class="outcol">
+      <section class="card">
+        <h2>Page size</h2>
+        <p class="sub">Applies to the Gantt chart and delay curve images.</p>
+            <div class="repbox">
+              <label class="chk"><input type="checkbox" id="rep-on"> Size images for a report page</label>
+              <label class="chk" style="font-weight:500" title="The only text above the chart. Legend, rows and filters, source files and notes appear once, under the chart (on the last page)."><input type="checkbox" id="rep-title"> Heading above the chart</label>
+              <input type="text" id="rep-heading" class="rephead" aria-label="Export heading" placeholder="As-planned v as-built programme comparison">
+              <div class="reprow" id="repFields">
+                <select id="rep-preset" aria-label="Report page preset"><option value="p150">A4 portrait, 150 mm wide</option><option value="p160">A4 portrait, full text width (160 mm)</option><option value="l247">A4 landscape, 247 mm wide</option><option value="custom">Custom</option></select>
+                <label>Width <input type="number" id="rep-w" min="60" max="400" step="5"> mm</label>
+                <label>Smallest text <input type="number" id="rep-pt" min="5" max="14" step="0.5"> pt</label>
+                <label title="Long charts are split into pages no taller than this, with the column headings repeated">Page height <input type="number" id="rep-h" min="60" max="400" step="5"> mm</label>
+              </div>
+              <p class="expnote" id="repCheck"></p>
+            </div>
+      </section>
+      <section class="card">
+        <h2>Gantt chart</h2>
+        <p class="sub" id="expNote"></p>
+        <div class="outbtns"><button type="button" data-out="gantt:png"><b>PNG image</b><span>300 dpi at the report size; one file per page</span></button><button type="button" data-out="gantt:pdf"><b>PDF document</b><span>A4 pages at the report size (or one page sized to the chart)</span></button><button type="button" data-out="gantt:svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text; one file per page</span></button></div>
+      </section>
+      <section class="card">
+        <h2>Tables</h2>
+        <p class="sub">The activities exported with the chart, with their dates, durations<span class="cmp-only"> and variances</span>.</p>
+        <div class="outbtns"><button type="button" data-out="table:xlsx"><b data-single-label="Activity table (Excel)">Variance table (Excel)</b><span data-single-label="Displayed activities with dates and durations">Displayed activities with dates, durations and variances</span></button><button type="button" data-out="table:csv"><b data-single-label="Activity table (CSV)">Variance table (CSV)</b><span>Same table as plain text</span></button><button type="button" data-out="table:copy"><b>Copy table</b><span>Tab-separated, for pasting into Excel or Word</span></button></div>
+      </section>
+      <section class="card cmp-only" id="outCurve">
+        <h2>Delay curve</h2>
+        <p class="sub" id="outCurveNote"></p>
+        <div class="outbtns"><button type="button" data-out="curve:png"><b>PNG image</b><span>As set out on the Delay curve page</span></button><button type="button" data-out="curve:svg"><b>SVG vector graphic</b><span>Sized in millimetres, Arial text</span></button><button type="button" data-out="curve:copy"><b>Copy table</b><span>The plotted points, for pasting into Excel or Word</span></button></div>
+      </section>
+      <section class="card">
+        <h2><span data-single-label="Basis of presentation">Basis of comparison</span></h2>
+        <p class="sub">The numbered statement of how the chart was prepared, with the source files.</p>
+        <div class="outbtns"><button type="button" data-out="basis:copy"><b>Copy statement</b><span>Plain text, numbered paragraphs</span></button></div>
+      </section>
+    </div>
+    <section class="card outprev">
+      <div class="cardhead"><h2>Preview</h2><span class="prevnav"><button class="btn small" type="button" id="prevPrev" aria-label="Previous page">‹</button><span id="prevPg"></span><button class="btn small" type="button" id="prevNext" aria-label="Next page">›</button><button class="btn primary" type="button" id="btnDoExport">Export</button></span></div>
+      <p class="sub" id="prevNote"></p>
+      <div class="prevbox" id="prevBox"></div>
+    </section>
+  </div>
+  </div>
+  <div class="page" id="pg-rel" data-page="rel" hidden>
+<section class="relpage" id="relPage" aria-label="Relationships">
+  <div class="relbar">
+    <h2>Relationships</h2>
+    <label title="Which programme's logic a new relationship is added to">Add links to <select id="rel-side"><option value="ab">As-built logic</option><option value="ap" class="cmp-only">As-planned logic</option></select></label>
+    <label class="chk"><input type="checkbox" id="rel-showab" checked> As-built links</label>
+    <label class="chk"><input type="checkbox" id="rel-showap" checked> As-planned links</label>
+    <span class="reladd"><input id="rel-add" list="relList" placeholder="Add activity: ID or name" aria-label="Add an activity to the canvas"><datalist id="relList"></datalist></span>
+    <button class="btn small" type="button" id="relTidy" title="Lay the canvas out again: predecessors left, successors right">Tidy layout</button>
+    <button class="btn small" type="button" id="relClearCanvas">Clear canvas</button>
+  </div>
+  <div class="relbody">
+    <div class="relcanvas" id="relCanvas"></div>
+    <aside class="relside">
+      <h3>How to use</h3>
+      <p class="sub">Drag from the ● on the right of an activity to another activity to add a relationship (predecessor → successor) to the logic chosen above. Drag an activity to move it. Double-click an activity to bring in its predecessors and successors. Recorded links: <span class="relkey ab"></span> as-built, <span class="relkey ap"></span> as-planned, <span class="relkey ul"></span> added by you.</p>
+      <h3>Added relationships</h3>
+      <div id="relTable"></div>
+    </aside>
+  </div>
+</section>
+  </div>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<script src="app.js"></script>
+
+</body></html>
