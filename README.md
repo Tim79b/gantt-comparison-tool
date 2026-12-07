@@ -10,24 +10,30 @@ Open [`apab-xer.html`](apab-xer.html) in a browser (Chrome or Edge recommended).
 
 ## Source files (split-files branch)
 
-On this branch the tool's source is split into three files in `src/`:
+On this branch the tool's source is split into three files in `src/`, formatted with [Prettier](https://prettier.io) and commented so that each part's purpose is clear:
 
 | Path | Contents |
 | --- | --- |
-| `src/index.html` | The page markup. It links `styles.css` and `app.js`, and loads the Excel and PDF libraries and the fonts from their CDNs as before |
-| `src/styles.css` | All the styles: the base reset first, then the tool's own styles |
-| `src/app.js` | All the script |
+| `src/index.html` | The page markup, with a comment on each main block (dialogs, top bar, each page, drawers). It links `styles.css` and `app.js`, and loads the Excel and PDF libraries and the fonts from their CDNs as before |
+| `src/styles.css` | The styles, in 26 numbered sections listed at the top of the file. The rules keep their original order, because later rules override earlier ones |
+| `src/app.js` | The script, in 43 numbered sections listed at the top of the file (reading XER files, comparison, overrides, the Gantt chart, the delay curve, exports, views, the work file, undo and so on), with a one-line description above each function |
 
 To use the split version directly, keep the three files together in one folder and open `src/index.html` in Chrome or Edge.
 
-To produce the single self-contained file used for releases, run:
+To produce the single self-contained file, run:
 
 ```
 python3 build.py            # writes apab-xer.html
 python3 build.py out.html   # or to another path
 ```
 
-`build.py` puts the styles and script back inline in the same places as in the released files. Built from these sources unchanged, it reproduces `apab-xer.html` byte for byte. `apab-xer.html` and `versions/` stay single files, so the published tool and the version files are unaffected.
+`build.py` puts the styles and the script inline in place of the tags that load them. The formatting and comments change only layout: the script's syntax tree and the style rules are identical to v82, and the built page renders identically.
+
+To reformat after editing, with Prettier installed (`npm i -g prettier`), use the settings in `.prettierrc.json`:
+
+```
+prettier --write src/
+```
 
 ## Repository layout
 
