@@ -60,10 +60,10 @@ button,select,input{font:inherit;color:inherit}
 .ovgrid{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 12px;align-items:center;font-size:13px}
 .ovgrid .h{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .ovgrid input[type=date]{font:inherit;padding:4px 6px}
-#caForm{min-width:min(720px,90vw)}#caForm textarea{width:100%;min-height:48px;font:inherit;padding:6px 8px}
+dialog.vdlg.cadlg{max-width:min(880px,calc(100vw - 40px))}#caForm{min-width:0}#caForm .carow input[data-f=id]{min-width:0}#caForm .cagrid>label{min-width:0}#caForm textarea{width:100%;min-height:48px;font:inherit;padding:6px 8px}
 .cagrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:8px 0}.cagrid label{display:flex;flex-direction:column;gap:3px;font-size:12.5px}.cagrid .wide{grid-column:1/-1}
 .cagrid input,.cagrid select{font:inherit;padding:4px 6px}
-.carels h3{font-size:13px;margin:10px 0 4px}.carow{display:flex;gap:6px;align-items:center;margin:3px 0}.carow input[data-f=id]{flex:1}.carow input[data-f=lag]{width:84px}
+.carels h3{font-size:13px;margin:10px 0 4px}.carow{display:flex;gap:6px;align-items:center;margin:3px 0}.carow input[data-f=id]{flex:1}.carow input[data-f=lag]{width:104px}
 .caflag{color:#0d9488;font-weight:700}
 .windrawer{position:fixed;top:var(--toph,64px);right:0;bottom:0;width:min(390px,94vw);background:var(--surface);border-left:1px solid var(--rule);box-shadow:-8px 0 24px rgba(0,0,0,.12);z-index:40;overflow:auto;padding:12px 16px 20px;font-size:13px}
 body.pddrawer-on #pg-curve,body.windrawer-on #pg-curve{padding-right:min(400px,94vw)}
@@ -479,7 +479,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 79</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 80</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -674,6 +674,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
         <span id="fcLegend" hidden><i class="sw fc"></i>Forecast (not yet actual)</span>
         <span id="nmLegend" hidden title="Activity IDs differ; matched on activity name. Shown as as-built ID ≈ as-planned ID">≈ Matched on name</span>
         <span id="ovLegend" hidden title="As-built date replaced by an override (amber edge and ▼ on the bar; amber highlight in the date columns); the dashed outline shows the as-built programme's own dates"><b style="color:#d97706">▼</b> As-built date overridden (dashed: programme date)</span>
+      <span id="valLegend" hidden title="As-built dates checked against the records and confirmed without change (Override and validate as-built dates)"><b style="color:#15803d">✓</b> Dates validated</span>
       <span id="caLegend" hidden title="Activity added by the analyst; it is not in the programme. ✚ before the Activity ID, row tinted, bar outlined"><b style="color:#0d9488">✚</b> Custom activity (added; not in the programme)</span>
       <span id="mmLegend" hidden title="Matched manually: the row is lightly tinted, and where the Activity IDs differ it is shown as as-built ID ↔ as-planned ID"><i class="sw mmsw"></i>↔ Matched manually</span>
         <span id="critLegend" hidden><i class="sw critap"></i><i class="sw crit"></i><span id="critLegendTxt">Critical</span></span>
@@ -689,7 +690,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
         <span id="countNote"></span>
         <button class="btn" type="button" id="btnTree" aria-pressed="false" title="Show or hide the WBS tree">WBS tree</button>
         <button class="btn" type="button" id="btnCA" title="Add, edit or remove custom activities: activities added to the as-built programme by the analyst, with their own dates and relationships">Custom activities…</button>
-        <button class="btn" type="button" id="btnOvr" title="Review, add or remove overrides of as-built dates. Double-click a row on the chart to override its dates.">Date overrides…</button>
+        <button class="btn" type="button" id="btnOvr" title="Review, add or remove overrides and validations of as-built dates. Double-click a row on the chart to override or validate its dates.">Date overrides…</button>
         <button class="btn cmp-only" type="button" id="btnMatch" aria-pressed="false" title="Open the manual matching drawer: drag activities from the Gantt chart to match them">Match…</button>
         <div class="colwrap">
           <button class="btn" type="button" id="btnMirror" aria-pressed="false" title="Show one programme on its own in a panel to the left of the chart (25:75 split). The panel has the same rows as the chart and scrolls with it (or independently, set in the panel); selecting a row in either selects it in both.">Split view</button>
@@ -1285,19 +1286,21 @@ function ovOpen(id){
   if(rec.custom){caOpen(rec.id);return}
   const k=normId(rec.id),cur=(state.ovr||{})[k]||{},d=$('#ovDlg'),f=$('#ovForm');
   const st=rec.sA?'actual':rec.s!=null?'forecast':'',ft=rec.fA?'actual':rec.f!=null?'forecast':'';
-  f.innerHTML=`<h2>Override as-built dates</h2><p><b class="m">${esc(rec.id)}</b> ${esc(dispName(rec.name||''))}</p>
+  f.innerHTML=`<h2>Override and Validate as-built dates</h2><p><b class="m">${esc(rec.id)}</b> ${esc(dispName(rec.name||''))}</p>
    <div class="ovgrid"><span></span><span class="h">In the ${state.single?'':'as-built '}programme</span><span class="h">Override</span>
     <span class="h">Start</span><span>${fD(rec.s)}${st?` <span class="mut">(${st})</span>`:''}</span><input type="date" name="s" value="${esc(cur.s||isoD(rec.s))}">
     <span class="h">Finish</span><span>${fD(rec.f)}${ft?` <span class="mut">(${ft})</span>`:''}</span><input type="date" name="f" value="${esc(cur.f||isoD(rec.f))}"></div>
-   <p>The fields start at the programme's dates (or the current override). Change the date to be overridden; a date left the same as the programme's, or cleared, is not overridden. Overridden dates are treated as actual dates for the variances, the delay curve and the logic trace.</p>
-   <label>Source or reason (recorded in the basis of comparison)<textarea name="note" maxlength="400" placeholder="e.g. Site diary 14-Mar-25; Daily report DR-112">${esc(cur.note||'')}</textarea></label>
-   <div class="vfoot">${cur.s||cur.f?'<button class="btn" value="clear" type="submit">Remove override</button>':''}<button class="btn" value="cancel" type="submit">Cancel</button><button class="btn primary" value="ok" type="submit">Save override</button></div>`;
+   <p>The fields start at the programme's dates (or the current override). Change the date to be overridden; a date left the same as the programme's, or cleared, is not overridden. Overridden dates are treated as actual dates for the variances, the delay curve and the logic trace. To record that the programme's dates have been checked and are correct, leave both dates unchanged and enter the source in the box below: the activity is then marked <b style="color:#15803d">✓ Dates validated</b>.</p>
+   <label>Source or reason, or the record against which the dates were validated (recorded in the basis of comparison)<textarea name="note" maxlength="400" placeholder="e.g. Site diary 14-Mar-25; Daily report DR-112">${esc(cur.note||'')}</textarea></label>
+   <div class="vfoot">${cur.s||cur.f||cur.val?`<button class="btn" value="clear" type="submit">${cur.val&&!cur.s&&!cur.f?'Remove validation':'Remove override'}</button>`:''}<button class="btn" value="cancel" type="submit">Cancel</button><button class="btn primary" value="ok" type="submit">Save</button></div>`;
   f.onsubmit=e=>{const v=e.submitter&&e.submitter.value;if(v==='cancel')return;e.preventDefault();
     const O=state.ovr||(state.ovr={});
-    if(v==='clear'){delete O[k];saveOvr();d.close();ovChanged(`Override for ${rec.id} removed`);return}
+    if(v==='clear'){const was=cur.val&&!cur.s&&!cur.f;delete O[k];saveOvr();d.close();ovChanged(`${was?'Validation':'Override'} for ${rec.id} removed`);return}
     const s0=f.s.value||'',f0=f.f.value||'',note=f.note.value.trim();
     const s=s0&&s0!==isoD(rec.s)?s0:'',fi=f0&&f0!==isoD(rec.f)?f0:'';
-    if(!s&&!fi){delete O[k];saveOvr();d.close();ovChanged(cur.s||cur.f?`Override for ${rec.id} removed`:'No date was changed from the programme; nothing overridden');return}
+    if(!s&&!fi){
+      if(note){O[k]={id:rec.id,s:null,f:null,note,val:true};saveOvr();d.close();ovChanged(`As-built dates of ${rec.id} validated`);return}
+      delete O[k];saveOvr();d.close();ovChanged(cur.s||cur.f?`Override for ${rec.id} removed`:cur.val?`Validation for ${rec.id} removed`:'No date was changed and no source entered; nothing recorded');return}
     const sd=s?parseDate(s):(rec.s),fd=fi?parseDate(fi):(rec.f);
     if(sd!=null&&fd!=null&&fd<sd){toast('The finish cannot be before the start.');return}
     O[k]={id:rec.id,s:s||null,f:fi||null,note};saveOvr();d.close();ovChanged(`As-built ${[s?'start':'',fi?'finish':''].filter(Boolean).join(' and ')} of ${rec.id} overridden`)};
@@ -1306,10 +1309,10 @@ function ovOpen(id){
 function ovChanged(msg){const sc=$('#scroller'),t=sc.scrollTop,l=sc.scrollLeft;render();sc.scrollTop=t;sc.scrollLeft=l;if($('#ovSum').open)ovSumRender();if(msg)toast(msg)}
 function ovSumRender(){
   const O=state.ovr||{},ks=Object.keys(O).sort((a,b)=>String(O[a].id).localeCompare(String(O[b].id),undefined,{numeric:true}));
-  $('#ovSumBody').innerHTML=`<div class="cardhead"><h2>As-built date overrides</h2><span class="mmbtns"><button class="btn small" type="button" data-ov="clear"${ks.length?'':' disabled'}>Remove all</button><button class="btn small" type="button" data-ov="close">Close</button></span></div>
-  <p class="sub">An override replaces an activity's as-built start or finish date in the ${state.single?'':'as-built '}programme, for example where site records show a different date. Overridden dates are treated as actual dates, are marked on the chart (▼, with the programme's own dates as a dashed outline) and are listed, with their source, in the basis of comparison. They are kept for these programmes in this browser and in saved views. Double-click a row on the Gantt chart to override its dates.</p>
-  <div class="ovadd"><input type="text" id="ovAddId" list="mmdl-ab" placeholder="Activity ID" aria-label="Activity ID to override"><button class="btn small primary" type="button" data-ov="add">Override dates…</button></div>
-  ${ks.length?`<div class="tbl"><table><thead><tr><th>Activity ID</th><th>Activity name</th><th>Programme start</th><th>Override start</th><th>Programme finish</th><th>Override finish</th><th>Source or reason</th><th></th></tr></thead><tbody>${ks.map(k=>{const o=O[k],r=ovRec(o.id);return `<tr><td class="m">${esc(o.id)}</td><td>${esc(r?dispName(r.name||''):'(not in the loaded programme)')}</td><td class="m">${r?fD(r.s):'—'}</td><td class="m"><b>${o.s?fD(parseDate(o.s)):'—'}</b></td><td class="m">${r?fD(r.f):'—'}</td><td class="m"><b>${o.f?fD(parseDate(o.f)):'—'}</b></td><td>${esc(o.note||'')}</td><td class="mmact"><button class="btn small" type="button" data-ov="edit" data-id="${esc(o.id)}">Edit</button><button class="btn small" type="button" data-ov="del" data-k="${esc(k)}">Remove</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">No as-built dates have been overridden.</p>'}`;
+  $('#ovSumBody').innerHTML=`<div class="cardhead"><h2>As-built date overrides and validations</h2><span class="mmbtns"><button class="btn small" type="button" data-ov="clear"${ks.length?'':' disabled'}>Remove all</button><button class="btn small" type="button" data-ov="close">Close</button></span></div>
+  <p class="sub">An override replaces an activity's as-built start or finish date in the ${state.single?'':'as-built '}programme, for example where site records show a different date. Overridden dates are treated as actual dates, are marked on the chart (▼, with the programme's own dates as a dashed outline) and are listed, with their source, in the basis of comparison. They are kept for these programmes in this browser and in saved views. Where the dates are checked and confirmed without change, entering only the source records the activity as <b style="color:#15803d">✓ Dates validated</b> (row tinted green). Double-click a row on the Gantt chart to override or validate its dates.</p>
+  <div class="ovadd"><input type="text" id="ovAddId" list="mmdl-ab" placeholder="Activity ID" aria-label="Activity ID to override"><button class="btn small primary" type="button" data-ov="add">Override or validate…</button></div>
+  ${ks.length?`<div class="tbl"><table><thead><tr><th>Activity ID</th><th>Activity name</th><th>Programme start</th><th>Override start</th><th>Programme finish</th><th>Override finish</th><th>Source or reason</th><th></th></tr></thead><tbody>${ks.map(k=>{const o=O[k],r=ovRec(o.id);return `<tr><td class="m">${esc(o.id)}</td><td>${esc(r?dispName(r.name||''):'(not in the loaded programme)')}</td><td class="m">${r?fD(r.s):'—'}</td><td class="m"><b>${o.s?fD(parseDate(o.s)):o.val?'<span style="color:#15803d">✓ validated</span>':'—'}</b></td><td class="m">${r?fD(r.f):'—'}</td><td class="m"><b>${o.f?fD(parseDate(o.f)):o.val?'<span style="color:#15803d">✓ validated</span>':'—'}</b></td><td>${esc(o.note||'')}</td><td class="mmact"><button class="btn small" type="button" data-ov="edit" data-id="${esc(o.id)}">Edit</button><button class="btn small" type="button" data-ov="del" data-k="${esc(k)}">Remove</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">No as-built dates have been overridden.</p>'}`;
 }
 function ovSumOpen(){mmDatalists();ovSumRender();const d=$('#ovSum');if(!d.open)d.showModal()}
 $('#btnOvr').addEventListener('click',ovSumOpen);
@@ -1438,8 +1441,8 @@ $('#caSum').addEventListener('click',e=>{const b=e.target.closest('[data-ca]');i
 const isoD=d=>{if(d==null)return '';const [y,m,dd]=ymd(d);return `${y}-${String(m+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`};
 function calcRow(r){
   if(r._ab0===undefined)r._ab0={s:r.abS,f:r.abF,sA:r.abSA,fA:r.abFA};
-  {const o0=r._ab0;r.abS=o0.s;r.abF=o0.f;r.abSA=o0.sA;r.abFA=o0.fA;r.ovS=r.ovF=false;r.ovNote='';
-   const ov=ovOf(r);if(ov){const s=ov.s?parseDate(ov.s):null,f=ov.f?parseDate(ov.f):null;if(s!=null){r.abS=s;r.abSA=true;r.ovS=true}if(f!=null){r.abF=f;r.abFA=true;r.ovF=true}r.ovNote=ov.note||''}}
+  {const o0=r._ab0;r.abS=o0.s;r.abF=o0.f;r.abSA=o0.sA;r.abFA=o0.fA;r.ovS=r.ovF=false;r.ovNote='';r.ovVal=false;
+   const ov=ovOf(r);if(ov){const s=ov.s?parseDate(ov.s):null,f=ov.f?parseDate(ov.f):null;if(s!=null){r.abS=s;r.abSA=true;r.ovS=true}if(f!=null){r.abF=f;r.abFA=true;r.ovF=true}r.ovNote=ov.note||'';r.ovVal=!!ov.val&&s==null&&f==null}}
   CUR=r.cal||null;
   r.apMs=(r.apS==null)!==(r.apF==null);
   r.aS=r.apS??r.apF;r.aF=r.apF??r.apS;
@@ -1722,7 +1725,8 @@ function mix(a,b,t){
   return '#'+x.map((c,i)=>Math.round(c*t+y[i]*(1-t)).toString(16).padStart(2,'0')).join('');
 }
 const MMTINT='#7a5af8',OVCOL='#d97706',CACOL='#0d9488';
-function mmTint(it){return it&&it.t==='a'&&it.r&&it.r.custom?mix(CACOL,C.surface,0.10):it&&it.t==='a'&&it.r&&it.r.match==='manual'?mix(MMTINT,C.surface,0.09):null}
+const VALCOL='#15803d';
+function mmTint(it){return it&&it.t==='a'&&it.r&&it.r.ovVal?mix(VALCOL,C.surface,0.10):it&&it.t==='a'&&it.r&&it.r.custom?mix(CACOL,C.surface,0.10):it&&it.t==='a'&&it.r&&it.r.match==='manual'?mix(MMTINT,C.surface,0.09):null}
 function timeFill(it){
   const k=lvlKey(it),m=state.opts.band;
   if(!k){const t=mmTint(it);if(t)return t}
@@ -2153,7 +2157,7 @@ function render(){
         if(c.first||(c.k==='name'&&!firstCol))L.push(lineText(lines,cx,cy,GFONT,true,ink));
         else if(c.d)L.push(`<text x="${cx}" y="${ty}" font-family="${FM}" font-size="11" fill="${ink}">${fD(d[c.k])}</text>`);
       }else{
-        if(c.first){const v=d[c.k],cu=!!d.custom;L.push(`<text x="${cx}" y="${ty}" font-family="${FM}" font-size="11.5" ${banded?'font-weight="600"':''} fill="${ink||(v?C.ink:C.muted)}">${cu?`<tspan fill="${CACOL}" font-weight="700">✚ </tspan>`:''}${v?esc(fitText(v,c.w-(cu?26:12),'11.5px '+FM)):'—'}</text>`)}
+        if(c.first){const v=d[c.k],cu=!!d.custom,va=!!d.ovVal;L.push(`<text x="${cx}" y="${ty}" font-family="${FM}" font-size="11.5" ${banded?'font-weight="600"':''} fill="${ink||(v?C.ink:C.muted)}">${cu?`<tspan fill="${CACOL}" font-weight="700">✚ </tspan>`:''}${va?`<tspan fill="${VALCOL}" font-weight="700">✓ </tspan>`:''}${v?esc(fitText(v,c.w-(cu||va?26:12),'11.5px '+FM)):'—'}</text>${va?`<title>Dates validated${d.ovNote?': '+esc(d.ovNote):''}</title>`:''}`)}
         else if(c.k==='name'){
           L.push(lineText(lines,cx+ind,cy,NAMEFONT,d.kind==='WBS',ink));
           const pk=pathKey(d.path);
@@ -2288,7 +2292,7 @@ function render(){
     state.ddShown=true;
   }else state.ddShown=false;
   if(!EX){{const on=CS.ap||CS.ab;$('#critLegend').hidden=!on;if(on){$('#critLegend').querySelector('.critap').style.display=CS.ap?'':'none';$('#critLegend').querySelector('.crit').style.display=CS.ab?'':'none';$('#critLegendTxt').textContent=state.single?'Critical':`Critical (${CS.ap&&CS.ab?'as-planned / as-built':CS.ap?'as-planned':'as-built'})`}}}
-  if(!EX){$('#ovLegend').hidden=!state.rows.some(r=>r.ovS||r.ovF);$('#caLegend').hidden=!state.rows.some(r=>r.custom);$('#nmLegend').hidden=!state.rows.some(r=>r.match==='name');$('#mmLegend').hidden=!state.rows.some(r=>r.match==='manual');$('#ddLegend').hidden=!state.ddShown;$('#fcLegend').hidden=!state.rows.some(r=>r.fc)}
+  if(!EX){$('#ovLegend').hidden=!state.rows.some(r=>r.ovS||r.ovF);$('#caLegend').hidden=!state.rows.some(r=>r.custom);$('#valLegend').hidden=!state.rows.some(r=>r.ovVal);$('#nmLegend').hidden=!state.rows.some(r=>r.match==='name');$('#mmLegend').hidden=!state.rows.some(r=>r.match==='manual');$('#ddLegend').hidden=!state.ddShown;$('#fcLegend').hidden=!state.rows.some(r=>r.fc)}
   $('#lgLegend').hidden=!(state.linkStat&&state.linkStat.shown);
   if(!EX)$('#ulLegend').hidden=!(state.linkStat&&state.linkStat.user);
   if(!EX)$('#altLegend').hidden=!(trail&&trail.alts&&trail.alts.length);
@@ -2594,9 +2598,11 @@ function fieldNames(){
 const isLate=h=>!!h&&/\blate\b|^l[\s_]*(start|finish)|late_/i.test(h);
 function srcPair(a,b){return a&&b?`${a} – ${b}`:(a||b||'')}
 function ovBasis(){
-  const O=state.ovr||{},ks=Object.keys(O);if(!ks.length)return null;
+  const O0=state.ovr||{},V=Object.values(O0).filter(o=>o.val&&!o.s&&!o.f),O=Object.fromEntries(Object.entries(O0).filter(([k,o])=>o.s||o.f)),ks=Object.keys(O);
+  const vt=V.length?`The ${state.single?'':'as-built '}dates of ${V.length===1?'one activity':V.length+' activities'} have been checked against the records and validated without change: ${V.map(o=>`${o.id}${o.note?` (${o.note.replace(/[.;\s]+$/,'')})`:''}`).sort().join('; ')}. ${V.length===1?'It is':'They are'} marked on the chart ✓ (row tinted green).`:'';
+  if(!ks.length)return vt||null;
   const parts=ks.map(k=>{const o=O[k],r=ovRec(o.id);const f=[o.s?`start ${fD(parseDate(o.s))} (programme ${r?fD(r.s):'—'})`:'',o.f?`finish ${fD(parseDate(o.f))} (programme ${r?fD(r.f):'—'})`:''].filter(Boolean).join(' and ');return `${o.id}: ${f}${o.note?`, on the basis of ${o.note.replace(/[.;\s]+$/,'')}`:''}`}).sort();
-  return `The ${state.single?'':'as-built '}dates of ${ks.length===1?'one activity':ks.length+' activities'} have been overridden, as directed, in place of the dates recorded in the ${state.single?'':'as-built '}programme: ${parts.join('; ')}. The overridden dates are treated as actual dates in the comparison${state.single?'':', the variances, the delay curve'} and the logic trace, and are marked on the chart (▼), with the programme's own dates shown as a dashed outline.`;
+  return `The ${state.single?'':'as-built '}dates of ${ks.length===1?'one activity':ks.length+' activities'} have been overridden, as directed, in place of the dates recorded in the ${state.single?'':'as-built '}programme: ${parts.join('; ')}. The overridden dates are treated as actual dates in the comparison${state.single?'':', the variances, the delay curve'} and the logic trace, and are marked on the chart (▼), with the programme's own dates shown as a dashed outline.`+(vt?' '+vt:'');
 }
 function basisItems(){
   const B=basisItems1();{const ca=caBasis();if(ca){const i=B.findIndex(t=>/^The delay curve/.test(t));if(i<0)B.push(ca);else B.splice(i,0,ca)}}const ov=ovBasis();if(ov){const i=B.findIndex(t=>/^The delay curve/.test(t));if(i<0)B.push(ov);else B.splice(i,0,ov)}
@@ -2909,6 +2915,7 @@ function relRows(r){
 function tipHTML(it){
   let h=tipHTML0(it);
   if(it.t==='a'&&it.r.custom){h=h.replace(/<\/table>(?![\s\S]*<\/table>)/,`<tr><td class="l">Custom activity</td><td>Added by the analyst; not in the programme${it.r.caNote?`<br><span class="mut">Source: ${esc(it.r.caNote)}</span>`:''}</td></tr></table>`)}
+  if(it.t==='a'&&it.r.ovVal){h=h.replace(/<\/table>(?![\s\S]*<\/table>)/,`<tr><td class="l">Dates validated</td><td>As-built dates checked and confirmed without change${it.r.ovNote?`<br><span class="mut">Source: ${esc(it.r.ovNote)}</span>`:''}</td></tr></table>`)}
   if(it.t==='a'&&(it.r.ovS||it.r.ovF)){const r=it.r,o=r._ab0;h=h.replace(/<\/table>(?![\s\S]*<\/table>)/,`<tr><td class="l">Date override</td><td>${r.ovS?`Start ${fD(r.abS)} (programme ${fD(o.s)})`:''}${r.ovS&&r.ovF?'<br>':''}${r.ovF?`Finish ${fD(r.abF)} (programme ${fD(o.f)})`:''}${r.ovNote?`<br><span class="mut">Source: ${esc(r.ovNote)}</span>`:''}</td></tr></table>`)}
   if(!state.single)return h;
   return h.replace(/<tr><td class="l">(As-planned|Start variance|Finish variance|Duration variance|Total float \(baseline\)|Critical \(as-planned\))[\s\S]*?<\/tr>/g,'')
@@ -3100,6 +3107,7 @@ function legendItems(){
   if(state.rows.some(r=>r.match==='name'))L.push({sw:()=>'',w:0,t:'≈ matched on activity name'});
   if(state.items.some(it=>it.t==='a'&&it.r.match==='manual'))L.push({sw:()=>'',w:0,t:state.items.some(it=>it.t==='a'&&it.r.grp)?'↔ matched manually (row tinted); [n/N] part n of a one-to-several match':'↔ matched manually (row tinted)'});
   if(state.items.some(it=>it.t==='a'&&it.r.abOnly))L.push({sw:()=>'',w:0,t:'“as-built only”: not in the as-planned programme; no variance'});
+  if(state.items.some(it=>it.t==='a'&&it.r.ovVal))L.push({sw:(x,y)=>`<rect x="${x}" y="${y-6}" width="22" height="12" fill="${mix(VALCOL,C.surface,0.10)}" stroke="${VALCOL}" stroke-width=".8"/><text x="${x+11}" y="${y+4}" font-size="10" font-weight="700" fill="${VALCOL}" text-anchor="middle">✓</text>`,w:22,t:'✓ dates validated: as-built dates checked against the records and confirmed'});
   if(state.items.some(it=>it.t==='a'&&it.r.custom))L.push({sw:(x,y)=>`<rect x="${x}" y="${y-5}" width="22" height="11" rx="2" fill="none" stroke="${CACOL}" stroke-width="1.4" stroke-dasharray="4 2"/>`,w:22,t:'✚ custom activity: added by the analyst, not in the programme'});
   if(state.items.some(it=>it.t==='a'&&(it.r.ovS||it.r.ovF)))L.push({sw:()=>'',w:0,t:'▼ as-built date overridden (dashed outline: date in the as-built programme)'});
   if(state.items.some(it=>it.t==='a'&&it.r.apOnly))L.push({sw:()=>'',w:0,t:'“as-planned only”: not in the as-built programme; no variance'});
@@ -4192,7 +4200,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='79';
+const APP_VERSION='80';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);

@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v80 — 07-Dec-26
+
+**Override and validate as-built dates; wider custom activity dialog.** The date override dialog is now titled Override and Validate as-built dates. Where the dates are checked and found correct, leaving both dates unchanged and entering the source (for example the site diary) records the activity as validated: its row is tinted green, its Activity ID is marked ✓, its tooltip reads Dates validated with the source, a Dates validated entry appears in the legend, the summary lists it as validated, and the basis of comparison records the validation and its source. Changing a date still overrides it, and Remove validation clears a validation. The custom activity dialog is now wide enough to show all its controls without scrolling sideways.
+
 ## v79 — 07-Dec-26
 
 **Delay curve: show or hide series from the legend.** Each entry in the delay curve's legend can now be clicked to hide or show that series on the plot: the calculated delay curve, each prospective delay series, each fork, each category curve, the as-built-only markers, the omitted points and the data date line. A hidden series is greyed and struck through in the legend on screen (click again to show it), its labels are not shown, and it is left out of the plot and the legend in the SVG and PNG exports. The setting is remembered and kept in saved views, the work file and Undo.
