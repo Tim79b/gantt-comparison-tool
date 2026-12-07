@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v79 — 07-Dec-26
+
+**Delay curve: show or hide series from the legend.** Each entry in the delay curve's legend can now be clicked to hide or show that series on the plot: the calculated delay curve, each prospective delay series, each fork, each category curve, the as-built-only markers, the omitted points and the data date line. A hidden series is greyed and struck through in the legend on screen (click again to show it), its labels are not shown, and it is left out of the plot and the legend in the SVG and PNG exports. The setting is remembered and kept in saved views, the work file and Undo.
+
 ## v78 — 07-Dec-26
 
 **Delay curve labels: moved, resized and chosen content; prospective delay labels.** Labels on the delay curve can now be dragged to a new position, and resized by dragging their corner handle, the text re-wrapping to the new width; the label keeps its place relative to its point when the curve is redrawn or exported, and double-clicking it returns it to automatic placement (Label text → Reset returns them all). Label text lets the analyst choose what the labels show: Activity ID, activity name, the type of delay (Calculated, Forecast…), the date and the delay. The points of a prospective delay series are now labelled with the milestone, the basis, the date and the expected delay (dashed outline), and can be moved and resized in the same way; a Labels tick box in the Prospective delay drawer turns them off for a series. Label positions are kept for the programmes in this browser, in saved views, in the work file and in Undo.
