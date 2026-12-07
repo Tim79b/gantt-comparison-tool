@@ -631,7 +631,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
           <option value="float">Selected rows: lowest float path through project</option>
         </select>
         <label class="chk" title="Show only the selected rows and the activities on their traced logic"><input type="checkbox" id="opt-trailonly"> <span id="trailOnlyLbl">Trail rows only</span></label>
-        <button class="btn" type="button" id="btnClearSel" title="Clear the selected rows (Esc)" disabled>Clear selection</button>
+        <button class="btn" type="button" id="btnClearSel" title="Clear the selected rows (press Esc twice)" disabled>Clear selection</button>
         <button class="btn" type="button" id="btnRel" title="Open the Relationships page to view the logic around the selected rows and add relationships">Relationships…</button>
       </span>
     </label>
@@ -2979,7 +2979,17 @@ function clearSelection(){
   syncClearSel();toast('Selection cleared');
 }
 $('#btnClearSel').addEventListener('click',clearSelection);
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;if(document.querySelector('.menu:not([hidden]),#setup:not([hidden])'))return;clearSelection()});
+/* Esc twice in quick succession clears the selection on the Gantt chart (from anywhere on the page, including a search box), unless a dialog, menu or drawer is open */
+{let lastEsc=0;document.addEventListener('keydown',e=>{if(e.key!=='Escape'){lastEsc=0;return}
+  if(e.defaultPrevented||document.querySelector('dialog[open]')||[...document.querySelectorAll('.menu:not([hidden]),#winDrawer:not([hidden])')].some(x=>x.getClientRects().length)||state.page==='load'){lastEsc=0;return}
+  const now=Date.now();if(now-lastEsc<500){lastEsc=0;const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))a.blur();
+    if(state.sel&&state.sel.size)clearSelection();else toast('Nothing is selected');return}
+  lastEsc=now})}
+/* Enter in a text box of a dialog presses the dialog's main button (Save, Add, Apply…) rather than the first button (Cancel) */
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;const t=e.target;
+  if(!t||t.tagName!=='INPUT'||/^(checkbox|radio|button|submit|file|color)$/.test(t.type))return;const d=t.closest('dialog');if(!d||!d.open)return;
+  const f=t.form||d.querySelector('form'),b=f&&(f.querySelector('button.primary[type=submit]:not([disabled]),button.primary:not([type=button]):not([disabled])')||f.querySelector('button[value=ok]:not([disabled])'));
+  if(!b)return;e.preventDefault();b.click()});
 
 /* ---------- export / copy ---------- */
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}

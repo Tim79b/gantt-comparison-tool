@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v75 — 07-Dec-26
+
+**Enter saves in dialogs; Esc twice clears the selection.** In the tool's dialogs (including Save to a work file, Save view, custom activities and date overrides), pressing Enter in a text box now presses the dialog's main button (Save, Add, Apply) rather than closing the dialog. Pressing Esc twice in quick succession now clears the selection on the Gantt chart from anywhere on the page, including from a search or filter box; this replaces the single Esc, which did not reliably clear the selection.
+
 ## v74 — 07-Dec-26
 
 **Delay curve by WBS element.** The delay curve can now be presented top down by WBS element: Plot WBS elements, on the Delay curve page, plots the WBS elements at a chosen level of the WBS (optionally only those within one WBS element), each at its as-built finish against its finish variance, being the variance of its summary dates (the latest finish and earliest start of the activities within it), joined in date order. Start variance can be ticked against any element, and elements can be left out, in the table under the curve; elements not yet finished are noted. The heading, legend, notes and basis of comparison describe the WBS presentation, and the WBS points can also be used for manual drawing, categories and windows. Plot Activities returns to the logic path or the ticked activities.
