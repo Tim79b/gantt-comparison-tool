@@ -493,7 +493,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 85</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 86</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -800,7 +800,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       <label class="chk cv-auto" title="Plot only the path activities currently shown on the Gantt chart, after the WBS tree, search, filters and other display settings are applied"><input type="checkbox" id="cv-shown"> Shown rows only</label>
       <label class="chk cv-auto" title="Mark the as-built finish of activities on the path that exist only in the as-built programme on the date axis (no delay can be calculated for them)"><input type="checkbox" id="cv-abo"> As-built-only markers</label>
       <span class="cv-cats"><label title="Draw a separate curve for each category of points: either each category's points joined, or each category's cumulative contribution to the delay">Category curves <select id="cv-cat"><option value="off">None</option><option value="joined">Points joined by category</option><option value="cum">Cumulative contribution</option><option value="colour">Overall curve coloured by category</option></select></label><label class="chk" title="Show the overall delay curve as well as the category curves"><input type="checkbox" id="cv-catmain"> Overall curve</label><button class="btn small" type="button" id="cvCatBtn" title="Define the categories and their colours">Categories…</button></span>
-      <span class="cv-wins"><label class="chk" title="Show the windows defined for these programmes as shaded bands on the delay curve"><input type="checkbox" id="cv-win"> Windows</label><button class="btn small" type="button" id="pdBtn" title="Enter the prospective (forecast) delay to a milestone at successive dates, and plot it on the delay curve">Prospective delay…</button><button class="btn small" type="button" id="winBtn" title="Define the windows of the analysis: a name, and a start and end date taken from the activities that open and close each window">Windows…</button><button class="btn small" type="button" id="oiBtn" title="Recolour the existing categories, windows and prospective delay series in the Okabe-Ito colour-blind-safe palette (the default for new ones)">Okabe-Ito colours</button></span>
+      <span class="cv-wins"><label class="chk" title="Show the windows defined for these programmes as shaded bands on the delay curve"><input type="checkbox" id="cv-win"> Windows</label><button class="btn small" type="button" id="pdBtn" title="Enter the prospective (forecast) delay to a milestone at successive dates, and plot it on the delay curve">Prospective delay…</button><button class="btn small" type="button" id="cuBtn" title="Enter a series of values by hand, not tied to a milestone (for example the delay claimed or the extension of time granted at successive dates), and plot it on the delay curve">Custom series…</button><button class="btn small" type="button" id="winBtn" title="Define the windows of the analysis: a name, and a start and end date taken from the activities that open and close each window">Windows…</button><button class="btn small" type="button" id="oiBtn" title="Recolour the existing categories, windows and prospective delay series in the Okabe-Ito colour-blind-safe palette (the default for new ones)">Okabe-Ito colours</button></span>
       <label class="chk" title="Add a paragraph describing how the delay curve was prepared to the basis of comparison (and so to the exports' notes)"><input type="checkbox" id="opt-curve"> Describe in the basis of comparison</label>
       <span class="cv-act"><button class="btn" type="button" data-cv="copy">Copy table</button><button class="btn" type="button" data-cv="svg">SVG</button><button class="btn" type="button" data-cv="png">PNG</button></span>
     </div>
@@ -3252,36 +3252,47 @@ $('#cvLabF').addEventListener('change',e=>{const k=e.target.dataset.lf;if(!k)ret
 $('#cvLabF').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;if(b.dataset.cl==='reset'){state.cvLabAdj={};saveCL();renderCurve();cvLabSync();toast('Labels returned to automatic placement')}});
 /* ---------- prospective delay: the delay to a milestone forecast at successive dates (each with its basis), plotted as a separate series ---------- */
 var PDCOLS=[OI.verm,OI.green,OI.purple,OI.orange,OI.sky,OI.black];
-function pdClean(L){return (Array.isArray(L)?L:[]).filter(s=>s&&s.ms&&s.ms.id).map((s,i)=>({id:String(s.id||('p'+i)),ms:{id:String(s.ms.id),name:String(s.ms.name||'')},col:/^#[0-9a-f]{6}$/i.test(s.col||'')?s.col:PDCOLS[i%PDCOLS.length],on:s.on!==false,lab:s.lab!==false,
+/* a series is either prospective delay to a milestone (kind 'pd', with ms) or a custom series entered by hand with a name and no milestone (kind 'cust') */
+function pdClean(L){return (Array.isArray(L)?L:[]).filter(s=>s&&(s.kind==='cust'?String(s.name||'').trim():s.ms&&s.ms.id)).map((s,i)=>({id:String(s.id||('p'+i)),kind:s.kind==='cust'?'cust':'pd',name:String(s.name||'').trim(),ms:s.kind==='cust'?null:{id:String(s.ms.id),name:String(s.ms.name||'')},col:/^#[0-9a-f]{6}$/i.test(s.col||'')?s.col:PDCOLS[i%PDCOLS.length],on:s.on!==false,lab:s.lab!==false,
   pts:(Array.isArray(s.pts)?s.pts:[]).filter(q=>q&&q.d&&isFinite(+q.v)).map((q,k)=>({id:String(q.id||('q'+k)),d:String(q.d),v:Math.round(+q.v*10)/10,basis:String(q.basis||''),join:q.join!==false}))}))}
+const pdCu=s=>!!s&&s.kind==='cust';
+function pdShort(s){return pdCu(s)?s.name:s.ms.id}
+function pdTitle(s){return pdCu(s)?s.name:`${s.ms.id}${s.ms.name?' — '+dispName(s.ms.name):''}`}
 function savePd(){if(state.pdFor)store.set(state.pdFor,pdClean(state.pd))}
 function pdShown(){if(state.opts.pdShow===false)return [];return (state.pd||[]).filter(s=>s.on).map(s=>({...s,pts:s.pts.map(q=>({...q,x:parseDate(q.d),y:q.v})).filter(q=>q.x!=null)})).filter(s=>s.pts.length)}
 function pdBasis(){
   const cd=state.curve;if(!state.opts.curve||!cd||!cd.plot)return null;const S=pdShown();if(!S.length)return null;const u=state.opts.basis==='cal'?'calendar days':'working days';
   return S.map(s=>{const P=[...s.pts].sort((a,b)=>a.x-b.x),J=P.filter(q=>q.join).length;
+    if(pdCu(s))return `The delay curve also shows a series entered by the person preparing this comparison, “${s.name}”, in ${u}: ${P.map(q=>`${sg(q.v)} as at ${fD(q.x)}${q.basis?` (${q.basis.replace(/[.;\s]+$/,'')})`:''}`).join('; ')}. These points are shown as diamonds${J>1?`; ${J===P.length?'they are':`the ${numW(J)} shown filled are`} joined by a line in date order`:''}. They are values entered on the stated bases and are not derived from either programme; the line between two of them is drawn for legibility only.`;
     return `The delay curve also shows the prospective delay to ${s.ms.id}${s.ms.name?` “${dispName(s.ms.name)}”`:''}, being the delay to that milestone expected at the date shown, in ${u}, on the following bases: ${P.map(q=>`${sg(q.v)} as at ${fD(q.x)}${q.basis?` (${q.basis.replace(/[.;\s]+$/,'')})`:''}`).join('; ')}. These points are shown as squares${J>1?`; ${J===P.length?'they are':`the ${numW(J)} shown filled are`} joined by a dashed line in date order`:''}. They are forecasts of the delay to the milestone at those dates and are not derived from the as-built programme; the line between two of them is drawn for legibility only.`}).join(' ');
 }
 function pdMsList(){const R=state.res&&state.res.ab;if(!R)return '';const A=[...R.recs.values()].filter(r=>r.kind!=='WBS');const ms=A.filter(r=>r.atype==='TT_Mile'||r.atype==='TT_FinMile');
   return `<datalist id="pdml">${ms.concat(A.filter(r=>!(r.atype==='TT_Mile'||r.atype==='TT_FinMile'))).slice(0,3000).map(r=>`<option value="${esc(r.id)}">${esc(dispName(r.name||''))}${r.atype==='TT_Mile'||r.atype==='TT_FinMile'?' (milestone)':''}</option>`).join('')}</datalist>`}
-function pdOpen(){if(!state.res){toast('Load the programmes first.');return}if(!$('#winDrawer').hidden)winClose();const D=$('#pdDrawer');D.hidden=false;document.body.classList.add('pddrawer-on');pdRender();renderCurve()}
+function pdOpen(kind){if(!state.res){toast('Load the programmes first.');return}if(!$('#winDrawer').hidden)winClose();
+  if(kind){const L=state.pd||[],i=L.findIndex(s=>(s.kind||'pd')===kind);state.pdCur=i>=0?i:L.length;state.pdNew=kind;state.pdEdit=null}
+  const D=$('#pdDrawer');D.hidden=false;document.body.classList.add('pddrawer-on');pdRender();renderCurve()}
 function pdClose(quiet){$('#pdDrawer').hidden=true;document.body.classList.remove('pddrawer-on');state.pdEdit=null;if(!quiet)renderCurve()}
 function pdChanged(){savePd();renderCurve();pdSync();if(!$('#pdDrawer').hidden)pdRender()}
-function pdSync(){const n=(state.pd||[]).reduce((a,s)=>a+s.pts.length,0);$('#pdBtn').textContent=n?`Prospective delay (${n})…`:'Prospective delay…'}
+function pdSync(){const n=k=>(state.pd||[]).filter(s=>(s.kind||'pd')===k).reduce((a,s)=>a+s.pts.length,0),a=n('pd'),b=n('cust');$('#pdBtn').textContent=a?`Prospective delay (${a})…`:'Prospective delay…';$('#cuBtn').textContent=b?`Custom series (${b})…`:'Custom series…'}
 function pdRender(){
-  const D=$('#pdDrawer'),L=state.pd||(state.pd=[]),ci=Math.min(state.pdCur||0,Math.max(0,L.length-1)),S=L[ci]||null,E=state.pdEdit,q=S&&E!=null?S.pts.find(x=>x.id===E):null,u=state.opts.basis==='cal'?'calendar days':'working days';
+  const D=$('#pdDrawer'),L=state.pd||(state.pd=[]),ci=state.pdCur>=L.length?L.length:Math.min(state.pdCur||0,Math.max(0,L.length-1)),S=L[ci]||null,CU=S?pdCu(S):state.pdNew==='cust',E=state.pdEdit,q=S&&E!=null?S.pts.find(x=>x.id===E):null,u=state.opts.basis==='cal'?'calendar days':'working days';
   const P=S?[...S.pts].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0):[];
-  D.innerHTML=`<div class="wdhead"><h2>Prospective delay</h2><button class="btn small" type="button" data-pd="close" title="Close">×</button></div>
-  <p class="sub">The delay to a milestone expected at successive dates, for example as forecast in each programme update or claim, each with its basis. The points are plotted on the delay curve as a separate series (squares); tick “Join” to join them, in date order, by a dashed line. Kept for these programmes in this browser, in saved views and in the work file.</p>
+  D.innerHTML=`<div class="wdhead"><h2>${CU?'Custom series':'Prospective delay'}</h2><button class="btn small" type="button" data-pd="close" title="Close">×</button></div>
+  <p class="sub">${CU?'A series of values entered by hand, not tied to a milestone (for example the delay claimed, or the extension of time granted, at successive dates), each with its basis. The points are plotted on the delay curve as a separate series (diamonds); tick “Join” to join them, in date order, by a line.':'The delay to a milestone expected at successive dates, for example as forecast in each programme update or claim, each with its basis. The points are plotted on the delay curve as a separate series (squares); tick “Join” to join them, in date order, by a dashed line.'} Kept for these programmes in this browser, in saved views and in the work file.</p>
   ${pdMsList()}
-  <div class="pdser"><select id="pdSer" aria-label="Series">${L.map((s,i)=>`<option value="${i}"${i===ci?' selected':''}>${esc(s.ms.id)}${s.ms.name?' — '+esc(dispName(s.ms.name)):''} (${s.pts.length})</option>`).join('')}<option value="new"${S?'':' selected'}>New series: choose a milestone…</option></select>${S?`<input type="color" id="pdCol" value="${esc(S.col)}" title="Colour of this series"><label class="chk" title="Show this series on the delay curve"><input type="checkbox" id="pdOn"${S.on?' checked':''}> Show</label><label class="chk" title="Label the points of this series"><input type="checkbox" id="pdLab"${S.lab!==false?' checked':''}> Labels</label>`:''}</div>
-  <form class="winform" id="pdMsF" autocomplete="off" style="margin-top:8px"><label>Reference milestone<div class="wrow"><input type="text" name="ms" list="pdml" value="${esc(S?S.ms.id:'')}" placeholder="Milestone Activity ID" required><button class="btn small" type="submit">${S?'Change':'Set'}</button>${S?'<button class="btn small" type="button" data-pd="delser">Remove series</button>':''}</div></label><div class="wnote" id="pdMsN">${S?esc(dispName(S.ms.name)):''}</div></form>
+  <div class="pdser"><select id="pdSer" aria-label="Series">${L.map((s,i)=>`<option value="${i}"${i===ci?' selected':''}>${pdCu(s)?'Custom: ':'Prospective: '}${esc(pdTitle(s))} (${s.pts.length})</option>`).join('')}<option value="new"${!S&&!CU?' selected':''}>New prospective delay series (choose a milestone)…</option><option value="newc"${!S&&CU?' selected':''}>New custom series (enter a name)…</option></select>${S?`<input type="color" id="pdCol" value="${esc(S.col)}" title="Colour of this series"><label class="chk" title="Show this series on the delay curve"><input type="checkbox" id="pdOn"${S.on?' checked':''}> Show</label><label class="chk" title="Label the points of this series"><input type="checkbox" id="pdLab"${S.lab!==false?' checked':''}> Labels</label>`:''}</div>
+  ${CU?`<form class="winform" id="pdNmF" autocomplete="off" style="margin-top:8px"><label>Name of the series (shown in the legend)<div class="wrow"><input type="text" name="nm" maxlength="80" value="${esc(S?S.name:'')}" placeholder="e.g. Delay claimed by the Contractor" required><button class="btn small" type="submit">${S?'Rename':'Create'}</button>${S?'<button class="btn small" type="button" data-pd="delser">Remove series</button>':''}</div></label></form>`
+  :`<form class="winform" id="pdMsF" autocomplete="off" style="margin-top:8px"><label>Reference milestone<div class="wrow"><input type="text" name="ms" list="pdml" value="${esc(S?S.ms.id:'')}" placeholder="Milestone Activity ID" required><button class="btn small" type="submit">${S?'Change':'Set'}</button>${S?'<button class="btn small" type="button" data-pd="delser">Remove series</button>':''}</div></label><div class="wnote" id="pdMsN">${S?esc(dispName(S.ms.name)):''}</div></form>`}
   ${S?`<form class="winform" id="pdF" autocomplete="off"><fieldset><legend>${q?'Edit point':'Add a point'}</legend>
-    <div class="wrow"><label style="flex:0 0 auto">Date<input type="date" name="d" value="${esc(q?q.d:'')}" required></label><label style="flex:0 0 110px">Expected delay (${u==='calendar days'?'cal. days':'work. days'})<input type="number" name="v" step="0.5" value="${q?q.v:''}" required></label></div>
+    <div class="wrow"><label style="flex:0 0 auto">Date<input type="date" name="d" value="${esc(q?q.d:'')}" required></label><label style="flex:0 0 110px">${CU?'Delay':'Expected delay'} (${u==='calendar days'?'cal. days':'work. days'})<input type="number" name="v" step="0.5" value="${q?q.v:''}" required></label></div>
     <label>Basis<input type="text" name="basis" list="pdbl" maxlength="160" value="${esc(q?q.basis:'')}" placeholder="e.g. Update 05 forecast; Contractor's EOT claim 3"></label>
     <datalist id="pdbl">${[...new Set(L.flatMap(s=>s.pts.map(x=>x.basis)).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
     <div class="wfoot"><button class="btn" type="button" data-pd="reset">${q?'Cancel edit':'Reset'}</button><button class="btn primary" type="submit">${q?'Save point':'Add point'}</button></div></fieldset></form>
-  <h3>Points for ${esc(S.ms.id)}</h3>${P.length?`<table class="pdtbl"><thead><tr><th>Date</th><th>Basis</th><th class="n">Delay</th><th title="Join this point into the line">Join</th><th></th></tr></thead><tbody>${P.map(x=>`<tr${x.id===E?' class="editing"':''}><td class="m">${fD(parseDate(x.d))}</td><td>${esc(x.basis)}</td><td class="n">${sg(x.v)}</td><td><input type="checkbox" data-pdj="${esc(x.id)}"${x.join?' checked':''} aria-label="Join"></td><td><span class="wb"><button class="btn small" type="button" data-pd="edit" data-q="${esc(x.id)}">Edit</button><button class="btn small" type="button" data-pd="del" data-q="${esc(x.id)}" title="Remove">×</button></span></td></tr>`).join('')}</tbody></table><div class="wfoot" style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" type="button" data-pd="joinall">Join all</button><button class="btn small" type="button" data-pd="joinnone">Join none</button></div>`:'<p class="empty">No points yet.</p>'}`:''}`;
-  const mf=$('#pdMsF');mf.addEventListener('submit',e=>{e.preventDefault();const id=mf.ms.value.trim(),R=state.res.ab,rec=R.recs.get(normId(id));
+  <h3>Points for ${esc(pdShort(S))}</h3>${P.length?`<table class="pdtbl"><thead><tr><th>Date</th><th>Basis</th><th class="n">Delay</th><th title="Join this point into the line">Join</th><th></th></tr></thead><tbody>${P.map(x=>`<tr${x.id===E?' class="editing"':''}><td class="m">${fD(parseDate(x.d))}</td><td>${esc(x.basis)}</td><td class="n">${sg(x.v)}</td><td><input type="checkbox" data-pdj="${esc(x.id)}"${x.join?' checked':''} aria-label="Join"></td><td><span class="wb"><button class="btn small" type="button" data-pd="edit" data-q="${esc(x.id)}">Edit</button><button class="btn small" type="button" data-pd="del" data-q="${esc(x.id)}" title="Remove">×</button></span></td></tr>`).join('')}</tbody></table><div class="wfoot" style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" type="button" data-pd="joinall">Join all</button><button class="btn small" type="button" data-pd="joinnone">Join none</button></div>`:'<p class="empty">No points yet.</p>'}`:''}`;
+  const nf=$('#pdNmF');if(nf)nf.addEventListener('submit',e=>{e.preventDefault();const nm=nf.nm.value.trim();if(!nm)return;
+    if(S)S.name=nm;else{L.push({id:'p'+Date.now().toString(36),kind:'cust',name:nm,ms:null,col:PDCOLS[L.length%PDCOLS.length],on:true,pts:[]});state.pdCur=L.length-1}
+    if(state.opts.pdShow===false){state.opts.pdShow=true;saveOpts()}pdChanged();const d=$('#pdF');if(d)d.d.focus()});
+  const mf=$('#pdMsF');if(mf)mf.addEventListener('submit',e=>{e.preventDefault();const id=mf.ms.value.trim(),R=state.res.ab,rec=R.recs.get(normId(id));
     if(!rec||rec.kind==='WBS'){$('#pdMsN').textContent=`${id} is not an activity in the ${state.single?'':'as-built '}programme.`;return}
     if(S){S.ms={id:rec.id,name:rec.name||''};}else{L.push({id:'p'+Date.now().toString(36),ms:{id:rec.id,name:rec.name||''},col:PDCOLS[L.length%PDCOLS.length],on:true,pts:[]});state.pdCur=L.length-1}
     if(state.opts.pdShow===false){state.opts.pdShow=true;saveOpts()}pdChanged();const d=$('#pdF');if(d)d.d.focus()});
@@ -3289,9 +3300,10 @@ function pdRender(){
     const np={id:q?q.id:'q'+Date.now().toString(36),d,v:Math.round(v*10)/10,basis:f.basis.value.trim(),join:q?q.join:true};
     if(q)S.pts[S.pts.indexOf(q)]=np;else S.pts.push(np);state.pdEdit=null;pdChanged();toast(q?'Point updated':`Point added: ${sg(np.v)} as at ${fD(parseDate(d))}`);const g=$('#pdF');if(g)g.d.focus()});
 }
-$('#pdBtn').addEventListener('click',()=>{if($('#pdDrawer').hidden)pdOpen();else pdClose()});
+{const tog=k=>{const D=$('#pdDrawer'),S=(state.pd||[])[state.pdCur||0],cur=S?(S.kind||'pd'):state.pdNew||'pd';if(!D.hidden&&cur===k)pdClose();else pdOpen(k)};
+ $('#pdBtn').addEventListener('click',()=>tog('pd'));$('#cuBtn').addEventListener('click',()=>tog('cust'))}
 $('#pdDrawer').addEventListener('change',e=>{const L=state.pd||[],S=L[state.pdCur||0];
-  if(e.target.id==='pdSer'){if(e.target.value==='new'){state.pdCur=L.length;state.pdEdit=null;pdRender();const m=$('#pdMsF');if(m)m.ms.focus()}else{state.pdCur=+e.target.value;state.pdEdit=null;pdRender()}return}
+  if(e.target.id==='pdSer'){if(e.target.value==='new'||e.target.value==='newc'){state.pdCur=L.length;state.pdNew=e.target.value==='newc'?'cust':'pd';state.pdEdit=null;pdRender();const m=$('#pdMsF')||$('#pdNmF');if(m)(m.ms||m.nm).focus()}else{state.pdCur=+e.target.value;state.pdEdit=null;pdRender()}return}
   if(!S)return;if(e.target.id==='pdCol'){S.col=e.target.value;pdChanged();return}if(e.target.id==='pdOn'){S.on=e.target.checked;pdChanged();return}if(e.target.id==='pdLab'){S.lab=e.target.checked;pdChanged();return}
   const j=e.target.dataset.pdj;if(j!=null){const x=S.pts.find(p=>p.id===j);if(x){x.join=e.target.checked;pdChanged()}}});
 $('#pdDrawer').addEventListener('input',e=>{if(e.target.id==='pdCol'){const S=(state.pd||[])[state.pdCur||0];if(S){S.col=e.target.value;renderCurve()}}});
@@ -3301,7 +3313,7 @@ $('#pdDrawer').addEventListener('click',e=>{const b=e.target.closest('[data-pd]'
   if(a==='edit'){state.pdEdit=b.dataset.q;pdRender();return}
   if(a==='del'){S.pts=S.pts.filter(x=>x.id!==b.dataset.q);if(state.pdEdit===b.dataset.q)state.pdEdit=null;pdChanged();return}
   if(a==='joinall'||a==='joinnone'){S.pts.forEach(x=>{x.join=a==='joinall'});pdChanged();return}
-  if(a==='delser'){L.splice(state.pdCur||0,1);state.pdCur=0;state.pdEdit=null;pdChanged();toast(`Prospective delay series for ${S.ms.id} removed`)}});
+  if(a==='delser'){L.splice(state.pdCur||0,1);state.pdCur=0;state.pdEdit=null;pdChanged();toast(pdCu(S)?`Custom series “${S.name}” removed`:`Prospective delay series for ${S.ms.id} removed`)}});
 /* ---------- windows of the analysis: named periods from the start of one activity to the start or finish of another (as-built dates) ---------- */
 var WINCOLS=[OI.orange,OI.sky,OI.green,OI.yellow,OI.blue,OI.verm,OI.purple,OI.black];
 function winClean(L){const act=a=>a&&a.id?{id:String(a.id),kind:a.kind==='f'?'f':'s'}:null;
@@ -3568,7 +3580,7 @@ function drawCurve(cd,opt){
   const items=[{k:'act',t:hasS?(hasF?'Calculated finish delay':'Calculated start delay'):'Calculated delay'}];
   if(hasS&&hasF)items.push({k:'st',t:'Calculated start delay'});
   if(pts.some(p=>p.fc))items.push({k:'fc',t:'Forecast delay'});
-  for(const sr of PD)items.push({k:'pd',sr,t:`Prospective delay to ${sr.ms.id}${sr.ms.name?' '+dispName(sr.ms.name):''}`});
+  for(const sr of PD)items.push({k:'pd',sr,t:pdCu(sr)?sr.name:`Prospective delay to ${sr.ms.id}${sr.ms.name?' '+dispName(sr.ms.name):''}`});
   if(!HM&&pts.some(p=>p.succ))items.push({k:'succ',t:'Successor of the selected activity'+(pts.some(p=>p.succ&&p.fc)?' (dashed where forecast)':'')});
   if(ddOn)items.push({k:'dd',t:`As-built programme data date (${fD(DD)})`});
   if(AB.length)items.push({k:'abo',t:'As-built-only activity (delay interpolated)'});
@@ -3663,8 +3675,9 @@ function drawCurve(cd,opt){
   // labels: boxed callouts with leader lines, placed clear of each other and of the points
   const abP=AB.map(a=>({x:a.x,y:a.y,fc:a.fc,abo:a,r:{key:a.key,id:a.id,abId:a.id,name:a.name||''}}));
   /* prospective delay series: the points entered, as hollow squares; those marked "join" joined by a dashed line in date order; each labelled with its delay */
-  const PDS=[];for(const sr of PD){PDS.push(`<g${HG('pd:'+sr.id)}>`);const J=sr.pts.filter(q=>q.join).sort((a,b)=>a.x-b.x);if(J.length>1)PDS.push(`<polyline points="${J.map(q=>X(q.x).toFixed(1)+','+Y(q.y).toFixed(1)).join(' ')}" fill="none" stroke="${sr.col}" stroke-width="${(lw*0.9).toFixed(2)}" stroke-dasharray="${report?'6 3':'8 4'}" stroke-linejoin="round"/>`);
-    const r=fs*0.34;for(const q of sr.pts){const x=X(q.x),y=Y(q.y);PDS.push(`<rect x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(2*r).toFixed(1)}" fill="${q.join?sr.col:C.surface}" stroke="${sr.col}" stroke-width="1.6"><title>${esc(`Prospective delay to ${sr.ms.id}: ${sg(q.y)} d as at ${fD(q.x)}${q.basis?' ('+q.basis+')':''}`)}</title></rect>`);
+  const PDS=[];for(const sr of PD){const cu=pdCu(sr);PDS.push(`<g${HG('pd:'+sr.id)}>`);const J=sr.pts.filter(q=>q.join).sort((a,b)=>a.x-b.x);if(J.length>1)PDS.push(`<polyline points="${J.map(q=>X(q.x).toFixed(1)+','+Y(q.y).toFixed(1)).join(' ')}" fill="none" stroke="${sr.col}" stroke-width="${(lw*0.9).toFixed(2)}"${cu?'':` stroke-dasharray="${report?'6 3':'8 4'}"`} stroke-linejoin="round"/>`);
+    const r=fs*0.34;for(const q of sr.pts){const x=X(q.x),y=Y(q.y),tt=`<title>${esc(`${cu?sr.name:'Prospective delay to '+sr.ms.id}: ${sg(q.y)} d as at ${fD(q.x)}${q.basis?' ('+q.basis+')':''}`)}</title>`,R2=r*1.3;
+      PDS.push(cu?`<path d="M${x.toFixed(1)} ${(y-R2).toFixed(1)}L${(x+R2).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y+R2).toFixed(1)}L${(x-R2).toFixed(1)} ${y.toFixed(1)}Z" fill="${q.join?sr.col:C.surface}" stroke="${sr.col}" stroke-width="1.6">${tt}</path>`:`<rect x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(2*r).toFixed(1)}" fill="${q.join?sr.col:C.surface}" stroke="${sr.col}" stroke-width="1.6">${tt}</rect>`);
       }PDS.push('</g>')}
   t.push(...PDS);if(CLP)t.push('</g>');
   const allP=pts.concat(abP,FP,OFF),placed=[],LK=curveLabelKeys(cd),kp=p=>p.pk||p.r.key,want=HM&&!CJ?[]:allP.filter(p=>LK.has(kp(p))),done=new Set();
@@ -3679,8 +3692,8 @@ function drawCurve(cd,opt){
     cands.push({key:kp(p),p,px:X(p.x),py:Y(p.y),L:[{t:l1,c:C.ink},{t:l2,c:p.abo?C.muted:p.fork?(FKS.find(f=>f.pts.includes(p))||{}).col||C.muted:p.y>0?OI.verm:p.y<0?OI.green:C.muted}].filter(l=>l.t)});
   }
   for(const sr of PD)if(sr.lab!==false)for(const q of sr.pts){
-    const l1=[LF.id?sr.ms.id:'',LF.name?q.basis:''].filter(Boolean).join(' — ');
-    const a=[LF.kind?'Prospective delay':'',LF.date?`${LF.kind?'as at ':''}${fD(q.x)}`:''].filter(Boolean).join(' ');
+    const l1=[LF.id?pdShort(sr):'',LF.name?q.basis:''].filter(Boolean).join(' — ');
+    const a=[LF.kind&&!pdCu(sr)?'Prospective delay':'',LF.date?`${LF.kind?'as at ':''}${fD(q.x)}`:''].filter(Boolean).join(' ');
     cands.push({key:`pd:${sr.id}:${q.id}`,pdq:true,px:X(q.x),py:Y(q.y),L:[{t:l1,c:C.ink},{t:a+(LF.delay?`${a?', ':''}${sg(q.y)} ${U}`:''),c:mixHex(sr.col,'#000000',0.25)}].filter(l=>l.t)});
   }
   const occupied=allP.map(q=>({x:X(q.x),y:Y(q.y)})).concat(PD.flatMap(sr=>sr.pts.map(q=>({x:X(q.x),y:Y(q.y)}))));
@@ -3726,6 +3739,7 @@ function drawCurve(cd,opt){
   for(const it of row){
     const lk=legKey(it),off=HD.has(lk);if(screen)t.push(`<g class="cvleg" data-lg="${esc(lk)}"${off?' opacity=".35"':''}><title>${off?'Hidden: click to show':'Click to hide'} this series</title><rect x="${(lx-3).toFixed(1)}" y="${(ym-fs*0.8).toFixed(1)}" width="${(iw(it)+6).toFixed(1)}" height="${(fs*1.6).toFixed(1)}" fill="transparent"/>`);
     if(it.k==='act')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${col}"/>`);
+    else if(it.k==='pd'&&pdCu(it.sr)){const q=fs*0.4;t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.sr.col}" stroke-width="1.8"/><path d="M${lx+11} ${ym-q}L${lx+11+q} ${ym}L${lx+11} ${ym+q}L${lx+11-q} ${ym}Z" fill="${C.surface}" stroke="${it.sr.col}" stroke-width="1.6"/>`)}
     else if(it.k==='pd')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.sr.col}" stroke-width="1.8" stroke-dasharray="6 3"/><rect x="${lx+11-fs*0.3}" y="${ym-fs*0.3}" width="${fs*0.6}" height="${fs*0.6}" fill="${C.surface}" stroke="${it.sr.col}" stroke-width="1.6"/>`);
     else if(it.k==='succ')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${scol}" stroke-width="2"/>${tri(lx+11,ym,fs*0.36,scol,scol)}`);
     else if(it.k==='fc')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${fcol}" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${mixHex(fcol,'#ffffff',0.55)}" stroke="${fcol}" stroke-width="1.5"/>`);
@@ -4324,7 +4338,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='85';
+const APP_VERSION='86';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);

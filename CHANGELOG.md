@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v86 — 08-Dec-26
+
+**Custom series on the delay curve.** A Custom series button beside Prospective delay opens the same drawer for a series of values entered by hand that is not tied to a milestone (for example the delay claimed, or the extension of time granted, at successive dates). Each custom series has a name (shown in the legend), a colour, and points with a date, a value and a basis; the points are plotted as diamonds and those ticked Join are joined in date order by a solid line, distinguishing them from prospective delay (squares, dashed). Labels, the timeline overview, legend visibility, the exports and the basis of comparison all include them.
+
 ## v85 — 08-Dec-26
 
 **Overall delay curve coloured by category.** A third choice under Category curves, Overall curve coloured by category, draws the overall delay curve itself in the category colours: each segment takes the colour of the category of the point it runs to, a point in more than one category gives a striped segment in each of its colours, and segments to uncategorised points keep the usual colour (dashed where forecast, as before). The points take their category colours, the legend lists the categories, and the basis of comparison describes the colouring.
