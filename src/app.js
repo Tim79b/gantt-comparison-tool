@@ -8218,13 +8218,15 @@
    * series.
    * ====================================================================================================== */
   var PDCOLS = [OI.verm, OI.green, OI.purple, OI.orange, OI.sky, OI.black];
-  /** Validates the stored prospective delay series. */
+  /* a series is either prospective delay to a milestone (kind 'pd', with ms) or a custom series entered by hand with a name and no milestone (kind 'cust') */
   function pdClean(L) {
     return (Array.isArray(L) ? L : [])
-      .filter(s => s && s.ms && s.ms.id)
+      .filter(s => s && (s.kind === 'cust' ? String(s.name || '').trim() : s.ms && s.ms.id))
       .map((s, i) => ({
         id: String(s.id || 'p' + i),
-        ms: { id: String(s.ms.id), name: String(s.ms.name || '') },
+        kind: s.kind === 'cust' ? 'cust' : 'pd',
+        name: String(s.name || '').trim(),
+        ms: s.kind === 'cust' ? null : { id: String(s.ms.id), name: String(s.ms.name || '') },
         col: /^#[0-9a-f]{6}$/i.test(s.col || '') ? s.col : PDCOLS[i % PDCOLS.length],
         on: s.on !== false,
         lab: s.lab !== false,
@@ -8238,6 +8240,15 @@
             join: q.join !== false
           }))
       }));
+  }
+  const pdCu = s => !!s && s.kind === 'cust';
+  /** Short name of a prospective delay or custom series (milestone ID or series name). */
+  function pdShort(s) {
+    return pdCu(s) ? s.name : s.ms.id;
+  }
+  /** Full name of a prospective delay or custom series, for lists and the legend. */
+  function pdTitle(s) {
+    return pdCu(s) ? s.name : `${s.ms.id}${s.ms.name ? ' — ' + dispName(s.ms.name) : ''}`;
   }
   /** Saves the prospective delay series for these programmes. */
   function savePd() {
@@ -8264,6 +8275,8 @@
     return S.map(s => {
       const P = [...s.pts].sort((a, b) => a.x - b.x),
         J = P.filter(q => q.join).length;
+      if (pdCu(s))
+        return `The delay curve also shows a series entered by the person preparing this comparison, “${s.name}”, in ${u}: ${P.map(q => `${sg(q.v)} as at ${fD(q.x)}${q.basis ? ` (${q.basis.replace(/[.;\s]+$/, '')})` : ''}`).join('; ')}. These points are shown as diamonds${J > 1 ? `; ${J === P.length ? 'they are' : `the ${numW(J)} shown filled are`} joined by a line in date order` : ''}. They are values entered on the stated bases and are not derived from either programme; the line between two of them is drawn for legibility only.`;
       return `The delay curve also shows the prospective delay to ${s.ms.id}${s.ms.name ? ` “${dispName(s.ms.name)}”` : ''}, being the delay to that milestone expected at the date shown, in ${u}, on the following bases: ${P.map(q => `${sg(q.v)} as at ${fD(q.x)}${q.basis ? ` (${q.basis.replace(/[.;\s]+$/, '')})` : ''}`).join('; ')}. These points are shown as squares${J > 1 ? `; ${J === P.length ? 'they are' : `the ${numW(J)} shown filled are`} joined by a dashed line in date order` : ''}. They are forecasts of the delay to the milestone at those dates and are not derived from the as-built programme; the line between two of them is drawn for legibility only.`;
     }).join(' ');
   }
@@ -8283,12 +8296,19 @@
       .join('')}</datalist>`;
   }
   /** Opens the prospective delay drawer. */
-  function pdOpen() {
+  function pdOpen(kind) {
     if (!state.res) {
       toast('Load the programmes first.');
       return;
     }
     if (!$('#winDrawer').hidden) winClose();
+    if (kind) {
+      const L = state.pd || [],
+        i = L.findIndex(s => (s.kind || 'pd') === kind);
+      state.pdCur = i >= 0 ? i : L.length;
+      state.pdNew = kind;
+      state.pdEdit = null;
+    }
     const D = $('#pdDrawer');
     D.hidden = false;
     document.body.classList.add('pddrawer-on');
@@ -8311,65 +8331,101 @@
   }
   /** Updates the Prospective delay button’s count. */
   function pdSync() {
-    const n = (state.pd || []).reduce((a, s) => a + s.pts.length, 0);
-    $('#pdBtn').textContent = n ? `Prospective delay (${n})…` : 'Prospective delay…';
+    const n = k => (state.pd || []).filter(s => (s.kind || 'pd') === k).reduce((a, s) => a + s.pts.length, 0),
+      a = n('pd'),
+      b = n('cust');
+    $('#pdBtn').textContent = a ? `Prospective delay (${a})…` : 'Prospective delay…';
+    $('#cuBtn').textContent = b ? `Custom series (${b})…` : 'Custom series…';
   }
   /** Draws the prospective delay drawer (series, points and the entry form). */
   function pdRender() {
     const D = $('#pdDrawer'),
       L = state.pd || (state.pd = []),
-      ci = Math.min(state.pdCur || 0, Math.max(0, L.length - 1)),
+      ci = state.pdCur >= L.length ? L.length : Math.min(state.pdCur || 0, Math.max(0, L.length - 1)),
       S = L[ci] || null,
+      CU = S ? pdCu(S) : state.pdNew === 'cust',
       E = state.pdEdit,
       q = S && E != null ? S.pts.find(x => x.id === E) : null,
       u = state.opts.basis === 'cal' ? 'calendar days' : 'working days';
     const P = S ? [...S.pts].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)) : [];
-    D.innerHTML = `<div class="wdhead"><h2>Prospective delay</h2><button class="btn small" type="button" data-pd="close" title="Close">×</button></div>
-  <p class="sub">The delay to a milestone expected at successive dates, for example as forecast in each programme update or claim, each with its basis. The points are plotted on the delay curve as a separate series (squares); tick “Join” to join them, in date order, by a dashed line. Kept for these programmes in this browser, in saved views and in the work file.</p>
+    D.innerHTML = `<div class="wdhead"><h2>${CU ? 'Custom series' : 'Prospective delay'}</h2><button class="btn small" type="button" data-pd="close" title="Close">×</button></div>
+  <p class="sub">${CU ? 'A series of values entered by hand, not tied to a milestone (for example the delay claimed, or the extension of time granted, at successive dates), each with its basis. The points are plotted on the delay curve as a separate series (diamonds); tick “Join” to join them, in date order, by a line.' : 'The delay to a milestone expected at successive dates, for example as forecast in each programme update or claim, each with its basis. The points are plotted on the delay curve as a separate series (squares); tick “Join” to join them, in date order, by a dashed line.'} Kept for these programmes in this browser, in saved views and in the work file.</p>
   ${pdMsList()}
-  <div class="pdser"><select id="pdSer" aria-label="Series">${L.map((s, i) => `<option value="${i}"${i === ci ? ' selected' : ''}>${esc(s.ms.id)}${s.ms.name ? ' — ' + esc(dispName(s.ms.name)) : ''} (${s.pts.length})</option>`).join('')}<option value="new"${S ? '' : ' selected'}>New series: choose a milestone…</option></select>${S ? `<input type="color" id="pdCol" value="${esc(S.col)}" title="Colour of this series"><label class="chk" title="Show this series on the delay curve"><input type="checkbox" id="pdOn"${S.on ? ' checked' : ''}> Show</label><label class="chk" title="Label the points of this series"><input type="checkbox" id="pdLab"${S.lab !== false ? ' checked' : ''}> Labels</label>` : ''}</div>
-  <form class="winform" id="pdMsF" autocomplete="off" style="margin-top:8px"><label>Reference milestone<div class="wrow"><input type="text" name="ms" list="pdml" value="${esc(S ? S.ms.id : '')}" placeholder="Milestone Activity ID" required><button class="btn small" type="submit">${S ? 'Change' : 'Set'}</button>${S ? '<button class="btn small" type="button" data-pd="delser">Remove series</button>' : ''}</div></label><div class="wnote" id="pdMsN">${S ? esc(dispName(S.ms.name)) : ''}</div></form>
+  <div class="pdser"><select id="pdSer" aria-label="Series">${L.map((s, i) => `<option value="${i}"${i === ci ? ' selected' : ''}>${pdCu(s) ? 'Custom: ' : 'Prospective: '}${esc(pdTitle(s))} (${s.pts.length})</option>`).join('')}<option value="new"${!S && !CU ? ' selected' : ''}>New prospective delay series (choose a milestone)…</option><option value="newc"${!S && CU ? ' selected' : ''}>New custom series (enter a name)…</option></select>${S ? `<input type="color" id="pdCol" value="${esc(S.col)}" title="Colour of this series"><label class="chk" title="Show this series on the delay curve"><input type="checkbox" id="pdOn"${S.on ? ' checked' : ''}> Show</label><label class="chk" title="Label the points of this series"><input type="checkbox" id="pdLab"${S.lab !== false ? ' checked' : ''}> Labels</label>` : ''}</div>
+  ${
+    CU
+      ? `<form class="winform" id="pdNmF" autocomplete="off" style="margin-top:8px"><label>Name of the series (shown in the legend)<div class="wrow"><input type="text" name="nm" maxlength="80" value="${esc(S ? S.name : '')}" placeholder="e.g. Delay claimed by the Contractor" required><button class="btn small" type="submit">${S ? 'Rename' : 'Create'}</button>${S ? '<button class="btn small" type="button" data-pd="delser">Remove series</button>' : ''}</div></label></form>`
+      : `<form class="winform" id="pdMsF" autocomplete="off" style="margin-top:8px"><label>Reference milestone<div class="wrow"><input type="text" name="ms" list="pdml" value="${esc(S ? S.ms.id : '')}" placeholder="Milestone Activity ID" required><button class="btn small" type="submit">${S ? 'Change' : 'Set'}</button>${S ? '<button class="btn small" type="button" data-pd="delser">Remove series</button>' : ''}</div></label><div class="wnote" id="pdMsN">${S ? esc(dispName(S.ms.name)) : ''}</div></form>`
+  }
   ${
     S
       ? `<form class="winform" id="pdF" autocomplete="off"><fieldset><legend>${q ? 'Edit point' : 'Add a point'}</legend>
-    <div class="wrow"><label style="flex:0 0 auto">Date<input type="date" name="d" value="${esc(q ? q.d : '')}" required></label><label style="flex:0 0 110px">Expected delay (${u === 'calendar days' ? 'cal. days' : 'work. days'})<input type="number" name="v" step="0.5" value="${q ? q.v : ''}" required></label></div>
+    <div class="wrow"><label style="flex:0 0 auto">Date<input type="date" name="d" value="${esc(q ? q.d : '')}" required></label><label style="flex:0 0 110px">${CU ? 'Delay' : 'Expected delay'} (${u === 'calendar days' ? 'cal. days' : 'work. days'})<input type="number" name="v" step="0.5" value="${q ? q.v : ''}" required></label></div>
     <label>Basis<input type="text" name="basis" list="pdbl" maxlength="160" value="${esc(q ? q.basis : '')}" placeholder="e.g. Update 05 forecast; Contractor's EOT claim 3"></label>
     <datalist id="pdbl">${[...new Set(L.flatMap(s => s.pts.map(x => x.basis)).filter(Boolean))].map(b => `<option value="${esc(b)}">`).join('')}</datalist>
     <div class="wfoot"><button class="btn" type="button" data-pd="reset">${q ? 'Cancel edit' : 'Reset'}</button><button class="btn primary" type="submit">${q ? 'Save point' : 'Add point'}</button></div></fieldset></form>
-  <h3>Points for ${esc(S.ms.id)}</h3>${P.length ? `<table class="pdtbl"><thead><tr><th>Date</th><th>Basis</th><th class="n">Delay</th><th title="Join this point into the line">Join</th><th></th></tr></thead><tbody>${P.map(x => `<tr${x.id === E ? ' class="editing"' : ''}><td class="m">${fD(parseDate(x.d))}</td><td>${esc(x.basis)}</td><td class="n">${sg(x.v)}</td><td><input type="checkbox" data-pdj="${esc(x.id)}"${x.join ? ' checked' : ''} aria-label="Join"></td><td><span class="wb"><button class="btn small" type="button" data-pd="edit" data-q="${esc(x.id)}">Edit</button><button class="btn small" type="button" data-pd="del" data-q="${esc(x.id)}" title="Remove">×</button></span></td></tr>`).join('')}</tbody></table><div class="wfoot" style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" type="button" data-pd="joinall">Join all</button><button class="btn small" type="button" data-pd="joinnone">Join none</button></div>` : '<p class="empty">No points yet.</p>'}`
+  <h3>Points for ${esc(pdShort(S))}</h3>${P.length ? `<table class="pdtbl"><thead><tr><th>Date</th><th>Basis</th><th class="n">Delay</th><th title="Join this point into the line">Join</th><th></th></tr></thead><tbody>${P.map(x => `<tr${x.id === E ? ' class="editing"' : ''}><td class="m">${fD(parseDate(x.d))}</td><td>${esc(x.basis)}</td><td class="n">${sg(x.v)}</td><td><input type="checkbox" data-pdj="${esc(x.id)}"${x.join ? ' checked' : ''} aria-label="Join"></td><td><span class="wb"><button class="btn small" type="button" data-pd="edit" data-q="${esc(x.id)}">Edit</button><button class="btn small" type="button" data-pd="del" data-q="${esc(x.id)}" title="Remove">×</button></span></td></tr>`).join('')}</tbody></table><div class="wfoot" style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" type="button" data-pd="joinall">Join all</button><button class="btn small" type="button" data-pd="joinnone">Join none</button></div>` : '<p class="empty">No points yet.</p>'}`
       : ''
   }`;
+    const nf = $('#pdNmF');
+    if (nf)
+      nf.addEventListener('submit', e => {
+        e.preventDefault();
+        const nm = nf.nm.value.trim();
+        if (!nm) return;
+        if (S) S.name = nm;
+        else {
+          L.push({
+            id: 'p' + Date.now().toString(36),
+            kind: 'cust',
+            name: nm,
+            ms: null,
+            col: PDCOLS[L.length % PDCOLS.length],
+            on: true,
+            pts: []
+          });
+          state.pdCur = L.length - 1;
+        }
+        if (state.opts.pdShow === false) {
+          state.opts.pdShow = true;
+          saveOpts();
+        }
+        pdChanged();
+        const d = $('#pdF');
+        if (d) d.d.focus();
+      });
     const mf = $('#pdMsF');
-    mf.addEventListener('submit', e => {
-      e.preventDefault();
-      const id = mf.ms.value.trim(),
-        R = state.res.ab,
-        rec = R.recs.get(normId(id));
-      if (!rec || rec.kind === 'WBS') {
-        $('#pdMsN').textContent =
-          `${id} is not an activity in the ${state.single ? '' : 'as-built '}programme.`;
-        return;
-      }
-      if (S) {
-        S.ms = { id: rec.id, name: rec.name || '' };
-      } else {
-        L.push({
-          id: 'p' + Date.now().toString(36),
-          ms: { id: rec.id, name: rec.name || '' },
-          col: PDCOLS[L.length % PDCOLS.length],
-          on: true,
-          pts: []
-        });
-        state.pdCur = L.length - 1;
-      }
-      if (state.opts.pdShow === false) {
-        state.opts.pdShow = true;
-        saveOpts();
-      }
-      pdChanged();
-      const d = $('#pdF');
-      if (d) d.d.focus();
-    });
+    if (mf)
+      mf.addEventListener('submit', e => {
+        e.preventDefault();
+        const id = mf.ms.value.trim(),
+          R = state.res.ab,
+          rec = R.recs.get(normId(id));
+        if (!rec || rec.kind === 'WBS') {
+          $('#pdMsN').textContent =
+            `${id} is not an activity in the ${state.single ? '' : 'as-built '}programme.`;
+          return;
+        }
+        if (S) {
+          S.ms = { id: rec.id, name: rec.name || '' };
+        } else {
+          L.push({
+            id: 'p' + Date.now().toString(36),
+            ms: { id: rec.id, name: rec.name || '' },
+            col: PDCOLS[L.length % PDCOLS.length],
+            on: true,
+            pts: []
+          });
+          state.pdCur = L.length - 1;
+        }
+        if (state.opts.pdShow === false) {
+          state.opts.pdShow = true;
+          saveOpts();
+        }
+        pdChanged();
+        const d = $('#pdF');
+        if (d) d.d.focus();
+      });
     const f = $('#pdF');
     if (f)
       f.addEventListener('submit', e => {
@@ -8396,20 +8452,28 @@
         if (g) g.d.focus();
       });
   }
-  $('#pdBtn').addEventListener('click', () => {
-    if ($('#pdDrawer').hidden) pdOpen();
-    else pdClose();
-  });
+  {
+    const tog = k => {
+      const D = $('#pdDrawer'),
+        S = (state.pd || [])[state.pdCur || 0],
+        cur = S ? S.kind || 'pd' : state.pdNew || 'pd';
+      if (!D.hidden && cur === k) pdClose();
+      else pdOpen(k);
+    };
+    $('#pdBtn').addEventListener('click', () => tog('pd'));
+    $('#cuBtn').addEventListener('click', () => tog('cust'));
+  }
   $('#pdDrawer').addEventListener('change', e => {
     const L = state.pd || [],
       S = L[state.pdCur || 0];
     if (e.target.id === 'pdSer') {
-      if (e.target.value === 'new') {
+      if (e.target.value === 'new' || e.target.value === 'newc') {
         state.pdCur = L.length;
+        state.pdNew = e.target.value === 'newc' ? 'cust' : 'pd';
         state.pdEdit = null;
         pdRender();
-        const m = $('#pdMsF');
-        if (m) m.ms.focus();
+        const m = $('#pdMsF') || $('#pdNmF');
+        if (m) (m.ms || m.nm).focus();
       } else {
         state.pdCur = +e.target.value;
         state.pdEdit = null;
@@ -8490,7 +8554,9 @@
       state.pdCur = 0;
       state.pdEdit = null;
       pdChanged();
-      toast(`Prospective delay series for ${S.ms.id} removed`);
+      toast(
+        pdCu(S) ? `Custom series “${S.name}” removed` : `Prospective delay series for ${S.ms.id} removed`
+      );
     }
   });
 
@@ -8938,6 +9004,7 @@
     const v = state.opts.cvCatView || 'off',
       cats = cvCats(),
       pts = (cd && cd.plot) || [];
+    if (v === 'colour') return null;
     if (v === 'off' || !cats.length || !pts.length || !pts.some(p => cvCatOf(p.pk))) return null;
     const S = [];
     if (v === 'joined') {
@@ -8979,8 +9046,9 @@
   function cvCatBasis() {
     const cd = state.curve;
     if (!state.opts.curve || !cd || !cd.plot || !cd.plot.length) return null;
-    const CS = cvCatSeries(cd);
-    if (!CS) return null;
+    const CS = cvCatSeries(cd),
+      CO = !CS && cvCatColour(cd);
+    if (!CS && !CO) return null;
     const nm = p => (p.r.abId || p.r.id) + (p.kind === 's' ? ' (start)' : '');
     const grp = cvCats()
         .map(c => ({ c, ids: cd.plot.filter(p => cvCatIds(p.pk).includes(c.id)).map(nm) }))
@@ -9001,12 +9069,25 @@
             )}), so that the category lines link and fork at ${sh.length === 1 ? 'that point' : 'those points'}. `
         : ''
     }`;
+    if (CO)
+      return (
+        t +
+        `The overall curve is drawn in the colour of the category of each point: the segment leading to a point takes the colour of that point's category${sh.length ? ' (striped in each of its colours where the point is in more than one category)' : ''}${un.length ? ', and segments leading to a point not assigned to a category are drawn in the usual colour of the curve' : ''}. The colouring indicates the categories assigned and does not of itself establish the cause of, or responsibility for, the change in delay over a segment.`
+      );
     t +=
       CS.view === 'joined'
         ? `The points of each category are also joined, in the order in which they appear on the curve, by a separate line in the colour shown in the legend. Each such line shows the delay recorded at that category's points; the line between two points is drawn for legibility and does not represent the delay at intermediate dates.`
         : `For each category, a separate line shows the cumulative contribution of that category to the delay: the change in delay at each point (from the previous point on the curve or, for the first point, from zero) is attributed to the category of that point and accumulated over the points in the order in which they appear on the curve${CS.S.some(s => s.c.u) ? ', points not assigned to a category being shown as "Uncategorised"' : ''}. ${sh.length ? 'The whole of the change in delay at a point assigned to more than one category is attributed to each of those categories; the category lines therefore do not sum to the overall curve once such a point is reached, and the change at that point is counted more than once across the categories.' : 'At each point, the category lines sum to the overall curve.'} The attribution follows the categories assigned and does not of itself establish the cause of, or responsibility for, the delay.`;
     if (!CS.main) t += ' The overall curve is not shown.';
     return t;
+  }
+  /* "Overall curve coloured by category": the overall curve itself is drawn segment by segment in the colour of the category of the point each segment runs to */
+  function cvCatColour(cd) {
+    return (
+      state.opts.cvCatView === 'colour' &&
+      cvCats().length > 0 &&
+      ((cd && cd.plot) || []).some(p => cvCatOf(p.pk))
+    );
   }
   /** Table cell of category chips for a curve point. */
   function cvCatSel(pk) {
@@ -9049,7 +9130,7 @@
       v = state.opts.cvCatView || 'off';
     $('#cv-cat').value = v;
     $('#cv-catmain').checked = state.opts.cvCatMain !== false;
-    $('#cv-catmain').disabled = v === 'off';
+    $('#cv-catmain').disabled = v === 'off' || v === 'colour';
     $('#cvCatBtn').textContent = n ? `Categories (${n})…` : 'Categories…';
   }
 
@@ -9548,6 +9629,7 @@
       OFF = MAN && showOff ? cd.cands.filter(c => !c.on) : [];
     const ttl = wrapText(curveTitle(cd), W - 24, `700 ${fs + 2}px ${FF}`);
     const CS = cvCatSeries(cd),
+      CO = !CS && cvCatColour(cd),
       HM = !!CS && !CS.main,
       CJ = !!CS && CS.view === 'joined',
       HX = HM && !CJ,
@@ -9643,7 +9725,9 @@
       items.push({
         k: 'pd',
         sr,
-        t: `Prospective delay to ${sr.ms.id}${sr.ms.name ? ' ' + dispName(sr.ms.name) : ''}`
+        t: pdCu(sr)
+          ? sr.name
+          : `Prospective delay to ${sr.ms.id}${sr.ms.name ? ' ' + dispName(sr.ms.name) : ''}`
       });
     if (!HM && pts.some(p => p.succ))
       items.push({
@@ -9659,6 +9743,15 @@
     if (HM) {
       for (let i = items.length - 1; i >= 0; i--)
         if (items[i].k === 'act' || items[i].k === 'fc' || items[i].k === 'st') items.splice(i, 1);
+    }
+    if (CO) {
+      const used = cvCats().filter(c => pts.some(p => cvCatIds(p.pk).includes(c.id)));
+      const un = pts.some(p => !cvCatOf(p.pk));
+      if (un) items[0].t += ' (not assigned to a category)';
+      else items.shift();
+      for (const c of used) items.push({ k: 'catc', c, t: c.name });
+      if (pts.some(p => cvCatIds(p.pk).length > 1))
+        items.push({ k: 'catm', t: 'More than one category (striped)' });
     }
     if (CS) {
       if (HM && CJ && pts.some(p => !cvCatOf(p.pk)))
@@ -9689,7 +9782,7 @@
                 ? 'cat:' + it.s.c.id
                 : it.k === 'pd'
                   ? 'pd:' + it.sr.id
-                  : /^(act|fc|st|succ|catu)$/.test(it.k)
+                  : /^(act|fc|st|succ|catu|catc|catm)$/.test(it.k)
                     ? 'main'
                     : 'dd';
     if (report) for (let i = items.length - 1; i >= 0; i--) if (HD.has(legKey(items[i]))) items.splice(i, 1);
@@ -9735,10 +9828,28 @@
       py0 = PT,
       py1 = H - PB;
     const yMinD = Math.min(0, ...ys),
-      yMaxD = Math.max(0, ...ys),
-      st = niceStep(yMaxD - yMinD || 10, 7);
-    const y0 = Math.floor(yMinD / st) * st,
+      yMaxD = Math.max(0, ...ys);
+    let st = niceStep(yMaxD - yMinD || 10, 7);
+    let y0 = Math.floor(yMinD / st) * st,
       y1 = Math.max(st, Math.ceil(yMaxD / st) * st + (yMaxD % st === 0 && yMaxD > 0 ? st : 0));
+    /* vertical axis set by the analyst (state.opts.cvY): any of minimum, maximum and gridline interval; the rest stay automatic */
+    const YA = { y0, y1, st },
+      YU = cvYSet();
+    let YC = false;
+    if (YU) {
+      const a = YU.min != null ? YU.min : y0,
+        b = YU.max != null ? YU.max : y1;
+      if (b > a) {
+        y0 = a;
+        y1 = b;
+        YC = true;
+        st = YU.step != null && (b - a) / YU.step <= 200 ? YU.step : niceStep(b - a, 7);
+      }
+    }
+    if (screen) {
+      state.cvYAuto = YA;
+      state.cvYOut = YC ? ys.filter(v => v < y0 - 1e-9 || v > y1 + 1e-9).length : 0;
+    }
     const X = d => px0 + ((d - x0) / (x1 - x0)) * (px1 - px0),
       Y = v => py1 - ((v - y0) / (y1 - y0)) * (py1 - py0);
     const t = [],
@@ -9764,7 +9875,7 @@
       )
     );
     // y grid and labels
-    for (let v = y0; v <= y1 + 1e-9; v += st) {
+    for (let v = YC ? Math.ceil(y0 / st - 1e-9) * st : y0; v <= y1 + 1e-9; v += st) {
       const y = Y(v);
       t.push(
         `<line x1="${px0}" x2="${px1}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${v === 0 ? C.muted : C['rule-soft']}" stroke-width="${v === 0 ? 1 : 0.8}"/>`
@@ -9816,7 +9927,14 @@
       T(
         px0 + (px1 - px0) / 2,
         py1 + fs * 2.9,
-        `Date (as-built ${hasS ? (hasF ? 'start or finish' : 'start') : 'finish'}; forecast where marked)${EXT ? `; shown from ${fD(EXT[0])} to ${fD(EXT[1])}` : ''}`,
+        `Date (as-built ${hasS ? (hasF ? 'start or finish' : 'start') : 'finish'}; forecast where marked)${EXT ? `; shown from ${fD(EXT[0])} to ${fD(EXT[1])}` : ''}${
+          YC
+            ? (() => {
+                const n = ys.filter(v => v < y0 - 1e-9 || v > y1 + 1e-9).length;
+                return `; delay axis set from ${+y0.toFixed(2)} to ${+y1.toFixed(2)}${n ? ` (${n} point${n === 1 ? '' : 's'} beyond it not shown)` : ''}`;
+              })()
+            : ''
+        }`,
         fs,
         C.muted,
         ' text-anchor="middle"'
@@ -9834,10 +9952,11 @@
       )
     );
     // calculated (actual) and forecast series; data date (clipped to the plot area where a part of the timeline is shown)
-    const CID = EXT ? 'cvclip' + (report ? 'r' : 's') + Math.random().toString(36).slice(2, 7) : '';
-    if (EXT)
+    const CLP = EXT || YC,
+      CID = CLP ? 'cvclip' + (report ? 'r' : 's') + Math.random().toString(36).slice(2, 7) : '';
+    if (CLP)
       t.push(
-        `<defs><clipPath id="${CID}"><rect x="${px0}" y="0" width="${px1 - px0}" height="${H}"/></clipPath></defs><g clip-path="url(#${CID})">`
+        `<defs><clipPath id="${CID}"><rect x="${EXT ? px0 : 0}" y="${YC ? py0 : 0}" width="${EXT ? px1 - px0 : W}" height="${YC ? py1 - py0 : H}"/></clipPath></defs><g clip-path="url(#${CID})">`
       );
     const col = OI.blue,
       fcol = OI.sky,
@@ -9874,7 +9993,32 @@
     }
     t.push('</g>');
     /* the line, segment by segment: a segment takes the style of the point it runs to (forecast: dashed; successor of the selected activity: successor colour), in automatic and manual modes alike */
-    if (!HM) {
+    if (!HM && CO) {
+      /* coloured by category: each segment in the colour of the category of the point it runs to; a point in several categories gives a striped segment; dashed where forecast */
+      const sd = q => (q.fc ? (report ? '5 3' : '7 4') : ''),
+        SL = fs * 0.75;
+      t.push(`<g${HG('main')}>`);
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1],
+          b = pts[i],
+          K = cvCatObjs(b.pk),
+          x1 = X(a.x).toFixed(1),
+          y1 = Y(a.y).toFixed(1),
+          x2 = X(b.x).toFixed(1),
+          y2 = Y(b.y).toFixed(1);
+        if (K.length > 1) {
+          K.forEach((c, j) =>
+            t.push(
+              `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.col}" stroke-width="${lw + 0.4}" stroke-dasharray="${SL.toFixed(1)} ${(SL * (K.length - 1)).toFixed(1)}" stroke-dashoffset="${(-j * SL).toFixed(1)}"${b.fc ? ' stroke-opacity="0.6"' : ''}/>`
+            )
+          );
+        } else
+          t.push(
+            `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${K.length ? K[0].col : b.fc ? fcol : col}" stroke-width="${lw + (K.length ? 0.4 : 0)}" stroke-linecap="round"${sd(b) ? ` stroke-dasharray="${sd(b)}"` : ''}/>`
+          );
+      }
+      t.push('</g>');
+    } else if (!HM) {
       const sc = q => (q.succ ? scol : q.fc ? fcol : col),
         sd = q => (q.fc ? (report ? '5 3' : '7 4') : ''),
         runs = [];
@@ -9918,7 +10062,7 @@
         }
         continue;
       }
-      const CC = CJ ? cvCatObjs(p.pk) : [],
+      const CC = CJ || CO ? cvCatObjs(p.pk) : [],
         cc = CC[0] || null,
         x = X(p.x),
         y = Y(p.y),
@@ -9999,24 +10143,29 @@
     /* prospective delay series: the points entered, as hollow squares; those marked "join" joined by a dashed line in date order; each labelled with its delay */
     const PDS = [];
     for (const sr of PD) {
+      const cu = pdCu(sr);
       PDS.push(`<g${HG('pd:' + sr.id)}>`);
       const J = sr.pts.filter(q => q.join).sort((a, b) => a.x - b.x);
       if (J.length > 1)
         PDS.push(
-          `<polyline points="${J.map(q => X(q.x).toFixed(1) + ',' + Y(q.y).toFixed(1)).join(' ')}" fill="none" stroke="${sr.col}" stroke-width="${(lw * 0.9).toFixed(2)}" stroke-dasharray="${report ? '6 3' : '8 4'}" stroke-linejoin="round"/>`
+          `<polyline points="${J.map(q => X(q.x).toFixed(1) + ',' + Y(q.y).toFixed(1)).join(' ')}" fill="none" stroke="${sr.col}" stroke-width="${(lw * 0.9).toFixed(2)}"${cu ? '' : ` stroke-dasharray="${report ? '6 3' : '8 4'}"`} stroke-linejoin="round"/>`
         );
       const r = fs * 0.34;
       for (const q of sr.pts) {
         const x = X(q.x),
-          y = Y(q.y);
+          y = Y(q.y),
+          tt = `<title>${esc(`${cu ? sr.name : 'Prospective delay to ' + sr.ms.id}: ${sg(q.y)} d as at ${fD(q.x)}${q.basis ? ' (' + q.basis + ')' : ''}`)}</title>`,
+          R2 = r * 1.3;
         PDS.push(
-          `<rect x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" fill="${q.join ? sr.col : C.surface}" stroke="${sr.col}" stroke-width="1.6"><title>${esc(`Prospective delay to ${sr.ms.id}: ${sg(q.y)} d as at ${fD(q.x)}${q.basis ? ' (' + q.basis + ')' : ''}`)}</title></rect>`
+          cu
+            ? `<path d="M${x.toFixed(1)} ${(y - R2).toFixed(1)}L${(x + R2).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y + R2).toFixed(1)}L${(x - R2).toFixed(1)} ${y.toFixed(1)}Z" fill="${q.join ? sr.col : C.surface}" stroke="${sr.col}" stroke-width="1.6">${tt}</path>`
+            : `<rect x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" fill="${q.join ? sr.col : C.surface}" stroke="${sr.col}" stroke-width="1.6">${tt}</rect>`
         );
       }
       PDS.push('</g>');
     }
     t.push(...PDS);
-    if (EXT) t.push('</g>');
+    if (CLP) t.push('</g>');
     const allP = pts.concat(abP, FP, OFF),
       placed = [],
       LK = curveLabelKeys(cd),
@@ -10082,9 +10231,9 @@
     for (const sr of PD)
       if (sr.lab !== false)
         for (const q of sr.pts) {
-          const l1 = [LF.id ? sr.ms.id : '', LF.name ? q.basis : ''].filter(Boolean).join(' — ');
+          const l1 = [LF.id ? pdShort(sr) : '', LF.name ? q.basis : ''].filter(Boolean).join(' — ');
           const a = [
-            LF.kind ? 'Prospective delay' : '',
+            LF.kind && !pdCu(sr) ? 'Prospective delay' : '',
             LF.date ? `${LF.kind ? 'as at ' : ''}${fD(q.x)}` : ''
           ]
             .filter(Boolean)
@@ -10119,7 +10268,15 @@
               ? 'off'
               : 'main';
     for (const c of cands) {
-      if (!c.L.length || HD.has(grpOf(c)) || c.px < px0 - 0.5 || c.px > px1 + 0.5) continue;
+      if (
+        !c.L.length ||
+        HD.has(grpOf(c)) ||
+        c.px < px0 - 0.5 ||
+        c.px > px1 + 0.5 ||
+        c.py < py0 - 0.5 ||
+        c.py > py1 + 0.5
+      )
+        continue;
       const A = ADJ[c.key] || null,
         wrapW = A && A.w ? Math.max(fs * 4, A.w * fs) : null,
         lines = [];
@@ -10199,7 +10356,13 @@
       if (HD.has('pd:' + sr.id)) continue;
       const ON = new Set(cands.filter(c => c.shown && c.key.startsWith(`pd:${sr.id}:`)).map(c => c.key));
       for (const q of sr.pts)
-        if (!ON.has(`pd:${sr.id}:${q.id}`) && X(q.x) >= px0 - 0.5 && X(q.x) <= px1 + 0.5) {
+        if (
+          !ON.has(`pd:${sr.id}:${q.id}`) &&
+          X(q.x) >= px0 - 0.5 &&
+          X(q.x) <= px1 + 0.5 &&
+          Y(q.y) >= py0 - 0.5 &&
+          Y(q.y) <= py1 + 0.5
+        ) {
           const r = fs * 0.34,
             x = X(q.x),
             y = Y(q.y);
@@ -10226,7 +10389,12 @@
           t.push(
             `<line x1="${lx}" x2="${lx + 22}" y1="${ym}" y2="${ym}" stroke="${col}" stroke-width="2"/><circle cx="${lx + 11}" cy="${ym}" r="${fs * 0.33}" fill="${col}"/>`
           );
-        else if (it.k === 'pd')
+        else if (it.k === 'pd' && pdCu(it.sr)) {
+          const q = fs * 0.4;
+          t.push(
+            `<line x1="${lx}" x2="${lx + 22}" y1="${ym}" y2="${ym}" stroke="${it.sr.col}" stroke-width="1.8"/><path d="M${lx + 11} ${ym - q}L${lx + 11 + q} ${ym}L${lx + 11} ${ym + q}L${lx + 11 - q} ${ym}Z" fill="${C.surface}" stroke="${it.sr.col}" stroke-width="1.6"/>`
+          );
+        } else if (it.k === 'pd')
           t.push(
             `<line x1="${lx}" x2="${lx + 22}" y1="${ym}" y2="${ym}" stroke="${it.sr.col}" stroke-width="1.8" stroke-dasharray="6 3"/><rect x="${lx + 11 - fs * 0.3}" y="${ym - fs * 0.3}" width="${fs * 0.6}" height="${fs * 0.6}" fill="${C.surface}" stroke="${it.sr.col}" stroke-width="1.6"/>`
           );
@@ -10252,7 +10420,21 @@
           t.push(
             `<line x1="${lx}" x2="${lx + 22}" y1="${ym}" y2="${ym}" stroke="${it.f.col}" stroke-width="2"/><circle cx="${lx + 11}" cy="${ym}" r="${fs * 0.3}" fill="${it.f.col}"/>`
           );
-        else if (it.k === 'cat')
+        else if (it.k === 'catc')
+          t.push(
+            `<line x1="${lx}" x2="${lx + 22}" y1="${ym}" y2="${ym}" stroke="${it.c.col}" stroke-width="2.2"/><circle cx="${lx + 11}" cy="${ym}" r="${fs * 0.32}" fill="${it.c.col}"/>`
+          );
+        else if (it.k === 'catm') {
+          const U = cvCats()
+              .filter(c => pts.some(p => cvCatIds(p.pk).length > 1 && cvCatIds(p.pk).includes(c.id)))
+              .slice(0, 3),
+            L = 4;
+          U.forEach((c, i) =>
+            t.push(
+              `<line x1="${lx}" x2="${lx + 22}" y1="${ym}" y2="${ym}" stroke="${c.col}" stroke-width="2.2" stroke-dasharray="${L} ${L * (U.length - 1)}" stroke-dashoffset="${-i * L}"/>`
+            )
+          );
+        } else if (it.k === 'cat')
           t.push(
             `<line x1="${lx}" x2="${lx + 22}" y1="${ym}" y2="${ym}" stroke="${it.s.c.col}" stroke-width="2.2"${it.s.c.u ? ' stroke-dasharray="5 3"' : ''}/><circle cx="${lx + 11}" cy="${ym}" r="${fs * 0.32}" fill="${it.s.c.col}"/>`
           );
@@ -10287,7 +10469,7 @@
       )
     );
     if (screen) state.cvPad = { l: px0, r: W - px1, W };
-    return t.join('') + (EXT ? `<g clip-path="url(#${CID})">${HITS.join('')}</g>` : HITS.join(''));
+    return t.join('') + (CLP ? `<g clip-path="url(#${CID})">${HITS.join('')}</g>` : HITS.join(''));
   }
   /** Mixes two hex colours. */
   function mixHex(a, b, t) {
@@ -10334,7 +10516,10 @@
       };
     }
     const W = Math.max(640, $('#cvPlot').clientWidth || 900),
-      Hh = Math.round(Math.min(520, Math.max(360, W * 0.42)));
+      HA = Math.round(Math.min(520, Math.max(360, W * 0.42))),
+      HU = +state.opts.cvPlotH,
+      Hh = HU > 0 ? Math.round(Math.min(CVH_MAX, Math.max(CVH_MIN, HU))) : HA;
+    state.cvHAuto = HA;
     return {
       svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">${drawCurve(cd, { W, H: Hh, FF: FB, fs: 12, screen: true })}</svg>`,
       w: W,
@@ -10386,6 +10571,77 @@
     renderCurve0();
     cvTimeRender();
     winTableRender();
+    cvRzSync();
+  }
+  /* height of the delay curve on screen: set by dragging the bar under the plot (state.opts.cvPlotH, in pixels); none = automatic */
+  var CVH_MIN = 240,
+    CVH_MAX = 1600;
+  /** Shows the height bar under the delay curve and records the current height for assistive technology. */
+  function cvRzSync() {
+    const b = $('#cvRz');
+    if (!b) return;
+    const sv = $('#cvPlot svg');
+    b.hidden = !sv;
+    if (sv) {
+      const h = Math.round(+sv.getAttribute('height') || 0);
+      b.setAttribute('aria-valuenow', h);
+      b.setAttribute('aria-valuemin', CVH_MIN);
+      b.setAttribute('aria-valuemax', CVH_MAX);
+      b.classList.toggle('set', +state.opts.cvPlotH > 0);
+    }
+  }
+  /** Sets (or clears) the height of the delay curve on screen and redraws. */
+  function cvSetH(h) {
+    if (h == null) delete state.opts.cvPlotH;
+    else state.opts.cvPlotH = Math.round(Math.min(CVH_MAX, Math.max(CVH_MIN, h)));
+    saveOpts();
+    renderCurve();
+  }
+  {
+    const bar = $('#cvRz');
+    bar.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      const sv = $('#cvPlot svg');
+      if (!sv) return;
+      e.preventDefault();
+      const y0 = e.clientY,
+        h0 = +sv.getAttribute('height') || sv.getBoundingClientRect().height;
+      let h = h0,
+        raf = 0;
+      sv.setAttribute('preserveAspectRatio', 'none');
+      bar.classList.add('on');
+      document.body.classList.add('cvrz-drag');
+      const mv = ev => {
+        h = Math.min(CVH_MAX, Math.max(CVH_MIN, h0 + ev.clientY - y0));
+        if (!raf)
+          raf = requestAnimationFrame(() => {
+            raf = 0;
+            sv.setAttribute('height', Math.round(h));
+            sv.style.height = Math.round(h) + 'px';
+          });
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', mv);
+        window.removeEventListener('pointerup', up);
+        bar.classList.remove('on');
+        document.body.classList.remove('cvrz-drag');
+        if (Math.abs(h - h0) >= 2) cvSetH(h);
+        else {
+          sv.removeAttribute('preserveAspectRatio');
+          sv.style.height = '';
+        }
+      };
+      window.addEventListener('pointermove', mv);
+      window.addEventListener('pointerup', up);
+    });
+    bar.addEventListener('dblclick', () => cvSetH(null));
+    bar.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const sv = $('#cvPlot svg');
+      const h = +(sv && sv.getAttribute('height')) || state.cvHAuto || 400;
+      cvSetH(h + (e.key === 'ArrowDown' ? 1 : -1) * (e.shiftKey ? 80 : 20));
+    });
   }
   /* timeline control: the extent of the delay curve shown, kept as two dates (state.opts.cvX); none = the full extent */
   function cvExt() {
@@ -10394,6 +10650,47 @@
     const a = parseDate(e[0]),
       b = parseDate(e[1]);
     return a != null && b != null && b > a ? [a, b] : null;
+  }
+  /* vertical axis: the analyst's minimum, maximum and gridline interval (each optional; blank = automatic) */
+  function cvYSet() {
+    const y = state.opts.cvY;
+    if (!y) return null;
+    const n = v => (v === '' || v == null || !isFinite(+v) ? null : +v),
+      o = { min: n(y.min), max: n(y.max), step: n(y.step) };
+    if (o.step != null && o.step <= 0) o.step = null;
+    return o.min == null && o.max == null && o.step == null ? null : o;
+  }
+  /** Sets (or clears) one value of the delay axis scale, after checking it, and redraws. */
+  function cvSetY(k, v) {
+    const y = Object.assign({}, state.opts.cvY || {});
+    if (k == null) {
+      delete state.opts.cvY;
+    } else {
+      y[k] = v === '' ? '' : +v;
+      const o = { min: y.min, max: y.max, step: y.step },
+        A = state.cvYAuto || { y0: 0, y1: 10 };
+      const a = o.min !== '' && o.min != null ? +o.min : A.y0,
+        b = o.max !== '' && o.max != null ? +o.max : A.y1;
+      if (b <= a) {
+        toast('The maximum must be greater than the minimum');
+        cvTimeRender();
+        return;
+      }
+      if (o.step !== '' && o.step != null && !(+o.step > 0)) {
+        toast('The gridline interval must be greater than zero');
+        cvTimeRender();
+        return;
+      }
+      if (o.step !== '' && o.step != null && (b - a) / +o.step > 200) {
+        toast('That interval would draw more than 200 gridlines; choose a larger one');
+        cvTimeRender();
+        return;
+      }
+      state.opts.cvY = y;
+      if (!cvYSet()) delete state.opts.cvY;
+    }
+    saveOpts();
+    renderCurve();
   }
   /** Sets (or clears) the extent shown on the delay curve and redraws. */
   function cvSetExt(a, b) {
@@ -10478,12 +10775,26 @@
       const [y, m] = ymd(d);
       return mo >= 12 ? String(y) : MON[m] + '-' + String(y).slice(2);
     };
-    el.innerHTML = `<div class="cvt-bar"><b title="Choose the part of the delay curve shown: drag across the timeline, drag the shaded extent or its handles, or enter the dates. The exports show the same extent.">Timeline</b>
+    el.innerHTML = `${(() => {
+      const Y = state.opts.cvY || {},
+        A = state.cvYAuto || {},
+        U = state.opts.basis === 'cal' ? 'calendar days' : 'working days',
+        on = !!cvYSet(),
+        v = k => (Y[k] === '' || Y[k] == null ? '' : esc(String(Y[k]))),
+        ph = x => (x == null ? 'auto' : 'auto (' + +(+x).toFixed(2) + ')'),
+        out = state.cvYOut || 0;
+      return `<div class="cvt-bar cvy-bar"><b title="Set the scale of the vertical (delay) axis. Leave a box blank for the automatic value. The exports show the same scale.">Delay axis</b>
+     <label>Minimum <input type="number" step="any" data-cvy="min" value="${v('min')}" placeholder="${ph(A.y0)}"></label><label>Maximum <input type="number" step="any" data-cvy="max" value="${v('max')}" placeholder="${ph(A.y1)}"></label><label>Gridline every <input type="number" step="any" min="0" data-cvy="step" value="${v('step')}" placeholder="${ph(A.st)}"></label>
+     <button class="btn small" type="button" data-cvt="yauto" title="Return the delay axis to its automatic scale"${on ? '' : ' disabled'}>Automatic</button>
+     <span class="mut cvt-st">${on ? `Set by hand, in ${U}.${out ? ` <b class="late">${out} point${out === 1 ? ' lies' : 's lie'} outside the range and ${out === 1 ? 'is' : 'are'} not shown.</b>` : ''}` : `Automatic, in ${U}. Enter a value to fix it.`}</span></div>`;
+    })()}
+   <div class="cvt-bar"><b title="Choose the part of the delay curve shown: drag across the timeline, drag the shaded extent or its handles, or enter the dates. The exports show the same extent.">Timeline</b>
     <label>From <input type="date" data-cvt="a" value="${isoD(S[0])}"></label><label>To <input type="date" data-cvt="b" value="${isoD(S[1])}"></label>
     ${WS.length ? `<label>Show window <select data-cvt="w"><option value="">Choose…</option>${WS.map((w, i) => `<option value="${i}">${esc(w.label)}</option>`).join('')}</select></label>` : ''}
     <button class="btn small" type="button" data-cvt="zin" title="Show the middle half of the current extent">Zoom in</button><button class="btn small" type="button" data-cvt="zout" title="Show twice the current extent"${E ? '' : ' disabled'}>Zoom out</button>
     <button class="btn small" type="button" data-cvt="full" title="Show the whole delay curve (or double-click the timeline)"${E ? '' : ' disabled'}>Full extent</button>
     <span class="mut cvt-st">${E ? `Showing ${fD(S[0])} to ${fD(S[1])} (${S[1] - S[0]} days) of ${fD(F[0])} to ${fD(F[1])}` : 'Showing the full extent. Drag across the timeline to show part of it.'}</span></div>
+
    <div class="cvt-wrap" style="margin-left:${((P.l / P.W) * 100).toFixed(2)}%;margin-right:${((P.r / P.W) * 100).toFixed(2)}%">
     <div class="cvt-track" data-cvt="track" title="Drag across to choose the extent shown; drag the shaded extent to move it, or its handles to change its ends; double-click for the full extent">${sv}
      <div class="cvt-sel${E ? '' : ' full'}" style="left:${pc(S[0]).toFixed(3)}%;width:${(pc(S[1]) - pc(S[0])).toFixed(3)}%"><span class="cvt-h l" data-cvh="l"></span><span class="cvt-h r" data-cvh="r"></span></div></div>
@@ -10493,8 +10804,12 @@
       .join('')}</div></div>`;
   }
   $('#cvTime').addEventListener('change', e => {
-    const t = e.target,
-      k = t.dataset && t.dataset.cvt;
+    const t = e.target;
+    if (t.dataset && t.dataset.cvy) {
+      cvSetY(t.dataset.cvy, t.value.trim());
+      return;
+    }
+    const k = t.dataset && t.dataset.cvt;
     if (!k) return;
     const F = state.cvFull,
       S = state.cvExtOn || F;
@@ -10526,6 +10841,10 @@
       S = state.cvExtOn || F,
       m = (S[0] + S[1]) / 2,
       h = (S[1] - S[0]) / 2;
+    if (b.dataset.cvt === 'yauto') {
+      cvSetY(null);
+      return;
+    }
     if (b.dataset.cvt === 'full') cvSetExt(null, null);
     else if (b.dataset.cvt === 'zin') cvSetExt(m - Math.max(3, h / 2), m + Math.max(3, h / 2));
     else if (b.dataset.cvt === 'zout') cvSetExt(Math.max(F[0], m - h * 2), Math.min(F[1], m + h * 2));
@@ -12268,7 +12587,7 @@
    * The view, kept in a file of the analyst's choosing and rewritten after each change. Uses the File System
    * Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened.
    * ====================================================================================================== */
-  const APP_VERSION = '82';
+  const APP_VERSION = '86';
   var WF = { h: null, files: false, name: '', ident: '', sig: '', timer: null, at: null, st: '', msg: '' };
   /** Reads or writes a value in the work file IndexedDB store. */
   function kvDB(op, key, val) {
@@ -12944,6 +13263,8 @@
       cvLab: o.cvLab,
       cvHide: o.cvHide,
       cvX: o.cvX,
+      cvY: o.cvY,
+      cvPlotH: o.cvPlotH,
       cvSrc: o.cvSrc,
       cvWbsLvl: o.cvWbsLvl,
       cvWbsPar: o.cvWbsPar

@@ -53,7 +53,7 @@
             target="_blank"
             rel="noopener"
             title="Open the version history"
-            >Version 82</a
+            >Version 86</a
           >
         </div>
         <nav class="tabs" aria-label="Pages">
@@ -947,6 +947,7 @@
                   <option value="off">None</option>
                   <option value="joined">Points joined by category</option>
                   <option value="cum">Cumulative contribution</option>
+                  <option value="colour">Overall curve coloured by category</option>
                 </select></label
               ><label class="chk" title="Show the overall delay curve as well as the category curves"
                 ><input type="checkbox" id="cv-catmain" /> Overall curve</label
@@ -971,6 +972,13 @@
                 title="Enter the prospective (forecast) delay to a milestone at successive dates, and plot it on the delay curve"
               >
                 Prospective delay…</button
+              ><button
+                class="btn small"
+                type="button"
+                id="cuBtn"
+                title="Enter a series of values by hand, not tied to a milestone (for example the delay claimed or the extension of time granted at successive dates), and plot it on the delay curve"
+              >
+                Custom series…</button
               ><button
                 class="btn small"
                 type="button"
@@ -999,6 +1007,18 @@
             >
           </div>
           <div id="cvPlot" class="cv-plot"></div>
+          <div
+            id="cvRz"
+            class="cv-rz"
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Height of the delay curve"
+            tabindex="0"
+            title="Drag up or down to change the height of the delay curve (or use the arrow keys); double-click to return to the automatic height"
+            hidden
+          >
+            <span></span>
+          </div>
           <div id="cvTime" class="cv-time" hidden></div>
           <div id="cvWinTable" class="cv-wintbl" hidden></div>
           <div id="cvForks" class="cv-forks"></div>

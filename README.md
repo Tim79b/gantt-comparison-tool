@@ -27,7 +27,7 @@ python3 build.py            # writes apab-xer.html
 python3 build.py out.html   # or to another path
 ```
 
-`build.py` puts the styles and the script inline in place of the tags that load them. The formatting and comments change only layout: the script's syntax tree and the style rules are identical to v82, and the built page renders identically.
+`build.py` puts the styles and the script inline in place of the tags that load them. The formatting and comments change only layout: the script's syntax tree and the style rules are identical to the released version they were made from (now v86), and the built page renders identically.
 
 To reformat after editing, with Prettier installed (`npm i -g prettier`), use the settings in `.prettierrc.json`:
 

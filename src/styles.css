@@ -2248,6 +2248,43 @@ label.chk {
   width: 100%;
   overflow-x: auto;
 }
+.cv-rz {
+  height: 12px;
+  margin: 2px 0 4px;
+  cursor: row-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  border-radius: 4px;
+}
+.cv-rz span {
+  display: block;
+  width: 56px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule);
+  box-shadow: 0 -1px 0 var(--surface);
+}
+.cv-rz:hover,
+.cv-rz.on,
+.cv-rz:focus-visible {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  outline: none;
+}
+.cv-rz:hover span,
+.cv-rz.on span,
+.cv-rz:focus-visible span {
+  background: var(--accent);
+}
+.cv-rz.set span {
+  background: color-mix(in srgb, var(--accent) 55%, var(--rule));
+}
+body.cvrz-drag,
+body.cvrz-drag * {
+  cursor: row-resize !important;
+  user-select: none !important;
+}
 .cv-time {
   margin: 4px 0 10px;
   font-size: 12.5px;
@@ -2266,6 +2303,12 @@ label.chk {
   display: inline-flex;
   gap: 5px;
   align-items: center;
+}
+.cvy-bar input[type='number'] {
+  width: 96px;
+}
+.cvy-bar {
+  margin-top: 2px;
 }
 .cvt-st {
   font-size: 12px;
