@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v85 — 08-Dec-26
+
+**Overall delay curve coloured by category.** A third choice under Category curves, Overall curve coloured by category, draws the overall delay curve itself in the category colours: each segment takes the colour of the category of the point it runs to, a point in more than one category gives a striped segment in each of its colours, and segments to uncategorised points keep the usual colour (dashed where forecast, as before). The points take their category colours, the legend lists the categories, and the basis of comparison describes the colouring.
+
 ## v84 — 08-Dec-26
 
 **Resizable delay curve.** A drag bar under the delay curve plot changes the height of the curve on screen: drag it up or down (or focus it and use the arrow keys, Shift for larger steps), and double-click it to return to the automatic height. The curve is redrawn at the new height, so its text and markers keep their size. The height is kept with the settings, in saved views and in the work file. Report-sized exports are unaffected; an export at screen size takes the height shown.

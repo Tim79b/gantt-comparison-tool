@@ -493,7 +493,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 84</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 85</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -799,7 +799,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       <label class="chk cv-auto" title="Also plot the activities after the selected activity on the path"><input type="checkbox" id="cv-succ"> Include successors</label>
       <label class="chk cv-auto" title="Plot only the path activities currently shown on the Gantt chart, after the WBS tree, search, filters and other display settings are applied"><input type="checkbox" id="cv-shown"> Shown rows only</label>
       <label class="chk cv-auto" title="Mark the as-built finish of activities on the path that exist only in the as-built programme on the date axis (no delay can be calculated for them)"><input type="checkbox" id="cv-abo"> As-built-only markers</label>
-      <span class="cv-cats"><label title="Draw a separate curve for each category of points: either each category's points joined, or each category's cumulative contribution to the delay">Category curves <select id="cv-cat"><option value="off">None</option><option value="joined">Points joined by category</option><option value="cum">Cumulative contribution</option></select></label><label class="chk" title="Show the overall delay curve as well as the category curves"><input type="checkbox" id="cv-catmain"> Overall curve</label><button class="btn small" type="button" id="cvCatBtn" title="Define the categories and their colours">Categories…</button></span>
+      <span class="cv-cats"><label title="Draw a separate curve for each category of points: either each category's points joined, or each category's cumulative contribution to the delay">Category curves <select id="cv-cat"><option value="off">None</option><option value="joined">Points joined by category</option><option value="cum">Cumulative contribution</option><option value="colour">Overall curve coloured by category</option></select></label><label class="chk" title="Show the overall delay curve as well as the category curves"><input type="checkbox" id="cv-catmain"> Overall curve</label><button class="btn small" type="button" id="cvCatBtn" title="Define the categories and their colours">Categories…</button></span>
       <span class="cv-wins"><label class="chk" title="Show the windows defined for these programmes as shaded bands on the delay curve"><input type="checkbox" id="cv-win"> Windows</label><button class="btn small" type="button" id="pdBtn" title="Enter the prospective (forecast) delay to a milestone at successive dates, and plot it on the delay curve">Prospective delay…</button><button class="btn small" type="button" id="winBtn" title="Define the windows of the analysis: a name, and a start and end date taken from the activities that open and close each window">Windows…</button><button class="btn small" type="button" id="oiBtn" title="Recolour the existing categories, windows and prospective delay series in the Okabe-Ito colour-blind-safe palette (the default for new ones)">Okabe-Ito colours</button></span>
       <label class="chk" title="Add a paragraph describing how the delay curve was prepared to the basis of comparison (and so to the exports' notes)"><input type="checkbox" id="opt-curve"> Describe in the basis of comparison</label>
       <span class="cv-act"><button class="btn" type="button" data-cv="copy">Copy table</button><button class="btn" type="button" data-cv="svg">SVG</button><button class="btn" type="button" data-cv="png">PNG</button></span>
@@ -3401,6 +3401,7 @@ function cvCatObjs(pk){const a=cvCatIds(pk);return cvCats().filter(x=>a.includes
 function cvCatShared(cd){return ((cd&&cd.plot)||[]).some(p=>cvCatIds(p.pk).length>1)}
 function cvCatSeries(cd){
   const v=state.opts.cvCatView||'off',cats=cvCats(),pts=(cd&&cd.plot)||[];
+  if(v==='colour')return null;
   if(v==='off'||!cats.length||!pts.length||!pts.some(p=>cvCatOf(p.pk)))return null;
   const S=[];
   if(v==='joined'){for(const c of cats){const a=pts.filter(p=>cvCatIds(p.pk).includes(c.id));if(a.length)S.push({c,pts:a.map(p=>({x:p.x,y:p.y,own:true,p}))})}}
@@ -3411,16 +3412,19 @@ function cvCatSeries(cd){
 }
 const NUMW=['no','one','two','three','four','five','six','seven','eight','nine','ten'],numW=n=>n<=10?NUMW[n]:String(n),capW=n=>{const w=numW(n);return w[0].toUpperCase()+w.slice(1)};
 function cvCatBasis(){
-  const cd=state.curve;if(!state.opts.curve||!cd||!cd.plot||!cd.plot.length)return null;const CS=cvCatSeries(cd);if(!CS)return null;
+  const cd=state.curve;if(!state.opts.curve||!cd||!cd.plot||!cd.plot.length)return null;const CS=cvCatSeries(cd),CO=!CS&&cvCatColour(cd);if(!CS&&!CO)return null;
   const nm=p=>(p.r.abId||p.r.id)+(p.kind==='s'?' (start)':'');
   const grp=cvCats().map(c=>({c,ids:cd.plot.filter(p=>cvCatIds(p.pk).includes(c.id)).map(nm)})).filter(g=>g.ids.length),un=cd.plot.filter(p=>!cvCatOf(p.pk)).map(nm);
   const sh=cd.plot.filter(p=>cvCatIds(p.pk).length>1);
   let t=`The points on the delay curve have been assigned, as a matter of judgment, to ${grp.length===1?'one category':numW(grp.length)+' categories'}: ${grp.map(g=>`${g.c.name} (${g.ids.join(', ')})`).join('; ')}${un.length?`; the remaining point${un.length===1?'':'s'} (${un.join(', ')}) ${un.length===1?'is':'are'} not assigned to a category`:''}. ${sh.length?`${sh.length===1?'One point has':capW(sh.length)+' points have'} been assigned to more than one category (${sh.map(p=>`${nm(p)}: ${cvCatObjs(p.pk).map(c=>c.name).join(' and ')}`).join('; ')}), so that the category lines link and fork at ${sh.length===1?'that point':'those points'}. `:''}`;
+  if(CO)return t+`The overall curve is drawn in the colour of the category of each point: the segment leading to a point takes the colour of that point's category${sh.length?' (striped in each of its colours where the point is in more than one category)':''}${un.length?', and segments leading to a point not assigned to a category are drawn in the usual colour of the curve':''}. The colouring indicates the categories assigned and does not of itself establish the cause of, or responsibility for, the change in delay over a segment.`;
   t+=CS.view==='joined'?`The points of each category are also joined, in the order in which they appear on the curve, by a separate line in the colour shown in the legend. Each such line shows the delay recorded at that category's points; the line between two points is drawn for legibility and does not represent the delay at intermediate dates.`
     :`For each category, a separate line shows the cumulative contribution of that category to the delay: the change in delay at each point (from the previous point on the curve or, for the first point, from zero) is attributed to the category of that point and accumulated over the points in the order in which they appear on the curve${CS.S.some(s=>s.c.u)?', points not assigned to a category being shown as "Uncategorised"':''}. ${sh.length?'The whole of the change in delay at a point assigned to more than one category is attributed to each of those categories; the category lines therefore do not sum to the overall curve once such a point is reached, and the change at that point is counted more than once across the categories.':'At each point, the category lines sum to the overall curve.'} The attribution follows the categories assigned and does not of itself establish the cause of, or responsibility for, the delay.`;
   if(!CS.main)t+=' The overall curve is not shown.';
   return t;
 }
+/* "Overall curve coloured by category": the overall curve itself is drawn segment by segment in the colour of the category of the point each segment runs to */
+function cvCatColour(cd){return state.opts.cvCatView==='colour'&&cvCats().length>0&&((cd&&cd.plot)||[]).some(p=>cvCatOf(p.pk))}
 function cvCatSel(pk){const cur=cvCatIds(pk);return `<td class="cv-cat"><span class="cvchips">${cvCats().map(c=>{const on=cur.includes(c.id);return `<label class="cvchip${on?' on':''}" style="--cc:${esc(c.col)}" title="${on?'Remove from':'Add to'} ${esc(c.name)}"><input type="checkbox" data-cvcat="${esc(pk)}" value="${esc(c.id)}"${on?' checked':''}>${esc(c.name)}</label>`}).join('')}</span></td>`}
 function cvCatRender(){
   const C=state.cvCat||(state.cvCat={cats:[],of:{}}),cnt=id=>Object.values(C.of).filter(v=>(Array.isArray(v)?v:[v]).includes(id)).length;
@@ -3430,7 +3434,7 @@ function cvCatRender(){
 }
 function cvCatOpen(){cvCatRender();const d=$('#cvCatDlg');if(!d.open)d.showModal()}
 function cvCatChanged(){saveCC();const sc=$('#cvTable .tbl'),t=sc?sc.scrollTop:0;renderCurve();const sc2=$('#cvTable .tbl');if(sc2)sc2.scrollTop=t;syncCatUI()}
-function syncCatUI(){const n=cvCats().length,v=state.opts.cvCatView||'off';$('#cv-cat').value=v;$('#cv-catmain').checked=state.opts.cvCatMain!==false;$('#cv-catmain').disabled=v==='off';$('#cvCatBtn').textContent=n?`Categories (${n})…`:'Categories…'}
+function syncCatUI(){const n=cvCats().length,v=state.opts.cvCatView||'off';$('#cv-cat').value=v;$('#cv-catmain').checked=state.opts.cvCatMain!==false;$('#cv-catmain').disabled=v==='off'||v==='colour';$('#cvCatBtn').textContent=n?`Categories (${n})…`:'Categories…'}
 function curveDataTicks(){
   const pts=[];
   for(const it of state.items){if(it.t!=='a')continue;const r=it.r;if(r.abOnly||r.kind==='WBS')continue;const q=dSel(r.key);
@@ -3546,7 +3550,7 @@ function niceStep(range,maxTicks){
 function drawCurve(cd,opt){
   const HITS=[],{W,H,FF,fs,report,screen}=opt,U=unit(),pts=cd.plot,MAN=!!cd.manual,showOff=MAN&&((screen&&state.cvDrawing)||state.opts.cvShowOff!==false),OFF=MAN&&showOff?cd.cands.filter(c=>!c.on):[];
   const ttl=wrapText(curveTitle(cd),W-24,`700 ${fs+2}px ${FF}`);
-  const CS=cvCatSeries(cd),HM=!!CS&&!CS.main,CJ=!!CS&&CS.view==='joined',HX=HM&&!CJ,AB=HX?[]:(cd.aboOn||[]).filter(a=>a.y!=null),FKS=HX?[]:(cd.forks||[]).filter(f=>f.pts.length),FP=FKS.flatMap(f=>f.pts),xs=pts.map(p=>p.x).concat(AB.map(a=>a.x),FP.map(p=>p.x),OFF.map(p=>p.x)),ys=pts.map(p=>p.y).concat(FP.map(p=>p.y),OFF.map(p=>p.y));
+  const CS=cvCatSeries(cd),CO=!CS&&cvCatColour(cd),HM=!!CS&&!CS.main,CJ=!!CS&&CS.view==='joined',HX=HM&&!CJ,AB=HX?[]:(cd.aboOn||[]).filter(a=>a.y!=null),FKS=HX?[]:(cd.forks||[]).filter(f=>f.pts.length),FP=FKS.flatMap(f=>f.pts),xs=pts.map(p=>p.x).concat(AB.map(a=>a.x),FP.map(p=>p.x),OFF.map(p=>p.x)),ys=pts.map(p=>p.y).concat(FP.map(p=>p.y),OFF.map(p=>p.y));
   if(CS)for(const s of CS.S)for(const q of s.pts)ys.push(q.y);
   const WS=winShown();if(xs.length)for(const w of WS){xs.push(w.sd,w.fd)}
   const PD=pdShown();for(const sr of PD)for(const q of sr.pts){xs.push(q.x);ys.push(q.y)}
@@ -3570,11 +3574,15 @@ function drawCurve(cd,opt){
   if(AB.length)items.push({k:'abo',t:'As-built-only activity (delay interpolated)'});
   if(OFF.length)items.push({k:'off',t:'Other points on the automatic curve and forks (not on the line)'});
   if(HM){for(let i=items.length-1;i>=0;i--)if(items[i].k==='act'||items[i].k==='fc'||items[i].k==='st')items.splice(i,1)}
+  if(CO){const used=cvCats().filter(c=>pts.some(p=>cvCatIds(p.pk).includes(c.id)));const un=pts.some(p=>!cvCatOf(p.pk));
+    if(un)items[0].t+=' (not assigned to a category)';else items.shift();
+    for(const c of used)items.push({k:'catc',c,t:c.name});
+    if(pts.some(p=>cvCatIds(p.pk).length>1))items.push({k:'catm',t:'More than one category (striped)'})}
   if(CS){if(HM&&CJ&&pts.some(p=>!cvCatOf(p.pk)))items.push({k:'catu',t:'Not assigned to a category'});for(const s of CS.S)items.push({k:'cat',s,t:s.c.name+(CS.view==='cum'?' (cumulative contribution)':'')})}
   for(const f of FKS)items.push({k:'fork',f,t:f.split?`Split of ${f.pkg}: ${idOfKey(f.p)}`:`Fork via ${idOfKey(f.p)} into ${idOfKey(f.at)}`});
   const iw=it=>28+tw(it.t,`${fs}px ${FF}`),gap=fs*1.6,legRows=[[]];
   /* series hidden by clicking their legend entries: greyed in the legend on screen, left out of the legend in exports */
-  const HD=new Set(state.opts.cvHide||[]),HG=k=>HD.has(k)?' display="none"':'',legKey=it=>it.k==='abo'?'abo':it.k==='off'?'off':it.k==='fork'?'fork:'+FKS.indexOf(it.f):it.k==='cat'?'cat:'+it.s.c.id:it.k==='pd'?'pd:'+it.sr.id:/^(act|fc|st|succ|catu)$/.test(it.k)?'main':'dd';
+  const HD=new Set(state.opts.cvHide||[]),HG=k=>HD.has(k)?' display="none"':'',legKey=it=>it.k==='abo'?'abo':it.k==='off'?'off':it.k==='fork'?'fork:'+FKS.indexOf(it.f):it.k==='cat'?'cat:'+it.s.c.id:it.k==='pd'?'pd:'+it.sr.id:/^(act|fc|st|succ|catu|catc|catm)$/.test(it.k)?'main':'dd';
   if(report)for(let i=items.length-1;i>=0;i--)if(HD.has(legKey(items[i])))items.splice(i,1);
   {let wsum=0;const avail=W-fs*6.2;for(const it of items){const w=iw(it);if(legRows[legRows.length-1].length&&wsum+gap+w>avail){legRows.push([]);wsum=0}wsum+=(legRows[legRows.length-1].length?gap:0)+w;legRows[legRows.length-1].push(it)}}
   const TT=10+ttl.length*(fs+6),PL=fs*4.6,PR=fs*1.6,PB=fs*6.6+(legRows.length-1)*fs*1.5;
@@ -3622,14 +3630,20 @@ function drawCurve(cd,opt){
     t.push(mk);if(screen)HITS.push(`<g data-pk="${esc(p.pk)}"><circle class="hl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+2.5).toFixed(1)}" fill="none" stroke="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent"/></g>`)}
   t.push('</g>');
   /* the line, segment by segment: a segment takes the style of the point it runs to (forecast: dashed; successor of the selected activity: successor colour), in automatic and manual modes alike */
-  if(!HM){const sc=q=>q.succ?scol:q.fc?fcol:col,sd=q=>q.fc?(report?'5 3':'7 4'):'',runs=[];
+  if(!HM&&CO){/* coloured by category: each segment in the colour of the category of the point it runs to; a point in several categories gives a striped segment; dashed where forecast */
+    const sd=q=>q.fc?(report?'5 3':'7 4'):'',SL=fs*0.75;t.push(`<g${HG('main')}>`);
+    for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],K=cvCatObjs(b.pk),x1=X(a.x).toFixed(1),y1=Y(a.y).toFixed(1),x2=X(b.x).toFixed(1),y2=Y(b.y).toFixed(1);
+      if(K.length>1){K.forEach((c,j)=>t.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.col}" stroke-width="${lw+0.4}" stroke-dasharray="${SL.toFixed(1)} ${(SL*(K.length-1)).toFixed(1)}" stroke-dashoffset="${(-j*SL).toFixed(1)}"${b.fc?' stroke-opacity="0.6"':''}/>`))}
+      else t.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${K.length?K[0].col:(b.fc?fcol:col)}" stroke-width="${lw+(K.length?0.4:0)}" stroke-linecap="round"${sd(b)?` stroke-dasharray="${sd(b)}"`:''}/>`)}
+    t.push('</g>')}
+  else if(!HM){const sc=q=>q.succ?scol:q.fc?fcol:col,sd=q=>q.fc?(report?'5 3':'7 4'):'',runs=[];
     for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],k=sc(b)+'|'+sd(b),L=runs[runs.length-1];if(L&&L.k===k&&L.arr[L.arr.length-1]===a)L.arr.push(b);else runs.push({k,arr:[a,b],c:sc(b),d:sd(b)})}
     t.push(`<g${HG('main')}>`);for(const r of runs)t.push(poly(r.arr,r.c,r.d));t.push('</g>')}
   if(CS)for(const s of CS.S){const q=s.pts;t.push(`<g${HG('cat:'+s.c.id)}>`);if(q.length>1)t.push(`<polyline points="${q.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${s.c.col}" stroke-width="${CJ?lw:lw+0.4}" stroke-linejoin="round"${s.c.u?' stroke-dasharray="5 3"':''}/>`);
     if(!CJ)for(const p of q)if(p.own)t.push(`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${(fs*0.3).toFixed(1)}" fill="${s.c.col}" stroke="${C.surface}" stroke-width="1"/>`);t.push('</g>')}
   t.push(`<g${HG('main')}>`);
   for(const p of pts){if(HM&&!CJ){if(MAN&&screen){const x=X(p.x),y=Y(p.y);HITS.push(`<g data-pk="${esc(p.pk)}"><circle class="hl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(fs*0.33+2).toFixed(1)}" fill="none" stroke="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent"/></g>`)}continue}
-    const CC=CJ?cvCatObjs(p.pk):[],cc=CC[0]||null,x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,SU=!!p.succ&&!cc,col=cc?cc.col:(HM?C.muted:SU?scol:OI.blue),c=p.fc&&!cc&&!SU?fcol:col;
+    const CC=CJ||CO?cvCatObjs(p.pk):[],cc=CC[0]||null,x=X(p.x),y=Y(p.y),r=p.sel?fs*0.45:fs*0.33,SU=!!p.succ&&!cc,col=cc?cc.col:(HM?C.muted:SU?scol:OI.blue),c=p.fc&&!cc&&!SU?fcol:col;
     if(p.kind==='s'&&hasF){const q=r*1.05;t.push(`<rect x="${(x-q).toFixed(1)}" y="${(y-q).toFixed(1)}" width="${(2*q).toFixed(1)}" height="${(2*q).toFixed(1)}" fill="${C.surface}" stroke="${c}" stroke-width="1.6"/>`)}
     else if(SU){t.push(tri(x,y,r*1.15,p.fc?mixHex(scol,'#ffffff',0.6):scol,scol))}
     else if(CC.length>1){const R1=r+0.8,n=CC.length;CC.forEach((k,i)=>{const a0=-Math.PI/2+2*Math.PI*i/n,a1=a0+2*Math.PI/n;t.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${(x+R1*Math.cos(a0)).toFixed(2)} ${(y+R1*Math.sin(a0)).toFixed(2)}A${R1.toFixed(2)} ${R1.toFixed(2)} 0 0 1 ${(x+R1*Math.cos(a1)).toFixed(2)} ${(y+R1*Math.sin(a1)).toFixed(2)}Z" fill="${k.col}"/>`)});t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R1.toFixed(1)}" fill="none" stroke="${C.surface}" stroke-width=".8"/>`)}
@@ -3719,6 +3733,8 @@ function drawCurve(cd,opt){
     else if(it.k==='off')t.push(`<circle cx="${lx+11}" cy="${ym}" r="${fs*0.3}" fill="${C.surface}" stroke="${C.muted}" stroke-width="1.2"/>`);
     else if(it.k==='st'){const q=fs*0.35;t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${col}" stroke-width="2"/><rect x="${lx+11-q}" y="${ym-q}" width="${2*q}" height="${2*q}" fill="${C.surface}" stroke="${col}" stroke-width="1.6"/>`)}
     else if(it.k==='fork')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.f.col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.3}" fill="${it.f.col}"/>`);
+    else if(it.k==='catc')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.c.col}" stroke-width="2.2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.32}" fill="${it.c.col}"/>`);
+    else if(it.k==='catm'){const U=cvCats().filter(c=>pts.some(p=>cvCatIds(p.pk).length>1&&cvCatIds(p.pk).includes(c.id))).slice(0,3),L=4;U.forEach((c,i)=>t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${c.col}" stroke-width="2.2" stroke-dasharray="${L} ${L*(U.length-1)}" stroke-dashoffset="${-i*L}"/>`))}
     else if(it.k==='cat')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.s.c.col}" stroke-width="2.2"${it.s.c.u?' stroke-dasharray="5 3"':''}/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.32}" fill="${it.s.c.col}"/>`);
     else if(it.k==='catu')t.push(`<circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${C.muted}"/>`);
     else t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${DDC}" stroke-width="2" stroke-dasharray="2 3"/>`);
@@ -4308,7 +4324,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='84';
+const APP_VERSION='85';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
