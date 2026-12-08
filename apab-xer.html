@@ -334,6 +334,11 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .cv-top label{display:flex;align-items:center;gap:6px}
 .cv-act{display:flex;gap:6px;margin-left:auto}
 .cv-plot{width:100%;overflow-x:auto}
+.wtcols{position:relative;display:inline-block}.wtcols>summary{list-style:none;cursor:pointer}.wtcols>summary::-webkit-details-marker{display:none}
+.wtcolmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;background:var(--surface);border:1px solid var(--rule);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.14);padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-width:260px;font-size:12.5px;text-align:left}
+.wtcolmenu label{display:flex;gap:6px;align-items:center;white-space:nowrap}.wtcolfoot{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+td.wtnote{min-width:200px;padding:2px 4px}td.wtnote textarea{width:100%;min-width:180px;box-sizing:border-box;font:inherit;font-size:12.5px;border:1px solid transparent;border-radius:4px;background:transparent;padding:3px 5px;resize:vertical;color:var(--ink)}
+td.wtnote textarea:hover{border-color:var(--rule-soft)}td.wtnote textarea:focus{border-color:var(--accent);background:var(--surface);outline:none}
 .cv-rz{height:12px;margin:2px 0 4px;cursor:row-resize;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:4px}
 .cv-rz span{display:block;width:56px;height:4px;border-radius:2px;background:var(--rule);box-shadow:0 -1px 0 var(--surface)}
 .cv-rz:hover,.cv-rz.on,.cv-rz:focus-visible{background:color-mix(in srgb,var(--accent) 10%,transparent);outline:none}
@@ -493,7 +498,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 86</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 87</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -3314,24 +3319,29 @@ $('#pdDrawer').addEventListener('click',e=>{const b=e.target.closest('[data-pd]'
   if(a==='del'){S.pts=S.pts.filter(x=>x.id!==b.dataset.q);if(state.pdEdit===b.dataset.q)state.pdEdit=null;pdChanged();return}
   if(a==='joinall'||a==='joinnone'){S.pts.forEach(x=>{x.join=a==='joinall'});pdChanged();return}
   if(a==='delser'){L.splice(state.pdCur||0,1);state.pdCur=0;state.pdEdit=null;pdChanged();toast(pdCu(S)?`Custom series “${S.name}” removed`:`Prospective delay series for ${S.ms.id} removed`)}});
-/* ---------- windows of the analysis: named periods from the start of one activity to the start or finish of another (as-built dates) ---------- */
+/* ---------- windows of the analysis: named periods whose start and end are each a date, or the start or finish of an activity (as-built dates); numbered in date order unless given a number of their own ---------- */
 var WINCOLS=[OI.orange,OI.sky,OI.green,OI.yellow,OI.blue,OI.verm,OI.purple,OI.black];
 function winClean(L){const act=a=>a&&a.id?{id:String(a.id),kind:a.kind==='f'?'f':'s'}:null;
-  return (Array.isArray(L)?L:[]).filter(w=>w&&w.s&&w.f).map((w,i)=>({id:String(w.id||('w'+i)),name:String(w.name||''),s:String(w.s),f:String(w.f),sAct:act(w.sAct),fAct:act(w.fAct),col:/^#[0-9a-f]{6}$/i.test(w.col||'')?w.col:WINCOLS[i%WINCOLS.length],on:w.on!==false}))}
+  return (Array.isArray(L)?L:[]).filter(w=>w&&w.s&&w.f).map((w,i)=>({id:String(w.id||('w'+i)),name:String(w.name||''),num:String(w.num||'').trim().slice(0,12),note:String(w.note||'').slice(0,2000),s:String(w.s),f:String(w.f),sAct:act(w.sAct),fAct:act(w.fAct),col:/^#[0-9a-f]{6}$/i.test(w.col||'')?w.col:WINCOLS[i%WINCOLS.length],on:w.on!==false}))}
+/* a boundary's date: the activity's current as-built date where the boundary is an activity (so it follows overrides and custom activities), else the date entered */
+function winEnd(w,k){const a=k==='s'?w.sAct:w.fAct;if(a){const r=winAct(a.id);if(r&&r[a.kind]!=null)return r[a.kind]}return parseDate(k==='s'?w.s:w.f)}
+/* all windows in date order (start, then end, then the order defined), each with its automatic number (its place in that order) and its storage index */
+function winOrdered(){const L=state.win||[];return L.map((w,i)=>({w,i,sd:winEnd(w,'s'),fd:winEnd(w,'f')})).sort((a,b)=>(a.sd==null)-(b.sd==null)||a.sd-b.sd||(a.fd==null)-(b.fd==null)||a.fd-b.fd||a.i-b.i).map((o,k)=>({...o,auto:k+1}))}
+function winNum(w){if(w.num)return w.num;const o=winOrdered().find(o=>o.w===w);return String(o?o.auto:(state.win||[]).length+1)}
 function saveWin(){if(state.winFor)store.set(state.winFor,winClean(state.win))}
-/* windows are numbered in the order defined; the label is "Window n: name" */
-function winLabel(w,i){const n=`Window ${i+1}`,nm=String(w.name||'').trim();return nm&&nm.toLowerCase()!==n.toLowerCase()?`${n}: ${nm}`:n}
-function winShown(){if(state.opts.winShow===false)return [];return (state.win||[]).map((w,i)=>({...w,label:winLabel(w,i),sd:parseDate(w.s),fd:parseDate(w.f)})).filter(w=>w.on).filter(w=>w.sd!=null&&w.fd!=null&&w.fd>=w.sd)}
+/* the label is "Window n: name", n being the window's own number or else its place in date order */
+function winLabel(w){const n=`Window ${winNum(w)}`,nm=String(w.name||'').trim();return nm&&nm.toLowerCase()!==n.toLowerCase()?`${n}: ${nm}`:n}
+function winShown(){if(state.opts.winShow===false)return [];return winOrdered().filter(o=>o.w.on&&o.sd!=null&&o.fd!=null&&o.fd>=o.sd).map(o=>({...o.w,label:winLabel(o.w),sd:o.sd,fd:o.fd}))}
 function winActs(){
   if(state._winActsFor===state.rows&&state._winActs)return state._winActs;
   const R=state.res&&state.res.ab;if(!R)return [];const byAb=new Map();for(const r of state.rows||[])if(r.abKey)byAb.set(r.abKey,r);
   const L=[];for(const rec of R.recs.values()){if(rec.kind==='WBS')continue;const r=byAb.get(rec.key);L.push({id:rec.id,key:rec.key,name:rec.name||'',s:r&&r.bS!=null?r.bS:rec.s,f:r&&r.bF!=null?r.bF:rec.f})}
   L.sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));state._winActs=L;state._winActsFor=state.rows;return L}
 function winAct(id){const k=normId(id);return winActs().find(a=>a.key===k||normId(a.id)===k)||null}
-function winDesc(w){const ad=(a,end)=>a?` (${state.single?'':'as-built '}${a.kind==='f'?'finish':'start'} of ${a.id})`:'';return `${fD(parseDate(w.s))}${ad(w.sAct)} to ${fD(parseDate(w.f))}${ad(w.fAct)}`}
+function winDesc(w){const ad=a=>a?` (${state.single?'':'as-built '}${a.kind==='f'?'finish':'start'} of ${a.id})`:'';return `${fD(winEnd(w,'s'))}${ad(w.sAct)} to ${fD(winEnd(w,'f'))}${ad(w.fAct)}`}
 function winBasis(){
   const cd=state.curve;if(!state.opts.curve||!cd||!cd.plot||!cd.plot.length)return null;const W=winShown();if(!W.length)return null;
-  return `The delay curve shows ${W.length===1?'one window':numW(W.length)+' windows'} of the analysis as shaded bands: ${W.map(w=>`${w.label}, from ${winDesc(w)}`).join('; ')}. The window dates are taken from the ${state.single?'':'as-built '}dates of the activities named, as the start and end of each window.`}
+  return `The delay curve shows ${W.length===1?'one window':numW(W.length)+' windows'} of the analysis as shaded bands: ${W.map(w=>`${w.label}, from ${winDesc(w)}`).join('; ')}. The windows are listed in date order${W.some(w=>w.num)?', each numbered as assigned by the analyst':' and numbered in that order'}. Where a boundary is the start or finish of an activity, its date is that activity's ${state.single?'':'as-built '}date; otherwise it is the date entered.`}
 function winSyncUI(){const n=(state.win||[]).length;$('#cv-win').checked=state.opts.winShow!==false;$('#cv-win').disabled=!n;$('#winBtn').textContent=n?`Windows (${n})…`:'Windows…'}
 function winChanged(){saveWin();state._winActs=null;renderCurve();winSyncUI();if(!$('#winDrawer').hidden)winListRender()}
 function winOpen(){if(!state.res){toast('Load the programmes first.');return}if(!$('#pdDrawer').hidden)pdClose(true);mmDatalists();const D=$('#winDrawer');D.hidden=false;document.body.classList.add('windrawer-on');winDrawerRender();renderCurve();const n=D.querySelector('input[name=wname]');if(n)n.focus()}
@@ -3344,21 +3354,21 @@ function winOpts(date,ends){
 /* default start of a new window: the start of the first activity of the project for the first window; the end of the previous window thereafter */
 function winDefaultStart(){
   const L=state.win||[];
-  if(L.length){const p=L[L.length-1];return {s:p.f,act:p.fAct?{...p.fAct}:null}}
+  if(L.length){const O=winOrdered().filter(o=>o.fd!=null),p=O.sort((a,b)=>b.fd-a.fd)[0];if(p)return {s:isoD(p.fd),act:p.w.fAct?{...p.w.fAct}:null,after:p.w}}
   let best=null;for(const a of winActs())if(a.s!=null&&(best==null||a.s<best.s||(a.s===best.s&&String(a.id).localeCompare(String(best.id),undefined,{numeric:true})<0)))best=a;
   return best?{s:isoD(best.s),act:{id:best.id,kind:'s'}}:{s:'',act:null}}
 function winDrawerRender(){
-  const D=$('#winDrawer'),E=state.winEdit,w=E&&E.i!=null?state.win[E.i]:null,ni=w?E.i:(state.win||[]).length,DS=w?null:winDefaultStart();
+  const D=$('#winDrawer'),E=state.winEdit,w=E&&E.i!=null?state.win[E.i]:null,DS=w?null:winDefaultStart();
   D.innerHTML=`<div class="wdhead"><h2>Windows</h2><button class="btn small" type="button" data-wd="close" title="Close">×</button></div>
-  <p class="sub">A window runs from the start of one activity to the start or finish of another, taken from the ${state.single?'':'as-built '}programme. Enter a date to list the activities that start (or, for the end, start or finish) on it, or enter an Activity ID to take the date from that activity. Windows are shown as shaded bands on the delay curve and are kept for these programmes in this browser, in saved views and in the work file.</p>
+  <p class="sub">Each end of a window is either a date, or the start or finish of an activity in the ${state.single?'':'as-built '}programme. Enter a date to list the activities that start or finish on it, or enter an Activity ID to take the date from that activity. Windows can be defined in any order: they are numbered in date order unless given a number of their own (such as 7a). They are shown as shaded bands on the delay curve and are kept for these programmes in this browser, in saved views and in the work file.</p>
   <form class="winform" id="winForm" autocomplete="off">
-    <label>Name of Window ${ni+1}<input type="text" name="wname" maxlength="80" value="${esc(w?w.name:'')}" placeholder="e.g. Design"></label>
+    <div class="wrow"><label style="flex:0 0 96px">Number<input type="text" name="wnum" maxlength="12" value="${esc(w?w.num:'')}" placeholder="${esc(w?winNum({...w,num:''}):'auto')}" title="Leave blank to number the window by its place in date order"></label><label style="flex:1">Name<input type="text" name="wname" maxlength="80" value="${esc(w?w.name:'')}" placeholder="e.g. Design"></label></div>
     <fieldset><legend>Start of the window</legend>
-      <div class="wrow"><input type="date" name="ws" value="${esc(w?w.s:DS.s)}" aria-label="Start date"><span>or</span><input type="text" name="wsid" list="mmdl-ab" placeholder="Activity ID" value="${esc(w&&w.sAct?w.sAct.id:DS&&DS.act?DS.act.id:'')}" aria-label="Activity ID for the start"></div>
-      <select name="wsact" aria-label="Activity starting on that date">${winOpts(w?parseDate(w.s):DS.s?parseDate(DS.s):null,!w&&!!(DS.act&&DS.act.kind==='f'))}</select><div class="wnote" data-n="s">${!w&&DS.s?(ni?`From the end of Window ${ni}${DS.act?` (${DS.act.kind==='f'?'finish':'start'} of ${esc(DS.act.id)})`:''}.`:`From the start of the first activity in the project${DS.act?` (${esc(DS.act.id)})`:''}.`):''}</div></fieldset>
+      <div class="wrow"><input type="date" name="ws" value="${esc(w?isoD(winEnd(w,'s')):DS.s)}" aria-label="Start date"><span>or</span><input type="text" name="wsid" list="mmdl-ab" placeholder="Activity ID" value="${esc(w&&w.sAct?w.sAct.id:DS&&DS.act?DS.act.id:'')}" aria-label="Activity ID for the start"><select name="wsk" aria-label="Start or finish of that activity" style="width:auto"><option value="s"${(w?w.sAct:DS.act)&&(w?w.sAct:DS.act).kind==='f'?'':' selected'}>start</option><option value="f"${(w?w.sAct:DS.act)&&(w?w.sAct:DS.act).kind==='f'?' selected':''}>finish</option></select></div>
+      <select name="wsact" aria-label="Activity starting or finishing on that date">${winOpts(w?winEnd(w,'s'):DS.s?parseDate(DS.s):null,true)}</select><div class="wnote" data-n="s">${!w&&DS.s?(DS.after?`From the end of the latest window, ${esc(winLabel(DS.after))}${DS.act?` (${DS.act.kind==='f'?'finish':'start'} of ${esc(DS.act.id)})`:''}; change it for a window out of sequence.`:`From the start of the first activity in the project${DS.act?` (${esc(DS.act.id)})`:''}.`):''}</div></fieldset>
     <fieldset><legend>End of the window</legend>
-      <div class="wrow"><input type="date" name="wf" value="${esc(w?w.f:'')}" aria-label="End date"><span>or</span><input type="text" name="wfid" list="mmdl-ab" placeholder="Activity ID" value="${esc(w&&w.fAct?w.fAct.id:'')}" aria-label="Activity ID for the end"><select name="wfk" aria-label="Start or finish of that activity" style="width:auto"><option value="f"${!w||!w.fAct||w.fAct.kind==='f'?' selected':''}>finish</option><option value="s"${w&&w.fAct&&w.fAct.kind==='s'?' selected':''}>start</option></select></div>
-      <select name="wfact" aria-label="Activity starting or finishing on that date">${winOpts(w?parseDate(w.f):null,true)}</select><div class="wnote" data-n="f"></div></fieldset>
+      <div class="wrow"><input type="date" name="wf" value="${esc(w?isoD(winEnd(w,'f')):'')}" aria-label="End date"><span>or</span><input type="text" name="wfid" list="mmdl-ab" placeholder="Activity ID" value="${esc(w&&w.fAct?w.fAct.id:'')}" aria-label="Activity ID for the end"><select name="wfk" aria-label="Start or finish of that activity" style="width:auto"><option value="f"${!w||!w.fAct||w.fAct.kind==='f'?' selected':''}>finish</option><option value="s"${w&&w.fAct&&w.fAct.kind==='s'?' selected':''}>start</option></select></div>
+      <select name="wfact" aria-label="Activity starting or finishing on that date">${winOpts(w?winEnd(w,'f'):null,true)}</select><div class="wnote" data-n="f"></div></fieldset>
     <div class="wrow"><label style="flex-direction:row;align-items:center;gap:6px">Colour <input type="color" name="wcol" value="${esc(w?w.col:WINCOLS[(state.win||[]).length%WINCOLS.length])}"></label></div>
     <div class="wfoot"><button class="btn" type="button" data-wd="reset">${w?'Cancel edit':'Reset'}</button><button class="btn primary" type="submit">${w?'Save changes':'Save window'}</button></div>
   </form>
@@ -3367,28 +3377,29 @@ function winDrawerRender(){
   if(w){if(w.sAct)f.wsact.value=w.sAct.id+'|'+w.sAct.kind;if(w.fAct)f.wfact.value=w.fAct.id+'|'+w.fAct.kind}
   else if(DS&&DS.act)f.wsact.value=DS.act.id+'|'+DS.act.kind;
   const note=(k,t)=>{f.querySelector(`[data-n="${k}"]`).textContent=t||''};
-  f.ws.addEventListener('change',()=>{const d=parseDate(f.ws.value);f.wsact.innerHTML=winOpts(d,false);note('s','');if(f.wsid.value){const a=winAct(f.wsid.value);if(!a||a.s!==d)f.wsid.value=''}});
+  f.ws.addEventListener('change',()=>{const d=parseDate(f.ws.value);f.wsact.innerHTML=winOpts(d,true);note('s','');if(f.wsid.value){const a=winAct(f.wsid.value);if(!a||a[f.wsk.value]!==d)f.wsid.value=''}});
   f.wf.addEventListener('change',()=>{const d=parseDate(f.wf.value);f.wfact.innerHTML=winOpts(d,true);note('f','');if(f.wfid.value){const a=winAct(f.wfid.value);if(!a||a[f.wfk.value]!==d)f.wfid.value=''}});
-  f.wsact.addEventListener('change',()=>{const v=f.wsact.value;f.wsid.value=v?v.split('|')[0]:''});
+  f.wsact.addEventListener('change',()=>{const v=f.wsact.value;if(v){const [id,k]=v.split('|');f.wsid.value=id;f.wsk.value=k}else f.wsid.value=''});
   f.wfact.addEventListener('change',()=>{const v=f.wfact.value;if(v){const [id,k]=v.split('|');f.wfid.value=id;f.wfk.value=k}else f.wfid.value=''});
   const byId=(which)=>{const isS=which==='s',inp=isS?f.wsid:f.wfid,id=inp.value.trim();if(!id)return;const a=winAct(id);
     if(!a){note(which,`${id} is not an activity in the ${state.single?'':'as-built '}programme.`);return}
-    const k=isS?'s':f.wfk.value,d=a[k];if(d==null){note(which,`${a.id} has no ${state.single?'':'as-built '}${k==='s'?'start':'finish'} date.`);return}
-    inp.value=a.id;const di=isS?f.ws:f.wf,sel=isS?f.wsact:f.wfact;di.value=isoD(d);sel.innerHTML=winOpts(d,!isS);sel.value=a.id+'|'+k;note(which,`${fD(d)}: ${k==='s'?'start':'finish'} of ${a.id} ${a.name}`)};
-  f.wsid.addEventListener('change',()=>byId('s'));f.wfid.addEventListener('change',()=>byId('f'));f.wfk.addEventListener('change',()=>{if(f.wfid.value)byId('f')});
+    const k=isS?f.wsk.value:f.wfk.value,d=a[k];if(d==null){note(which,`${a.id} has no ${state.single?'':'as-built '}${k==='s'?'start':'finish'} date.`);return}
+    inp.value=a.id;const di=isS?f.ws:f.wf,sel=isS?f.wsact:f.wfact;di.value=isoD(d);sel.innerHTML=winOpts(d,true);sel.value=a.id+'|'+k;note(which,`${fD(d)}: ${k==='s'?'start':'finish'} of ${a.id} ${a.name}`)};
+  f.wsid.addEventListener('change',()=>byId('s'));f.wfid.addEventListener('change',()=>byId('f'));f.wfk.addEventListener('change',()=>{if(f.wfid.value)byId('f')});f.wsk.addEventListener('change',()=>{if(f.wsid.value)byId('s')});
   f.addEventListener('submit',e=>{e.preventDefault();
     const s=f.ws.value,fi=f.wf.value;if(!s||!fi){toast('Enter the start and end of the window.');return}if(fi<s){toast('The end of the window cannot be before its start.');return}
     const act=v=>{if(!v)return null;const [id,k]=v.split('|');return {id,kind:k==='f'?'f':'s'}};
     const L=state.win||(state.win=[]),name=f.wname.value.trim();
-    const nw={id:w?w.id:'w'+Date.now().toString(36),name,s,f:fi,sAct:act(f.wsact.value),fAct:act(f.wfact.value),col:f.wcol.value,on:w?w.on:true};
+    const num=f.wnum.value.trim();if(num&&L.some(x=>x!==w&&x.num&&x.num.toLowerCase()===num.toLowerCase())){toast(`Another window is already numbered ${num}.`);f.wnum.focus();return}
+    const nw={id:w?w.id:'w'+Date.now().toString(36),name,num,note:w?w.note||'':'',s,f:fi,sAct:act(f.wsact.value),fAct:act(f.wfact.value),col:f.wcol.value,on:w?w.on:true};
     if(w)L[E.i]=nw;else L.push(nw);
     if(state.opts.winShow===false){state.opts.winShow=true;saveOpts()}
-    state.winEdit=null;winChanged();winDrawerRender();toast(`${winLabel(nw,w?E.i:L.length-1)} ${w?'updated':'saved'}`)});
+    state.winEdit=null;winChanged();winDrawerRender();toast(`${winLabel(nw)} ${w?'updated':'saved'}`)});
   winListRender();
 }
 function winListRender(){
   const L=state.win||[],E=state.winEdit,el=$('#winList');if(!el)return;
-  el.innerHTML=L.length?L.map((w,i)=>{const sd=parseDate(w.s),fd=parseDate(w.f);return `<div class="witem${E&&E.i===i?' editing':''}" style="--wc:${esc(w.col)}"><label title="Show this window on the delay curve"><input type="checkbox" data-won="${i}"${w.on?' checked':''}>${esc(winLabel(w,i))}</label><span class="wb"><button class="btn small" type="button" data-wd="edit" data-i="${i}">Edit</button><button class="btn small" type="button" data-wd="del" data-i="${i}">Remove</button></span><span class="wd">${esc(winDesc(w))}${sd!=null&&fd!=null?` · ${fd-sd} d`:''}</span></div>`}).join('')+`<div class="wfoot" style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" type="button" data-wd="all">Show all</button><button class="btn small" type="button" data-wd="none">Hide all</button></div>`:'<p class="empty">No windows have been defined.</p>';
+  el.innerHTML=L.length?winOrdered().map(({w,i,sd,fd})=>{return `<div class="witem${E&&E.i===i?' editing':''}" style="--wc:${esc(w.col)}"><label title="Show this window on the delay curve"><input type="checkbox" data-won="${i}"${w.on?' checked':''}>${esc(winLabel(w))}${w.num?'':' <span class="mut" title="Numbered by its place in date order">(auto)</span>'}</label><span class="wb"><button class="btn small" type="button" data-wd="edit" data-i="${i}">Edit</button><button class="btn small" type="button" data-wd="del" data-i="${i}">Remove</button></span><span class="wd">${esc(winDesc(w))}${sd!=null&&fd!=null?` · ${fd-sd} d`:''}</span></div>`}).join('')+`<div class="wfoot" style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" type="button" data-wd="all">Show all</button><button class="btn small" type="button" data-wd="none">Hide all</button></div>`:'<p class="empty">No windows have been defined.</p>';
 }
 $('#winBtn').addEventListener('click',()=>{if($('#winDrawer').hidden)winOpen();else winClose()});
 $('#cv-win').addEventListener('change',e=>{state.opts.winShow=e.target.checked;saveOpts();renderCurve()});
@@ -3396,7 +3407,7 @@ $('#winDrawer').addEventListener('click',e=>{const b=e.target.closest('[data-wd]
   if(a==='close'){winClose();return}
   if(a==='reset'){state.winEdit=null;winDrawerRender();return}
   if(a==='edit'){state.winEdit={i:+b.dataset.i};winDrawerRender();$('#winForm').wname.focus();return}
-  if(a==='del'){const i0=+b.dataset.i,w=L.splice(i0,1)[0];if(state.winEdit)state.winEdit=null;winChanged();winDrawerRender();toast(`${w?winLabel(w,i0):'Window'} removed${i0<L.length?'; the later windows have been renumbered':''}`);return}
+  if(a==='del'){const i0=+b.dataset.i,w=L.splice(i0,1)[0];if(state.winEdit)state.winEdit=null;winChanged();winDrawerRender();toast(`${w?(w.num?'Window '+w.num:'Window')+(w.name?' ('+w.name+')':''):'Window'} removed${w&&!w.num&&L.some(x=>!x.num)?'; the windows numbered automatically have been renumbered':''}`);return}
   if(a==='all'||a==='none'){L.forEach(w=>{w.on=a==='all'});winChanged()}});
 $('#winDrawer').addEventListener('change',e=>{const i=e.target.dataset.won;if(i==null)return;const w=(state.win||[])[+i];if(w){w.on=e.target.checked;winChanged()}});
 /* ---------- delay curve categories ---------- */
@@ -3813,7 +3824,7 @@ function cvTimeRender(){
   if(!cd||cd.msg||!F||!$('#cvPlot svg')){el.hidden=true;return}
   el.hidden=false;const E=state.cvExtOn||null,S=E||F,a0=Math.min(F[0],S[0]),a1=Math.max(F[1],S[1]);state.cvTimeDom=[a0,a1];
   const P=state.cvPad||{l:55,r:19,W:900},pc=d=>((d-a0)/(a1-a0)*100);
-  const WS=(state.win||[]).map((w,i)=>({label:winLabel(w,i),sd:parseDate(w.s),fd:parseDate(w.f),col:w.col})).filter(w=>w.sd!=null&&w.fd!=null&&w.fd>=w.sd);
+  const WS=winOrdered().map(o=>({label:winLabel(o.w),sd:o.sd,fd:o.fd,col:o.w.col})).filter(w=>w.sd!=null&&w.fd!=null&&w.fd>=w.sd);
   /* overview: the plotted points over the whole extent, the windows as bands, and month or year gridlines */
   const pts=(cd.plot||[]).filter(p=>p.x!=null&&p.y!=null),pd=pdShown().flatMap(sr=>sr.pts.map(q=>({x:q.x,y:q.y,col:sr.col}))),yy=pts.map(p=>p.y).concat(pd.map(q=>q.y),[0]),ymn=Math.min(...yy),ymx=Math.max(...yy),VY=v=>36-(v-ymn)/((ymx-ymn)||1)*30,VX=d=>(d-a0)/(a1-a0)*1000;
   const span=a1-a0,mo=[1,2,3,6,12,24].find(m=>span/(30.44*m)<=12)||24,ticks=[];{let [y,m]=ymd(a0);m++;if(m>11){m=0;y++}while(m%Math.min(mo,12)){m++;if(m>11){m=0;y++}}
@@ -3839,7 +3850,7 @@ function cvTimeRender(){
 }
 $('#cvTime').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cvy){cvSetY(t.dataset.cvy,t.value.trim());return}const k=t.dataset&&t.dataset.cvt;if(!k)return;const F=state.cvFull,S=state.cvExtOn||F;
   if(k==='a'||k==='b'){const v=t.value?parseDate(t.value):null;if(v==null)return;const a=k==='a'?v:S[0],b=k==='b'?v:S[1];if(b<=a){toast('The To date must be after the From date');cvTimeRender();return}cvSetExt(a,b)}
-  else if(k==='w'&&t.value!==''){const W=(state.win||[]).map((w,i)=>({sd:parseDate(w.s),fd:parseDate(w.f)})).filter(w=>w.sd!=null&&w.fd!=null&&w.fd>=w.sd)[+t.value];if(W){const pad=Math.max(5,Math.round((W.fd-W.sd)*0.05));cvSetExt(W.sd-pad,W.fd+pad)}}});
+  else if(k==='w'&&t.value!==''){const W=winOrdered().filter(o=>o.sd!=null&&o.fd!=null&&o.fd>=o.sd)[+t.value];if(W){const pad=Math.max(5,Math.round((W.fd-W.sd)*0.05));cvSetExt(W.sd-pad,W.fd+pad)}}});
 $('#cvTime').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-cvt]');if(!b)return;const F=state.cvFull,S=state.cvExtOn||F,m=(S[0]+S[1])/2,h=(S[1]-S[0])/2;
   if(b.dataset.cvt==='yauto'){cvSetY(null);return}
   if(b.dataset.cvt==='full')cvSetExt(null,null);else if(b.dataset.cvt==='zin')cvSetExt(m-Math.max(3,h/2),m+Math.max(3,h/2));else if(b.dataset.cvt==='zout')cvSetExt(Math.max(F[0],m-h*2),Math.min(F[1],m+h*2))});
@@ -3857,34 +3868,64 @@ $('#cvTime').addEventListener('pointerdown',e=>{
 /* ---------- table of windows under the delay curve ---------- */
 function cvAt(cd,d){const P=((cd&&cd.plot)||[]).filter(p=>p.y!=null&&p.x!=null).slice().sort((a,b)=>a.x-b.x||a.sub-b.sub);if(!P.length||d<P[0].x||d>P[P.length-1].x)return null;
   let i=0;while(i<P.length-1&&P[i+1].x<=d)i++;const a=P[i];if(a.x===d||i===P.length-1)return a.y;const b=P[i+1];return Math.round((a.y+(b.y-a.y)*(d-a.x)/(b.x-a.x))*10)/10}
+/* columns of the windows table; the analyst chooses which are shown (state.opts.winColsOff lists those hidden); Window is always shown */
+function winTCols(U){return [
+  {k:'win',h:'Window',fixed:true,w:30},
+  {k:'s',h:'Start',date:true,w:11},{k:'sBy',h:'Start defined by',w:30},{k:'sAp',h:'Start: as-planned activity',ap:true,w:30},
+  {k:'f',h:'End',date:true,w:11},{k:'fBy',h:'End defined by',w:30},{k:'fAp',h:'End: as-planned activity',ap:true,w:30},
+  {k:'dur',h:'Duration (calendar days)',n:true,w:12},
+  {k:'ys',h:`Delay at start (${U})`,n:true,d:true,w:14},{k:'ye',h:`Delay at end (${U})`,n:true,d:true,w:14},{k:'ch',h:`Change in delay over the window (${U})`,n:true,d:true,b:true,w:16},
+  {k:'n',h:'Points on the curve in the window',n:true,w:12},
+  {k:'note',h:'Comments',edit:true,w:40}].filter(c=>!(c.ap&&state.single))}
+/* the as-planned activity (or activities, where matched several to one) paired with an as-built activity, as "ID — name" */
+function winApOf(abId){const k=normId(abId),AP=state.res&&state.res.ap,L=[];for(const r of state.rows||[]){if(r.kind==='WBS'||r.abKey!==k||!r.apKey)continue;const rec=AP&&AP.recs.get(r.apKey),id=r.apId||(rec&&rec.id),nm=(rec&&rec.name)||r.apName||'';if(id&&!L.some(x=>x.startsWith(id+' ')))L.push(`${id} — ${dispName(nm)}`)}
+  return L.length?L.join('; '):'Not in the as-planned programme'}
 function winTableData(){
   const cd=state.curve,W=winShown();if(!cd||!cd.plot||!cd.plot.length||!W.length)return null;
-  const U=state.opts.basis==='cal'?'calendar days':'working days',ad=a=>a?`${a.kind==='f'?'Finish':'Start'} of ${a.id}`:'';
-  const rows=W.map(w=>{const ys=cvAt(cd,w.sd),ye=cvAt(cd,w.fd),n=cd.plot.filter(p=>p.x>=w.sd&&p.x<=w.fd).length;return {w,label:w.label,s:w.sd,sBy:ad(w.sAct),f:w.fd,fBy:ad(w.fAct),dur:w.fd-w.sd,ys,ye,ch:ys!=null&&ye!=null?Math.round((ye-ys)*10)/10:null,n}});
+  const U=state.opts.basis==='cal'?'calendar days':'working days',OFF=new Set(state.opts.winColsOff||[]),ALL=winTCols(U),cols=ALL.filter(c=>c.fixed||!OFF.has(c.k));
+  const ad=a=>{if(!a)return 'Date entered';const r=winAct(a.id);return `${a.kind==='f'?'Finish':'Start'} of ${a.id}${r&&r.name?' — '+dispName(r.name):''}`};
+  const rows=W.map(w=>{const ys=cvAt(cd,w.sd),ye=cvAt(cd,w.fd),n=cd.plot.filter(p=>p.x>=w.sd&&p.x<=w.fd).length;
+    return {w,win:w.label,s:w.sd,sBy:ad(w.sAct),sAp:w.sAct?winApOf(w.sAct.id):'',f:w.fd,fBy:ad(w.fAct),fAp:w.fAct?winApOf(w.fAct.id):'',dur:w.fd-w.sd,ys,ye,ch:ys!=null&&ye!=null?Math.round((ye-ys)*10)/10:null,n,note:w.note||''}});
   const tot=rows.every(r=>r.ch!=null)?Math.round(rows.reduce((a,r)=>a+r.ch,0)*10)/10:null;
-  return {rows,U,tot,head:['Window','Start','Start defined by','End','End defined by','Duration (calendar days)',`Delay at start (${U})`,`Delay at end (${U})`,`Change in delay over the window (${U})`,'Points on the curve in the window']};
+  return {rows,U,tot,cols,all:ALL,head:cols.map(c=>c.h)};
 }
-function winTableAoa(T,dates){return [T.head,...T.rows.map(r=>[r.label,dates?r.s:fD(r.s),r.sBy,dates?r.f:fD(r.f),r.fBy,r.dur,r.ys,r.ye,r.ch,r.n])].concat(T.tot!=null&&T.rows.length>1?[['Total of the windows','','','','','','','',T.tot,'']]:[])}
+function winTableAoa(T,dates){const body=T.rows.map(r=>T.cols.map(c=>c.date?(dates?r[c.k]:fD(r[c.k])):r[c.k]));
+  const tot=T.tot!=null&&T.rows.length>1&&T.cols.some(c=>c.k==='ch')?[T.cols.map((c,i)=>!i?'Total of the windows':c.k==='ch'?T.tot:'')]:[];
+  return [T.head,...body,...tot]}
 function winTableRender(){
   const el=$('#cvWinTable');if(!el)return;const T=state.page==='curve'||state.page==='out'||state.opts.curve?winTableData():null;
   if(!T){el.hidden=true;el.innerHTML='';return}
   const v=n=>n==null?'—':sg(n),cls=n=>n==null||n===0?'':n>0?' late':' early';
   const open=state.opts.winTblOpen!==false;
   if(!open){el.innerHTML=`<div class="cardhead"><button class="wtfold" type="button" data-wt="fold" aria-expanded="false" title="Show the windows table"><span class="car">▸</span><h3>Windows</h3><span class="mut">${T.rows.length} window${T.rows.length===1?'':'s'}${T.tot!=null&&T.rows.length>1?` · total change ${sg(T.tot)} d`:''}</span></button></div>`;el.hidden=false;return}
-  el.innerHTML=`<div class="cardhead"><button class="wtfold" type="button" data-wt="fold" aria-expanded="true" title="Fold the windows table up"><span class="car">▾</span><h3>Windows</h3></button><span class="mmbtns"><button class="btn small" type="button" data-wt="copy">Copy table</button><button class="btn small" type="button" data-wt="csv">CSV</button><button class="btn small" type="button" data-wt="xlsx">Excel</button></span></div>
-  <div class="tbl"><table><thead><tr>${T.head.map((h,i)=>`<th${i>=5?' class="n"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r=>`<tr><td><span class="wsw" style="background:${esc(r.w.col)}"></span>${esc(r.label)}</td><td class="m">${fD(r.s)}</td><td>${esc(r.sBy)}</td><td class="m">${fD(r.f)}</td><td>${esc(r.fBy)}</td><td class="n">${r.dur}</td><td class="n${cls(r.ys)}">${v(r.ys)}</td><td class="n${cls(r.ye)}">${v(r.ye)}</td><td class="n${cls(r.ch)}"><b>${v(r.ch)}</b></td><td class="n">${r.n}</td></tr>`).join('')}</tbody>${T.tot!=null&&T.rows.length>1?`<tfoot><tr><td colspan="8">Total of the windows</td><td class="n${cls(T.tot)}">${v(T.tot)}</td><td></td></tr></tfoot>`:''}</table></div>
-  <p class="wnote">The delay at the start and end of each window is read off the delay curve as plotted, interpolated linearly between the points on either side of the date where no point falls on it (taking the last point on a date where there are several); “—” where the date is outside the plotted points. The change over the window is the delay at its end less the delay at its start. A point dated on the boundary between two windows is counted in both.${T.rows.some((r,i)=>i&&r.s<T.rows[i-1].f)?' Some windows overlap, so the total counts the overlapping period more than once.':''}</p>`;
+  const OFF=new Set(state.opts.winColsOff||[]),wasOpen=!!(el.querySelector('details.wtcols')||{}).open;
+  const cell=(c,r)=>{const x=r[c.k];if(c.k==='win')return `<td><span class="wsw" style="background:${esc(r.w.col)}"></span>${esc(x)}</td>`;if(c.date)return `<td class="m">${fD(x)}</td>`;
+    if(c.edit)return `<td class="wtnote"><textarea data-wnote="${esc(r.w.id)}" rows="1" placeholder="Add a comment" aria-label="Comment on ${esc(r.win)}">${esc(x)}</textarea></td>`;
+    if(c.d)return `<td class="n${cls(x)}">${c.b?'<b>':''}${v(x)}${c.b?'</b>':''}</td>`;if(c.n)return `<td class="n">${x==null?'—':x}</td>`;
+    return `<td${c.ap&&x==='Not in the as-planned programme'?' class="mut"':''}>${esc(x)}</td>`};
+  const ci=T.cols.findIndex(c=>c.k==='ch');
+  el.innerHTML=`<div class="cardhead"><button class="wtfold" type="button" data-wt="fold" aria-expanded="true" title="Fold the windows table up"><span class="car">▾</span><h3>Windows</h3></button><span class="mmbtns">
+    <details class="wtcols"${wasOpen?' open':''}><summary class="btn small" title="Choose the columns shown and exported">Columns ▾</summary><div class="wtcolmenu">${T.all.map(c=>`<label class="chk"><input type="checkbox" data-wtcol="${c.k}"${c.fixed||!OFF.has(c.k)?' checked':''}${c.fixed?' disabled':''}> ${esc(c.h)}</label>`).join('')}<div class="wtcolfoot"><button class="btn small" type="button" data-wt="colsall">Show all</button></div></div></details>
+    <button class="btn small" type="button" data-wt="copy">Copy table</button><button class="btn small" type="button" data-wt="csv">CSV</button><button class="btn small" type="button" data-wt="xlsx">Excel</button></span></div>
+  <div class="tbl"><table><thead><tr>${T.cols.map(c=>`<th${c.n?' class="n"':''}>${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r=>`<tr>${T.cols.map(c=>cell(c,r)).join('')}</tr>`).join('')}</tbody>${T.tot!=null&&T.rows.length>1&&ci>0?`<tfoot><tr><td colspan="${ci}">Total of the windows</td><td class="n${cls(T.tot)}">${v(T.tot)}</td>${T.cols.length-ci-1?`<td colspan="${T.cols.length-ci-1}"></td>`:''}</tr></tfoot>`:''}</table></div>
+  <p class="wnote">Windows are listed in date order. The delay at the start and end of each window is read off the delay curve as plotted, interpolated linearly between the points on either side of the date where no point falls on it (taking the last point on a date where there are several); “—” where the date is outside the plotted points. The change over the window is the delay at its end less the delay at its start. A point dated on the boundary between two windows is counted in both. Where a boundary is an activity, the as-planned activity shown is the one paired with it in the comparison. Comments are kept with the windows and included in the exports.${T.rows.some((r,i)=>i&&r.s<T.rows[i-1].f)?' Some windows overlap, so the total counts the overlapping period more than once.':''}</p>`;
   el.hidden=false;
+  el.querySelectorAll('textarea[data-wnote]').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=Math.min(160,t.scrollHeight+2)+'px'};fit();t.addEventListener('input',fit)});
 }
+document.addEventListener('click',e=>{const d=document.querySelector('#cvWinTable details.wtcols[open]');if(d&&!d.contains(e.target))d.open=false});
+$('#cvWinTable').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.wtcol){const S=new Set(state.opts.winColsOff||[]);if(t.checked)S.delete(t.dataset.wtcol);else S.add(t.dataset.wtcol);state.opts.winColsOff=[...S];saveOpts();winTableRender();return}
+  if(t.dataset.wnote!=null){const w=(state.win||[]).find(x=>x.id===t.dataset.wnote);if(w&&(w.note||'')!==t.value){w.note=t.value.slice(0,2000);saveWin();wfSoon()}}});
 $('#cvWinTable').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(!b)return;const T=winTableData();if(!T)return;const a=b.dataset.wt;
   if(a==='fold'){state.opts.winTblOpen=state.opts.winTblOpen===false;saveOpts();winTableRender();return}
+  if(a==='colsall'||a==='colsdef'){state.opts.winColsOff=[];saveOpts();winTableRender();return}
   if(a==='copy'){copyText(winTableAoa(T,false).map(r=>r.map(x=>x==null?'':x).join('\t')).join('\n'),'Windows table copied');return}
   const nm=BASEN()+'-windows';
   if(a==='csv'){const q=x=>{x=x==null?'':String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};download(new Blob(['\ufeff'+winTableAoa(T,false).map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),nm+'.csv');return}
   if(a==='xlsx'){if(typeof XLSX==='undefined'){toast('The Excel library failed to load. Use CSV instead.');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,winSheet(T),'Windows');download(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nm+'.xlsx')}});
-function winSheet(T){const A=winTableAoa(T,true),ws=XLSX.utils.aoa_to_sheet(A.map(r=>r.map((x,i)=>(i===1||i===3)&&typeof x==='number'?null:x)));
-  A.forEach((r,ri)=>{if(!ri)return;[1,3].forEach(ci=>{if(typeof r[ci]==='number')ws[XLSX.utils.encode_cell({r:ri,c:ci})]={t:'n',v:r[ci]+25569,z:'dd-mmm-yy'}})});
-  ws['!cols']=[34,11,18,11,18,12,14,14,16,12].map(wch=>({wch}));return ws}
+function winSheet(T){const A=winTableAoa(T,true),DC=T.cols.map((c,i)=>c.date?i:-1).filter(i=>i>=0),ws=XLSX.utils.aoa_to_sheet(A.map(r=>r.map((x,i)=>DC.includes(i)&&typeof x==='number'?null:x)));
+  A.forEach((r,ri)=>{if(!ri)return;DC.forEach(ci=>{if(typeof r[ci]==='number')ws[XLSX.utils.encode_cell({r:ri,c:ci})]={t:'n',v:r[ci]+25569,z:'dd-mmm-yy'}})});
+  ws['!cols']=T.cols.map(c=>({wch:c.w||14}));return ws}
 function renderCurve0(){
   wfSoon();const card=$('#curveCard');if(!card)return;
   const on=!state.single&&state.rows.length>0&&(!!state.opts.curve||state.page==='curve'||state.page==='out');
@@ -4338,7 +4379,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='86';
+const APP_VERSION='87';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -4478,7 +4519,7 @@ function applyPageW(){
   h.addEventListener('dblclick',()=>{set(280);done()});
   h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
 })();
-function saveOpts(){const o=state.opts;store.set('xerab-opts',{aponly:!!o.aponly,band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode,mirror:!!o.mirror,mirSide:o.mirSide,mirW:o.mirW,mirCols:o.mirCols,mirSync:o.mirSync,cvCatView:o.cvCatView,cvCatMain:o.cvCatMain,winShow:o.winShow,winTblOpen:o.winTblOpen,pdShow:o.pdShow,cvLab:o.cvLab,cvHide:o.cvHide,cvX:o.cvX,cvY:o.cvY,cvPlotH:o.cvPlotH,cvSrc:o.cvSrc,cvWbsLvl:o.cvWbsLvl,cvWbsPar:o.cvWbsPar})}
+function saveOpts(){const o=state.opts;store.set('xerab-opts',{aponly:!!o.aponly,band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode,mirror:!!o.mirror,mirSide:o.mirSide,mirW:o.mirW,mirCols:o.mirCols,mirSync:o.mirSync,cvCatView:o.cvCatView,cvCatMain:o.cvCatMain,winShow:o.winShow,winTblOpen:o.winTblOpen,pdShow:o.pdShow,cvLab:o.cvLab,cvHide:o.cvHide,cvX:o.cvX,cvY:o.cvY,cvPlotH:o.cvPlotH,winColsOff:o.winColsOff,cvSrc:o.cvSrc,cvWbsLvl:o.cvWbsLvl,cvWbsPar:o.cvWbsPar})}
 function syncToolbar(){const o=state.opts;$('#opt-aponly').checked=!!o.aponly;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-crit').value=o.crit||'off';$('#opt-critby').value=o.critBy||'prog';$('#opt-crittf').value=+o.critTf||0;$('#opt-crittf').hidden=o.critBy!=='tf';$('#opt-critby').disabled=$('#opt-crittf').disabled=(o.crit||'off')==='off';$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-shown').checked=!!o.curveShown;$('#cv-abo').checked=o.curveAbo!==false;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-qid').value=o.qid||'';$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode;if($('#cv-cat'))syncCatUI();if($('#cv-win'))winSyncUI();if($('#pdBtn'))pdSync();if($('#cvLabF'))cvLabSync()}
 $('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
 $('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
