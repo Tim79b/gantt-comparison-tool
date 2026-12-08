@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v88 — 09-Dec-26
+
+**Filter box on the WBS tree.** The WBS tree panel has a filter box. Typing part of a WBS code or name lists only the matching WBS elements, with the elements above them shown fainter for context, all expanded, and the matched text highlighted; several words must all match, and the box shows how many elements match. Esc (or the clear button) clears it. The filter changes only the list in the tree, not the chart, so ticking or selecting an element in the filtered list works as before.
+
 ## v87 — 09-Dec-26
 
 **Windows in any order; windows table columns and comments.** Windows can be defined in any order. They are listed and numbered in date order (start, then end), and each can instead be given a number of its own, such as 7a; a number already used is refused. Each end of a window can be a date, or the start or finish of an activity in the as-built programme (the start can now be an activity's finish as well as its start); where it is an activity, the window follows that activity's current as-built date, including any override. The default start of a new window is the end of the latest window. The windows table under the delay curve has a Columns menu to choose the columns shown and exported, new columns for the as-planned activity paired with each boundary activity (ID and name), the activity names in Start and End defined by, and an editable Comments column kept with the windows and included in the copy, CSV and Excel exports.

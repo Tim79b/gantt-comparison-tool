@@ -271,6 +271,9 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .wt-rz:focus-visible{outline:none}
 @media (max-width:760px){.wt-rz{display:none}}
 .wbstree[hidden]{display:none}
+.wt-filter{position:relative;display:flex;align-items:center}.wt-filter input{width:100%;font:inherit;font-size:12.5px;padding:4px 64px 4px 7px;border:1px solid var(--rule);border-radius:5px;background:var(--surface);color:var(--ink)}
+.wt-filter input:focus{outline:none;border-color:var(--accent)}.wt-qn{position:absolute;right:26px;font-size:11px;color:var(--muted);pointer-events:none}
+.wt-lab mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inherit;border-radius:2px;padding:0 1px}.wt-lab.ctx{opacity:.62}.wt-none{padding:10px;color:var(--muted);font-size:12.5px;margin:0}
 .wt-head{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-bottom:1px solid var(--rule-soft)}
 .wt-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wt-title b{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -498,7 +501,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 87</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 88</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -764,6 +767,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
             <select id="wtLevel" title="Show WBS element rows down to this level. Activities are not affected; use the Activities tick box to show or hide them."><option value="0">All WBS levels</option></select>
             <label class="chk wt-acts" title="Show activity rows. Untick to show the WBS element rows only, as a summary chart."><input type="checkbox" id="wtActs" checked> Activities</label>
           </div>
+          <div class="wt-filter"><input type="search" id="wtQ" placeholder="Filter WBS by code or name" aria-label="Filter the WBS tree by code or name" title="Type part of a WBS code or name to list only the matching elements (with the elements above them). Several words must all match. Esc clears. The filter changes only this list, not the chart." autocomplete="off" spellcheck="false"><span class="wt-qn" id="wtQn" aria-live="polite"></span></div>
           <div class="wt-focus" id="wtFocus" hidden></div>
         </div>
         <div class="wt-list" id="wtList"></div>
@@ -1582,17 +1586,26 @@ function renderTree(){
   const kidsCache=new Map(),kids=n=>{if(!kidsCache.has(n.path))kidsCache.set(n.path,nodeHasKids(n));return kidsCache.get(n.path)};
   const W=state.wsel,stM=new Map();
   const stOf=n=>{if(stM.has(n.path))return stM.get(n.path);let all=W.has(n.path),any=all;for(const c of n.children){const x=stOf(c);all=all&&x.all;any=any||x.any}const r={all,any};stM.set(n.path,r);return r};
+  /* filter (state.wtQ): only elements whose code or name contains every word typed, with the elements above them, are listed, expanded; matches are highlighted */
+  const QT=String(state.wtQ||'').toLowerCase().split(/\s+/).filter(Boolean),hit=new Map(),vis=new Map();
+  const isHit=n=>{if(!hit.has(n.path)){const t=(nodeCode(n)+' '+(nodeLabel(n)||'')).toLowerCase();hit.set(n.path,QT.every(q=>t.includes(q)))}return hit.get(n.path)};
+  const isVis=n=>{if(!vis.has(n.path)){let v=isHit(n);for(const c of n.children)if(isVis(c))v=true;vis.set(n.path,v)}return vis.get(n.path)};
+  const hl=t=>{t=String(t||'');if(!QT.length)return esc(t);const lo=t.toLowerCase(),mk=new Array(t.length).fill(false);for(const q of QT){let i=lo.indexOf(q);while(i>=0){for(let j=i;j<i+q.length;j++)mk[j]=true;i=lo.indexOf(q,i+q.length)}}
+    let o='',on=false;for(let i=0;i<t.length;i++){if(mk[i]!==on){o+=mk[i]?'<mark>':'</mark>';on=mk[i]}o+=esc(t[i])}return o+(on?'</mark>':'')};
   const row=n=>{
-    const k=kids(n),col=state.collapsed.has(n.path),foc=state.focus===n.path,cs=stOf(n);
+    if(QT.length&&!isVis(n))return '';
+    const k=kids(n),col=QT.length?false:state.collapsed.has(n.path),foc=state.focus===n.path,cs=stOf(n);
     let h=`<li><div class="wt-row${foc?' on':''}${col?' col':''}${W.size&&!cs.any?' unsel':''}" style="--d:${n.lvl-1}">`+
       `<input type="checkbox" class="wt-cb" data-wt-cb="${esc(n.path)}"${cs.all?' checked':''}${cs.any&&!cs.all?' data-ind="1"':''} aria-label="Display WBS ${esc(nodeCode(n))}" title="${cs.all?'Untick to hide this WBS element and everything beneath it':'Tick to display this WBS element and everything beneath it'}">`+
       `<button type="button" class="wt-tw${k?'':' leaf'}" data-wt-tw="${esc(n.path)}" aria-label="${col?'Expand':'Collapse'} ${esc(nodeCode(n))}" aria-expanded="${!col}">${col?'▶':'▼'}</button>`+
-      `<button type="button" class="wt-lab" data-wt-f="${esc(n.path)}" title="${foc?'Show the whole programme':'Show only this WBS element'}"><span class="c">${esc(nodeCode(n))}</span><span class="n">${esc(nodeLabel(n)||'')}</span><span class="k">${n.count}</span></button></div>`;
-    if(n.children.length&&!col)h+=`<ul>${n.children.map(row).join('')}</ul>`;
+      `<button type="button" class="wt-lab${QT.length&&!isHit(n)?' ctx':''}" data-wt-f="${esc(n.path)}" title="${foc?'Show the whole programme':'Show only this WBS element'}"><span class="c">${hl(nodeCode(n))}</span><span class="n">${hl(nodeLabel(n)||'')}</span><span class="k">${n.count}</span></button></div>`;
+    if(n.children.length&&!col){const ch=n.children.map(row).join('');if(ch)h+=`<ul>${ch}</ul>`}
     return h+'</li>';
   };
   const list=$('#wtList'),st=list.scrollTop;
-  list.innerHTML=`<ul>${T.roots.map(row).join('')}</ul>`;list.scrollTop=st;
+  const body=T.roots.map(row).join('');
+  list.innerHTML=body?`<ul>${body}</ul>`:`<p class="wt-none">No WBS element matches “${esc(state.wtQ)}”.</p>`;list.scrollTop=QT.length?0:st;
+  {const qn=$('#wtQn');if(QT.length){let n=0;for(const x of T.nodes.values())if(isHit(x))n++;qn.textContent=`${n} of ${T.size}`}else qn.textContent=''}
   list.querySelectorAll('input[data-ind]').forEach(i=>{i.indeterminate=true});
   const sel=$('#wtLevel');
   if(sel.options.length!==T.maxL+1){let o='<option value="0">All WBS levels</option>';for(let i=1;i<=T.maxL;i++)o+=`<option value="${i}">${i===1?'WBS level 1 only':'WBS levels 1 to '+i}</option>`;sel.innerHTML=o}
@@ -1605,6 +1618,7 @@ function renderTree(){
   if(parts.length){f.hidden=false;f.innerHTML=parts.join(' · ')+` <button type="button" class="btn small" id="wtClear">Show all</button>`}
   else{f.hidden=true;f.innerHTML=''}
 }
+{const q=$('#wtQ');q.addEventListener('input',()=>{state.wtQ=q.value;renderTree()});q.addEventListener('keydown',e=>{if(e.key==='Escape'&&q.value){e.preventDefault();e.stopPropagation();q.value='';state.wtQ='';renderTree()}})}
 function setCollapsed(next){
   state.collapsed=next;
   const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t;
@@ -4379,7 +4393,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='87';
+const APP_VERSION='88';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
