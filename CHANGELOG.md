@@ -2,6 +2,22 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v86 — 08-Dec-26
+
+**Custom series on the delay curve.** A Custom series button beside Prospective delay opens the same drawer for a series of values entered by hand that is not tied to a milestone (for example the delay claimed, or the extension of time granted, at successive dates). Each custom series has a name (shown in the legend), a colour, and points with a date, a value and a basis; the points are plotted as diamonds and those ticked Join are joined in date order by a solid line, distinguishing them from prospective delay (squares, dashed). Labels, the timeline overview, legend visibility, the exports and the basis of comparison all include them.
+
+## v85 — 08-Dec-26
+
+**Overall delay curve coloured by category.** A third choice under Category curves, Overall curve coloured by category, draws the overall delay curve itself in the category colours: each segment takes the colour of the category of the point it runs to, a point in more than one category gives a striped segment in each of its colours, and segments to uncategorised points keep the usual colour (dashed where forecast, as before). The points take their category colours, the legend lists the categories, and the basis of comparison describes the colouring.
+
+## v84 — 08-Dec-26
+
+**Resizable delay curve.** A drag bar under the delay curve plot changes the height of the curve on screen: drag it up or down (or focus it and use the arrow keys, Shift for larger steps), and double-click it to return to the automatic height. The curve is redrawn at the new height, so its text and markers keep their size. The height is kept with the settings, in saved views and in the work file. Report-sized exports are unaffected; an export at screen size takes the height shown.
+
+## v83 — 08-Dec-26
+
+**Delay axis scale on the delay curve.** The vertical (delay) axis of the delay curve can now be set by hand: a minimum, a maximum and a gridline interval, each optional (a blank box keeps the automatic value, shown in the box). Automatic restores the automatic scale. Points and lines beyond a set range are cut off at the plot edge; the control reports how many points lie outside it, and the date axis caption of the curve and its exports records the range set and any points not shown. The setting is kept with the settings, in saved views and in the work file.
+
 ## v82 — 07-Dec-26
 
 **Okabe-Ito colours on the delay curve.** The delay curve now uses the Okabe-Ito colour-blind-safe palette by default: the calculated delay in blue, forecast delay in sky blue, successors in reddish purple, the data date in black, delay figures in vermillion (late) and bluish green (early), and new categories, forks, windows and prospective delay series in turn from the palette. An Okabe-Ito colours button recolours existing categories, windows and prospective delay series in the palette. The Gantt chart colours are unchanged.
