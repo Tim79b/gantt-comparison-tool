@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v84 — 08-Dec-26
+
+**Resizable delay curve.** A drag bar under the delay curve plot changes the height of the curve on screen: drag it up or down (or focus it and use the arrow keys, Shift for larger steps), and double-click it to return to the automatic height. The curve is redrawn at the new height, so its text and markers keep their size. The height is kept with the settings, in saved views and in the work file. Report-sized exports are unaffected; an export at screen size takes the height shown.
+
 ## v83 — 08-Dec-26
 
 **Delay axis scale on the delay curve.** The vertical (delay) axis of the delay curve can now be set by hand: a minimum, a maximum and a gridline interval, each optional (a blank box keeps the automatic value, shown in the box). Automatic restores the automatic scale. Points and lines beyond a set range are cut off at the plot edge; the control reports how many points lie outside it, and the date axis caption of the curve and its exports records the range set and any points not shown. The setting is kept with the settings, in saved views and in the work file.
