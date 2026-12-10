@@ -347,6 +347,9 @@ td.wtnote{min-width:200px;padding:2px 4px}td.wtnote textarea{field-sizing:conten
 td.wtnote textarea:hover{border-color:var(--rule-soft)}td.wtnote textarea:focus{border-color:var(--accent);background:var(--surface);outline:none}
 .cvtab .tab[data-page]{padding-right:3px}.cvtab .cvtabc{padding-left:3px;padding-right:6px}.cvtab .menu{min-width:300px}.menu button.on b{color:var(--accent)}
 .cvt-more{padding:8px 4px;font-size:12.5px;display:flex;gap:8px;align-items:center}
+#cvPlot g[data-ck]{cursor:pointer}#cvPlot g.cvf-off{opacity:.16}#cvPlot g.cvf-on polyline,#cvPlot g.cvf-on line{stroke-width:4.2px}#cvPlot g.cvf-on circle,#cvPlot g.cvf-on rect,#cvPlot g.cvf-on path{stroke-width:2.4px}
+.cv-focus{margin:6px 0 12px;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;background:var(--surface)}.cv-focus .cardhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cv-focus h3{margin:0;font-size:14px;display:flex;align-items:center;gap:6px}
+.cv-focus .tbl{max-height:min(420px,60vh);overflow:auto;margin-top:6px}.cv-focus .mmbtns{margin-left:auto}
 .cv-sets{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:0 0 8px;margin-bottom:8px;border-bottom:1px solid var(--rule-soft);font-size:12.5px}
 .cv-sets .cvs-l{display:inline-flex;align-items:center;gap:6px;font-weight:600}.cv-sets select{font:inherit;font-weight:400;max-width:340px;padding:3px 6px}.cvs-st{font-size:12px}
 .cv-rz{height:12px;margin:2px 0 4px;cursor:row-resize;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:4px}
@@ -508,7 +511,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 94</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 95</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -824,6 +827,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
     </div>
     <div id="cvPlot" class="cv-plot"></div>
     <div id="cvRz" class="cv-rz" role="separator" aria-orientation="horizontal" aria-label="Height of the delay curve" tabindex="0" title="Drag up or down to change the height of the delay curve (or use the arrow keys); double-click to return to the automatic height" hidden><span></span></div>
+    <div id="cvFocus" class="cv-focus" hidden></div>
     <div id="cvTime" class="cv-time" hidden></div>
     <div id="cvWinTable" class="cv-wintbl" hidden></div>
     <div id="cvForks" class="cv-forks"></div>
@@ -3599,6 +3603,7 @@ function niceStep(range,maxTicks){
   const raw=range/Math.max(1,maxTicks),p=Math.pow(10,Math.floor(Math.log10(Math.max(raw,1e-9))));
   for(const m of [1,2,2.5,5,10])if(m*p>=raw)return m*p;return 10*p;
 }
+function HD0(){return new Set(state.opts.cvHide||[])}
 function drawCurve(cd,opt){
   const HITS=[],{W,H,FF,fs,report,screen}=opt,U=unit(),pts=cd.plot,MAN=!!cd.manual,showOff=MAN&&((screen&&state.cvDrawing)||state.opts.cvShowOff!==false),OFF=MAN&&showOff?cd.cands.filter(c=>!c.on):[];
   const ttl=wrapText(curveTitle(cd),W-24,`700 ${fs+2}px ${FF}`);
@@ -3634,7 +3639,9 @@ function drawCurve(cd,opt){
   for(const f of FKS)items.push({k:'fork',f,t:f.split?`Split of ${f.pkg}: ${idOfKey(f.p)}`:`Fork via ${idOfKey(f.p)} into ${idOfKey(f.at)}`});
   const iw=it=>28+tw(it.t,`${fs}px ${FF}`),gap=fs*1.6,legRows=[[]];
   /* series hidden by clicking their legend entries: greyed in the legend on screen, left out of the legend in exports */
-  const HD=new Set(state.opts.cvHide||[]),HG=k=>HD.has(k)?' display="none"':'',legKey=it=>it.k==='abo'?'abo':it.k==='off'?'off':it.k==='fork'?'fork:'+FKS.indexOf(it.f):it.k==='cat'?'cat:'+it.s.c.id:it.k==='pd'?'pd:'+it.sr.id:/^(act|fc|st|succ|catu|catc|catm)$/.test(it.k)?'main':'dd';
+  /* focus (state.cvFocus): the curve clicked is drawn thicker and the others faded; screen only */
+  const FOK=k=>/^(main|cat:|fork:|abo$|pd:)/.test(k),FOC=screen&&state.cvFocus&&!HD0().has(state.cvFocus)?state.cvFocus:null;
+  const HD=new Set(state.opts.cvHide||[]),HG=k=>(HD.has(k)?' display="none"':'')+(screen&&FOK(k)?` data-ck="${esc(k)}"${FOC?(k===FOC?' class="cvf-on"':' class="cvf-off"'):''}`:''),legKey=it=>it.k==='abo'?'abo':it.k==='off'?'off':it.k==='fork'?'fork:'+FKS.indexOf(it.f):it.k==='cat'?'cat:'+it.s.c.id:it.k==='pd'?'pd:'+it.sr.id:/^(act|fc|st|succ|catu|catc|catm)$/.test(it.k)?'main':'dd';
   if(report)for(let i=items.length-1;i>=0;i--)if(HD.has(legKey(items[i])))items.splice(i,1);
   {let wsum=0;const avail=W-fs*6.2;for(const it of items){const w=iw(it);if(legRows[legRows.length-1].length&&wsum+gap+w>avail){legRows.push([]);wsum=0}wsum+=(legRows[legRows.length-1].length?gap:0)+w;legRows[legRows.length-1].push(it)}}
   const TT=10+ttl.length*(fs+6),PL=fs*4.6,PR=fs*1.6,PB=fs*6.6+(legRows.length-1)*fs*1.5;
@@ -3703,6 +3710,15 @@ function drawCurve(cd,opt){
     if(p.sel)t.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+3).toFixed(1)}" fill="none" stroke="${c}" stroke-width="1"/>`);
     if(MAN&&screen)HITS.push(`<g data-pk="${esc(p.pk)}"><circle class="hl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+2).toFixed(1)}" fill="none" stroke="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent"/></g>`);}
   t.push('</g>');
+  /* the points of each series, for the table of the curve in focus */
+  if(screen){const SER={},nm={};for(const it of items){const k=legKey(it);if(FOK(k)&&!nm[k])nm[k]=it.t}
+    const row=(p,x)=>({x:p.x,y:p.y,id:p.r?(p.r.abId||p.r.id):'',name:p.r?dispName(p.r.name||''):'',what:p.kind==='s'?'Start':p.kind==='f'?'Finish':'',fc:!!p.fc,...x});
+    if(!HM)SER.main={pts:pts.map(p=>row(p,{succ:!!p.succ})),col:OI.blue};
+    if(CS)for(const s of CS.S)SER['cat:'+s.c.id]={pts:s.pts.map(q=>row(q.p,{x:q.x,y:q.y,note:q.own?'':'carried forward (not in this category)'})),col:s.c.col,cum:!CJ};
+    FKS.forEach((f,i)=>{SER['fork:'+i]={pts:f.pts.map(p=>row(p)),col:f.col}});
+    if(AB.length)SER.abo={pts:AB.map(a=>({x:a.x,y:a.y,id:a.id,name:dispName(a.name||''),what:'',fc:!!a.fc,note:'interpolated between the adjacent points'})),col:C.muted};
+    for(const sr of PD)SER['pd:'+sr.id]={pts:[...sr.pts].sort((a,b)=>a.x-b.x).map(q=>({x:q.x,y:q.y,id:'',name:q.basis||'',what:'',fc:false,join:!!q.join})),col:sr.col,pd:true,cu:pdCu(sr)};
+    for(const k in SER)SER[k].name=nm[k]||k;state.cvSer=SER;if(state.cvFocus&&!SER[state.cvFocus])state.cvFocus=null}
   // forks: each drawn from where it leaves the path (if plotted) through its activities to the activity it feeds
   {const MP=new Map(pts.filter(p=>p.kind==='f').map(p=>[p.r.key,p]));
    for(const f of FKS){const seq=[...(f.join&&MP.has(f.join)?[MP.get(f.join)]:[]),...f.pts,...(MP.has(f.at)?[MP.get(f.at)]:[])];
@@ -3777,7 +3793,7 @@ function drawCurve(cd,opt){
   const tot=row.reduce((s,it)=>s+iw(it),0)+gap*(row.length-1);
   let lx=Math.max(fs*0.6,(px0+px1)/2-tot/2);const ly=H-fs*2.3-(legRows.length-1-ri)*fs*1.5,ym=ly-fs*0.35;
   for(const it of row){
-    const lk=legKey(it),off=HD.has(lk);if(screen)t.push(`<g class="cvleg" data-lg="${esc(lk)}"${off?' opacity=".35"':''}><title>${off?'Hidden: click to show':'Click to hide'} this series</title><rect x="${(lx-3).toFixed(1)}" y="${(ym-fs*0.8).toFixed(1)}" width="${(iw(it)+6).toFixed(1)}" height="${(fs*1.6).toFixed(1)}" fill="transparent"/>`);
+    const lk=legKey(it),off=HD.has(lk);if(screen)t.push(`<g class="cvleg" data-lg="${esc(lk)}"${off?' opacity=".35"':FOC&&FOK(lk)&&lk!==FOC?' opacity=".4"':''}><title>${off?'Hidden: click to show':'Click to hide'} this series</title><rect x="${(lx-3).toFixed(1)}" y="${(ym-fs*0.8).toFixed(1)}" width="${(iw(it)+6).toFixed(1)}" height="${(fs*1.6).toFixed(1)}" fill="transparent"/>`);
     if(it.k==='act')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${col}" stroke-width="2"/><circle cx="${lx+11}" cy="${ym}" r="${fs*0.33}" fill="${col}"/>`);
     else if(it.k==='pd'&&pdCu(it.sr)){const q=fs*0.4;t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.sr.col}" stroke-width="1.8"/><path d="M${lx+11} ${ym-q}L${lx+11+q} ${ym}L${lx+11} ${ym+q}L${lx+11-q} ${ym}Z" fill="${C.surface}" stroke="${it.sr.col}" stroke-width="1.6"/>`)}
     else if(it.k==='pd')t.push(`<line x1="${lx}" x2="${lx+22}" y1="${ym}" y2="${ym}" stroke="${it.sr.col}" stroke-width="1.8" stroke-dasharray="6 3"/><rect x="${lx+11-fs*0.3}" y="${ym-fs*0.3}" width="${fs*0.6}" height="${fs*0.6}" fill="${C.surface}" stroke="${it.sr.col}" stroke-width="1.6"/>`);
@@ -3824,7 +3840,31 @@ var CVT_MAX=400;
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-cvtall]')){state.cvTblAll=true;renderCurve0()}});
 /* the width of the plot area, kept by a ResizeObserver so that drawing the curve need not ask the browser to lay out the page first; a change of width redraws the curve */
 if(window.ResizeObserver){let rt=0;new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(!w||w===state.cvPlotW)return;const had=state.cvPlotW;state.cvPlotW=w;if(had&&state.page==='curve'){clearTimeout(rt);rt=setTimeout(()=>renderCurve(),120)}}).observe($('#cvPlot'))}
-function renderCurve(){renderCurve0();cvTimeRender();winTableRender();cvRzSync();cvSetsRender()}
+/* ---------- curve in focus: click a curve to bring it forward (thicker, the others faded) and list its points under the plot; click it again, click clear of the curves, or press Esc to clear ---------- */
+function cvFocusRows(){const S=state.cvSer&&state.cvFocus&&state.cvSer[state.cvFocus];if(!S)return null;let prev=null;
+  return {S,rows:S.pts.map((p,i)=>{const ch=prev==null?null:Math.round((p.y-prev)*10)/10;prev=p.y;return {...p,n:i+1,ch}})}}
+function cvFocusAoa(F){const U=state.opts.basis==='cal'?'calendar days':'working days',pd=F.S.pd;return [pd?['#','Date',`${F.S.cu?'Value':'Expected delay'} (${U})`,`Change from the previous point (${U})`,'Basis']:['#','Activity ID','Activity name','Start or finish','Date',`Delay (${U})`,`Change from the previous point (${U})`,'Note'],
+  ...F.rows.map(r=>pd?[r.n,fD(r.x),r.y,r.ch,r.name]:[r.n,r.id,r.name,r.what,fD(r.x)+(r.fc?' (forecast)':''),r.y,r.ch,r.note||(r.succ?'successor of the selected activity':'')])]}
+function cvFocusRender(){const el=$('#cvFocus');if(!el)return;const F=state.page==='curve'?cvFocusRows():null;if(!F){el.hidden=true;el.innerHTML='';return}
+  const U=state.opts.basis==='cal'?'calendar days':'working days',v=n=>n==null?'—':sg(n),cls=n=>n==null||n===0?'':n>0?' late':' early',R=F.rows,first=R[0],last=R[R.length-1],pd=F.S.pd;
+  el.innerHTML=`<div class="cardhead"><h3><span class="wsw" style="background:${esc(F.S.col)}"></span>${esc(F.S.name)}</h3><span class="mut">${R.length} point${R.length===1?'':'s'}${R.length>1?` · ${fD(first.x)} to ${fD(last.x)} · delay ${v(first.y)} to ${v(last.y)} ${U}, change ${v(Math.round((last.y-first.y)*10)/10)}`:''}</span>
+    <span class="mmbtns"><button class="btn small" type="button" data-cf="copy">Copy table</button><button class="btn small" type="button" data-cf="csv">CSV</button><button class="btn small" type="button" data-cf="clear" title="Clear the selection of this curve (or press Esc)">Clear selection</button></span></div>
+  <div class="tbl"><table><thead><tr>${cvFocusAoa({...F,rows:[]})[0].map((h,i)=>`<th${/Delay|Change|Value|#/.test(h)?' class="n"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>pd?`<tr><td class="n">${r.n}</td><td class="m">${fD(r.x)}</td><td class="n${cls(r.y)}">${v(r.y)}</td><td class="n${cls(r.ch)}">${v(r.ch)}</td><td>${esc(r.name)}</td></tr>`
+    :`<tr${r.note?' class="mut"':''}><td class="n">${r.n}</td><td class="m">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.what)}</td><td class="m">${fD(r.x)}${r.fc?' <span class="mut">(forecast)</span>':''}</td><td class="n${cls(r.y)}">${v(r.y)}</td><td class="n${cls(r.ch)}">${v(r.ch)}</td><td>${esc(r.note||(r.succ?'successor of the selected activity':''))}</td></tr>`).join('')}</tbody></table></div>`;
+  el.hidden=false}
+function cvSetFocus(k){state.cvFocus=k||null;renderCurve()}
+$('#cvPlot').addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest('[data-lg],[data-lk]'))return;const cd=state.curve;if(cd&&cd.manual&&state.cvDrawing)return;
+  const svg=$('#cvPlot svg');if(!svg)return;
+  /* the curve under the pointer, allowing a few pixels either side of a thin line */
+  let k=null,g=t.closest('[data-ck]');if(g)k=g.dataset.ck;
+  if(!k){outer:for(let r=2;r<=8;r+=2)for(let a=0;a<8;a++){const els=document.elementsFromPoint(e.clientX+r*Math.cos(a*Math.PI/4),e.clientY+r*Math.sin(a*Math.PI/4));for(const el of els){const q=el.closest&&el.closest('#cvPlot [data-ck]');if(q){k=q.dataset.ck;break outer}}}}
+  if(k)cvSetFocus(state.cvFocus===k?null:k);else if(state.cvFocus)cvSetFocus(null)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.cvFocus&&state.page==='curve'&&!document.querySelector('dialog[open]')){state.cvFocus=null;renderCurve()}});
+$('#cvFocus').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;const a=b.dataset.cf;if(a==='clear'){cvSetFocus(null);return}
+  const F=cvFocusRows();if(!F)return;const A=cvFocusAoa(F);
+  if(a==='copy'){copyText(A.map(r=>r.map(x=>x==null?'':x).join('\t')).join('\n'),'Curve table copied');return}
+  if(a==='csv'){const q=x=>{x=x==null?'':String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};download(new Blob(['\ufeff'+A.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),fileName('Delay curve points',[fnCurve(),F.S.name],'csv'))}});
+function renderCurve(){renderCurve0();cvFocusRender();cvTimeRender();winTableRender();cvRzSync();cvSetsRender()}
 /* ---------- curve set-ups: named snapshots of everything that defines a delay curve, so that several curves can be kept for one analysis and each restored ---------- */
 const CVSET_RE=/^(curve|cv|fork|logic|pdShow|winShow|winColsOff|winTblOpen)/;
 function cvSetsClean(L){return (Array.isArray(L)?L:[]).filter(x=>x&&x.d&&typeof x.d==='object').map((x,i)=>({id:String(x.id||('c'+i)),name:String(x.name||'Curve '+(i+1)).slice(0,120),saved:String(x.saved||''),d:x.d}))}
@@ -4494,7 +4534,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='94';
+const APP_VERSION='95';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
