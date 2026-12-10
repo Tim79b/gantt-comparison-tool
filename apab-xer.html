@@ -511,7 +511,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 96</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 97</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -3712,7 +3712,7 @@ function drawCurve(cd,opt){
   t.push('</g>');
   /* the points of each series, for the table of the curve in focus */
   if(screen){const SER={},nm={};for(const it of items){const k=legKey(it);if(FOK(k)&&!nm[k])nm[k]=it.t}
-    const row=(p,x)=>({x:p.x,y:p.y,id:p.r?(p.r.abId||p.r.id):'',name:p.r?dispName(p.r.name||''):'',what:p.kind==='s'?'Start':p.kind==='f'?'Finish':'',fc:!!p.fc,...x});
+    const row=(p,x)=>({x:p.x,y:p.y,id:p.r?(p.r.abId||p.r.id):'',name:p.r?dispName(p.r.name||''):'',what:p.kind==='s'?'Start':p.kind==='f'?'Finish':'',ap:p.r?(p.kind==='s'?p.r.aS:p.r.aF)??null:null,fc:!!p.fc,...x});
     if(!HM)SER.main={pts:pts.map(p=>row(p,{succ:!!p.succ})),col:OI.blue};
     if(CS)for(const s of CS.S)SER['cat:'+s.c.id]={pts:s.pts.map(q=>row(q.p,{x:q.x,y:q.y,note:q.own?'':'carried forward (not in this category)'})),col:s.c.col,cum:!CJ};
     FKS.forEach((f,i)=>{SER['fork:'+i]={pts:f.pts.map(p=>row(p)),col:f.col}});
@@ -3846,14 +3846,16 @@ if(window.ResizeObserver){let rt=0;new ResizeObserver(en=>{const w=Math.round(en
 /* ---------- curve in focus: click a curve to bring it forward (thicker, the others faded) and list its points under the plot; click it again, click clear of the curves, or press Esc to clear ---------- */
 function cvFocusRows(){const S=state.cvSer&&state.cvFocus&&state.cvSer[state.cvFocus];if(!S)return null;let prev=null;
   return {S,rows:S.pts.map((p,i)=>{const ch=prev==null?null:Math.round((p.y-prev)*10)/10;prev=p.y;return {...p,n:i+1,ch}})}}
-function cvFocusAoa(F){const U=state.opts.basis==='cal'?'calendar days':'working days',pd=F.S.pd;return [pd?['#','Date',`${F.S.cu?'Value':'Expected delay'} (${U})`,`Change from the previous point (${U})`,'Basis']:['#','Activity ID','Activity name','Start or finish','Date',`Delay (${U})`,`Change from the previous point (${U})`,'Note'],
-  ...F.rows.map(r=>pd?[r.n,fD(r.x),r.y,r.ch,r.name]:[r.n,r.id,r.name,r.what,fD(r.x)+(r.fc?' (forecast)':''),r.y,r.ch,r.note||(r.succ?'successor of the selected activity':'')])]}
+/* where the curve is made of activities, the as-planned date of the same end of each activity is shown beside its as-built date */
+function cvFocusAp(F){return !F.S.pd&&F.S.pts.some(p=>p.ap!=null)}
+function cvFocusAoa(F){const U=state.opts.basis==='cal'?'calendar days':'working days',pd=F.S.pd,AP=cvFocusAp(F);return [pd?['#','Date',`${F.S.cu?'Value':'Expected delay'} (${U})`,`Change from the previous point (${U})`,'Basis']:['#','Activity ID','Activity name','Start or finish',...(AP?['As-planned date','As-built date']:['Date']),`Delay (${U})`,`Change from the previous point (${U})`,'Note'],
+  ...F.rows.map(r=>pd?[r.n,fD(r.x),r.y,r.ch,r.name]:[r.n,r.id,r.name,r.what,...(AP?[r.ap==null?'':fD(r.ap)]:[]),fD(r.x)+(r.fc?' (forecast)':''),r.y,r.ch,r.note||(r.succ?'successor of the selected activity':'')])]}
 function cvFocusRender(){const el=$('#cvFocus');if(!el)return;const F=state.page==='curve'?cvFocusRows():null;if(!F){el.hidden=true;el.innerHTML='';return}
-  const U=state.opts.basis==='cal'?'calendar days':'working days',v=n=>n==null?'—':sg(n),cls=n=>n==null||n===0?'':n>0?' late':' early',R=F.rows,first=R[0],last=R[R.length-1],pd=F.S.pd;
+  const U=state.opts.basis==='cal'?'calendar days':'working days',v=n=>n==null?'—':sg(n),cls=n=>n==null||n===0?'':n>0?' late':' early',R=F.rows,first=R[0],last=R[R.length-1],pd=F.S.pd,AP=cvFocusAp(F);
   el.innerHTML=`<div class="cardhead"><h3><span class="wsw" style="background:${esc(F.S.col)}"></span>${esc(F.S.name)}</h3><span class="mut">${R.length} point${R.length===1?'':'s'}${R.length>1?` · ${fD(first.x)} to ${fD(last.x)} · delay ${v(first.y)} to ${v(last.y)} ${U}, change ${v(Math.round((last.y-first.y)*10)/10)}`:''}</span>
     <span class="mmbtns"><button class="btn small" type="button" data-cf="copy">Copy table</button><button class="btn small" type="button" data-cf="csv">CSV</button><button class="btn small" type="button" data-cf="clear" title="Clear the selection of this curve (or press Esc)">Clear selection</button></span></div>
   <div class="tbl"><table><thead><tr>${cvFocusAoa({...F,rows:[]})[0].map((h,i)=>`<th${/Delay|Change|Value|#/.test(h)?' class="n"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>pd?`<tr><td class="n">${r.n}</td><td class="m">${fD(r.x)}</td><td class="n${cls(r.y)}">${v(r.y)}</td><td class="n${cls(r.ch)}">${v(r.ch)}</td><td>${esc(r.name)}</td></tr>`
-    :`<tr${r.note?' class="mut"':''}><td class="n">${r.n}</td><td class="m">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.what)}</td><td class="m">${fD(r.x)}${r.fc?' <span class="mut">(forecast)</span>':''}</td><td class="n${cls(r.y)}">${v(r.y)}</td><td class="n${cls(r.ch)}">${v(r.ch)}</td><td>${esc(r.note||(r.succ?'successor of the selected activity':''))}</td></tr>`).join('')}</tbody></table></div>`;
+    :`<tr${r.note?' class="mut"':''}><td class="n">${r.n}</td><td class="m">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.what)}</td>${AP?`<td class="m">${r.ap==null?'—':fD(r.ap)}</td>`:''}<td class="m">${fD(r.x)}${r.fc?' <span class="mut">(forecast)</span>':''}</td><td class="n${cls(r.y)}">${v(r.y)}</td><td class="n${cls(r.ch)}">${v(r.ch)}</td><td>${esc(r.note||(r.succ?'successor of the selected activity':''))}</td></tr>`).join('')}</tbody></table></div>`;
   el.hidden=false}
 function cvSetFocus(k){state.cvFocus=k||null;renderCurve()}
 $('#cvPlot').addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest('[data-lg],[data-lk]'))return;const cd=state.curve;if(cd&&cd.manual&&state.cvDrawing)return;
@@ -4537,7 +4539,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='96';
+const APP_VERSION='97';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);

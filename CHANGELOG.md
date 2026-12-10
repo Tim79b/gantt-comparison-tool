@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v97 — 10-Dec-26
+
+**As-planned dates in the selected curve table.** Where the curve selected on the delay curve is made of activities (the calculated delay, a category curve or a fork), its table of points now shows the as-planned date of the same end of each activity beside its as-built date, so that the delay at each point can be read from the two dates. The column is also in the copied table and the CSV. Prospective delay and custom series, and the as-built-only activities, which have no as-planned dates, are unchanged.
+
 ## v96 — 10-Dec-26
 
 **Labels follow the selected curve.** Where a curve is selected on the delay curve, only that curve’s labels are shown; the labels of the faded curves are hidden, as are the values beside unlabelled prospective delay points. A category curve joined through its own points keeps the labels of its activities. The labels that remain stay where they were, so nothing moves when a curve is selected or cleared. Exports are unchanged.
