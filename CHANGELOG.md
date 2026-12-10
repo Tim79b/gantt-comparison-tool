@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v89 — 10-Dec-26
+
+**Curve set-ups.** A Curve set-up bar at the top of the delay curve card saves the curve as it stands under a name, so that several delay curves can be prepared for one analysis and each brought back exactly. A set-up keeps everything that defines the curve: its mode, source and logic path settings, the activities selected, the delays ticked, the points drawn by hand, forks and exclusions, labels and their positions, categories, the delay axis, timeline extent and height, and which windows and series are shown. Choosing a set-up from the list applies it; when the curve has changed since it was saved the list shows (changed), Update replaces the set-up with the curve as it stands and Reset returns the curve to it; set-ups can be renamed and deleted. They are kept for these programmes in this browser, in saved views and in the work file, and applying one can be undone.
+
 ## v88 — 09-Dec-26
 
 **Filter box on the WBS tree.** The WBS tree panel has a filter box. Typing part of a WBS code or name lists only the matching WBS elements, with the elements above them shown fainter for context, all expanded, and the matched text highlighted; several words must all match, and the box shows how many elements match. Esc (or the clear button) clears it. The filter changes only the list in the tree, not the chart, so ticking or selecting an element in the filtered list works as before.

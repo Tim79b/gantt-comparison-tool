@@ -342,6 +342,8 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .wtcolmenu label{display:flex;gap:6px;align-items:center;white-space:nowrap}.wtcolfoot{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
 td.wtnote{min-width:200px;padding:2px 4px}td.wtnote textarea{width:100%;min-width:180px;box-sizing:border-box;font:inherit;font-size:12.5px;border:1px solid transparent;border-radius:4px;background:transparent;padding:3px 5px;resize:vertical;color:var(--ink)}
 td.wtnote textarea:hover{border-color:var(--rule-soft)}td.wtnote textarea:focus{border-color:var(--accent);background:var(--surface);outline:none}
+.cv-sets{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:0 0 8px;margin-bottom:8px;border-bottom:1px solid var(--rule-soft);font-size:12.5px}
+.cv-sets .cvs-l{display:inline-flex;align-items:center;gap:6px;font-weight:600}.cv-sets select{font:inherit;font-weight:400;max-width:340px;padding:3px 6px}.cvs-st{font-size:12px}
 .cv-rz{height:12px;margin:2px 0 4px;cursor:row-resize;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:4px}
 .cv-rz span{display:block;width:56px;height:4px;border-radius:2px;background:var(--rule);box-shadow:0 -1px 0 var(--surface)}
 .cv-rz:hover,.cv-rz.on,.cv-rz:focus-visible{background:color-mix(in srgb,var(--accent) 10%,transparent);outline:none}
@@ -501,7 +503,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 88</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 89</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -784,6 +786,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
   <aside class="windrawer" id="pdDrawer" aria-label="Prospective delay" hidden></aside>
   <div class="page" id="pg-curve" data-page="curve" hidden>
   <section class="card curvecard" id="curveCard">
+    <div class="cv-sets" id="cvSets"></div>
     <div class="cv-mode" role="group" aria-label="How the delay curve is drawn">
       <button class="btn small" type="button" data-cvmode="auto" title="Plot the activities on the logic path traced to the activity selected on the Gantt chart or, with no logic path traced, the start and finish delays ticked on the Gantt chart">Automatic</button><button class="btn small" type="button" data-cvmode="manual" title="Show the activities on the Gantt chart as a scatter plot and draw the line by clicking points in sequence">Manual (draw the line)</button>
       <span class="cv-man" id="cvManBar" hidden>
@@ -1188,6 +1191,7 @@ function compare(apRes,abRes){
   {const ok='xerab-ov:'+manualKey(apRes,abRes).slice(9);if(state.ovFor!==ok){state.ovFor=ok;state.ovr=store.get(ok,{})||{}}}
   {const ck='xerab-cl:'+manualKey(apRes,abRes).slice(9);if(state.clFor!==ck){state.clFor=ck;const v=store.get(ck,{});state.cvLabAdj=v&&typeof v==='object'?v:{}}}
   {const pk='xerab-pd:'+manualKey(apRes,abRes).slice(9);if(state.pdFor!==pk){state.pdFor=pk;state.pd=pdClean(store.get(pk,[]));state.pdEdit=null;state.pdCur=0}}
+  {const ck='xerab-cs:'+manualKey(apRes,abRes).slice(9);if(state.csFor!==ck){state.csFor=ck;state.cvSets=cvSetsClean(store.get(ck,[]));state.cvSetCur=null}}
   {const wk='xerab-win:'+manualKey(apRes,abRes).slice(9);if(state.winFor!==wk){state.winFor=wk;state.win=winClean(store.get(wk,[]));state.winEdit=null}}
   {const kk='xerab-cc:'+manualKey(apRes,abRes).slice(9);if(state.ccFor!==kk){state.ccFor=kk;state.cvCat=cvCatClean(store.get(kk,null))}}
   {const ck='xerab-ca:'+manualKey(apRes,abRes).slice(9);if(state.caFor!==ck){state.caFor=ck;state.custom=store.get(ck,[])||[]}}caInject(abRes);
@@ -3804,7 +3808,48 @@ function curveRows(cd){
   const U=unit();let prev=null;
   return cd.pts.map((p,i)=>{const r=p.r,S=p.kind==='s';let ch='';if(p.on){ch=prev==null?'':p.y-prev;prev=p.y}return {key:p.pk,akey:r.key,kind:p.kind,on:p.on,sAv:r.dS!=null&&r.bS!=null&&r.aS!=null&&!r.apMs&&!r.abMs,fAv:r.dF!=null&&r.bF!=null&&r.aF!=null,cells:[i+1,S?'Start':'Finish',r.abId||r.id,dispName(r.name),fD(S?r.aS:r.aF),fD(S?r.bS:r.bF)+(p.fc?' (fcst)':''),p.y,ch,p.alt.join(', ')]}});
 }
-function renderCurve(){renderCurve0();cvTimeRender();winTableRender();cvRzSync()}
+function renderCurve(){renderCurve0();cvTimeRender();winTableRender();cvRzSync();cvSetsRender()}
+/* ---------- curve set-ups: named snapshots of everything that defines a delay curve, so that several curves can be kept for one analysis and each restored ---------- */
+const CVSET_RE=/^(curve|cv|fork|logic|pdShow|winShow|winColsOff|winTblOpen)/;
+function cvSetsClean(L){return (Array.isArray(L)?L:[]).filter(x=>x&&x.d&&typeof x.d==='object').map((x,i)=>({id:String(x.id||('c'+i)),name:String(x.name||'Curve '+(i+1)).slice(0,120),saved:String(x.saved||''),d:x.d}))}
+function saveCS(){if(state.csFor)store.set(state.csFor,cvSetsClean(state.cvSets))}
+/* the snapshot: the delay curve settings, the selection that anchors the logic path, the delays ticked, the points drawn, forks, exclusions, labels and their positions, categories, and which windows and series are shown */
+function cvSetSnap(){const o={};for(const [k,v] of Object.entries(state.opts))if(CVSET_RE.test(k))o[k]=JSON.parse(JSON.stringify(v));
+  const A=x=>x?[...x].sort():[];
+  return {opts:o,sets:{sel:A(state.sel),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks),cvMan:(state.cvMan||[]).slice(),cvDrawing:!!state.cvDrawing},
+    cvCat:cvCatClean(state.cvCat),labAdj:JSON.parse(JSON.stringify(state.cvLabAdj||{})),winOn:Object.fromEntries((state.win||[]).map(w=>[w.id,!!w.on])),pdOn:Object.fromEntries((state.pd||[]).map(x=>[x.id,x.on!==false]))}}
+function cvSetSig(d){return JSON.stringify(d)}
+function cvSetApply(c){const d=c.d,set=a=>new Set(Array.isArray(a)?a:[]);
+  for(const k of Object.keys(state.opts))if(CVSET_RE.test(k)&&!(k in (d.opts||{})))delete state.opts[k];
+  Object.assign(state.opts,JSON.parse(JSON.stringify(d.opts||{})));
+  const S=d.sets||{};Object.assign(state,{sel:set(S.sel),dS:set(S.dS),dFoff:set(S.dFoff),curveExcl:set(S.curveExcl),curveLabSet:set(S.curveLabSet),curveForks:set(S.curveForks),cvMan:Array.isArray(S.cvMan)?S.cvMan.slice():[],cvDrawing:!!S.cvDrawing});
+  if(d.cvCat){state.cvCat=cvCatClean(d.cvCat);saveCC()}
+  state.cvLabAdj=JSON.parse(JSON.stringify(d.labAdj||{}));saveCL();
+  if(d.winOn)for(const w of state.win||[])if(w.id in d.winOn)w.on=!!d.winOn[w.id];saveWin();
+  if(d.pdOn)for(const x of state.pd||[])if(x.id in d.pdOn)x.on=!!d.pdOn[x.id];savePd();
+  state.cvSetCur=c.id;saveOpts();syncToolbar();render();renderCurve();
+  if(typeof syncClearSel==='function')syncClearSel()}
+function cvSetsRender(){
+  const el=$('#cvSets');if(!el)return;const L=state.cvSets||[],cur=L.find(c=>c.id===state.cvSetCur)||null,mod=cur?cvSetSig(cvSetSnap())!==cvSetSig(cur.d):false;
+  el.innerHTML=`<label class="cvs-l" title="A curve set-up keeps everything that defines this delay curve, so that several curves can be prepared for one analysis and each brought back exactly">Curve set-up
+    <select id="cvSetSel"><option value="">${L.length?'— Unsaved set-up —':'No set-ups saved yet'}</option>${L.map(c=>`<option value="${esc(c.id)}"${cur&&c.id===cur.id?' selected':''}>${esc(c.name)}${cur&&c.id===cur.id&&mod?' (changed)':''}</option>`).join('')}</select></label>
+    <button class="btn small" type="button" data-cs="save" title="Save the curve as it stands as a new set-up">Save as…</button>
+    ${cur?`<button class="btn small${mod?' primary':''}" type="button" data-cs="update" title="Replace “${esc(cur.name)}” with the curve as it stands"${mod?'':' disabled'}>Update</button><button class="btn small" type="button" data-cs="revert" title="Reset the curve to “${esc(cur.name)}” as saved"${mod?'':' disabled'}>Reset</button><button class="btn small" type="button" data-cs="rename">Rename…</button><button class="btn small" type="button" data-cs="del" title="Delete this set-up (the curve as shown is not changed)">Delete</button>`:''}
+    <span class="mut cvs-st">${cur?(mod?'Changed since saved':`Saved ${esc(cur.saved?fDT(cur.saved):'')}`):L.length?`${L.length} set-up${L.length===1?'':'s'} saved`:''}</span>`;
+}
+function fDT(iso){const t=new Date(iso);if(isNaN(t))return '';return `${fD(Math.floor((t.getTime()-t.getTimezoneOffset()*6e4)/864e5))} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`}
+function cvSetName(title,val,ok){vDialog(`<h2>${esc(title)}</h2><label>Name<input type="text" name="csname" maxlength="120" value="${esc(val||'')}" placeholder="e.g. Longest path to Practical Completion" required></label><div class="vfoot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save</button></div>`,f=>{const n=f.csname.value.trim();if(n)ok(n)})}
+$('#cvSets').addEventListener('change',e=>{if(e.target.id!=='cvSetSel')return;const id=e.target.value,L=state.cvSets||[];
+  if(!id){state.cvSetCur=null;cvSetsRender();return}
+  const c=L.find(x=>x.id===id);if(c){cvSetApply(c);toast(`Curve set-up “${c.name}” applied`)}});
+$('#cvSets').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;const a=b.dataset.cs,L=state.cvSets||(state.cvSets=[]),cur=L.find(c=>c.id===state.cvSetCur);
+  if(a==='save'){cvSetName('Save curve set-up','',n=>{if(L.some(c=>c.name.toLowerCase()===n.toLowerCase())){toast(`A set-up named “${n}” already exists; choose another name or update it.`);return}
+    const c={id:'c'+Date.now().toString(36),name:n,saved:new Date().toISOString(),d:cvSetSnap()};L.push(c);state.cvSetCur=c.id;saveCS();wfSoon();cvSetsRender();toast(`Curve set-up “${n}” saved`)});return}
+  if(!cur)return;
+  if(a==='update'){cur.d=cvSetSnap();cur.saved=new Date().toISOString();saveCS();wfSoon();cvSetsRender();toast(`Curve set-up “${cur.name}” updated`);return}
+  if(a==='revert'){cvSetApply(cur);toast(`Curve reset to “${cur.name}”`);return}
+  if(a==='rename'){cvSetName('Rename curve set-up',cur.name,n=>{cur.name=n;saveCS();wfSoon();cvSetsRender()});return}
+  if(a==='del'){if(!confirmInline(b,'Delete?'))return;L.splice(L.indexOf(cur),1);state.cvSetCur=null;saveCS();wfSoon();cvSetsRender();toast(`Curve set-up “${cur.name}” deleted`)}});
 /* height of the delay curve on screen: set by dragging the bar under the plot (state.opts.cvPlotH, in pixels); none = automatic */
 var CVH_MIN=240,CVH_MAX=1600;
 function cvRzSync(){const b=$('#cvRz');if(!b)return;const sv=$('#cvPlot svg');b.hidden=!sv;if(sv){const h=Math.round(+sv.getAttribute('height')||0);b.setAttribute('aria-valuenow',h);b.setAttribute('aria-valuemin',CVH_MIN);b.setAttribute('aria-valuemax',CVH_MAX);b.classList.toggle('set',+state.opts.cvPlotH>0)}}
@@ -4330,7 +4375,7 @@ function buildView(name,withFiles){
     sets:{collapsed:A(state.collapsed),wsel:A(state.wsel),focus:state.focus||null,sel:A(state.sel),excl:A(state.excl),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks),cvMan:A(state.cvMan),cvDrawing:!!state.cvDrawing},
     colW:state.colW||{},colours:state.colours||{},preset:state.preset||'',rep:state.rep,
     manual:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})),userLinks:(state.userLinks||[]).map(u=>({side:u.side,f:u.f,t:u.t,type:u.type||'FS',lag:+u.lag||0,...(u.note?{note:u.note}:{})})),
-    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),ovr:state.ovr||{},custom:caClean(state.custom),cvCat:cvCatClean(state.cvCat),win:winClean(state.win),pd:pdClean(state.pd),labAdj:state.cvLabAdj||{},
+    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),ovr:state.ovr||{},custom:caClean(state.custom),cvCat:cvCatClean(state.cvCat),win:winClean(state.win),pd:pdClean(state.pd),labAdj:state.cvLabAdj||{},cvSets:cvSetsClean(state.cvSets),cvSetCur:state.cvSetCur||null,
     scroll:{top:$('#scroller').scrollTop,left:$('#scroller').scrollLeft}};
   delete j.opts.ci;delete j.opts.wbsrows;delete j.opts.namematch;delete j.opts.pagew;
   if(withFiles){const S=state.src,one=s=>s&&s.data&&s.data.text?{fileName:s.fileName,proj:s.proj,basis:s.basis,lastMod:s.data.lastMod||null,text:s.data.text}:null;
@@ -4353,6 +4398,7 @@ function applyView(j){
   if(Array.isArray(j.pd)){state.pd=pdClean(j.pd);state.pdEdit=null;state.pdCur=0;savePd()}
   if(Array.isArray(j.win)){state.win=winClean(j.win);state.winEdit=null;saveWin()}
   if(j.cvCat&&typeof j.cvCat==='object'){state.cvCat=cvCatClean(j.cvCat);saveCC()}
+  if(Array.isArray(j.cvSets)){state.cvSets=cvSetsClean(j.cvSets);state.cvSetCur=j.cvSetCur&&state.cvSets.some(c=>c.id===j.cvSetCur)?j.cvSetCur:null;saveCS()}
   if(Array.isArray(j.custom)){state.custom=caClean(j.custom);saveCA();state._mmdlFor=null}
   if(j.opts){for(const [k,v] of Object.entries(j.opts))if(!VIEW_SKIP.has(k))state.opts[k]=v}
   if(state.mmEdit!=null)mmEditEnd();
@@ -4393,7 +4439,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='88';
+const APP_VERSION='89';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -4470,7 +4516,7 @@ $('#wfStop').addEventListener('click',async()=>{closeViews();if(!WF.h)return;con
 (async()=>{if(!wfCan())return;try{const r=await kvDB('get','wf');if(r&&r.h){WF.rem={h:r.h,ident:r.ident||'',fn:r.fn||r.h.name};$('#wfReopen').hidden=false;$('#wfReopenS').textContent=r.fn||r.h.name;wfChip()}}catch(e){}})();
 /* ---------- undo and redo: the analysis state (as a saved view holds it) is captured once changes settle; the last ten changes can be undone ---------- */
 var UNDO={st:[],re:[],sig:null,snap:null,timer:null,busy:false,ident:''};
-const UNDO_MAX=10,UNDO_LAB={manual:'manual matching',userLinks:'relationships',rel:'relationship layout',ovr:'date overrides',custom:'custom activities',cvCat:'delay curve categories',win:'windows',pd:'prospective delay',labAdj:'label positions',opts:'settings',sets:'display selections',colW:'column widths',colours:'colours',rep:'output settings',fitLock:'chart fit'};
+const UNDO_MAX=10,UNDO_LAB={manual:'manual matching',userLinks:'relationships',rel:'relationship layout',ovr:'date overrides',custom:'custom activities',cvCat:'delay curve categories',win:'windows',pd:'prospective delay',labAdj:'label positions',cvSets:'curve set-ups',cvSetCur:'curve set-up',opts:'settings',sets:'display selections',colW:'column widths',colours:'colours',rep:'output settings',fitLock:'chart fit'};
 function undoCore(){const j=buildView('',false);const c={...j,saved:0,scroll:0,page:0,name:0,programmes:0,sets:{...j.sets,sel:0}};return {j,sig:JSON.stringify(c)}}
 function undoWhat(a,b){const ks=Object.keys(UNDO_LAB).filter(k=>JSON.stringify(k==='sets'?{...a[k],sel:0}:a[k])!==JSON.stringify(k==='sets'?{...b[k],sel:0}:b[k]));return ks.length?ks.map(k=>UNDO_LAB[k]).slice(0,2).join(' and '):'change'}
 function undoSync(){const u=$('#btnUndo'),r=$('#btnRedo');if(!u)return;const a=UNDO.st[UNDO.st.length-1],b=UNDO.re[UNDO.re.length-1];
