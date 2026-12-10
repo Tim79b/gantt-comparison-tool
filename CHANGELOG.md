@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v91 — 10-Dec-26
+
+**Faster delay curve page.** The delay curve page is much faster with large programmes; with a programme of about 3,200 activities and a 2,100-point curve, opening the page fell from 3.1 to 1.0 seconds and New curve from 5.0 to 1.1 seconds (measured on a fast machine; slower computers gain proportionately). The comment boxes in the windows table now size themselves without making the browser lay out the whole page once per box (the main cause of the hang); applying a curve set-up or starting a new curve draws the curve once instead of twice; the curve table shows its first 400 rows, with a button to show the rest; sorting by WBS is quicker; and the curve no longer forces a page layout to measure its width. Nothing in the analysis or its results changes.
+
 ## v90 — 10-Dec-26
 
 **New curve, and a Delay curve menu.** A New curve button on the curve set-up bar starts a new, unmodified delay curve: the default curve settings, with nothing selected, ticked, drawn, excluded or labelled by hand, no categories assigned (the categories themselves are kept) and every window and series shown; the plot height, the windows table layout and whether the curve is included in the outputs are kept. Saved set-ups are not changed. Where the curve shown has changes not saved in a set-up, New curve asks for a second click, and it can be undone. The Delay curve tab has a drop-down arrow listing New curve, each saved set-up (the one shown is ticked, marked (changed) where it has changed) and Save the curve as a set-up, so a curve can be chosen or started from any page.
