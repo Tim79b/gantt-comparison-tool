@@ -1,0 +1,15 @@
+# Response headers for Cloudflare Pages (ignored by other hosts).
+# The tool, its manifest and the service worker are always checked with the server, so that a new version is found
+# the next time the tool is opened.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/apab-xer.html
+  Cache-Control: no-cache
+/apab-xer
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow

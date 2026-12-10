@@ -42,6 +42,9 @@ button,select,input{font:inherit;color:inherit}
 .statusbar .dd{font-family:var(--f-mono);font-size:12px;color:var(--ink);font-weight:600}.statusbar .sw{width:10px;height:10px;border-radius:2px;display:inline-block;align-self:center}
 .statusbar .fn{max-width:280px;overflow:hidden;text-overflow:ellipsis}.statusbar .ex{font-style:italic}
 .top h1{font-size:1.05rem;white-space:nowrap;line-height:1.2;margin:0}.brand{display:flex;flex-direction:column;gap:1px;min-width:0}.brand .ver{font-size:11.5px;color:var(--muted);text-decoration:none;width:max-content}.brand .ver:hover{color:var(--accent);text-decoration:underline}
+.brand .verline{display:flex;gap:12px;align-items:baseline}.brand .verbtn{border:0;background:none;padding:0;font:inherit;font-size:11.5px;font-weight:600;color:var(--accent);cursor:pointer;white-space:nowrap}.brand .verbtn:hover{text-decoration:underline}
+.upbar{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:65;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;display:flex;gap:12px;align-items:center;max-width:min(560px,calc(100vw - 32px));font-size:13px}
+.upbar .uptxt{display:flex;flex-direction:column;gap:2px}.upbar .uptxt span{color:var(--muted);font-size:12px}.upbar .upbtns{display:flex;gap:6px;flex-shrink:0}
 .undob{display:inline-flex;gap:2px}.undob .tabbtn{padding-inline:9px}
 .tabs{display:flex;flex-wrap:wrap;gap:2px;align-items:center;flex:1;min-width:0}
 .tab{border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--muted);padding:6px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
@@ -505,7 +508,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 93</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 94</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -4491,7 +4494,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='93';
+const APP_VERSION='94';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -4961,6 +4964,61 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>ren
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 let rT,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(innerWidth===lastW&&state.exp)return;lastW=innerWidth;const sc=$('#scroller'),t=sc.scrollTop;render();sc.scrollTop=t},150)});
 $('#opt-pagew').addEventListener('change',e=>{state.opts.pagew=+e.target.value;applyPageW();saveOpts();render()});
+
+/* ---------- installed app (progressive web app): manifest, service worker, Install as app, and the new version notice.
+   Applies only where the tool is served from a web address (https, or localhost for testing) and opened as apab-xer.html
+   or at the site's root. Opened from its HTML file, or as an archived version (versions/), the tool works as before.
+   The service worker (sw.js) keeps the tool, libraries and fonts for offline use; programme files never leave this computer. ---------- */
+(function pwa(){
+  const P=location.pathname,LH=['localhost','127.0.0.1','[::1]'];
+  const atApp=/(^|\/)(apab-xer(\.html)?|index\.html)?$/.test(P)&&!/\/versions\//.test(P);
+  const served=location.protocol==='https:'||(location.protocol==='http:'&&LH.includes(location.hostname));
+  if(!served||!atApp||!('serviceWorker' in navigator))return;
+  const head=document.head,link=(rel,href,x)=>{const l=document.createElement('link');l.rel=rel;l.href=href;if(x)Object.assign(l,x);head.appendChild(l)};
+  link('manifest','manifest.webmanifest',{crossOrigin:'use-credentials'});link('icon','icons/favicon-32.png',{type:'image/png'});link('apple-touch-icon','icons/apple-touch-icon-180.png');
+  const tc=document.createElement('meta');tc.name='theme-color';tc.content='#1d5b78';head.appendChild(tc);
+  /* Install as app: offered by Chrome and Edge once the tool qualifies; hidden when running as the installed app */
+  const standalone=()=>matchMedia('(display-mode: standalone)').matches;
+  let ask=null;const ib=$('#pwaInstall');
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=standalone()});
+  ib.addEventListener('click',async()=>{if(!ask)return;ask.prompt();try{await ask.userChoice}catch(e){}ask=null;ib.hidden=true});
+  addEventListener('appinstalled',()=>{ib.hidden=true;toast('Installed. The tool can now be opened from its own icon, without an internet connection.')});
+  /* new version notice: the service worker reports the version it holds; where it is later than this page, offer to reload */
+  const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n},mine=num(APP_VERSION);
+  let shown=null;
+  function offer(v){
+    if(!v||v===shown)return;const n=num(v);
+    if(n!=null&&mine!=null&&n<mine){navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'refresh'});return}
+    if(v===APP_VERSION)return;shown=v;
+    const old=document.querySelector('.upbar');if(old)old.remove();
+    const b=document.createElement('div');b.className='upbar';b.setAttribute('role','status');
+    const loaded=!!(state&&state.res&&!state.example);
+    b.innerHTML=`<div class="uptxt"><b>Version ${esc(v)} of the tool is available</b><span>${loaded?'Reloading closes the programmes loaded; they can be loaded again'+(WF.h?', and the work file reopened, afterwards.':' afterwards. Save a view first to keep the settings.'):'Reload to start using it. This version stays in use until then.'}</span></div><div class="upbtns"><button class="btn small primary" type="button" data-up="go">Reload now</button><button class="btn small" type="button" data-up="later">Later</button></div>`;
+    b.addEventListener('click',async e=>{const t=e.target.closest('[data-up]');if(!t)return;
+      if(t.dataset.up==='later'){b.remove();return}
+      t.disabled=true;t.textContent='Reloading…';
+      if(WF.h&&WF.st!=='paused'){clearTimeout(WF.timer);try{await wfWrite()}catch(err){}}
+      location.reload()});
+    document.body.appendChild(b)}
+  /* where the site asks for its sign-in again (for example Cloudflare Access, once the session has expired), the tool keeps
+     working from the copy held; offer to sign in so that new versions can be found */
+  let askedSignin=false;
+  function signin(){
+    if(askedSignin||document.querySelector('.upbar'))return;askedSignin=true;
+    const b=document.createElement('div');b.className='upbar';b.setAttribute('role','status');
+    b.innerHTML=`<div class="uptxt"><b>Sign in to check for a new version</b><span>The site's sign-in has expired. The tool keeps working from the copy on this computer; sign in when convenient${state&&state.res&&!state.example?' (the programmes loaded will need to be loaded again)':''}.</span></div><div class="upbtns"><button class="btn small primary" type="button" data-up="go">Sign in</button><button class="btn small" type="button" data-up="later">Later</button></div>`;
+    b.addEventListener('click',async e=>{const t=e.target.closest('[data-up]');if(!t)return;
+      if(t.dataset.up==='later'){b.remove();return}
+      t.disabled=true;if(WF.h&&WF.st!=='paused'){clearTimeout(WF.timer);try{await wfWrite()}catch(err){}}
+      location.href='apab-xer.html?online=1'});
+    document.body.appendChild(b)}
+  if(new URLSearchParams(location.search).has('online')){history.replaceState(null,'',location.pathname+location.hash);navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({type:'refresh'}))}
+  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='updated'||d.type==='cached-version')offer(d.version);if(d.type==='signin'||d.signin)signin()});
+  navigator.serviceWorker.register('sw.js',{scope:'./'}).then(reg=>{
+    navigator.serviceWorker.ready.then(r=>{r.active&&r.active.postMessage({type:'version?'})});
+    setInterval(()=>{reg.update().catch(()=>{});const c=navigator.serviceWorker.controller;c&&c.postMessage({type:'refresh'})},6*3600e3);
+  }).catch(err=>console.warn('Service worker not registered:',err));
+})();
 
 if(typeof XLSX==='undefined'){$('#setupMsg').textContent='The Excel library failed to load, so Excel export is unavailable. XER reading and the other exports are unaffected.'}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());

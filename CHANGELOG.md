@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v94 — 10-Dec-26
+
+**Installable as an app.** The tool can now be installed as an app in Chrome or Edge, with its own window and icon, where it is served from an HTTPS address (it cannot be installed when opened from its HTML file, which works as before). Install as app appears under the version number when the browser offers it. Once installed, the tool opens without an internet connection, including the Excel and PDF exports, as the tool, its libraries and fonts are kept on the computer by a service worker; programme files, views and work files are never sent to the site or kept by it. Each time the app is opened it checks the site in the background; where a newer version has been published it shows Version N of the tool is available, with Reload now and Later, saving a linked work file before reloading, and nothing changes until then. Where the site’s sign-in (Cloudflare Access) has expired, the app keeps working from the copy held and offers Sign in to check for a new version. New files: manifest.webmanifest, sw.js, icons/, index.html, _headers and HOSTING.md (hosting on Cloudflare Pages behind Cloudflare Access, and installing). Archived versions in versions/ are not installed or kept offline. Nothing in the analysis or its results changes.
+
 ## v93 — 10-Dec-26
 
 **Underscores in exported file names.** Exported file names use underscores in place of spaces, for example “BL01_v_U14_-_Delay_curve_-_Longest_path_to_PC_-_150mm.png” and “BL01_v_U14_-_Gantt_chart_-_Longest_path_to_MS-0080_-_150mm_-_page_1_of_2.png”.
