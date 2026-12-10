@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v96 — 10-Dec-26
+
+**Labels follow the selected curve.** Where a curve is selected on the delay curve, only that curve’s labels are shown; the labels of the faded curves are hidden, as are the values beside unlabelled prospective delay points. A category curve joined through its own points keeps the labels of its activities. The labels that remain stay where they were, so nothing moves when a curve is selected or cleared. Exports are unchanged.
+
 ## v95 — 10-Dec-26
 
 **Select a curve on the delay curve.** Clicking a curve on the delay curve (the calculated delay, a category curve, a fork, the as-built-only markers, or a prospective delay or custom series) selects it: it is drawn thicker, every other curve and its legend entry are faded, and a table of its points appears under the plot, with each point’s activity, start or finish, date, delay and change from the previous point (date, value, change and basis for a prospective delay or custom series), and a summary of its first and last points. The table can be copied or saved as CSV. Clicking the curve again, clicking clear of the curves, Esc or Clear selection returns to normal. The selection is on screen only: exports are drawn as usual.

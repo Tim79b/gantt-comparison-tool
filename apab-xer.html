@@ -511,7 +511,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 95</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 96</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -3755,6 +3755,8 @@ function drawCurve(cd,opt){
   const occupied=allP.map(q=>({x:X(q.x),y:Y(q.y)})).concat(PD.flatMap(sr=>sr.pts.map(q=>({x:X(q.x),y:Y(q.y)}))));
   const FPI=new Map();FKS.forEach((f,i)=>f.pts.forEach(p=>FPI.set(p,i)));
   const grpOf=c=>c.pdq?'pd:'+c.key.split(':')[1]:c.p.abo?'abo':FPI.has(c.p)?'fork:'+FPI.get(c.p):OFF.includes(c.p)?'off':'main';
+  /* where a curve is selected on screen, only its own labels are drawn (the others keep their places, so nothing moves); a category curve joined through its own points keeps the labels of its activities */
+  const focLab=c=>{if(!FOC)return true;const g=grpOf(c);if(g===FOC)return true;return CJ&&g==='main'&&FOC.startsWith('cat:')&&cvCatIds(c.p.pk).includes(FOC.slice(4))};
   for(const c of cands){
     if(!c.L.length||HD.has(grpOf(c))||c.px<px0-0.5||c.px>px1+0.5||c.py<py0-0.5||c.py>py1+0.5)continue;
     const A=ADJ[c.key]||null,wrapW=A&&A.w?Math.max(fs*4,A.w*fs):null,lines=[];
@@ -3776,6 +3778,7 @@ function drawCurve(cd,opt){
     }
     if(!b)continue;
     placed.push(b);if(!c.pdq)done.add(c.key);else c.shown=true;
+    if(!focLab(c))continue;
     const ex=Math.min(b.x+b.w,Math.max(b.x,px)),ey=Math.min(b.y+b.h,Math.max(b.y,py)),inside=ex===px&&ey===py,cx=b.x+b.w/2;
     t.push(`<g${screen?` class="cvlab" data-lk="${esc(c.key)}" data-px="${px.toFixed(1)}" data-py="${py.toFixed(1)}" data-fs="${fs}"`:''}>`);
     if(!inside)t.push(`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${C.muted}" stroke-width="0.7"/>`);
@@ -3785,7 +3788,7 @@ function drawCurve(cd,opt){
     t.push('</g>');
   }
   /* the value beside a prospective delay point, where its label is not shown */
-  for(const sr of PD){if(HD.has('pd:'+sr.id))continue;const ON=new Set(cands.filter(c=>c.shown&&c.key.startsWith(`pd:${sr.id}:`)).map(c=>c.key));
+  for(const sr of PD){if(HD.has('pd:'+sr.id)||(FOC&&FOC!=='pd:'+sr.id))continue;const ON=new Set(cands.filter(c=>c.shown&&c.key.startsWith(`pd:${sr.id}:`)).map(c=>c.key));
     for(const q of sr.pts)if(!ON.has(`pd:${sr.id}:${q.id}`)&&X(q.x)>=px0-0.5&&X(q.x)<=px1+0.5&&Y(q.y)>=py0-0.5&&Y(q.y)<=py1+0.5){const r=fs*0.34,x=X(q.x),y=Y(q.y);t.push(`<text x="${(x+r+3).toFixed(1)}" y="${(y-r-2).toFixed(1)}" font-family="${FF}" font-size="${(fs*0.82).toFixed(1)}" fill="${mixHex(sr.col,'#000000',0.3)}">${sg(q.y)}</text>`)}}
   if(screen)state.cvDrawn={want:new Set(want.map(kp)),done};
   // legend (centred), then the path description
@@ -4534,7 +4537,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='95';
+const APP_VERSION='96';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
