@@ -505,7 +505,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 92</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 93</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -4121,8 +4121,8 @@ function svgCanvas(x,maxDim){
   });
 }
 const BASE0='as-planned-v-as-built-xer',BASEN=()=>state.single?'programme-xer':BASE0;
-/* ---------- file names of the exports: the programmes, then what the file holds, then what it is limited to, e.g.
-   "BL01 v U14 - Delay curve - Longest path to PC - 150mm.png" ---------- */
+/* ---------- file names of the exports: the programmes, then what the file holds, then what it is limited to, with underscores for spaces, e.g.
+   "BL01_v_U14_-_Delay_curve_-_Longest_path_to_PC_-_150mm.png" ---------- */
 function fnSafe(t){return String(t||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')}
 function fnProg(){const R=state.res;if(!R||state.example)return 'Example';const c=sd=>(R[sd]&&R[sd].proj&&(R[sd].proj.code||R[sd].proj.name))||'';
   const a=c('ap'),b=c('ab');return state.single?(a||'Programme'):(a&&b?`${a} v ${b}`:BASE0)}
@@ -4136,7 +4136,7 @@ function fnGanttScope(){const P=[];if(state.focus)P.push('WBS '+wbsCodeOf(state.
 function fnCurve(){const cur=(state.cvSets||[]).find(c=>c.id===state.cvSetCur);if(cur)return cur.name;const cd=state.curve;
   if(state.opts.curveHead)return state.opts.curveHead;if(cd&&cd.wbs&&cd.wbs.lv)return `WBS level ${cd.wbs.lv}${cd.wbs.par?' within '+cd.wbs.parName:''}`;
   if(state.opts.cvMode==='manual')return 'Drawn by hand';if(cd&&cd.sel)return `${SCOPEFN[state.opts.logicScope]||'Delay to'} ${cd.sel.abId||cd.sel.id}`;return 'Ticked delays'}
-function fileName(what,parts,ext){const P=[fnProg(),what,...(parts||[])].map(fnSafe).filter(Boolean);let n=P.join(' - ');if(n.length>150)n=n.slice(0,150).trim();return n+'.'+ext}
+function fileName(what,parts,ext){const P=[fnProg(),what,...(parts||[])].map(fnSafe).filter(Boolean);let n=P.join(' - ');if(n.length>150)n=n.slice(0,150).trim();return n.replace(/ /g,'_')+'.'+ext}
 async function doExport(kind){
   try{
     if((kind==='csv'||kind==='xlsx')&&!exportRows().length){toast('No rows are ticked for export.');return}
@@ -4187,7 +4187,7 @@ async function doExport(kind){
         }
       }
       doc.setProperties({title:repHeading()||(state.single?'Programme (P6 XER)':'As-planned v as-built programme comparison (P6 XER)')});
-      return download(doc.output('blob'),nm(0,'pdf').replace(/ - page 1 of \d+/,''));
+      return download(doc.output('blob'),nm(0,'pdf').replace(/_-_page_1_of_\d+/,''));
     }
   }catch(err){
     toast(err&&err.message==='large'?'The chart is too large for an image. Use SVG, or filter or narrow the timescale.':'Export failed. Try SVG instead.');
@@ -4491,7 +4491,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='92';
+const APP_VERSION='93';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);

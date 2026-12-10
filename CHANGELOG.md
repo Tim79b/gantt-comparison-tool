@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v93 — 10-Dec-26
+
+**Underscores in exported file names.** Exported file names use underscores in place of spaces, for example “BL01_v_U14_-_Delay_curve_-_Longest_path_to_PC_-_150mm.png” and “BL01_v_U14_-_Gantt_chart_-_Longest_path_to_MS-0080_-_150mm_-_page_1_of_2.png”.
+
 ## v92 — 10-Dec-26
 
 **Descriptive names for exported files.** Exported files are now named after what they hold: the programmes compared (project codes), then the content, then what it is limited to, then the report size and page, for example “BL01 v U14 - Gantt chart - Longest path to MS-0080 - 150mm - page 1 of 2.png”, “BL01 v U14 - Delay curve - Longest path to PC - 150mm.png” (the curve set-up’s name, else the curve heading or how the curve is drawn), “BL01 v U14 - Comparison table - filtered.xlsx”, “BL01 v U14 - Windows table - Longest path to PC.csv”, and “BL01 v U14 - View - name.json” and “BL01 v U14 - Manual matches.json”. The Gantt chart and table names record a WBS element shown, a logic trace from the selected activities, and whether filters apply. Characters that Windows does not allow in file names are removed.
