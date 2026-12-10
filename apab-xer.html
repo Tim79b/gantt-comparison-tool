@@ -498,6 +498,22 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .copybox > div{background:var(--surface);border-radius:8px;padding:16px;width:min(720px,100%);display:flex;flex-direction:column;gap:10px}
 .copybox textarea{width:100%;height:260px;font-family:var(--f-mono);font-size:12px;background:var(--band);color:var(--ink);border:1px solid var(--rule);border-radius:4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* rolling up the chart controls */
+.tbbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;min-height:30px}
+.tbbar .tbsum{font-size:12px;color:var(--muted);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.tbbar .tbsum b{color:var(--ink);font-weight:600}
+.tbbar .tbsum span+span::before{content:" · ";color:var(--muted)}
+body.tb-rolled #tbSec{display:none}
+body.tb-rolled .tbbar{margin-bottom:10px}
+/* busy indicator: shown before long work starts; it fades in only if the work takes more than a quarter of a second.
+   Its fade and spinner are opacity and transform animations, which the browser keeps running while the page is busy. */
+#busy{position:fixed;inset:0;z-index:4000;display:none;align-items:center;justify-content:center;cursor:progress}
+#busy.on{display:flex}
+#busy .bw{position:absolute;inset:0;background:rgba(244,246,249,.5);opacity:0;will-change:opacity;animation:busyIn .2s ease-out .25s forwards}
+#busy .bc{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line,#dde3ea);border-radius:10px;box-shadow:0 10px 32px rgba(15,30,50,.16);padding:14px 22px 14px 18px;font-weight:600;font-size:14px;color:var(--ink,#1d2733);opacity:0;will-change:opacity;animation:busyIn .2s ease-out .25s forwards}
+#busy .sp{width:22px;height:22px;flex:none;border-radius:50%;border:3px solid #d5dde7;border-top-color:var(--accent,#1f5f7a);will-change:transform;animation:busySpin .75s linear infinite}
+@keyframes busyIn{to{opacity:1}}@keyframes busySpin{to{transform:rotate(360deg)}}
+@media print{#busy{display:none!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -511,7 +527,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 97</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 98</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -589,7 +605,8 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 
   <section class="summary" id="summary" aria-label="Summary"></section>
 
-  <section class="toolbar" aria-label="Chart controls">
+  <div class="tbbar" id="tbBar"><button class="btn small" type="button" id="btnTbRoll" data-nobusy aria-expanded="true" aria-controls="tbSec" title="Roll up the chart controls to leave more room for the chart. The line beside this button then lists the settings in use.">▴ Roll up controls</button><span class="tbsum" id="tbSum"></span></div>
+  <section class="toolbar" id="tbSec" aria-label="Chart controls">
     <label title="Separate several terms with spaces or commas. Put a phrase in quotes. Start a term with - to exclude it. An outline number such as 1.2.1 matches that WBS element and everything beneath it.">Find<span class="qwrap"><input type="search" id="opt-q" placeholder="Terms: ID, name or WBS path"><select id="opt-qmode" title="Show rows matching any of the terms, or all of them"><option value="any">Any term</option><option value="all">All terms</option></select></span></label>
     <label title="Filter on Activity ID only. Separate several IDs with spaces or commas. A partial ID matches any ID containing it; * and ? are wildcards (A20* matches IDs starting A20); start a term with - to exclude it.">Activity ID<input type="search" id="opt-qid" placeholder="e.g. A20* A3035" class="qid"></label>
     <label>Order
@@ -911,6 +928,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 </main>
 <div class="tip" id="tip" hidden></div>
 
+<div id="busy" role="status" aria-live="polite"><div class="bw"></div><div class="bc"><div class="sp" aria-hidden="true"></div><span class="bm">Working…</span></div></div>
 <script>
 (function(){
 'use strict';
@@ -4186,7 +4204,7 @@ function fnCurve(){const cur=(state.cvSets||[]).find(c=>c.id===state.cvSetCur);i
   if(state.opts.cvMode==='manual')return 'Drawn by hand';if(cd&&cd.sel)return `${SCOPEFN[state.opts.logicScope]||'Delay to'} ${cd.sel.abId||cd.sel.id}`;return 'Ticked delays'}
 function fileName(what,parts,ext){const P=[fnProg(),what,...(parts||[])].map(fnSafe).filter(Boolean);let n=P.join(' - ');if(n.length>150)n=n.slice(0,150).trim();return n.replace(/ /g,'_')+'.'+ext}
 async function doExport(kind){
-  try{
+  busyOn('Preparing the export…');try{await paintFirst();
     if((kind==='csv'||kind==='xlsx')&&!exportRows().length){toast('No rows are ticked for export.');return}
     if(kind==='csv'){
       const q=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -4239,7 +4257,7 @@ async function doExport(kind){
     }
   }catch(err){
     toast(err&&err.message==='large'?'The chart is too large for an image. Use SVG, or filter or narrow the timescale.':'Export failed. Try SVG instead.');
-  }
+  }finally{busyOff()}
 }
 
 /* menus */
@@ -4351,7 +4369,7 @@ function xerErr(f,err){
 async function takeFile(side,f){
   if(!f)return;
   $('#fname-'+side).textContent='Reading '+f.name+'…';
-  try{const d=await readXER(f);if(!d.projs.length)throw new Error('notask');initSrc(side,d);if(side==='ap'&&state.same)initSrc('ab',d)}
+  try{await withBusy('Reading '+f.name+'…',async()=>{const d=await readXER(f);if(!d.projs.length)throw new Error('notask');initSrc(side,d);if(side==='ap'&&state.same)initSrc('ab',d)})}
   catch(err){$('#fname-'+side).textContent=xerErr(f.name,err)}
 }
 /* file handles of the XER files, where the browser gives them (Chrome, Edge), so that the work file can be saved beside the as-built programme */
@@ -4447,7 +4465,7 @@ $('#btnLast').onclick=async()=>{
   let r=null;try{r=await lastDB('get')}catch(e){}
   if(!r){toast('No programmes have been kept in this browser.');syncLastBtn();return}
   try{const x=await kvDB('get','xh');XH={ap:(x&&x.ap)||null,ab:(x&&x.ab)||null}}catch(e){XH={ap:null,ab:null}}
-  if(loadRec(r))toast(`Reloaded ${r.ap.fileName}${r.same||r.single?'':' and '+r.ab.fileName} (copy kept ${new Date(r.saved).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'2-digit'})})`);
+  if(await withBusy('Reloading the programmes…',()=>loadRec(r)))toast(`Reloaded ${r.ap.fileName}${r.same||r.single?'':' and '+r.ab.fileName} (copy kept ${new Date(r.saved).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'2-digit'})})`);
 };
 $('#opt-keeplast').checked=store.get('xerab-keeplast',true)!==false;
 $('#opt-keeplast').addEventListener('change',e=>{store.set('xerab-keeplast',e.target.checked);if(!e.target.checked)lastDB('delete').then(()=>{syncLastBtn();toast('Stored copy removed from this browser')}).catch(()=>{})});
@@ -4539,7 +4557,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='97';
+const APP_VERSION='98';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -4644,12 +4662,12 @@ document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)ret
   e.preventDefault();if(k==='y'||e.shiftKey)redo();else undo()});
 function openViewJson(j,fname,after){
   const label=j.name?`“${esc(j.name)}”`:esc(fname),when=j.saved?new Date(j.saved).toLocaleString('en-AU',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  const go=()=>{try{applyView(j);toast(`${j.workfile?'Work file':'View'} ${j.name?'“'+j.name+'” ':''}applied`);if(after)after()}catch(err){console.error(err);toast('The view could not be applied in full.')}};
+  const go=()=>withBusy('Applying the view…',()=>{try{applyView(j);toast(`${j.workfile?'Work file':'View'} ${j.name?'“'+j.name+'” ':''}applied`);if(after)after()}catch(err){console.error(err);toast('The view could not be applied in full.')}});
   if(j.files&&j.files.ap&&j.files.ap.text){
     vDialog(`<h2>Load view ${label}</h2><p>Saved ${esc(when)}. This view includes the programme files (${esc(j.files.ap.fileName)}${j.files.ab?' and '+esc(j.files.ab.fileName):''}).</p>
       <div class="vfoot"><button class="btn" value="cancel">Cancel</button><button class="btn" value="ok" data-v="view">Apply to the loaded programmes</button><button class="btn primary" value="ok" data-v="files">Load the programmes and view</button></div>`,()=>{});
     const fm=$('#vForm');fm.onsubmit=ev=>{const b=ev.submitter;if(!b||b.value!=='ok')return;ev.preventDefault();$('#vDlg').close();
-      if(b.dataset.v==='files'){const F=j.files,r={single:!!F.single,same:!!F.same,ap:F.ap,ab:F.ab||F.ap,opts:j.setup||{}};if(loadRec(r))go();}
+      if(b.dataset.v==='files'){const F=j.files,r={single:!!F.single,same:!!F.same,ap:F.ap,ab:F.ab||F.ap,opts:j.setup||{}};withBusy('Loading the programmes…',()=>loadRec(r)).then(ok=>{if(ok)go()})}
       else check()};
     return;
   }
@@ -4680,7 +4698,7 @@ function applyPageW(){
   h.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();set((+state.opts.treew||280)+(e.key==='ArrowRight'?20:-20));done()});
 })();
 function saveOpts(){const o=state.opts;store.set('xerab-opts',{aponly:!!o.aponly,band:o.band,basis:o.basis,sort:o.sort,cols:o.cols,group:o.group,ci:o.ci,wbsrows:o.wbsrows,dd:o.dd,namematch:o.namematch,abonly:o.abonly,crit:o.crit,critBy:o.critBy,critTf:o.critTf,curve:o.curve,curveLab:o.curveLab,curveSucc:o.curveSucc,curveShown:o.curveShown,curveAbo:o.curveAbo,forkView:o.forkView,curveHead:o.curveHead,wrap:o.wrap,strip:o.strip,first:o.first,qmode:o.qmode,tree:o.tree,indent:o.indent,pagew:o.pagew,treew:o.treew,logic:o.logic,logicScope:o.logicScope,trailOnly:o.trailOnly,namew:o.namew,lvlmode:o.lvlmode,mirror:!!o.mirror,mirSide:o.mirSide,mirW:o.mirW,mirCols:o.mirCols,mirSync:o.mirSync,cvCatView:o.cvCatView,cvCatMain:o.cvCatMain,winShow:o.winShow,winTblOpen:o.winTblOpen,pdShow:o.pdShow,cvLab:o.cvLab,cvHide:o.cvHide,cvX:o.cvX,cvY:o.cvY,cvPlotH:o.cvPlotH,winColsOff:o.winColsOff,cvSrc:o.cvSrc,cvWbsLvl:o.cvWbsLvl,cvWbsPar:o.cvWbsPar})}
-function syncToolbar(){const o=state.opts;$('#opt-aponly').checked=!!o.aponly;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-crit').value=o.crit||'off';$('#opt-critby').value=o.critBy||'prog';$('#opt-crittf').value=+o.critTf||0;$('#opt-crittf').hidden=o.critBy!=='tf';$('#opt-critby').disabled=$('#opt-crittf').disabled=(o.crit||'off')==='off';$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-shown').checked=!!o.curveShown;$('#cv-abo').checked=o.curveAbo!==false;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-qid').value=o.qid||'';$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode;if($('#cv-cat'))syncCatUI();if($('#cv-win'))winSyncUI();if($('#pdBtn'))pdSync();if($('#cvLabF'))cvLabSync()}
+function syncToolbar(){const o=state.opts;$('#opt-aponly').checked=!!o.aponly;$('#opt-sort').value=o.sort;$('#opt-filter').value=o.filter;$('#opt-thr').value=o.thr;$('#opt-basis').value=o.basis;$('#opt-band').value=o.band;$('#opt-group').checked=o.group;$('#opt-dd').checked=o.dd!==false;$('#opt-abonly').checked=!!o.abonly;$('#opt-crit').value=o.crit||'off';$('#opt-critby').value=o.critBy||'prog';$('#opt-crittf').value=+o.critTf||0;$('#opt-crittf').hidden=o.critBy!=='tf';$('#opt-critby').disabled=$('#opt-crittf').disabled=(o.crit||'off')==='off';$('#opt-curve').checked=!!o.curve;$('#cv-lab').value=o.curveLab||'changes';$('#cv-succ').checked=!!o.curveSucc;$('#cv-shown').checked=!!o.curveShown;$('#cv-abo').checked=o.curveAbo!==false;$('#cv-head').value=o.curveHead||'';$('#opt-q').value=o.q;$('#opt-qid').value=o.qid||'';$('#opt-wrap').checked=o.wrap;$('#opt-strip').checked=o.strip;$('#opt-qmode').value=o.qmode||'any';$('#opt-pagew').value=String(o.pagew||96);applyPageW();$('#opt-indent').checked=o.indent!==false;$('#opt-first').value=o.first||'id';$('#opt-logic').value=o.logic||'ab';$('#opt-logicscope').value=o.logicScope||'all';$('#opt-trailonly').checked=!!o.trailOnly;$('#opt-namew').value=String(o.namew);$('#opt-lvlmode').value=o.lvlmode;if($('#cv-cat'))syncCatUI();if($('#cv-win'))winSyncUI();if($('#pdBtn'))pdSync();if($('#cvLabF'))cvLabSync();if(typeof tbSumUpd==='function')tbSumUpd()}
 $('#opt-wrap').addEventListener('change',e=>{state.opts.wrap=e.target.checked;saveOpts();render()});
 $('#opt-strip').addEventListener('change',e=>{state.opts.strip=e.target.checked;saveOpts();render()});
 $('#opt-logic').addEventListener('change',e=>{state.opts.logic=e.target.value;saveOpts();render()});
@@ -4956,6 +4974,61 @@ function showPage(pg,quiet){
   else if(pg==='out'){renderCurve();renderOut()}
   else if(pg==='rel'){if(!REL.pos.size){const C=relCands(),sel=state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key).filter(k=>C.has(k));if(sel.length){relOpen(sel);return}}$('#relList').innerHTML=[...relCands().values()].slice(0,8000).map(r=>`<option value="${esc((r.abId||r.id)+' — '+dispName(r.name||''))}">`).join('');relRender()}
 }
+/* ---------- busy indicator ----------
+   Long work (comparing, drawing a large chart or curve, applying a set-up, exporting) blocks the page, so nothing can be drawn
+   while it runs. The indicator is therefore put up first, the browser is allowed to draw it, and only then is the work done.
+   Clicks and changes on the controls that can start long work are held for that moment and then passed on unchanged. */
+const BUSY={n:0};
+function busyOn(msg){const el=$('#busy');if(!el)return;BUSY.n++;el.querySelector('.bm').textContent=msg||'Working…';if(!el.classList.contains('on')){el.classList.add('on')}}
+function busyOff(){if(BUSY.n>0)BUSY.n--;if(BUSY.n)return;setTimeout(()=>{if(!BUSY.n){const el=$('#busy');if(el)el.classList.remove('on')}},0)}
+function afterPaint(fn){let done=false;const go=()=>{if(done)return;done=true;fn()};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,120)}
+function paintFirst(){return new Promise(r=>afterPaint(r))}
+async function withBusy(msg,fn){busyOn(msg);try{await paintFirst();return await fn()}finally{busyOff()}}
+{const PG={gantt:'Drawing the Gantt chart…',curve:'Drawing the delay curve…',rel:'Opening the relationships…',out:'Preparing the outputs…',basis:'Writing the basis of comparison…'};
+  const CLICK='#btnCompare,#btnExample,#topbar .tab[data-page],#cvTabMenu [data-ctm],.page button,#mmDrawer [data-mmact="apply"]';
+  const SKIP='[data-nobusy],dialog *,input[type=file]';
+  const msgOf=t=>{if(t.id==='btnCompare')return $('#mode-single').checked?'Reading the programme…':'Comparing the programmes…';if(t.id==='btnExample')return 'Loading the example programmes…';
+    if(t.id==='btnDoExport')return /^Copy/.test(t.textContent)?'Copying…':'Preparing the export…';
+    if(t.matches('#topbar .tab[data-page]'))return PG[t.dataset.page]||'Working…';
+    if(t.closest('#cvTabMenu,#cvSets,#pg-curve'))return 'Drawing the delay curve…';if(t.closest('#pg-out'))return 'Preparing the preview…';
+    if(t.closest('#mmDrawer'))return 'Applying the match…';return 'Working…'};
+  const PASS=new WeakSet();
+  document.addEventListener('click',e=>{
+    if(PASS.has(e)||!e.isTrusted||e.button!==0)return;
+    const t=e.target.closest&&e.target.closest(CLICK);if(!t||t.disabled||t.matches(SKIP)||(t.matches('#topbar .tab[data-page]')&&t.dataset.page==='load'))return;
+    if(t.matches('#topbar .tab[data-page]')&&t.dataset.page===state.page)return;
+    e.stopImmediatePropagation();e.preventDefault();busyOn(msgOf(t));
+    const tg=e.target;afterPaint(()=>{const ev=new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,detail:e.detail,clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,ctrlKey:e.ctrlKey,shiftKey:e.shiftKey,altKey:e.altKey,metaKey:e.metaKey,button:0,buttons:0});
+      PASS.add(ev);try{(tg.isConnected?tg:t).dispatchEvent(ev)}finally{busyOff()}})},true);
+  /* selects and tick boxes on the pages and the chart toolbar */
+  document.addEventListener('change',e=>{
+    if(PASS.has(e)||!e.isTrusted)return;const t=e.target;
+    if(!t.matches||!t.matches('select,input[type=checkbox],input[type=radio]')||!t.closest('.page')||t.matches(SKIP)||t.closest('#pg-load'))return;
+    e.stopImmediatePropagation();busyOn(t.closest('#pg-curve')?'Drawing the delay curve…':t.closest('#pg-out')?'Preparing the preview…':'Working…');
+    afterPaint(()=>{const ev=new Event('change',{bubbles:true});PASS.add(ev);try{t.dispatchEvent(ev)}finally{busyOff()}})},true);
+}
+/* ---------- rolling up the chart controls: the bar shows the settings in use while the controls are hidden ---------- */
+var TBR=store.get('xerab-tbroll',false)===true;
+/* lower-case the first letter of a label for use mid-sentence, unless it begins an abbreviation (P6, AB) */
+const lc1=t=>/^[A-Z][a-z]/.test(t)?t[0].toLowerCase()+t.slice(1):t;
+function tbSumUpd(){const el=$('#tbSum');if(!el)return;if(!TBR){el.innerHTML='';el.title='';return}
+  const v=id=>{const c=$('#'+id);return c?c.value:''},tx=id=>{const c=$('#'+id);return c&&c.selectedOptions&&c.selectedOptions[0]?c.selectedOptions[0].textContent.trim():''},on=id=>{const c=$('#'+id);return !!(c&&c.checked)};
+  const P=[],add=(k,t)=>{if(t)P.push([k,t])};
+  if(v('opt-q').trim())add('Find',`“${v('opt-q').trim()}”${v('opt-qmode')==='all'?' (all terms)':''}`);
+  if(v('opt-qid').trim())add('Activity ID',v('opt-qid').trim());
+  if(v('opt-filter')!=='all')add('Show',tx('opt-filter'));
+  if(!state.single&&+v('opt-thr')>0)add('Min. finish var.',v('opt-thr')+' d');
+  if(v('opt-kind')!=='all')add('Row type',tx('opt-kind'));
+  if(v('opt-lvl')&&v('opt-lvl')!=='0')add('WBS level',lc1(tx('opt-lvlmode'))+' '+tx('opt-lvl'));
+  add('Order',tx('opt-sort'));add('Measure',tx('opt-basis'));
+  if(v('opt-logic')!=='off')add('Logic',tx('opt-logic')+', '+tx('opt-logicscope').replace(/^Selected rows: /,'')+(on('opt-trailonly')?' ('+($('#trailOnlyLbl').textContent||'').trim().toLowerCase()+')':''));
+  if(v('opt-crit')!=='off')add('Critical path',tx('opt-crit')+', '+lc1(tx('opt-critby'))+(v('opt-critby')==='tf'?' '+v('opt-crittf')+' d':''));
+  if(!state.single&&on('opt-abonly'))add('Rows','as-built-only shown');if(!state.single&&on('opt-aponly'))add('Rows','as-planned-only shown');
+  el.innerHTML=P.map(([k,t])=>`<span><b>${esc(k)}</b> ${esc(t)}</span>`).join('');el.title=P.map(([k,t])=>k+': '+t).join('\n')}
+function tbRoll(r,quiet){TBR=!!r;store.set('xerab-tbroll',TBR);document.body.classList.toggle('tb-rolled',TBR);const b=$('#btnTbRoll');if(b){b.textContent=TBR?'▾ Show controls':'▴ Roll up controls';b.setAttribute('aria-expanded',TBR?'false':'true')}tbSumUpd()}
+$('#btnTbRoll').addEventListener('click',()=>tbRoll(!TBR));
+['change','input'].forEach(t=>$('#tbSec').addEventListener(t,()=>{if(TBR)setTimeout(tbSumUpd,0)}));
+tbRoll(TBR,true);
 showPage(state.page,true);
 $('#topbar').addEventListener('click',e=>{if(e.target.closest('[data-pop="match"]')){openMatchDlg();return}const b=e.target.closest('.tab[data-page]');if(!b)return;if(b.dataset.page==='load'){openSetup();return}showPage(b.dataset.page)});
 {const tb=$('#topbar'),setH=()=>document.documentElement.style.setProperty('--toph',tb.offsetHeight+'px');setH();try{new ResizeObserver(setH).observe(tb)}catch(e){addEventListener('resize',setH)}}

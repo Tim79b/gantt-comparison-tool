@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v98 — 11-Dec-26
+
+**Busy indicator and rolling up the chart controls.** While the tool is reading files, comparing the programmes, drawing a large chart or delay curve, applying a set-up, view or work file, preparing the outputs or exporting, a Working panel with a spinner and a note of what is being done (for example “Drawing the delay curve…”) is shown in the middle of the window. It appears only where the work takes more than a quarter of a second, so quick actions are unaffected, and its spinner keeps turning while the page is busy. The chart controls above the Gantt chart can be rolled up with Roll up controls (and restored with Show controls) to leave more room for the chart; while they are rolled up, the line beside the button lists the settings in use: Find, Activity ID, Show, the minimum finish variance, row type, WBS level, order, measure, logic links, critical path and the rows in one programme only. The choice is remembered in the browser.
+
 ## v97 — 10-Dec-26
 
 **As-planned dates in the selected curve table.** Where the curve selected on the delay curve is made of activities (the calculated delay, a category curve or a fork), its table of points now shows the as-planned date of the same end of each activity beside its as-built date, so that the delay at each point can be read from the two dates. The column is also in the copied table and the CSV. Prospective delay and custom series, and the as-built-only activities, which have no as-planned dates, are unchanged.
