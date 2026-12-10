@@ -505,7 +505,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 91</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 92</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -2796,7 +2796,7 @@ function mmClick(e){
   if(act==='clear'){if(!confirmInline(b,'Remove all manual matches?'))return;if(state.mmEdit!=null)mmEditEnd();state.manual=[];saveManual();recompare();toast('All manual matches removed');return}
   if(act==='save'){const R=state.res,P=x=>({file:(state.prov&&state.prov[x]&&state.prov[x].fileName)||'',project:(R[x].proj&&R[x].proj.code)||''});
     const j={tool:'As-Planned v As-Built (P6 XER)',type:'manual-matches',saved:new Date().toISOString(),ap:P('ap'),ab:P('ab'),matches:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab}))};
-    download(new Blob([JSON.stringify(j,null,2)],{type:'application/json'}),`manual-matches-${(j.ap.project||'ap').replace(/[^\w.-]+/g,'_')}-${(j.ab.project||'ab').replace(/[^\w.-]+/g,'_')}.json`);return}
+    download(new Blob([JSON.stringify(j,null,2)],{type:'application/json'}),fileName('Manual matches',[],'json'));return}
   if(act==='load'){$('#mmFile').click();return}
 }
 $('#lower').addEventListener('click',mmClick);$('#mmDrawer').addEventListener('click',mmClick);
@@ -4004,7 +4004,7 @@ $('#cvWinTable').addEventListener('click',e=>{const b=e.target.closest('[data-wt
   if(a==='fold'){state.opts.winTblOpen=state.opts.winTblOpen===false;saveOpts();winTableRender();return}
   if(a==='colsall'||a==='colsdef'){state.opts.winColsOff=[];saveOpts();winTableRender();return}
   if(a==='copy'){copyText(winTableAoa(T,false).map(r=>r.map(x=>x==null?'':x).join('\t')).join('\n'),'Windows table copied');return}
-  const nm=BASEN()+'-windows';
+  const nm=fileName('Windows table',[fnCurve()],'x').slice(0,-2);
   if(a==='csv'){const q=x=>{x=x==null?'':String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};download(new Blob(['\ufeff'+winTableAoa(T,false).map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),nm+'.csv');return}
   if(a==='xlsx'){if(typeof XLSX==='undefined'){toast('The Excel library failed to load. Use CSV instead.');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,winSheet(T),'Windows');download(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nm+'.xlsx')}});
 function winSheet(T){const A=winTableAoa(T,true),DC=T.cols.map((c,i)=>c.date?i:-1).filter(i=>i>=0),ws=XLSX.utils.aoa_to_sheet(A.map(r=>r.map((x,i)=>DC.includes(i)&&typeof x==='number'?null:x)));
@@ -4121,12 +4121,28 @@ function svgCanvas(x,maxDim){
   });
 }
 const BASE0='as-planned-v-as-built-xer',BASEN=()=>state.single?'programme-xer':BASE0;
+/* ---------- file names of the exports: the programmes, then what the file holds, then what it is limited to, e.g.
+   "BL01 v U14 - Delay curve - Longest path to PC - 150mm.png" ---------- */
+function fnSafe(t){return String(t||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')}
+function fnProg(){const R=state.res;if(!R||state.example)return 'Example';const c=sd=>(R[sd]&&R[sd].proj&&(R[sd].proj.code||R[sd].proj.name))||'';
+  const a=c('ap'),b=c('ab');return state.single?(a||'Programme'):(a&&b?`${a} v ${b}`:BASE0)}
+function fnIds(){const ids=(state.rows||[]).filter(r=>state.sel&&state.sel.has(r.id)).map(r=>r.abId||r.apId||r.id);return ids.length?ids.slice(0,2).join(', ')+(ids.length>2?` and ${ids.length-2} more`:''):''}
+const SCOPEFN={direct:'Direct links of',trail:'Logic trail of',pred:'Predecessors of',succ:'Successors of',path:'Shortest path to',long:'Longest path to',float:'Lowest float path to'};
+/* what the Gantt chart is limited to: a WBS element, a logic trace from the selected activities, or filters */
+function fnGanttScope(){const P=[];if(state.focus)P.push('WBS '+wbsCodeOf(state.focus));
+  const sc=state.opts.logicScope,ids=fnIds();if(sc&&sc!=='all'&&state.opts.logic!=='off'&&ids)P.push(`${SCOPEFN[sc]||'Logic of'} ${ids}`);
+  if(filterDesc())P.push('filtered');return P.join(' - ')}
+/* what the delay curve shows: the curve set-up's name, else its heading, else how it is drawn */
+function fnCurve(){const cur=(state.cvSets||[]).find(c=>c.id===state.cvSetCur);if(cur)return cur.name;const cd=state.curve;
+  if(state.opts.curveHead)return state.opts.curveHead;if(cd&&cd.wbs&&cd.wbs.lv)return `WBS level ${cd.wbs.lv}${cd.wbs.par?' within '+cd.wbs.parName:''}`;
+  if(state.opts.cvMode==='manual')return 'Drawn by hand';if(cd&&cd.sel)return `${SCOPEFN[state.opts.logicScope]||'Delay to'} ${cd.sel.abId||cd.sel.id}`;return 'Ticked delays'}
+function fileName(what,parts,ext){const P=[fnProg(),what,...(parts||[])].map(fnSafe).filter(Boolean);let n=P.join(' - ');if(n.length>150)n=n.slice(0,150).trim();return n+'.'+ext}
 async function doExport(kind){
   try{
     if((kind==='csv'||kind==='xlsx')&&!exportRows().length){toast('No rows are ticked for export.');return}
     if(kind==='csv'){
       const q=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-      return download(new Blob(['﻿'+tableRows().map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),BASEN()+'.csv');
+      return download(new Blob(['﻿'+tableRows().map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),fileName(state.single?'Programme table':'Comparison table',[fnGanttScope()],'csv'));
     }
     if(kind==='xlsx'){
       if(typeof XLSX==='undefined'){toast('The Excel library failed to load. Use CSV instead.');return}
@@ -4139,10 +4155,10 @@ async function doExport(kind){
       const bs=XLSX.utils.aoa_to_sheet([['Basis of comparison'],...basisItems().map((s,i)=>[`${i+1}. ${s}`]),[''],...(state.prov?provLine().split('\n').map(l=>[l]):[['Illustrative example data']]),...(filterDesc()?[[''],['Filters applied: '+filterDesc()]]:[])]);
       bs['!cols']=[{wch:140}];XLSX.utils.book_append_sheet(wb,bs,'Basis');
       {const WT=winTableData();if(WT)XLSX.utils.book_append_sheet(wb,winSheet(WT),'Windows')}
-      return download(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),BASEN()+'.xlsx');
+      return download(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fileName(state.single?'Programme table':'Comparison table',[fnGanttScope()],'xlsx'));
     }
     const x=exportSvg();if(!x){toast(state.items.some(t=>t.t==='a')?'No rows are ticked for export. Tick at least one row in the Export column.':'There is no chart to export.');return}
-    const P=x.pages,n=P.length,nm=(i,ext)=>BASEN()+(x.screen?'':`-${state.rep.w}mm`)+(n>1?`-p${i+1}of${n}`:'')+'.'+ext;
+    const P=x.pages,n=P.length,nm=(i,ext)=>fileName(state.single?'Programme chart':'Gantt chart',[fnGanttScope(),x.screen?'':`${state.rep.w}mm`,n>1?`page ${i+1} of ${n}`:''],ext);
     if(kind==='svg'){for(let i=0;i<n;i++)await download(new Blob([P[i].svg],{type:'image/svg+xml'}),nm(i,'svg'));return}
     if(kind==='png'){
       for(let i=0;i<n;i++){
@@ -4171,7 +4187,7 @@ async function doExport(kind){
         }
       }
       doc.setProperties({title:repHeading()||(state.single?'Programme (P6 XER)':'As-planned v as-built programme comparison (P6 XER)')});
-      return download(doc.output('blob'),nm(0,'pdf').replace(/-p1of\d+/,''));
+      return download(doc.output('blob'),nm(0,'pdf').replace(/ - page 1 of \d+/,''));
     }
   }catch(err){
     toast(err&&err.message==='large'?'The chart is too large for an image. Use SVG, or filter or narrow the timescale.':'Export failed. Try SVG instead.');
@@ -4465,7 +4481,7 @@ $('#vSave').addEventListener('click',()=>{closeViews();
     <div class="vfoot"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok">Save view</button></div>`,f=>{
     const name=f.vname.value.trim(),wf=!!(f.vfiles&&f.vfiles.checked&&can),j=buildView(name,wf),I=j.programmes||{};
     const slug=x=>String(x||'').replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'');
-    const fn=`view-${slug(I.ap&&I.ap.code)||'ap'}${I.ab?'-'+(slug(I.ab.code)||'ab'):''}${name?'-'+slug(name).slice(0,40):''}.json`;
+    const fn=fileName('View',[name],'json');
     download(new Blob([JSON.stringify(j,null,wf?0:2)],{type:'application/json'}),fn);toast(`View saved${wf?' with the programme files':''}`)});
 });
 $('#vLoad').addEventListener('click',()=>{closeViews();$('#vFile').value='';$('#vFile').click()});
@@ -4475,7 +4491,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='91';
+const APP_VERSION='92';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -4675,7 +4691,7 @@ $('#cvTable').addEventListener('change',e=>{
 });
 $('#curveCard').addEventListener('click',async e=>{
   const b=e.target.closest('[data-cv]');if(!b||b.disabled)return;const cd=state.curve;if(!cd||!cd.pts||!cd.pts.length)return;if(b.dataset.cv!=='copy'&&!cd.plot.length)return;
-  const U=unit(),nm=BASEN()+'-delay-curve'+(state.rep.on?`-${state.rep.w}mm`:'');
+  const U=unit(),nm=fileName('Delay curve',[fnCurve(),state.rep.on?`${state.rep.w}mm`:''],'x').slice(0,-2);
   try{
     if(b.dataset.cv==='copy'){const rows=curveRows(cd);const LKc=curveLabelKeys(cd);copyText([['Plotted','Labelled','#','Delay at','Activity ID','Activity name','AP date','AB date',`Delay (${U})`,`Change (${U})`,'Equal alternative',...(cvCats().length?['Category']:[])].join('\t'),...rows.map(r=>[r.on?'Yes':'No',r.on&&LKc.has(r.key)?'Yes':'No',...r.cells,...(cvCats().length?[cvCatObjs(r.key).map(c=>c.name).join(' + ')]:[])].join('\t')),...(cd.abo||[]).map(a=>[a.on?'Yes':'No',a.on&&LKc.has(a.key)?'Yes':'No','','Finish',a.id,dispName(a.name||''),'',fD(a.x)+(a.onlyStart?' (start)':'')+(a.fc?' (fcst)':''),a.on&&a.y!=null?`${a.y} (as built only; ${a.how==='held'?'held':'interpolated'})`:'as built only','',''].join('\t')),...(cd.forks||[]).flatMap(f=>f.pts.map(q=>[f.split?`Split of ${f.pkg}: ${idOfKey(f.p)}`:`Fork via ${idOfKey(f.p)} into ${idOfKey(f.at)}`,LKc.has(q.r.key)?'Yes':'No','','Finish',q.r.abId||q.r.id,dispName(q.r.name),fD(q.r.aF),fD(q.x)+(q.fc?' (fcst)':''),q.y,'',''].join('\t')))].join('\n'),'Delay curve table copied');return}
     const x=curveSvg(cd,state.rep.on);

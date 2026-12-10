@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v92 — 10-Dec-26
+
+**Descriptive names for exported files.** Exported files are now named after what they hold: the programmes compared (project codes), then the content, then what it is limited to, then the report size and page, for example “BL01 v U14 - Gantt chart - Longest path to MS-0080 - 150mm - page 1 of 2.png”, “BL01 v U14 - Delay curve - Longest path to PC - 150mm.png” (the curve set-up’s name, else the curve heading or how the curve is drawn), “BL01 v U14 - Comparison table - filtered.xlsx”, “BL01 v U14 - Windows table - Longest path to PC.csv”, and “BL01 v U14 - View - name.json” and “BL01 v U14 - Manual matches.json”. The Gantt chart and table names record a WBS element shown, a logic trace from the selected activities, and whether filters apply. Characters that Windows does not allow in file names are removed.
+
 ## v91 — 10-Dec-26
 
 **Faster delay curve page.** The delay curve page is much faster with large programmes; with a programme of about 3,200 activities and a 2,100-point curve, opening the page fell from 3.1 to 1.0 seconds and New curve from 5.0 to 1.1 seconds (measured on a fast machine; slower computers gain proportionately). The comment boxes in the windows table now size themselves without making the browser lay out the whole page once per box (the main cause of the hang); applying a curve set-up or starting a new curve draws the curve once instead of twice; the curve table shows its first 400 rows, with a button to show the rest; sorting by WBS is quicker; and the curve no longer forces a page layout to measure its width. Nothing in the analysis or its results changes.
