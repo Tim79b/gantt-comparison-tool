@@ -342,6 +342,7 @@ label.chk{flex-direction:row !important;align-items:center;gap:8px !important;fo
 .wtcolmenu label{display:flex;gap:6px;align-items:center;white-space:nowrap}.wtcolfoot{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
 td.wtnote{min-width:200px;padding:2px 4px}td.wtnote textarea{width:100%;min-width:180px;box-sizing:border-box;font:inherit;font-size:12.5px;border:1px solid transparent;border-radius:4px;background:transparent;padding:3px 5px;resize:vertical;color:var(--ink)}
 td.wtnote textarea:hover{border-color:var(--rule-soft)}td.wtnote textarea:focus{border-color:var(--accent);background:var(--surface);outline:none}
+.cvtab .tab[data-page]{padding-right:3px}.cvtab .cvtabc{padding-left:3px;padding-right:6px}.cvtab .menu{min-width:300px}.menu button.on b{color:var(--accent)}
 .cv-sets{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:0 0 8px;margin-bottom:8px;border-bottom:1px solid var(--rule-soft);font-size:12.5px}
 .cv-sets .cvs-l{display:inline-flex;align-items:center;gap:6px;font-weight:600}.cv-sets select{font:inherit;font-weight:400;max-width:340px;padding:3px 6px}.cvs-st{font-size:12px}
 .cv-rz{height:12px;margin:2px 0 4px;cursor:row-resize;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:4px}
@@ -503,7 +504,7 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 89</a></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 90</a></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -525,7 +526,8 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
       <span class="tabsep" aria-hidden="true"></span>
       <button class="tab" type="button" data-page="gantt">Gantt chart</button>
       <button class="tab cmp-only" type="button" id="tabMatch" data-pop="match" title="Summary of the manual matches: check, edit or remove them">Manual matching</button>
-      <button class="tab cmp-only" type="button" data-page="curve">Delay curve</button>
+      <span class="vwrap cmp-only cvtab"><button class="tab" type="button" data-page="curve">Delay curve</button><button class="tab tabbtn cvtabc" id="cvTabBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cvTabMenu" title="Choose a saved delay curve, or start a new one" aria-label="Delay curves"><span class="caret" aria-hidden="true">▾</span></button>
+        <div class="menu" id="cvTabMenu" hidden></div></span>
       <button class="tab" type="button" data-page="rel">Relationships</button>
       <button class="tab" type="button" data-page="out">Outputs</button>
       <button class="tab" type="button" data-page="basis"><span data-single-label="Basis of presentation">Basis of comparison</span></button>
@@ -929,10 +931,12 @@ const store={
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
 
+/* the default display options (a fresh copy each call) */
+function OPT_DEF(){return {basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',abonly:false,crit:'off',critBy:'prog',critTf:0,curve:false,curveLab:'changes',curveSucc:false,curveShown:false,curveAbo:true,curveHead:'',wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}}
 const state={
   src:{ap:null,ab:null}, same:false,
   rows:[], apOnly:[], abOnly:[], warn:[], hasGroup:false, example:true, prov:null,
-  opts:Object.assign({basis:'cal',sort:'path',filter:'all',thr:0,q:'',ppd:3,group:false,ci:true,wbsrows:true,dd:true,namematch:'off',abonly:false,crit:'off',critBy:'prog',critTf:0,curve:false,curveLab:'changes',curveSucc:false,curveShown:false,curveAbo:true,curveHead:'',wrap:true,strip:false,first:'id',qmode:'any',tree:true,indent:true,pagew:96,treew:280,logic:'ab',logicScope:'all',trailOnly:false,namew:280,lvl:0,lvlmode:'eq',kind:'all',cols:['dS','dF','dD'],band:'tint'}, store.get('xerab-opts',{})),
+  opts:Object.assign(OPT_DEF(), store.get('xerab-opts',{})),
   fit:true, fitLock:true, rpadExtra:0, idW:92, colW:store.get('xerab-colw',{})||{}, items:[], exp:null, collapsed:new Set(), wsel:new Set(), focus:null, tree:null, sel:new Set(), excl:new Set(), lastCb:null, maxLvl:0,
   colours:store.get('xerab-colours',{})||{}, preset:store.get('xerab-preset','')||''
 };
@@ -3819,6 +3823,15 @@ function cvSetSnap(){const o={};for(const [k,v] of Object.entries(state.opts))if
   return {opts:o,sets:{sel:A(state.sel),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks),cvMan:(state.cvMan||[]).slice(),cvDrawing:!!state.cvDrawing},
     cvCat:cvCatClean(state.cvCat),labAdj:JSON.parse(JSON.stringify(state.cvLabAdj||{})),winOn:Object.fromEntries((state.win||[]).map(w=>[w.id,!!w.on])),pdOn:Object.fromEntries((state.pd||[]).map(x=>[x.id,x.on!==false]))}}
 function cvSetSig(d){return JSON.stringify(d)}
+/* a new, unmodified curve: the default curve settings (keeping the plot height, whether the curve is included in the outputs, and the windows table layout), nothing selected, ticked, drawn, excluded or labelled by hand, no categories assigned (the categories themselves are kept), and every window and series shown */
+const CVSET_KEEP=new Set(['curve','cvPlotH','winTblOpen','winColsOff']);
+function cvBlankSnap(){const D=OPT_DEF(),o={};for(const [k,v] of Object.entries(D))if(CVSET_RE.test(k))o[k]=v;for(const k of CVSET_KEEP)if(k in state.opts)o[k]=JSON.parse(JSON.stringify(state.opts[k]));
+  const cc=cvCatClean(state.cvCat);cc.of={};
+  return {opts:o,sets:{sel:[],dS:[],dFoff:[],curveExcl:[],curveLabSet:[],curveForks:[],cvMan:[],cvDrawing:false},cvCat:cc,labAdj:{},winOn:Object.fromEntries((state.win||[]).map(w=>[w.id,true])),pdOn:Object.fromEntries((state.pd||[]).map(x=>[x.id,true]))}}
+function cvIsBlank(){const a=cvSetSnap(),b=cvBlankSnap();return cvSetSig({...a,opts:Object.fromEntries(Object.entries(a.opts).sort())})===cvSetSig({...b,opts:Object.fromEntries(Object.entries(b.opts).sort())})}
+/* whether starting a new curve would lose work not kept in a set-up */
+function cvUnsaved(){const L=state.cvSets||[],cur=L.find(c=>c.id===state.cvSetCur);return cur?cvSetSig(cvSetSnap())!==cvSetSig(cur.d):!cvIsBlank()}
+function cvNew(){cvSetApply({id:null,d:cvBlankSnap()});toast('New delay curve started. Choose the activities to plot, then Save as… to keep it.')}
 function cvSetApply(c){const d=c.d,set=a=>new Set(Array.isArray(a)?a:[]);
   for(const k of Object.keys(state.opts))if(CVSET_RE.test(k)&&!(k in (d.opts||{})))delete state.opts[k];
   Object.assign(state.opts,JSON.parse(JSON.stringify(d.opts||{})));
@@ -3833,7 +3846,7 @@ function cvSetsRender(){
   const el=$('#cvSets');if(!el)return;const L=state.cvSets||[],cur=L.find(c=>c.id===state.cvSetCur)||null,mod=cur?cvSetSig(cvSetSnap())!==cvSetSig(cur.d):false;
   el.innerHTML=`<label class="cvs-l" title="A curve set-up keeps everything that defines this delay curve, so that several curves can be prepared for one analysis and each brought back exactly">Curve set-up
     <select id="cvSetSel"><option value="">${L.length?'— Unsaved set-up —':'No set-ups saved yet'}</option>${L.map(c=>`<option value="${esc(c.id)}"${cur&&c.id===cur.id?' selected':''}>${esc(c.name)}${cur&&c.id===cur.id&&mod?' (changed)':''}</option>`).join('')}</select></label>
-    <button class="btn small" type="button" data-cs="save" title="Save the curve as it stands as a new set-up">Save as…</button>
+    <button class="btn small" type="button" data-cs="new" title="Start a new, unmodified delay curve: default settings, with nothing selected, ticked, drawn or labelled by hand and no categories assigned. Saved set-ups are not changed.">New curve</button><button class="btn small" type="button" data-cs="save" title="Save the curve as it stands as a new set-up">Save as…</button>
     ${cur?`<button class="btn small${mod?' primary':''}" type="button" data-cs="update" title="Replace “${esc(cur.name)}” with the curve as it stands"${mod?'':' disabled'}>Update</button><button class="btn small" type="button" data-cs="revert" title="Reset the curve to “${esc(cur.name)}” as saved"${mod?'':' disabled'}>Reset</button><button class="btn small" type="button" data-cs="rename">Rename…</button><button class="btn small" type="button" data-cs="del" title="Delete this set-up (the curve as shown is not changed)">Delete</button>`:''}
     <span class="mut cvs-st">${cur?(mod?'Changed since saved':`Saved ${esc(cur.saved?fDT(cur.saved):'')}`):L.length?`${L.length} set-up${L.length===1?'':'s'} saved`:''}</span>`;
 }
@@ -3843,6 +3856,7 @@ $('#cvSets').addEventListener('change',e=>{if(e.target.id!=='cvSetSel')return;co
   if(!id){state.cvSetCur=null;cvSetsRender();return}
   const c=L.find(x=>x.id===id);if(c){cvSetApply(c);toast(`Curve set-up “${c.name}” applied`)}});
 $('#cvSets').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;const a=b.dataset.cs,L=state.cvSets||(state.cvSets=[]),cur=L.find(c=>c.id===state.cvSetCur);
+  if(a==='new'){if(cvUnsaved()&&!confirmInline(b))return;cvNew();return}
   if(a==='save'){cvSetName('Save curve set-up','',n=>{if(L.some(c=>c.name.toLowerCase()===n.toLowerCase())){toast(`A set-up named “${n}” already exists; choose another name or update it.`);return}
     const c={id:'c'+Date.now().toString(36),name:n,saved:new Date().toISOString(),d:cvSetSnap()};L.push(c);state.cvSetCur=c.id;saveCS();wfSoon();cvSetsRender();toast(`Curve set-up “${n}” saved`)});return}
   if(!cur)return;
@@ -4419,6 +4433,17 @@ function vDialog(html,onOk){const d=$('#vDlg'),f=$('#vForm');f.innerHTML=html;
   f.onsubmit=e=>{const v=e.submitter&&e.submitter.value;if(v==='ok'){e.preventDefault();d.close();onOk(f)}};
   d.showModal();const first=f.querySelector('input[type=text],button[value=ok]');if(first)first.focus()}
 const closeViews=menu($('#btnViews'),$('#viewsMenu'));
+/* Delay curve tab menu: the saved curve set-ups, a new curve, and saving the curve as it stands */
+function cvTabMenuFill(){const L=state.cvSets||[],cur=L.find(c=>c.id===state.cvSetCur),mod=cur&&cvSetSig(cvSetSnap())!==cvSetSig(cur.d);
+  $('#cvTabMenu').innerHTML=`<button type="button" data-ctm="new"><b>New curve</b><span>Start an unmodified delay curve; saved set-ups are kept${!state.res?'':cvUnsaved()?'. The curve shown has changes not saved: they can be undone':''}</span></button>
+  ${L.length?'<div class="msep"></div>'+L.map(c=>`<button type="button" data-ctm="set" data-id="${esc(c.id)}"${cur&&c.id===cur.id?' class="on"':''}><b>${cur&&c.id===cur.id?'✓ ':''}${esc(c.name)}${cur&&c.id===cur.id&&mod?' (changed)':''}</b><span>${cur&&c.id===cur.id?(mod?'Shown, with changes not saved; choose to reset it':'Shown'):'Saved '+esc(fDT(c.saved))}</span></button>`).join(''):''}
+  <div class="msep"></div><button type="button" data-ctm="save"><b>Save the curve as a set-up…</b><span>Keep the delay curve as it stands under a name</span></button>`}
+$('#cvTabBtn').addEventListener('click',()=>{if(!state.res)return;cvTabMenuFill()});
+const closeCvTab=menu($('#cvTabBtn'),$('#cvTabMenu'));
+$('#cvTabMenu').addEventListener('click',e=>{const b=e.target.closest('[data-ctm]');if(!b)return;closeCvTab();const a=b.dataset.ctm;if(state.page!=='curve')showPage('curve');
+  if(a==='new'){cvNew();return}
+  if(a==='set'){const c=(state.cvSets||[]).find(x=>x.id===b.dataset.id);if(c){cvSetApply(c);toast(`Curve set-up “${c.name}” applied`)}return}
+  if(a==='save'){const sb=$('#cvSets [data-cs=save]');if(sb)sb.click()}});
 $('#vSave').addEventListener('click',()=>{closeViews();
   if(!state.res){toast('Load programmes first.');return}
   const can=srcHasText(),I=viewIdent(),nm=I?(I.single?I.ap.code:`${I.ap.code} v ${I.ab.code}`):'';
@@ -4439,7 +4464,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='89';
+const APP_VERSION='90';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);

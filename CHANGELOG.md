@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v90 — 10-Dec-26
+
+**New curve, and a Delay curve menu.** A New curve button on the curve set-up bar starts a new, unmodified delay curve: the default curve settings, with nothing selected, ticked, drawn, excluded or labelled by hand, no categories assigned (the categories themselves are kept) and every window and series shown; the plot height, the windows table layout and whether the curve is included in the outputs are kept. Saved set-ups are not changed. Where the curve shown has changes not saved in a set-up, New curve asks for a second click, and it can be undone. The Delay curve tab has a drop-down arrow listing New curve, each saved set-up (the one shown is ticked, marked (changed) where it has changed) and Save the curve as a set-up, so a curve can be chosen or started from any page.
+
 ## v89 — 10-Dec-26
 
 **Curve set-ups.** A Curve set-up bar at the top of the delay curve card saves the curve as it stands under a name, so that several delay curves can be prepared for one analysis and each brought back exactly. A set-up keeps everything that defines the curve: its mode, source and logic path settings, the activities selected, the delays ticked, the points drawn by hand, forks and exclusions, labels and their positions, categories, the delay axis, timeline extent and height, and which windows and series are shown. Choosing a set-up from the list applies it; when the curve has changed since it was saved the list shows (changed), Update replaces the set-up with the curve as it stands and Reset returns the curve to it; set-ups can be renamed and deleted. They are kept for these programmes in this browser, in saved views and in the work file, and applying one can be undone.
