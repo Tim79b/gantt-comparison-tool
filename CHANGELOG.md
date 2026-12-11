@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v103 — 11-Dec-26
+
+**Window titles wrapped within their windows; hiding uncategorised points.** The titles of the windows above the delay curve now wrap within the width of their own window (up to five lines), instead of running on past it; a window too narrow for its title shows its number, with the full title on hovering. The space above the plot grows to fit, and titles are stacked only where windows overlap. The same layout is used in exports. Where categories are defined, a button above the curve table hides or shows the points with no category (with a count of them); the curve itself is unchanged. The choice is remembered with the other settings.
+
 ## v102 — 11-Dec-26
 
 **Columns of the selected curve table, with overridden dates marked.** The table of the selected curve's points now has a Columns menu, like the windows table, to choose the columns shown, copied and saved as CSV (Default columns restores them); the date column is always shown. Where the curve is made of activities, an as-built date that has been overridden is marked ▼ (and highlighted), a validated date ✓ and a custom activity ✚, as on the Gantt chart, and two further columns are offered: As-built date basis (actual, forecast, overridden with the programme's own date, validated, or custom activity) and Basis of override, validation or custom activity (the source entered). These two columns are shown by default where any point on the curve has an override, validation or custom activity, and the heading above the table counts them. The choice of columns is remembered in the browser, curve set-ups, saved views and the work file.
