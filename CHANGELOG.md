@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v107 — 11-Dec-26
+
+**Labels on the category curves where the overall curve is not drawn.** Where the overall delay curve is not drawn (hidden in the legend, Overall curve unticked, or the categories drawn as cumulative contributions), the labels chosen in the curve table are now attached to the point on the first category curve shown that includes the activity, at its place on that curve, rather than not being drawn; they keep clear of the category curves' points. This corrects Version 106, in which such labels were all marked “not shown” in the curve table. A label is marked “not shown” only where the point is on no curve that is drawn (for example, its series hidden in the legend), with the reason on hovering.
+
 ## v106 — 11-Dec-26
 
 **Labels fitted to the series shown.** Labels on the delay curve are now placed clear only of the points actually drawn: the points of a series hidden in the legend, uncategorised points hidden, points outside the part of the curve shown, and the overall curve's points where only the category curves are drawn no longer take up room, so more labels fit as series are hidden or the extent is narrowed. With a curve selected, its labels are placed first, so they can use the room the faded curves' labels would otherwise take (they may move a little when the curve is selected). In the curve table, “no room” now marks only a label for which there was no clear space; a ticked label not drawn for another reason is marked “not shown”, with the reason on hovering (series hidden, uncategorised points hidden, outside the part shown, or overall curve hidden).

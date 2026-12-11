@@ -532,7 +532,7 @@ body.tb-rolled .tbbar{margin-bottom:10px}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 106</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 107</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -3773,16 +3773,21 @@ function drawCurve(cd,opt){
       PDS.push(cu?`<path d="M${x.toFixed(1)} ${(y-R2).toFixed(1)}L${(x+R2).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y+R2).toFixed(1)}L${(x-R2).toFixed(1)} ${y.toFixed(1)}Z" fill="${q.join?sr.col:C.surface}" stroke="${sr.col}" stroke-width="1.6">${tt}</path>`:`<rect x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(2*r).toFixed(1)}" fill="${q.join?sr.col:C.surface}" stroke="${sr.col}" stroke-width="1.6">${tt}</rect>`);
       }PDS.push('</g>')}
   t.push(...PDS);if(CLP)t.push('</g>');
-  const allP=pts.concat(abP,FP,OFF),placed=[],LK=curveLabelKeys(cd),kp=p=>p.pk||p.r.key,want=HM&&!CJ?[]:allP.filter(p=>LK.has(kp(p))),done=new Set();
+  const allP=pts.concat(abP,FP,OFF),placed=[],LK=curveLabelKeys(cd),kp=p=>p.pk||p.r.key,want=allP.filter(p=>LK.has(kp(p))),done=new Set();
   const maxW=(px1-px0)*0.36,LHt=fs*1.2,PADX=fs*0.45,PADY=fs*0.3,LF=cvLabFields(),ADJ=state.cvLabAdj||{},lfont=`${fs}px ${FF}`;
   /* labels: what they show follows the Label text choices; each can be dragged to a new position, and resized by its corner handle (the text re-wraps); double-click returns it to automatic placement */
   const cands=[];
+  /* where a point's label is anchored: on the overall curve where that is drawn; otherwise (the overall curve hidden, or the category curves
+     drawn as cumulative contributions) on the first category curve shown that includes the point, at its place on that curve */
+  const mainDrawn=!HD.has('main')&&!(HM&&!CJ),catAt=new Map();
+  if(CS)for(const s of CS.S){if(HD.has('cat:'+s.c.id))continue;for(const q of s.pts)if(q.own&&q.p&&!catAt.has(q.p))catAt.set(q.p,{x:q.x,y:q.y,g:'cat:'+s.c.id})}
+  const anchorOf=p=>{if(p.abo||OFF.includes(p)||mainDrawn||!CS)return {x:p.x,y:p.y};for(const f of FKS)if(f.pts.includes(p))return {x:p.x,y:p.y};return catAt.get(p)||null};
   for(const p of want){
     const l1=[LF.id?(p.r.abId||p.r.id):'',LF.name?dispName(p.r.name):''].filter(Boolean).join(', ');
     let l2;
     if(p.abo){const a=[LF.kind?'As built only':'',LF.date?`${fD(p.x)}${p.fc?' (fcst)':''}`:''].filter(Boolean).join(' ');l2=a+(LF.delay?`${a?', ':''}${p.abo.how==='held'?'':'≈ '}${sg(p.y)} ${U} ${p.abo.how==='held'?'(held)':'(interpolated)'}`:'')}
     else{const a=[LF.kind?`${p.fc?'Forecast':'Calculated'} ${hasS&&p.kind?(p.kind==='s'?'start ':'finish '):''}delay`:'',LF.date?fD(p.x):''].filter(Boolean).join(' ');l2=a+(LF.delay?`${a?', ':''}${sg(p.y)} ${U}`:'')}
-    cands.push({key:kp(p),p,px:X(p.x),py:Y(p.y),L:[{t:l1,c:C.ink},{t:l2,c:p.abo?C.muted:p.fork?(FKS.find(f=>f.pts.includes(p))||{}).col||C.muted:p.y>0?OI.verm:p.y<0?OI.green:C.muted}].filter(l=>l.t)});
+    const AN=anchorOf(p);cands.push({key:kp(p),p,ag:AN&&AN.g||null,noAnchor:!AN,px:X(AN?AN.x:p.x),py:Y(AN?AN.y:p.y),L:[{t:l1,c:C.ink},{t:l2,c:p.abo?C.muted:p.fork?(FKS.find(f=>f.pts.includes(p))||{}).col||C.muted:p.y>0?OI.verm:p.y<0?OI.green:C.muted}].filter(l=>l.t)});
   }
   for(const sr of PD)if(sr.lab!==false)for(const q of sr.pts){
     const l1=[LF.id?pdShort(sr):'',LF.name?q.basis:''].filter(Boolean).join(' — ');
@@ -3794,16 +3799,16 @@ function drawCurve(cd,opt){
   /* labels keep clear of the points actually drawn: not those of a series hidden from the legend, uncategorised points hidden, points
      outside the extent shown, or the points of the overall curve where only the category curves are drawn (their own points are used instead) */
   const inPl=(x,y)=>x>=px0-0.5&&x<=px1+0.5&&y>=py0-0.5&&y<=py1+0.5,drawnP=p=>{const g=grpP(p);if(HD.has(g))return false;if(g==='main'&&(UNC(p)||(HM&&!CJ)))return false;return true};
-  const occupied=allP.filter(drawnP).map(q=>({x:X(q.x),y:Y(q.y)})).concat(CS&&HM&&!CJ?CS.S.filter(s=>!HD.has('cat:'+s.c.id)).flatMap(s=>s.pts.map(q=>({x:X(q.x),y:Y(q.y)}))):[],PD.filter(sr=>!HD.has('pd:'+sr.id)).flatMap(sr=>sr.pts.map(q=>({x:X(q.x),y:Y(q.y)})))).filter(q=>inPl(q.x,q.y));
+  const occupied=allP.filter(drawnP).map(q=>({x:X(q.x),y:Y(q.y)})).concat(CS&&!mainDrawn?CS.S.filter(s=>!HD.has('cat:'+s.c.id)).flatMap(s=>s.pts.map(q=>({x:X(q.x),y:Y(q.y)}))):[],PD.filter(sr=>!HD.has('pd:'+sr.id)).flatMap(sr=>sr.pts.map(q=>({x:X(q.x),y:Y(q.y)})))).filter(q=>inPl(q.x,q.y));
   /* why a label wanted is not drawn, other than for want of room (shown in the curve table instead of "no room") */
-  const why=new Map();if(HM&&!CJ)for(const p of allP.filter(p=>LK.has(kp(p))&&grpP(p)==='main'))why.set(kp(p),'the overall curve is hidden');
+  const why=new Map();
   /* where a curve is selected on screen, only its own labels are drawn (the others keep their places, so nothing moves); a category curve joined through its own points keeps the labels of its activities */
-  const focLab=c=>{if(!FOC)return true;const g=grpOf(c);if(g===FOC)return true;return CJ&&g==='main'&&FOC.startsWith('cat:')&&cvCatIds(c.p.pk).includes(FOC.slice(4))};
+  const focLab=c=>{if(!FOC)return true;const g=grpOf(c);if(g===FOC||c.ag===FOC)return true;return CJ&&g==='main'&&FOC.startsWith('cat:')&&cvCatIds(c.p.pk).includes(FOC.slice(4))};
   /* with a curve selected, its labels are placed first, so that they can use the room the faded curves' labels would otherwise take */
   const ORD=FOC?cands.filter(focLab).concat(cands.filter(c=>!focLab(c))):cands;
   for(const c of ORD){
     if(!c.L.length)continue;
-    {const g=grpOf(c),r=HD.has(g)?'its series is hidden in the legend':(!c.pdq&&g==='main'&&UNC(c.p))?'uncategorised points are hidden':!inPl(c.px,c.py)?'it is outside the part of the curve shown':null;if(r){if(!c.pdq)why.set(c.key,r);continue}}
+    {const g=c.ag||grpOf(c),r=c.noAnchor?(HM?'the overall curve is hidden and the point is on no category curve shown':'its series is hidden in the legend'):HD.has(g)?'its series is hidden in the legend':(!c.pdq&&grpOf(c)==='main'&&UNC(c.p))?'uncategorised points are hidden':!inPl(c.px,c.py)?'it is outside the part of the curve shown':null;if(r){if(!c.pdq)why.set(c.key,r);continue}}
     const A=ADJ[c.key]||null,wrapW=A&&A.w?Math.max(fs*4,A.w*fs):null,lines=[];
     for(const l of c.L){if(wrapW)for(const x of wrapText(l.t,wrapW-PADX*2,lfont))lines.push({t:x,c:l.c});else lines.push({t:fitText(l.t,maxW,lfont),c:l.c})}
     const w=wrapW?wrapW:Math.max(...lines.map(l=>tw(l.t,lfont)))+PADX*2,h=LHt*lines.length+PADY*2,px=c.px,py=c.py;
@@ -4663,7 +4668,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='106';
+const APP_VERSION='107';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
