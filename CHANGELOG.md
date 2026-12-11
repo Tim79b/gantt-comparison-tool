@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v105 — 11-Dec-26
+
+**Hiding the window boundary rows of the selected curve table.** Where the selected curve crosses window boundaries, a Hide window boundaries button above its table of points hides the rows giving the estimated delay at each boundary, from the table and from the copied table and CSV; the markers on the plot are kept, and the heading still counts the boundaries crossed. Show window boundaries brings the rows back. The choice is remembered with the other settings.
+
 ## v104 — 11-Dec-26
 
 **Hiding uncategorised points on the delay curve.** Where categories are defined, a Hide uncategorised points button beside Categories hides the points not assigned to a category from the plot: their markers and labels are not drawn (leaving room for the other labels) and the “Not assigned to a category” legend entry is omitted; the overall curve, where shown, still runs through them. Show uncategorised points brings them back. The caption under the plot records that uncategorised points are not marked, in exports too, and a caption too long for the width of the plot now runs onto a second line instead of being cut short. The choice is remembered with the other settings and in curve set-ups.
