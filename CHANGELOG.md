@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v104 — 11-Dec-26
+
+**Hiding uncategorised points on the delay curve.** Where categories are defined, a Hide uncategorised points button beside Categories hides the points not assigned to a category from the plot: their markers and labels are not drawn (leaving room for the other labels) and the “Not assigned to a category” legend entry is omitted; the overall curve, where shown, still runs through them. Show uncategorised points brings them back. The caption under the plot records that uncategorised points are not marked, in exports too, and a caption too long for the width of the plot now runs onto a second line instead of being cut short. The choice is remembered with the other settings and in curve set-ups.
+
 ## v103 — 11-Dec-26
 
 **Window titles wrapped within their windows; hiding uncategorised points.** The titles of the windows above the delay curve now wrap within the width of their own window (up to five lines), instead of running on past it; a window too narrow for its title shows its number, with the full title on hovering. The space above the plot grows to fit, and titles are stacked only where windows overlap. The same layout is used in exports. Where categories are defined, a button above the curve table hides or shows the points with no category (with a count of them); the curve itself is unchanged. The choice is remembered with the other settings.
