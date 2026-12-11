@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v100 — 11-Dec-26
+
+**Whole days in the window boundary labels.** The labels on the delay curve that give the selected curve's delay at each window boundary now show whole days (for example “≈ +31 d”). The delay is rounded to the nearest day for the label only; the table of the curve's points, its copied table and CSV, and the note shown on hovering over the marker keep one decimal place.
+
 ## v99 — 11-Dec-26
 
 **Delay at window boundaries on the selected curve.** Where a curve is selected on the delay curve and windows are shown, the delay on that curve at each window boundary it crosses is shown: on the plot as a marker on the curve at the boundary with its value, and in the table of the curve's points as a row for each boundary (for example “End of Window 1: Approvals; start of Window 2: Earthworks”), placed among the points in date order. The delay is estimated by linear interpolation along the line as drawn, between the points on either side, and is marked ≈; where a point falls on the boundary date, its delay is given. The rows are included in the copied table and the CSV. The markers are on screen only.

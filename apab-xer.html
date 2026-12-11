@@ -528,7 +528,7 @@ body.tb-rolled .tbbar{margin-bottom:10px}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 99</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 100</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -3838,7 +3838,7 @@ function drawCurve(cd,opt){
   t.push(T((px0+px1)/2,H-fs*0.7,fitText(lt,px1-px0,`${fs}px ${FF}`),fs,C.muted,' text-anchor="middle"'));
   /* the curve in focus: its delay where it crosses each window boundary shown, estimated by linear interpolation (on screen only) */
   if(screen&&FOC&&state.cvSer&&state.cvSer[FOC]){const S=state.cvSer[FOC],XC=cvFocusCross(S);if(XC.length){const m=[],r=fs*0.42,lf=`600 ${(fs*0.85).toFixed(1)}px ${FF}`;
-    for(const c of XC){const x=X(c.d),y=Y(c.y),txt=(c.on?'':'≈ ')+sg(c.y)+' '+(state.opts.basis==='cal'?'d':'wd'),w=tw(txt,lf)+8,ly=y-r-fs*0.55;
+    for(const c of XC){const x=X(c.d),y=Y(c.y),txt=(c.on?'':'≈ ')+sg(Math.round(c.y))+' '+(state.opts.basis==='cal'?'d':'wd'),w=tw(txt,lf)+8,ly=y-r-fs*0.55;
       m.push(`<g class="cvx"><title>${esc(c.lab)}: ${esc(fD(c.d))}, estimated delay ${esc(sg(c.y))}${c.on?'':' (linear interpolation)'}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#ffffff" stroke="${esc(S.col)}" stroke-width="2.2"/><line x1="${(x-r*0.7).toFixed(1)}" x2="${(x+r*0.7).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${esc(S.col)}" stroke-width="1.6"/>
         <rect x="${(x-w/2).toFixed(1)}" y="${(ly-fs*0.95).toFixed(1)}" width="${w.toFixed(1)}" height="${(fs*1.25).toFixed(1)}" rx="3" fill="#ffffff" fill-opacity=".92" stroke="${esc(S.col)}" stroke-width="1"/><text x="${x.toFixed(1)}" y="${(ly-fs*0.05).toFixed(1)}" font-size="${(fs*0.85).toFixed(1)}" font-weight="600" fill="${esc(C.ink||'#1d2733')}" text-anchor="middle">${esc(txt)}</text></g>`)}
     t.push(CLP?`<g clip-path="url(#${CID})">${m.join('')}</g>`:m.join(''))}}
@@ -4585,7 +4585,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='99';
+const APP_VERSION='100';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
