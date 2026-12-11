@@ -347,6 +347,7 @@ td.wtnote{min-width:200px;padding:2px 4px}td.wtnote textarea{field-sizing:conten
 td.wtnote textarea:hover{border-color:var(--rule-soft)}td.wtnote textarea:focus{border-color:var(--accent);background:var(--surface);outline:none}
 .cvtab .tab[data-page]{padding-right:3px}.cvtab .cvtabc{padding-left:3px;padding-right:6px}.cvtab .menu{min-width:300px}.menu button.on b{color:var(--accent)}
 .cvt-more{padding:8px 4px;font-size:12.5px;display:flex;gap:8px;align-items:center}
+.cv-focus tr.wb td{background:#f6f3fb;font-style:italic}.cv-focus tr.wb td b{font-style:normal}#cvPlot g.cvx{cursor:default}
 #cvPlot g[data-ck]{cursor:pointer}#cvPlot g.cvf-off{opacity:.16}#cvPlot g.cvf-on polyline,#cvPlot g.cvf-on line{stroke-width:4.2px}#cvPlot g.cvf-on circle,#cvPlot g.cvf-on rect,#cvPlot g.cvf-on path{stroke-width:2.4px}
 .cv-focus{margin:6px 0 12px;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;background:var(--surface)}.cv-focus .cardhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cv-focus h3{margin:0;font-size:14px;display:flex;align-items:center;gap:6px}
 .cv-focus .tbl{max-height:min(420px,60vh);overflow:auto;margin-top:6px}.cv-focus .mmbtns{margin-left:auto}
@@ -527,7 +528,7 @@ body.tb-rolled .tbbar{margin-bottom:10px}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 98</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 99</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -3731,11 +3732,11 @@ function drawCurve(cd,opt){
   /* the points of each series, for the table of the curve in focus */
   if(screen){const SER={},nm={};for(const it of items){const k=legKey(it);if(FOK(k)&&!nm[k])nm[k]=it.t}
     const row=(p,x)=>({x:p.x,y:p.y,id:p.r?(p.r.abId||p.r.id):'',name:p.r?dispName(p.r.name||''):'',what:p.kind==='s'?'Start':p.kind==='f'?'Finish':'',ap:p.r?(p.kind==='s'?p.r.aS:p.r.aF)??null:null,fc:!!p.fc,...x});
-    if(!HM)SER.main={pts:pts.map(p=>row(p,{succ:!!p.succ})),col:OI.blue};
-    if(CS)for(const s of CS.S)SER['cat:'+s.c.id]={pts:s.pts.map(q=>row(q.p,{x:q.x,y:q.y,note:q.own?'':'carried forward (not in this category)'})),col:s.c.col,cum:!CJ};
-    FKS.forEach((f,i)=>{SER['fork:'+i]={pts:f.pts.map(p=>row(p)),col:f.col}});
+    if(!HM)SER.main={pts:pts.map(p=>row(p,{succ:!!p.succ})),col:OI.blue,line:pts.map(p=>({x:p.x,y:p.y}))};
+    if(CS)for(const s of CS.S)SER['cat:'+s.c.id]={pts:s.pts.map(q=>row(q.p,{x:q.x,y:q.y,note:q.own?'':'carried forward (not in this category)'})),col:s.c.col,cum:!CJ,line:s.pts.map(q=>({x:q.x,y:q.y}))};
+    {const MP=new Map(pts.filter(p=>p.kind==='f').map(p=>[p.r.key,p]));FKS.forEach((f,i)=>{const seq=[...(f.join&&MP.has(f.join)?[MP.get(f.join)]:[]),...f.pts,...(MP.has(f.at)?[MP.get(f.at)]:[])];SER['fork:'+i]={pts:f.pts.map(p=>row(p)),col:f.col,line:seq.map(p=>({x:p.x,y:p.y}))}})}
     if(AB.length)SER.abo={pts:AB.map(a=>({x:a.x,y:a.y,id:a.id,name:dispName(a.name||''),what:'',fc:!!a.fc,note:'interpolated between the adjacent points'})),col:C.muted};
-    for(const sr of PD)SER['pd:'+sr.id]={pts:[...sr.pts].sort((a,b)=>a.x-b.x).map(q=>({x:q.x,y:q.y,id:'',name:q.basis||'',what:'',fc:false,join:!!q.join})),col:sr.col,pd:true,cu:pdCu(sr)};
+    for(const sr of PD)SER['pd:'+sr.id]={pts:[...sr.pts].sort((a,b)=>a.x-b.x).map(q=>({x:q.x,y:q.y,id:'',name:q.basis||'',what:'',fc:false,join:!!q.join})),col:sr.col,pd:true,cu:pdCu(sr),line:sr.pts.filter(q=>q.join).sort((a,b)=>a.x-b.x).map(q=>({x:q.x,y:q.y}))};
     for(const k in SER)SER[k].name=nm[k]||k;state.cvSer=SER;if(state.cvFocus&&!SER[state.cvFocus])state.cvFocus=null}
   // forks: each drawn from where it leaves the path (if plotted) through its activities to the activity it feeds
   {const MP=new Map(pts.filter(p=>p.kind==='f').map(p=>[p.r.key,p]));
@@ -3835,6 +3836,12 @@ function drawCurve(cd,opt){
   const nx=cd.pts.length-cd.plot.length;
   const lt=cd.wbs?`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of the WBS elements at level ${cd.wbs.lv}${cd.wbs.par?` within ${cd.wbs.parName}`:''} (summary dates of the activities within each)${MAN?`; line drawn manually through ${pts.length} point${pts.length===1?'':'s'} in the order selected`:', in date order'}`:cd.ticks?`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of the activities ticked on the Gantt chart${MAN?`; line drawn manually through ${pts.length} point${pts.length===1?'':'s'} in the order selected`:', in date order'}`:MAN?`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of activities on the ${scopeTxt} path ${cd.succ?'through':'to'} ${cd.sel?(cd.sel.abId||cd.sel.id):''}${cd.nFork?' and its forks':''}; line drawn manually through ${pts.length} point${pts.length===1?'':'s'} in the order selected`:`${hasS?(hasF?'Start and finish':'Start'):'Finish'} variance of activities on the ${scopeTxt} path ${cd.succ?'through':'to'} ${cd.sel.abId||cd.sel.id} (${cd.side==='ap'?'as-planned':'as-built'} logic)${cd.shown&&cd.omit.some(x=>x.hid)?'; activities shown on the Gantt chart only':''}${nx?`; ${nx} excluded by selection`:''}`;
   t.push(T((px0+px1)/2,H-fs*0.7,fitText(lt,px1-px0,`${fs}px ${FF}`),fs,C.muted,' text-anchor="middle"'));
+  /* the curve in focus: its delay where it crosses each window boundary shown, estimated by linear interpolation (on screen only) */
+  if(screen&&FOC&&state.cvSer&&state.cvSer[FOC]){const S=state.cvSer[FOC],XC=cvFocusCross(S);if(XC.length){const m=[],r=fs*0.42,lf=`600 ${(fs*0.85).toFixed(1)}px ${FF}`;
+    for(const c of XC){const x=X(c.d),y=Y(c.y),txt=(c.on?'':'≈ ')+sg(c.y)+' '+(state.opts.basis==='cal'?'d':'wd'),w=tw(txt,lf)+8,ly=y-r-fs*0.55;
+      m.push(`<g class="cvx"><title>${esc(c.lab)}: ${esc(fD(c.d))}, estimated delay ${esc(sg(c.y))}${c.on?'':' (linear interpolation)'}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#ffffff" stroke="${esc(S.col)}" stroke-width="2.2"/><line x1="${(x-r*0.7).toFixed(1)}" x2="${(x+r*0.7).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${esc(S.col)}" stroke-width="1.6"/>
+        <rect x="${(x-w/2).toFixed(1)}" y="${(ly-fs*0.95).toFixed(1)}" width="${w.toFixed(1)}" height="${(fs*1.25).toFixed(1)}" rx="3" fill="#ffffff" fill-opacity=".92" stroke="${esc(S.col)}" stroke-width="1"/><text x="${x.toFixed(1)}" y="${(ly-fs*0.05).toFixed(1)}" font-size="${(fs*0.85).toFixed(1)}" font-weight="600" fill="${esc(C.ink||'#1d2733')}" text-anchor="middle">${esc(txt)}</text></g>`)}
+    t.push(CLP?`<g clip-path="url(#${CID})">${m.join('')}</g>`:m.join(''))}}
   if(screen)state.cvPad={l:px0,r:W-px1,W};
   return t.join('')+(CLP?`<g clip-path="url(#${CID})">${HITS.join('')}</g>`:HITS.join(''));
 }
@@ -3862,21 +3869,42 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 /* the width of the plot area, kept by a ResizeObserver so that drawing the curve need not ask the browser to lay out the page first; a change of width redraws the curve */
 if(window.ResizeObserver){let rt=0;new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(!w||w===state.cvPlotW)return;const had=state.cvPlotW;state.cvPlotW=w;if(had&&state.page==='curve'){clearTimeout(rt);rt=setTimeout(()=>renderCurve(),120)}}).observe($('#cvPlot'))}
 /* ---------- curve in focus: click a curve to bring it forward (thicker, the others faded) and list its points under the plot; click it again, click clear of the curves, or press Esc to clear ---------- */
+/* where the curve in focus crosses the start or end of a window shown on the delay curve, the delay there is estimated by linear
+   interpolation along the line as drawn, between the points on either side. Where the line runs forward in date order, a point
+   falling on the boundary date gives the delay there (the last such point, as in the windows table); a line drawn by hand that
+   doubles back may cross a boundary more than once, and each crossing is given. */
+function cvFocusCross(S){const L=(S&&S.line)||[];if(L.length<2)return [];const W=winShown();if(!W.length)return [];
+  const B=new Map();for(const w of W){for(const [d,t] of [[w.sd,'Start of '+w.label],[w.fd,'End of '+w.label]]){const o=B.get(d);if(o)o.labs.push(t);else B.set(d,{d,labs:[t],col:w.col})}}
+  const mono=L.every((p,i)=>!i||p.x>=L[i-1].x),r1=v=>Math.round(v*10)/10,out=[];
+  for(const b of [...B.values()].sort((a,c)=>a.d-c.d)){const d=b.d,lab=b.labs.map((t,i)=>i?t[0].toLowerCase()+t.slice(1):t).join('; ');
+    if(mono){if(d<L[0].x||d>L[L.length-1].x)continue;let i=0;while(i<L.length-1&&L[i+1].x<=d)i++;const a=L[i];
+      if(a.x===d||i===L.length-1){out.push({d,lab,y:a.y,on:true});continue}const c=L[i+1];out.push({d,lab,y:r1(a.y+(c.y-a.y)*(d-a.x)/(c.x-a.x)),a,b:c})}
+    else{const seen=new Set();for(let i=1;i<L.length;i++){const a=L[i-1],c=L[i],lo=Math.min(a.x,c.x),hi=Math.max(a.x,c.x);if(d<lo||d>hi||a.x===c.x)continue;
+      const y=r1(a.y+(c.y-a.y)*(d-a.x)/(c.x-a.x));if(seen.has(y))continue;seen.add(y);out.push({d,lab,y,on:a.x===d||c.x===d,a,b:c})}}}
+  return out}
 function cvFocusRows(){const S=state.cvSer&&state.cvFocus&&state.cvSer[state.cvFocus];if(!S)return null;let prev=null;
-  return {S,rows:S.pts.map((p,i)=>{const ch=prev==null?null:Math.round((p.y-prev)*10)/10;prev=p.y;return {...p,n:i+1,ch}})}}
+  const rows=S.pts.map((p,i)=>{const ch=prev==null?null:Math.round((p.y-prev)*10)/10;prev=p.y;return {...p,n:i+1,ch}}),cross=cvFocusCross(S);
+  /* the window boundaries are listed among the points in date order, after any points falling on the boundary date */
+  const all=[],X=cross.map(c=>({...c,wb:true}));let j=0;for(const r of rows){while(j<X.length&&X[j].d<r.x)all.push(X[j++]);all.push(r)}while(j<X.length)all.push(X[j++]);
+  return {S,rows,cross,all}}
+/* the note against a window boundary in the table of the curve in focus */
+function cvCrossNote(c){return c.on?'Delay at the point on the boundary date':`Estimated by linear interpolation between ${fD(c.a.x)} (${sg(c.a.y)}) and ${fD(c.b.x)} (${sg(c.b.y)})`}
 /* where the curve is made of activities, the as-planned date of the same end of each activity is shown beside its as-built date */
 function cvFocusAp(F){return !F.S.pd&&F.S.pts.some(p=>p.ap!=null)}
 function cvFocusAoa(F){const U=state.opts.basis==='cal'?'calendar days':'working days',pd=F.S.pd,AP=cvFocusAp(F);return [pd?['#','Date',`${F.S.cu?'Value':'Expected delay'} (${U})`,`Change from the previous point (${U})`,'Basis']:['#','Activity ID','Activity name','Start or finish',...(AP?['As-planned date','As-built date']:['Date']),`Delay (${U})`,`Change from the previous point (${U})`,'Note'],
-  ...F.rows.map(r=>pd?[r.n,fD(r.x),r.y,r.ch,r.name]:[r.n,r.id,r.name,r.what,...(AP?[r.ap==null?'':fD(r.ap)]:[]),fD(r.x)+(r.fc?' (forecast)':''),r.y,r.ch,r.note||(r.succ?'successor of the selected activity':'')])]}
+  ...(F.all||F.rows).map(r=>r.wb?(pd?['',fD(r.d),r.y,'',r.lab+' (estimated): '+cvCrossNote(r)]:['','',r.lab,'Window boundary',...(AP?['']:[]),fD(r.d),r.y,'',cvCrossNote(r)])
+    :pd?[r.n,fD(r.x),r.y,r.ch,r.name]:[r.n,r.id,r.name,r.what,...(AP?[r.ap==null?'':fD(r.ap)]:[]),fD(r.x)+(r.fc?' (forecast)':''),r.y,r.ch,r.note||(r.succ?'successor of the selected activity':'')])]}
 function cvFocusRender(){const el=$('#cvFocus');if(!el)return;const F=state.page==='curve'?cvFocusRows():null;if(!F){el.hidden=true;el.innerHTML='';return}
   const U=state.opts.basis==='cal'?'calendar days':'working days',v=n=>n==null?'—':sg(n),cls=n=>n==null||n===0?'':n>0?' late':' early',R=F.rows,first=R[0],last=R[R.length-1],pd=F.S.pd,AP=cvFocusAp(F);
-  el.innerHTML=`<div class="cardhead"><h3><span class="wsw" style="background:${esc(F.S.col)}"></span>${esc(F.S.name)}</h3><span class="mut">${R.length} point${R.length===1?'':'s'}${R.length>1?` · ${fD(first.x)} to ${fD(last.x)} · delay ${v(first.y)} to ${v(last.y)} ${U}, change ${v(Math.round((last.y-first.y)*10)/10)}`:''}</span>
+  el.innerHTML=`<div class="cardhead"><h3><span class="wsw" style="background:${esc(F.S.col)}"></span>${esc(F.S.name)}</h3><span class="mut">${R.length} point${R.length===1?'':'s'}${R.length>1?` · ${fD(first.x)} to ${fD(last.x)} · delay ${v(first.y)} to ${v(last.y)} ${U}, change ${v(Math.round((last.y-first.y)*10)/10)}`:''}${F.cross.length?` · ${F.cross.length} window boundar${F.cross.length===1?'y':'ies'} crossed (≈ marks a delay estimated by linear interpolation)`:''}</span>
     <span class="mmbtns"><button class="btn small" type="button" data-cf="copy">Copy table</button><button class="btn small" type="button" data-cf="csv">CSV</button><button class="btn small" type="button" data-cf="clear" title="Clear the selection of this curve (or press Esc)">Clear selection</button></span></div>
-  <div class="tbl"><table><thead><tr>${cvFocusAoa({...F,rows:[]})[0].map((h,i)=>`<th${/Delay|Change|Value|#/.test(h)?' class="n"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>pd?`<tr><td class="n">${r.n}</td><td class="m">${fD(r.x)}</td><td class="n${cls(r.y)}">${v(r.y)}</td><td class="n${cls(r.ch)}">${v(r.ch)}</td><td>${esc(r.name)}</td></tr>`
+  <div class="tbl"><table><thead><tr>${cvFocusAoa({...F,rows:[]})[0].map((h,i)=>`<th${/Delay|Change|Value|#/.test(h)?' class="n"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${F.all.map(r=>r.wb?(pd?`<tr class="wb"><td class="n"></td><td class="m">${fD(r.d)}</td><td class="n${cls(r.y)}">${r.on?'':'≈ '}${v(r.y)}</td><td class="n"></td><td><b>${esc(r.lab)}</b> · ${esc(cvCrossNote(r))}</td></tr>`
+      :`<tr class="wb"><td class="n"></td><td class="m"></td><td><b>${esc(r.lab)}</b></td><td>Window boundary</td>${AP?'<td class="m"></td>':''}<td class="m">${fD(r.d)}</td><td class="n${cls(r.y)}">${r.on?'':'≈ '}${v(r.y)}</td><td class="n"></td><td>${esc(cvCrossNote(r))}</td></tr>`)
+    :pd?`<tr><td class="n">${r.n}</td><td class="m">${fD(r.x)}</td><td class="n${cls(r.y)}">${v(r.y)}</td><td class="n${cls(r.ch)}">${v(r.ch)}</td><td>${esc(r.name)}</td></tr>`
     :`<tr${r.note?' class="mut"':''}><td class="n">${r.n}</td><td class="m">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.what)}</td>${AP?`<td class="m">${r.ap==null?'—':fD(r.ap)}</td>`:''}<td class="m">${fD(r.x)}${r.fc?' <span class="mut">(forecast)</span>':''}</td><td class="n${cls(r.y)}">${v(r.y)}</td><td class="n${cls(r.ch)}">${v(r.ch)}</td><td>${esc(r.note||(r.succ?'successor of the selected activity':''))}</td></tr>`).join('')}</tbody></table></div>`;
   el.hidden=false}
 function cvSetFocus(k){state.cvFocus=k||null;renderCurve()}
-$('#cvPlot').addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest('[data-lg],[data-lk]'))return;const cd=state.curve;if(cd&&cd.manual&&state.cvDrawing)return;
+$('#cvPlot').addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest('[data-lg],[data-lk],.cvx'))return;const cd=state.curve;if(cd&&cd.manual&&state.cvDrawing)return;
   const svg=$('#cvPlot svg');if(!svg)return;
   /* the curve under the pointer, allowing a few pixels either side of a thin line */
   let k=null,g=t.closest('[data-ck]');if(g)k=g.dataset.ck;
@@ -4557,7 +4585,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='98';
+const APP_VERSION='99';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);

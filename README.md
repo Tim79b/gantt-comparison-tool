@@ -2,7 +2,7 @@
 
 A standalone HTML tool that compares a baseline (as-planned) and an update or as-built Primavera P6 programme, read directly from `.xer` files. Activities are matched on Activity ID and shown on a comparative Gantt with start, finish and duration variances, WBS bands, logic tracing, critical path, a delay curve, report-sized exports and a Basis of comparison statement in Australian legal register.
 
-**Current version: v98 (11-Dec-26)**
+**Current version: v99 (11-Dec-26)**
 
 ## Using it
 

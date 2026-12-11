@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v99 — 11-Dec-26
+
+**Delay at window boundaries on the selected curve.** Where a curve is selected on the delay curve and windows are shown, the delay on that curve at each window boundary it crosses is shown: on the plot as a marker on the curve at the boundary with its value, and in the table of the curve's points as a row for each boundary (for example “End of Window 1: Approvals; start of Window 2: Earthworks”), placed among the points in date order. The delay is estimated by linear interpolation along the line as drawn, between the points on either side, and is marked ≈; where a point falls on the boundary date, its delay is given. The rows are included in the copied table and the CSV. The markers are on screen only.
+
 ## v98 — 11-Dec-26
 
 **Busy indicator and rolling up the chart controls.** While the tool is reading files, comparing the programmes, drawing a large chart or delay curve, applying a set-up, view or work file, preparing the outputs or exporting, a Working panel with a spinner and a note of what is being done (for example “Drawing the delay curve…”) is shown in the middle of the window. It appears only where the work takes more than a quarter of a second, so quick actions are unaffected, and its spinner keeps turning while the page is busy. The chart controls above the Gantt chart can be rolled up with Roll up controls (and restored with Show controls) to leave more room for the chart; while they are rolled up, the line beside the button lists the settings in use: Find, Activity ID, Show, the minimum finish variance, row type, WBS level, order, measure, logic links, critical path and the rows in one programme only. The choice is remembered in the browser.
