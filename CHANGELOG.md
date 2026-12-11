@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v101 — 11-Dec-26
+
+**Resizable table of the selected curve.** The table of points shown under the delay curve when a curve is selected now has a drag bar beneath it, like the one under the curve: drag it up or down to change the height of the table (or use the arrow keys, with Shift for larger steps), and double-click it to return to the automatic height (at most 420 pixels, or 60% of the window). The table does not grow taller than its rows. The height is remembered in the browser, in curve set-ups, saved views and the work file, and is kept when a new curve is started.
+
 ## v100 — 11-Dec-26
 
 **Whole days in the window boundary labels.** The labels on the delay curve that give the selected curve's delay at each window boundary now show whole days (for example “≈ +31 d”). The delay is rounded to the nearest day for the label only; the table of the curve's points, its copied table and CSV, and the note shown on hovering over the marker keep one decimal place.
