@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v106 — 11-Dec-26
+
+**Labels fitted to the series shown.** Labels on the delay curve are now placed clear only of the points actually drawn: the points of a series hidden in the legend, uncategorised points hidden, points outside the part of the curve shown, and the overall curve's points where only the category curves are drawn no longer take up room, so more labels fit as series are hidden or the extent is narrowed. With a curve selected, its labels are placed first, so they can use the room the faded curves' labels would otherwise take (they may move a little when the curve is selected). In the curve table, “no room” now marks only a label for which there was no clear space; a ticked label not drawn for another reason is marked “not shown”, with the reason on hovering (series hidden, uncategorised points hidden, outside the part shown, or overall curve hidden).
+
 ## v105 — 11-Dec-26
 
 **Hiding the window boundary rows of the selected curve table.** Where the selected curve crosses window boundaries, a Hide window boundaries button above its table of points hides the rows giving the estimated delay at each boundary, from the table and from the copied table and CSV; the markers on the plot are kept, and the heading still counts the boundaries crossed. Show window boundaries brings the rows back. The choice is remembered with the other settings.
