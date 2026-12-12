@@ -532,7 +532,7 @@ body.tb-rolled .tbbar{margin-bottom:10px}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 108</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 109</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -2203,9 +2203,9 @@ function render(){
 
   /* left body + bars */
   const lb=[],bb=[];
-  const rowBgs=[];
-  items.forEach((it,i)=>{const L=lay[i];rowBgs.push(`<rect x="0" y="${L.y}" width="${W}" height="${L.h}" fill="${timeFill(it)}"/><line x1="0" x2="${W}" y1="${L.y+L.h-.5}" y2="${L.y+L.h-.5}" stroke="${C['rule-soft']}"/>`)});
-  bb.push(rowBgs.join(''));
+  // for report pages: each piece of the drawing that belongs to one row is noted with that row's band [y, height]; pieces drawn the full height are not
+  const lbY=[],bbY=[],rbY=[];
+  items.forEach((it,i)=>{const L=lay[i];bbY[bb.length]=[L.y,L.h];bb.push(`<rect x="0" y="${L.y}" width="${W}" height="${L.h}" fill="${timeFill(it)}"/><line x1="0" x2="${W}" y1="${L.y+L.h-.5}" y2="${L.y+L.h-.5}" stroke="${C['rule-soft']}"/>`)});
   const rb=[];
   const geo=new Map();
   if(ppd>=6){for(let d=t0;d<t1;d++)if(!isWd(d))bb.push(`<rect x="${x(d)}" y="0" width="${ppd}" height="${H}" fill="${C.weekend}" opacity=".7"/>`)}
@@ -2219,8 +2219,10 @@ function render(){
     return `<text font-family="${FB}" font-size="12" ${weight?'font-weight="700"':''} fill="${ink||C.ink}">`+lines.map((l,k)=>`<tspan x="${xx}" y="${y0+k*LH}">${esc(l)}</tspan>`).join('')+'</text>';
   };
 
+  let rowPv=null;const rowMark=p=>{for(let k=p.a;k<lb.length;k++)lbY[k]=[p.y,p.h];for(let k=p.b;k<bb.length;k++)bbY[k]=[p.y,p.h];for(let k=p.c;k<rb.length;k++)rbY[k]=[p.y,p.h]};
   items.forEach((it,i)=>{
     const {y,h,lines,ind}=lay[i],cy=y+h/2,ty=cy+4,isG=it.t==='g',d=isG?it.g:it.r;
+    if(rowPv)rowMark(rowPv);rowPv={a:lb.length,b:bb.length,c:rb.length,y,h};
     const bg=rowFill(it),banded=!!lvlKey(it),ink=banded?rowInk(it):null;
     const exr=!EX&&(isG?d.rows.every(r=>state.excl.has(r.key)):state.excl.has(d.key));
     const selc=(!isG&&state.sel.has(d.id))||exr?` class="${[!isG&&state.sel.has(d.id)?'sel':'',exr?'ex':''].join(' ').trim()}"`:'';
@@ -2341,6 +2343,7 @@ function render(){
     }
     B.push('</g>');bb.push(B.join(''));
   });
+  if(rowPv){rowMark(rowPv);rowPv=null}
   /* logic links */
   state.linkStat=null;
   const lside=o.logic==='ap'?'ap':o.logic==='ab'?'ab':null;
@@ -2404,7 +2407,7 @@ function render(){
   if(rw){let rx=2;const rd=[];for(const c of rc){if(c.div&&rx>2)rd.push(`<line x1="${rx+2}" x2="${rx+2}" y1="0" y2="${H}" stroke="${C.rule}"/>`);rx+=c.w}rb.push(rd.join(''))}
 
   const corner=cn.join(''),head=th.join(''),left=lb.join(''),bars=bb.join(''),rhead=rn.join(''),right=rb.join('');
-  if(EX){state.expOut={lw,W,H,rw,corner,head,left,bars,rhead,right,lay:lay.map(L=>({y:L.y,h:L.h})),tight:RP?RP.tight:false,n:items.filter(t=>t.t==='a').length};return}
+  if(EX){state.expOut={lw,W,H,rw,corner,head,left,bars,rhead,right,lay:lay.map(L=>({y:L.y,h:L.h})),parts:{lb,bb,rb,lbY,bbY,rbY},tight:RP?RP.tight:false,n:items.filter(t=>t.t==='a').length};return}
   {const nx=state.rows.filter(r=>state.excl.has(r.key)).length;if(nx)$('#countNote').textContent+=` · ${nx} excluded from export`}
   {const cn=$('#countNote');cn.title=cn.textContent}
   grid.style.gridTemplateColumns=`${lw}px ${W}px`+(rw?` ${rw}px`:'');
@@ -3278,14 +3281,18 @@ function reportPages(e){
   }
   if(!pages.length)pages.push({y0:0,y1:0});
   const n=pages.length;
+  /* each page carries only the rows it shows (with a margin of a few rows either side) and everything drawn the full height,
+     in the same order as on the chart; the rest would be clipped from view anyway */
+  const PT=e.parts,PM=60,cut=(A,Y,pg)=>{let s='';for(let k=0;k<A.length;k++){const q=Y[k];if(!q||(q[0]+q[1]>=pg.y0-PM&&q[0]<=pg.y1+PM))s+=A[k]}return s};
   const out=pages.map((pg,i)=>{
+    const FB_=toReportFonts(PT?cut(PT.bb,PT.bbY,pg):e.bars),FL_=toReportFonts(PT?cut(PT.lb,PT.lbY,pg):e.left),FR_=e.rw?toReportFonts(PT?cut(PT.rb,PT.rbY,pg):e.right):'';
     const last=i===n-1,bodyH=pg.y1-pg.y0,fy=BH+HEAD+bodyH,supH=last?sup.H:0,hU=fy+supH+(n>1?PN:4),t=[];
     if(SH){let y=PAD+12;tl.forEach(l=>{t.push(txt(PAD,y,l,13,C.ink,700));y+=16})}
     if(last)t.push(sup.draw(fy,txt));
     if(n>1)t.push(txt(V-PAD,fy+supH+LHh,`Page ${i+1} of ${n}`,11,C.muted,null,'end'));
-    const body=`<clipPath id="cp${i}"><rect x="0" y="0" width="${V}" height="${bodyH}"/></clipPath><g transform="translate(0,${BH+HEAD})" clip-path="url(#cp${i})"><g transform="translate(0,${-pg.y0})"><g transform="translate(${e.lw},0)">${e.bars}</g>${e.left}${e.rw?`<g transform="translate(${e.lw+e.W},0)">${e.right}</g>`:''}</g></g>`;
+    const body=`<clipPath id="cp${i}"><rect x="0" y="0" width="${V}" height="${bodyH}"/></clipPath><g transform="translate(0,${BH+HEAD})" clip-path="url(#cp${i})"><g transform="translate(0,${-pg.y0})"><g transform="translate(${e.lw},0)">\u0000B\u0000</g>\u0000L\u0000${e.rw?`<g transform="translate(${e.lw+e.W},0)">\u0000R\u0000</g>`:''}</g></g>`;
     let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${(R.w).toFixed(2)}mm" height="${(hU*k).toFixed(2)}mm" viewBox="0 0 ${V} ${hU}"><rect width="${V}" height="${hU}" fill="${C.surface}"/>${t.join('')}<line x1="0" x2="${V}" y1="${Math.max(.5,BH-.5)}" y2="${Math.max(.5,BH-.5)}" stroke="${C.rule}"/><g transform="translate(0,${BH})">${e.corner}</g><clipPath id="hc${i}"><rect x="0" y="0" width="${e.W}" height="${HEAD}"/></clipPath><g transform="translate(${e.lw},${BH})" clip-path="url(#hc${i})">${e.head}</g>${e.rw?`<g transform="translate(${e.lw+e.W},${BH})">${e.rhead}</g>`:''}${body}<line x1="${e.lw}" x2="${e.lw}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>${e.rw?`<line x1="${e.lw+e.W}" x2="${e.lw+e.W}" y1="${BH}" y2="${fy}" stroke="${C.rule}"/>`:''}<line x1="0" x2="${V}" y1="${fy+.5}" y2="${fy+.5}" stroke="${C.rule}"/></svg>`;
-    svg=toReportFonts(svg);
+    svg=toReportFonts(svg).replace('\u0000B\u0000',()=>FB_).replace('\u0000L\u0000',()=>FL_).replace('\u0000R\u0000',()=>FR_);
     return {svg,w:V,h:hU,wMm:R.w,hMm:hU*k};
   });
   return {pages:out,screen:false,w:V,k,pt:MINF*k/PT_MM,tight:e.tight,fixedMm:(e.lw+e.rw)*k,rows:e.n};
@@ -4710,7 +4717,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='108';
+const APP_VERSION='109';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);

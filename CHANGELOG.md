@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v109 — 12-Dec-26
+
+**Faster Outputs page and report exports.** Each report page now carries only the rows it shows (with a margin either side) and the elements drawn the full height of the chart, rather than the whole chart clipped to that page, and its fonts are converted for that page alone. Pages look exactly as before; on a 3,239-row programme the report pages fall from 864 MB to 122 MB in total, and the Outputs page opens in about 4 seconds rather than 17.
+
 ## v108 — 12-Dec-26
 
 **Faster redrawing.** The delay curve is drawn only when the Curve or Outputs page is open (its figures are still kept up to date for the basis of comparison); returning to the Gantt page no longer redraws the chart unless something that could change it has changed; and window boundaries look up their activities in a table rather than by searching the whole programme. Nothing drawn or reported changes.
