@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v108 — 12-Dec-26
+
+**Faster redrawing.** The delay curve is drawn only when the Curve or Outputs page is open (its figures are still kept up to date for the basis of comparison); returning to the Gantt page no longer redraws the chart unless something that could change it has changed; and window boundaries look up their activities in a table rather than by searching the whole programme. Nothing drawn or reported changes.
+
 ## v107 — 11-Dec-26
 
 **Labels on the category curves where the overall curve is not drawn.** Where the overall delay curve is not drawn (hidden in the legend, Overall curve unticked, or the categories drawn as cumulative contributions), the labels chosen in the curve table are now attached to the point on the first category curve shown that includes the activity, at its place on that curve, rather than not being drawn; they keep clear of the category curves' points. This corrects Version 106, in which such labels were all marked “not shown” in the curve table. A label is marked “not shown” only where the point is on no curve that is drawn (for example, its series hidden in the legend), with the reason on hovering.

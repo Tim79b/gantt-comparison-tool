@@ -532,7 +532,7 @@ body.tb-rolled .tbbar{margin-bottom:10px}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 107</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 108</a><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -2053,6 +2053,7 @@ function renderStatus(){
   b.hidden=false;
 }
 function render(){
+  state._gSig=null; // set again at the end only if the chart was drawn in full on the visible Gantt page
   applySingleUI();renderStatus();if(!state.exporting)wfSoon();
   if(!state.inGuard&&!state.exporting)state.rpadExtra=0; // label margin is re-measured for what is drawn now
   applyColours();readColors();if(!state.exporting)renderStatus();
@@ -2418,14 +2419,42 @@ function render(){
   rzHandles(grid.querySelector('.corner'),cl,X0);
   if(rw)rzHandles(grid.querySelector('.rcorner'),rc,2);
   state._mir={items,lay,H};renderMirror();
-  if(!state.inGuard)renderCurve();
+  if(!state.inGuard)renderCurveLazy();
   // guard: if any label still extends past the drawing, widen the right margin and redraw once
   if(!state.inGuard){
     try{
       let m=0;grid.querySelectorAll('.tbody svg text').forEach(t=>{const b=t.getBBox();if(b.x+b.width>m)m=b.x+b.width});const over=Math.ceil(m+12-W);
       if(over>0){state.rpadExtra+=over;state.inGuard=true;render();state.inGuard=false}
     }catch(e){state.inGuard=false}
+    if(!state.exporting&&state.page==='gantt'&&!$('#pg-gantt').hidden)state._gSig=gSig();
   }
+}
+/* ---------- redraw only when something has changed ----------
+   Returning to the Gantt page redraws the chart only if something that could change it has changed since it was last drawn on
+   that page. The signature is deliberately broad: every simple setting of the state, every set of ticked or selected rows, the
+   options, colours, overrides, windows, curve set-ups and custom activities, each row's own values, the programmes loaded, the
+   window size and the colour scheme. Anything not covered (for example a chart drawn while the page was hidden, or for an
+   export) leaves no signature, so the chart is redrawn as before. */
+const GSIG_SKIP=new Set(['page','_gSig','exp','items','_mir','tree','curve','cvYAuto','cvSer','cvDrawn','cvPad','cvTimeDom','cvFull','cvHAuto','cvYOut','cvPlotW','cvExtOn','_winActs','_winActsFor','_winActMap','_winActMapFor','_winActMapCi','lastCb']);
+/* the analyst's own settings and edits, compared in full (everything else that is an object is compared by identity and size) */
+const GSIG_JSON=new Set(['opts','colW','colours','ovr','cvLabAdj','pd','pdEdit','win','winEdit','cvCat','custom','caStat','manual','manualStat','nameStat','userLinks','ulStat','linkStat','cvSets','cvSetCur','rep','prov','focus','trail','cvMan','_mmdlFor','defCal','warn']);
+const GSIG_ID=new WeakMap();let gSigN=0;
+function gSigId(o){if(!o||typeof o!=='object')return String(o);let n=GSIG_ID.get(o);if(!n){n=++gSigN;GSIG_ID.set(o,n)}return '#'+n}
+function gSig(){
+  const P=[];
+  for(const k of Object.keys(state).sort()){const v=state[k];
+    if(GSIG_SKIP.has(k)||typeof v==='function')continue;
+    if(v==null)continue; // absent and empty are treated alike
+    if(typeof v!=='object'){P.push(k+'='+v);continue}
+    if(v instanceof Set){P.push(k+'{'+[...v].map(String).sort().join('\u0001')+'}');continue}
+    if(v instanceof Map){P.push(k+gSigId(v)+':'+v.size);continue}
+    if(k==='rows'){P.push('rows'+gSigId(v)+':'+v.length);for(const r of v){let t='';for(const f in r){const x=r[f];if(x==null||typeof x!=='object')t+=f+'='+x+'\u0002';else if(x instanceof Set)t+=f+'{'+[...x].join(',')+'}';else t+=f+gSigId(x)}P.push(t)}continue}
+    if(!GSIG_JSON.has(k)){P.push(k+gSigId(v)+':'+(Array.isArray(v)?v.length:Object.keys(v).length));continue} // loaded data and derived results: by identity and size
+    try{P.push(k+':'+JSON.stringify(v))}catch(e){P.push(k+gSigId(v))}
+  }
+  const sc=$('#scroller');
+  P.push('vw='+innerWidth+'x'+innerHeight,'sc='+(sc?sc.clientWidth+'x'+sc.clientHeight:''),'th='+(document.documentElement.getAttribute('data-theme')||'')+(matchMedia('(prefers-color-scheme: dark)').matches?'d':'l'));
+  return P.join('\n');
 }
 
 /* ---------- split view: one programme on its own, in a panel to the left of the chart, with the chart's rows ---------- */
@@ -3393,7 +3422,10 @@ function winActs(){
   const R=state.res&&state.res.ab;if(!R)return [];const byAb=new Map();for(const r of state.rows||[])if(r.abKey)byAb.set(r.abKey,r);
   const L=[];for(const rec of R.recs.values()){if(rec.kind==='WBS')continue;const r=byAb.get(rec.key);L.push({id:rec.id,key:rec.key,name:rec.name||'',s:r&&r.bS!=null?r.bS:rec.s,f:r&&r.bF!=null?r.bF:rec.f})}
   L.sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));state._winActs=L;state._winActsFor=state.rows;return L}
-function winAct(id){const k=normId(id);return winActs().find(a=>a.key===k||normId(a.id)===k)||null}
+/* look-up of an activity by its key or its (normalised) ID: the first activity in ID order that matches either, as a search of the list would find */
+function winAct(id){const k=normId(id),L=winActs(),ci=!!state.opts.ci;
+  if(state._winActMapFor!==L||state._winActMapCi!==ci){const m=new Map();for(const a of L){if(!m.has(a.key))m.set(a.key,a);const n=normId(a.id);if(!m.has(n))m.set(n,a)}state._winActMap=m;state._winActMapFor=L;state._winActMapCi=ci}
+  return state._winActMap.get(k)||null}
 function winDesc(w){const ad=a=>a?` (${state.single?'':'as-built '}${a.kind==='f'?'finish':'start'} of ${a.id})`:'';return `${fD(winEnd(w,'s'))}${ad(w.sAct)} to ${fD(winEnd(w,'f'))}${ad(w.fAct)}`}
 function winBasis(){
   const cd=state.curve;if(!state.opts.curve||!cd||!cd.plot||!cd.plot.length)return null;const W=winShown();if(!W.length)return null;
@@ -3986,6 +4018,16 @@ function cvNoRoom(DR,key){if(!DR||DR.done.has(key))return '';const w=DR.why&&DR.
 function cvUncBar(cats,hide,n){if(!cats)return '';return `<div class="cvt-bar"><button class="btn small${hide?' on':''}" type="button" data-cvunc aria-pressed="${hide?'true':'false'}" title="${hide?'Show the points with no category in the table again':'Hide the points with no category from this table; the curve itself is unchanged'}">${hide?'Show uncategorised points':'Hide uncategorised points'}</button><span class="mut">${n?`${n} point${n===1?'':'s'} with no category${hide?' hidden from the table':''}`:'Every point has a category'}</span></div>`}
 $('#cvTable').addEventListener('click',e=>{if(!e.target.closest('[data-cvunc]'))return;state.opts.cvHideUncat=!state.opts.cvHideUncat;saveOpts();renderCurve()});
 $('#cvUncPlot').addEventListener('click',()=>{state.opts.cvHideUncatPlot=!state.opts.cvHideUncatPlot;saveOpts();syncCatUI();renderCurve()});
+/* from the Gantt chart: the curve's figures are always brought up to date (the basis of comparison and the outputs use them),
+   but the plot and its tables are drawn only when the Curve or Outputs page is open; opening either page draws them */
+function renderCurveLazy(){
+  if(state.page==='curve'||state.page==='out'){renderCurve();return}
+  wfSoon();if(!$('#curveCard'))return;
+  const on=!state.single&&state.rows.length>0&&!!state.opts.curve;
+  const had=!!(state.curve&&state.curve.pts&&state.curve.pts.length);
+  if(!on){state.curve=null;if(had)renderLower();return}
+  cvWbsSync();state.curve=curveData();renderLower();
+}
 function renderCurve(){renderCurve0();cvUncPlotSync();cvFocusRender();cvTimeRender();winTableRender();cvRzSync();cvSetsRender()}
 /* ---------- curve set-ups: named snapshots of everything that defines a delay curve, so that several curves can be kept for one analysis and each restored ---------- */
 const CVSET_RE=/^(curve|cv|fork|logic|pdShow|winShow|winColsOff|winTblOpen)/;
@@ -4668,7 +4710,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='107';
+const APP_VERSION='108';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -5079,7 +5121,7 @@ function showPage(pg,quiet){
   document.querySelectorAll('#topbar .tab[data-page]').forEach(b=>{const on=b.dataset.page===pg;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(prev!==pg)window.scrollTo(0,0);
   if(quiet)return;
-  if(pg==='gantt'&&state.res){const sc=$('#scroller'),t=sc.scrollTop,l=sc.scrollLeft;render();sc.scrollTop=t;sc.scrollLeft=l}
+  if(pg==='gantt'&&state.res){if(state._gSig&&state._gSig===gSig())return;const sc=$('#scroller'),t=sc.scrollTop,l=sc.scrollLeft;render();sc.scrollTop=t;sc.scrollLeft=l}
   else if(pg==='curve')renderCurve();
   else if(pg==='basis')renderLower();
   else if(pg==='out'){renderCurve();renderOut()}
