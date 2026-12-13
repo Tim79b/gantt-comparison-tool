@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v110 — 14-Dec-26
+
+**New layout: search bar, controls drawer, logo and summary in the status bar.** The Lyall Hamson logo sits before the title. The comparison summary (matched, finished late, median finish variance, greatest delay, latest finish) is shown compactly at the right of the status bar, with the detail in tooltips. A single search box replaces Find and Activity ID: terms are looked for in the Activity ID, name and WBS path, and a term with * or ? is an Activity ID pattern. The Roll up controls button is removed; the chart controls and tools are in a drawer that slides out from the left, closes when you click elsewhere, and can be pinned beside the chart.
+
 ## v109 — 12-Dec-26
 
 **Faster Outputs page and report exports.** Each report page now carries only the rows it shows (with a margin either side) and the elements drawn the full height of the chart, rather than the whole chart clipped to that page, and its fonts are converted for that page alone. Pages look exactly as before; on a 3,239-row programme the report pages fall from 864 MB to 122 MB in total, and the Outputs page opens in about 4 seconds rather than 17.
