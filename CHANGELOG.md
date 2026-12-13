@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v112 — 14-Dec-26
+
+**WBS tree names no longer isolate an element.** Clicking the name of a WBS element in the tree no longer shows that element alone; the tick boxes alone set which WBS elements are shown. A view saved with an isolated element is still restored as saved, and Show all clears it.
+
 ## v111 — 14-Dec-26
 
 **Page heading in the Lyall Hamson typeface.** The page heading is set in the Lyall Hamson typeface, embedded in the page as a 16 KB WOFF2 font so that nothing is downloaded. Other text, the chart and the exports are unchanged.
