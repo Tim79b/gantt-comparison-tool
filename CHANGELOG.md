@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v113 — 14-Dec-26
+
+**Day basis stated in the legend.** The heading over the variance and duration columns no longer names the type of days (it keeps Δ = AB − AP where difference columns are shown). The legend above the chart instead states, for example, All figures in calendar days, or in working days (Monday to Friday) or working days (P6 activity calendars). Exports state the basis in their notes as before.
+
 ## v112 — 14-Dec-26
 
 **WBS tree names no longer isolate an element.** Clicking the name of a WBS element in the tree no longer shows that element alone; the tick boxes alone set which WBS elements are shown. A view saved with an isolated element is still restored as saved, and Show all clears it.
