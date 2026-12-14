@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v114 — 14-Dec-26
+
+**PREVIEW marking on the preview site.** Opened from a preview address of the hosted site (such as preview.lhgct.pages.dev), the tool shows PREVIEW in red beside the version number and in the browser tab title. The live address, the installed app and copies opened from a file show no marking.
+
 ## v113 — 14-Dec-26
 
 **Day basis stated in the legend.** The heading over the variance and duration columns no longer names the type of days (it keeps Δ = AB − AP where difference columns are shown). The legend above the chart instead states, for example, All figures in calendar days, or in working days (Monday to Friday) or working days (P6 activity calendars). Exports state the basis in their notes as before.
