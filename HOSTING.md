@@ -19,7 +19,13 @@ Hosting the tool does not put any matter material online. Programme (`.xer`) fil
    - **Build output directory:** `/` (the repository root)
 5. Select **Save and Deploy**. After about a minute the site is live at `https://<project-name>.pages.dev`.
 
-From then on, each push to `main` (that is, each new version) is deployed automatically. Pushes to other branches, such as `split-files`, get their own preview addresses and do not change the live tool.
+From then on, each push to `main` is deployed automatically to the live address. Pushes to other branches get their own preview addresses and do not change the live tool.
+
+### Preview and live
+
+New versions are released to the **`preview`** branch first. Cloudflare deploys each push there to a preview address and keeps the alias **`https://preview.<project-name>.pages.dev`** pointing at the latest one, so the newest version can be tried there without changing the live tool. The preview address is protected by the second Access application (`*.<project-name>.pages.dev`) described below.
+
+When a version is ready to go live, `preview` is merged into `main` (a fast-forward) and `main` is pushed. Cloudflare then deploys it to `https://<project-name>.pages.dev`, and installed copies of the app offer the new version as described under *How new versions arrive*. Until then the live tool and the installed app stay on the last version made live.
 
 ## 2. Restrict it with Cloudflare Access
 
