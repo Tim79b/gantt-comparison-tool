@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v115 — 14-Dec-26
+
+**Red P on the preview site's icons.** On a preview address the tool's browser tab icon and its app icons carry a red P badge, and installed from there it is named as the preview, so that it cannot be mistaken for the live tool. The live address, the installed live app and copies opened from a file keep the usual icons.
+
 ## v114 — 14-Dec-26
 
 **PREVIEW marking on the preview site.** Opened from a preview address of the hosted site (such as preview.lhgct.pages.dev), the tool shows PREVIEW in red beside the version number and in the browser tab title. The live address, the installed app and copies opened from a file show no marking.

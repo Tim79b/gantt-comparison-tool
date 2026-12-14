@@ -23,7 +23,7 @@ From then on, each push to `main` is deployed automatically to the live address.
 
 ### Preview and live
 
-New versions are released to the **`preview`** branch first. Cloudflare deploys each push there to a preview address and keeps the alias **`https://preview.<project-name>.pages.dev`** pointing at the latest one, so the newest version can be tried there without changing the live tool. The preview address is protected by the second Access application (`*.<project-name>.pages.dev`) described below.
+New versions are released to the **`preview`** branch first. Cloudflare deploys each push there to a preview address and keeps the alias **`https://preview.<project-name>.pages.dev`** pointing at the latest one, so the newest version can be tried there without changing the live tool. On the preview address the tool shows **PREVIEW** in red beside its version number, and its icons carry a red **P** (installed from there, it is a separate app named *… (PREVIEW)*, alongside the live one). The preview address is protected by the second Access application (`*.<project-name>.pages.dev`) described below.
 
 When a version is ready to go live, `preview` is merged into `main` (a fast-forward) and `main` is pushed. Cloudflare then deploys it to `https://<project-name>.pages.dev`, and installed copies of the app offer the new version as described under *How new versions arrive*. Until then the live tool and the installed app stay on the last version made live.
 

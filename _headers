@@ -5,6 +5,8 @@
   Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
+/manifest-preview.webmanifest
+  Cache-Control: no-cache
 /apab-xer.html
   Cache-Control: no-cache
 /apab-xer

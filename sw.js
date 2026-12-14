@@ -12,14 +12,17 @@
 
    The tool's own version is read from APP_VERSION in apab-xer.html, so this file need not change for each release.
    Change SW_VERSION only where this file itself changes. */
-const SW_VERSION = 1;
+const SW_VERSION = 2;
 const SHELL = 'apab-shell-v' + SW_VERSION;   // the tool, manifest and icons
 const LIBS = 'apab-libs-v' + SW_VERSION;     // libraries and fonts from other sites
 
 const SCOPE = new URL(self.registration.scope);
 const APP_URL = new URL('apab-xer.html', SCOPE).href;
 const SHELL_FILES = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-  'icons/icon-maskable-512.png', 'icons/favicon-32.png', 'icons/apple-touch-icon-180.png'].map(p => new URL(p, SCOPE).href);
+  'icons/icon-maskable-512.png', 'icons/favicon-32.png', 'icons/apple-touch-icon-180.png',
+  // the preview site's manifest and icons (a red P badge): present on every deployment, used only on a preview address
+  'manifest-preview.webmanifest', 'icons/preview-icon-192.png', 'icons/preview-icon-512.png', 'icons/preview-icon-maskable-512.png',
+  'icons/preview-favicon-32.png', 'icons/preview-apple-touch-icon-180.png'].map(p => new URL(p, SCOPE).href);
 const LIB_FILES = ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
 const LIB_HOSTS = new Set(['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com']);
