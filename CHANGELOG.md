@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v120 — 15-Dec-26
+
+**Summary chart: data date line switch easier to find.** A Show the data date line tick box, with the data date, now sits in the Lines across the chart section of the summary chart, as well as under Style; untick it to remove the data date line. It is also offered when a single programme is shown, where before the line could not be turned off.
+
 ## v119 — 15-Dec-26
 
 **Summary chart: no marking of dates set by hand.** Dates set by hand for a summary chart line are no longer marked with an asterisk; where any are set, the legend's note reads that each bar spans the activities in its line or the dates set for it.
