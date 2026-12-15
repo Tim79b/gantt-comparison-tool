@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v122 — 15-Dec-26
+
+**Summary chart: collapsible groups in the set-up.** In the summary chart's Lines and groups list, each group (and the lines not in a group) can be collapsed to its heading with the ▸/▾ toggle, showing how many lines are hidden; Collapse all and Expand all do every group at once. Collapsing affects only the set-up list, not the chart, and is remembered in the browser. A group opens again by itself while one of its lines is being edited.
+
 ## v121 — 15-Dec-26
 
 **Summary chart: forecast shading follows the data date line; timescale fits labels.** With the data date line hidden, summary chart bars are no longer shaded as forecast and the legend leaves out the forecast entry. The timescale now widens a month at a time, either side, until every milestone label and every label beside a line across the chart fits within the plot, as well as every bar and date (including dates set by hand).
