@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v121 — 15-Dec-26
+
+**Summary chart: forecast shading follows the data date line; timescale fits labels.** With the data date line hidden, summary chart bars are no longer shaded as forecast and the legend leaves out the forecast entry. The timescale now widens a month at a time, either side, until every milestone label and every label beside a line across the chart fits within the plot, as well as every bar and date (including dates set by hand).
+
 ## v120 — 15-Dec-26
 
 **Summary chart: data date line switch easier to find.** A Show the data date line tick box, with the data date, now sits in the Lines across the chart section of the summary chart, as well as under Style; untick it to remove the data date line. It is also offered when a single programme is shown, where before the line could not be turned off.
