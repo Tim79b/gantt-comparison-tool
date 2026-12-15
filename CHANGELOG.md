@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v116 — 15-Dec-26
+
+**Summary chart.** A new Summary chart page builds a summary Gantt chart. Each line spans the earliest start to the latest finish of the WBS elements and activities chosen for it, shown for the as-planned programme, the as-built programme or both (the forecast part after the data date shaded). Lines can carry milestones at a typed date or at an activity's start or finish, and lines can be drawn across the whole chart at a date, with the data date. Lines are arranged in named groups, reordered by dragging, and can be added one per WBS element at a chosen level, grouped by parent. Fonts, sizes, colours, layout and what is shown are set in the Style section, which can be saved as the default. The chart is drawn at report width in millimetres and exports to PNG (300 dpi), PDF, SVG or the clipboard; it is kept with the programmes and in views and work files.
+
 ## v115 — 14-Dec-26
 
 **Red P on the preview site's icons.** On a preview address the tool's browser tab icon and its app icons carry a red P badge, and installed from there it is named as the preview, so that it cannot be mistaken for the live tool. The live address, the installed live app and copies opened from a file keep the usual icons.

@@ -515,6 +515,43 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .statusbar .sbfiles .fn{display:none} /* the file names are in each programme's tooltip */
 .statusbar .summary{flex:none}
 .prevtag{color:#dc2626;font-weight:800;font-size:11.5px;letter-spacing:.08em;border:1.5px solid #dc2626;border-radius:4px;padding:0 5px;line-height:16px}
+/* ---------- summary chart ---------- */
+.sg-wrap{display:grid;grid-template-columns:minmax(330px,420px) 1fr;gap:14px;align-items:start}
+@media (max-width:1100px){.sg-wrap{grid-template-columns:1fr}}
+.sg-ed{display:flex;flex-direction:column;gap:8px;position:sticky;top:calc(var(--toph,64px) + 8px);max-height:calc(100vh - var(--toph,64px) - 24px);overflow:auto;padding-right:2px}
+.sg-sec{background:var(--surface);border:1px solid var(--rule);border-radius:8px}
+.sg-sec>summary{cursor:pointer;padding:9px 12px;font-weight:600;font-size:13px;list-style-position:inside}
+.sg-sec .sg-n{font-weight:500;color:var(--muted);font-size:12px;margin-left:4px}
+.sg-body{padding:2px 12px 12px;display:flex;flex-direction:column;gap:8px;font-size:12.5px}
+.sg-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sg-r.end{justify-content:flex-end}.sg-r .sp,.sg-bar .sp{flex:1}
+.sg-body label{display:inline-flex;align-items:center;gap:5px}.sg-body label.w{display:flex}.sg-body label.w input{flex:1}
+.sg-body input[type=number]{width:62px}.sg-body input[type=color]{width:28px;height:22px;padding:0;border:1px solid var(--rule);border-radius:4px;background:none}
+.sg-sub{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.sg-hint{font-size:12px;color:var(--muted);margin:0}
+.sg-grid{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}.sg-grid label{justify-content:space-between}
+.sg-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sg-grp{border:1px dashed transparent;border-radius:6px;padding:2px}.sg-grp.dropat{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.sg-gh{display:flex;gap:6px;align-items:center;padding:6px 4px 4px;border-top:1px solid var(--rule-soft)}.sg-gh input[type=text]{flex:1;font-weight:600}.sg-gh.loose{color:var(--muted);font-size:12px}
+.sg-ll{display:flex;flex-direction:column;gap:5px;padding-left:12px}.sg-grp.loose .sg-ll{padding-left:0}
+.sg-empty{font-size:12px;color:var(--muted);padding:6px;border:1px dashed var(--rule);border-radius:6px;text-align:center}
+.sg-line{border:1px solid var(--rule);border-radius:6px;background:var(--band);padding:5px 7px}.sg-line.open{background:var(--surface);border-color:var(--accent)}
+.sg-line.dropat{box-shadow:0 -3px 0 var(--accent)}.dragging{opacity:.45}
+.sg-lh{display:flex;gap:6px;align-items:center}.sg-lh input{flex:1;min-width:0}
+.sg-grip{cursor:grab;color:var(--muted);user-select:none;font-size:14px;line-height:1}
+.sg-lsub{font-size:11.5px;color:var(--muted);margin:3px 0 0 18px;line-height:1.35}
+.sg-ledit{display:flex;flex-direction:column;gap:7px;margin:8px 0 2px 18px}
+.sg-ms{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:5px;border:1px solid var(--rule-soft);border-radius:5px}
+.sg-ms input[data-sgm=label]{flex:1 1 150px;min-width:0}.sg-ms .sg-act{width:96px}.sg-ms .sg-msd{font-size:11.5px;color:var(--muted);font-family:var(--f-mono)}
+.btn.danger{color:var(--late)}
+.sg-view{padding:12px 14px;min-width:0}
+.sg-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.sg-bar h2{margin:0;font-size:15px}.sg-note{font-size:12px;color:var(--muted)}
+.sg-canvas{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px;overflow:auto}.sg-canvas svg{display:block;max-width:100%;height:auto}
+.sg-pick{width:min(980px,94vw);max-height:88vh;border:1px solid var(--rule);border-radius:10px;padding:16px 18px;background:var(--surface);color:var(--ink)}
+.sg-pick h3{margin:0 0 4px}.sg-pick #sgPickQ{flex:1 1 260px}.sg-pick #sgPickN{font-size:12px;color:var(--muted)}
+.sg-pcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.sg-plist{height:min(52vh,520px);overflow:auto;border:1px solid var(--rule);border-radius:6px;padding:4px}
+.sg-pi{display:flex;gap:6px;align-items:baseline;font-size:12.5px;padding:2px 4px;border-radius:4px;cursor:pointer}.sg-pi:hover{background:var(--band)}
+.sg-pi .c{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);flex:none}.sg-pi .k{margin-left:auto;font-size:11px;color:var(--muted);flex:none;padding-left:8px}
 .legend .unitlg{font-weight:600;color:var(--ink)}
 .statusbar .summary{display:flex;flex-wrap:wrap;gap:2px 13px;background:none;border:0;border-radius:0;overflow:visible;margin-left:auto;justify-content:flex-end}
 .statusbar .stat{background:none;padding:0;flex-direction:row;align-items:baseline;gap:5px;cursor:default;white-space:nowrap}
@@ -572,7 +609,7 @@ body.ctl-pinned main.wrap{width:100%;padding-left:calc(var(--cdw) + 18px)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <img class="logo" id="lhLogo" alt="Lyall Hamson" width="44" height="44" src="data:image/png;base64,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"><div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 115</a><span class="prevtag" id="prevTag" hidden title="This is the preview site: a version not yet made live. The live tool is at the main address.">PREVIEW</span><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <img class="logo" id="lhLogo" alt="Lyall Hamson" width="44" height="44" src="data:image/png;base64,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"><div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 116</a><span class="prevtag" id="prevTag" hidden title="This is the preview site: a version not yet made live. The live tool is at the main address.">PREVIEW</span><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -597,6 +634,7 @@ body.ctl-pinned main.wrap{width:100%;padding-left:calc(var(--cdw) + 18px)}
       <span class="vwrap cmp-only cvtab"><button class="tab" type="button" data-page="curve">Delay curve</button><button class="tab tabbtn cvtabc" id="cvTabBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cvTabMenu" title="Choose a saved delay curve, or start a new one" aria-label="Delay curves"><span class="caret" aria-hidden="true">▾</span></button>
         <div class="menu" id="cvTabMenu" hidden></div></span>
       <button class="tab" type="button" data-page="rel">Relationships</button>
+      <button class="tab" type="button" data-page="sum" title="Build a summary Gantt chart of a few lines, each spanning chosen WBS elements or activities">Summary chart</button>
       <button class="tab" type="button" data-page="out">Outputs</button>
       <button class="tab" type="button" data-page="basis"><span data-single-label="Basis of presentation">Basis of comparison</span></button>
     </nav>
@@ -965,6 +1003,24 @@ body.ctl-pinned main.wrap{width:100%;padding-left:calc(var(--cdw) + 18px)}
     </section>
   </div>
   </div>
+  <div class="page" id="pg-sum" data-page="sum" hidden>
+    <div class="sg-wrap">
+      <aside class="sg-ed" id="sgEd" aria-label="Summary chart set-up"></aside>
+      <section class="sg-view card">
+        <div class="sg-bar"><h2>Summary chart</h2><span class="sg-note" id="sgNote"></span><span class="sp"></span>
+          <button type="button" class="btn small" data-sgx="png" title="PNG at 300 dpi, at the chart's width">PNG</button><button type="button" class="btn small" data-sgx="pdf" title="A4 page">PDF</button><button type="button" class="btn small" data-sgx="svg">SVG</button><button type="button" class="btn small" data-sgx="copy" title="Copy as an image, to paste into a report">Copy image</button></div>
+        <div class="sg-canvas" id="sgCanvas"></div>
+      </section>
+    </div>
+    <datalist id="sgActList"></datalist>
+    <dialog class="sg-pick" id="sgPick" aria-labelledby="sgPickH">
+      <h3 id="sgPickH">WBS elements and activities in this line</h3>
+      <p class="sg-hint">The line runs from the earliest start to the latest finish of all the activities chosen, directly or within the WBS elements chosen.</p>
+      <div class="sg-r"><input type="search" id="sgPickQ" placeholder="Find by code, ID or name" aria-label="Find"><span class="sp"></span><span id="sgPickN"></span><button type="button" class="btn small ghost" id="sgPickClear">Clear all</button></div>
+      <div class="sg-pcols"><div><div class="sg-sub">WBS elements</div><div class="sg-plist" id="sgPickW"></div></div><div><div class="sg-sub">Activities</div><div class="sg-plist" id="sgPickA"></div></div></div>
+      <div class="sg-r end"><button type="button" class="btn" id="sgPickCancel">Cancel</button><button type="button" class="btn primary" id="sgPickOk">Use these</button></div>
+    </dialog>
+  </div>
   <div class="page" id="pg-rel" data-page="rel" hidden>
 <section class="relpage" id="relPage" aria-label="Relationships">
   <div class="relbar">
@@ -1286,6 +1342,7 @@ function compare(apRes,abRes){
   {const ck='xerab-cs:'+manualKey(apRes,abRes).slice(9);if(state.csFor!==ck){state.csFor=ck;state.cvSets=cvSetsClean(store.get(ck,[]));state.cvSetCur=null}}
   {const wk='xerab-win:'+manualKey(apRes,abRes).slice(9);if(state.winFor!==wk){state.winFor=wk;state.win=winClean(store.get(wk,[]));state.winEdit=null}}
   {const kk='xerab-cc:'+manualKey(apRes,abRes).slice(9);if(state.ccFor!==kk){state.ccFor=kk;state.cvCat=cvCatClean(store.get(kk,null))}}
+  {const sk='xerab-sg:'+manualKey(apRes,abRes).slice(9);if(state.sgFor!==sk){state.sgFor=sk;state.sg=sgClean(store.get(sk,null));sgEditLine=null}}
   {const ck='xerab-ca:'+manualKey(apRes,abRes).slice(9);if(state.caFor!==ck){state.caFor=ck;state.custom=store.get(ck,[])||[]}}caInject(abRes);
   {const mk=manualKey(apRes,abRes);if(state.manualFor!==mk){state.manualFor=mk;state.manual=store.get(mk,[])||[];if(state.mmEdit!=null){state.mmEdit=null;state.mmAll=!!state.mmAllPrev}}}
   state.manualStat=null;const used=new Set();
@@ -4705,7 +4762,7 @@ function buildView(name,withFiles){
     sets:{collapsed:A(state.collapsed),wsel:A(state.wsel),focus:state.focus||null,sel:A(state.sel),excl:A(state.excl),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks),cvMan:A(state.cvMan),cvDrawing:!!state.cvDrawing},
     colW:state.colW||{},colours:state.colours||{},preset:state.preset||'',rep:state.rep,
     manual:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})),userLinks:(state.userLinks||[]).map(u=>({side:u.side,f:u.f,t:u.t,type:u.type||'FS',lag:+u.lag||0,...(u.note?{note:u.note}:{})})),
-    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),ovr:state.ovr||{},custom:caClean(state.custom),cvCat:cvCatClean(state.cvCat),win:winClean(state.win),pd:pdClean(state.pd),labAdj:state.cvLabAdj||{},cvSets:cvSetsClean(state.cvSets),cvSetCur:state.cvSetCur||null,
+    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),ovr:state.ovr||{},custom:caClean(state.custom),cvCat:cvCatClean(state.cvCat),win:winClean(state.win),pd:pdClean(state.pd),labAdj:state.cvLabAdj||{},cvSets:cvSetsClean(state.cvSets),cvSetCur:state.cvSetCur||null,sg:sgClean(state.sg),
     scroll:{top:$('#scroller').scrollTop,left:$('#scroller').scrollLeft}};
   delete j.opts.ci;delete j.opts.wbsrows;delete j.opts.namematch;delete j.opts.pagew;
   if(withFiles){const S=state.src,one=s=>s&&s.data&&s.data.text?{fileName:s.fileName,proj:s.proj,basis:s.basis,lastMod:s.data.lastMod||null,text:s.data.text}:null;
@@ -4728,6 +4785,7 @@ function applyView(j){
   if(Array.isArray(j.pd)){state.pd=pdClean(j.pd);state.pdEdit=null;state.pdCur=0;savePd()}
   if(Array.isArray(j.win)){state.win=winClean(j.win);state.winEdit=null;saveWin()}
   if(j.cvCat&&typeof j.cvCat==='object'){state.cvCat=cvCatClean(j.cvCat);saveCC()}
+  if(j.sg&&typeof j.sg==='object'){state.sg=sgClean(j.sg);sgEditLine=null;saveSG()}
   if(Array.isArray(j.cvSets)){state.cvSets=cvSetsClean(j.cvSets);state.cvSetCur=j.cvSetCur&&state.cvSets.some(c=>c.id===j.cvSetCur)?j.cvSetCur:null;saveCS()}
   if(Array.isArray(j.custom)){state.custom=caClean(j.custom);saveCA();state._mmdlFor=null}
   if(j.opts){for(const [k,v] of Object.entries(j.opts))if(!VIEW_SKIP.has(k))state.opts[k]=v}
@@ -4780,7 +4838,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='115';
+const APP_VERSION='116';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -5194,6 +5252,7 @@ function showPage(pg,quiet){
   if(pg==='gantt'&&state.res){if(state._gSig&&state._gSig===gSig())return;const sc=$('#scroller'),t=sc.scrollTop,l=sc.scrollLeft;render();sc.scrollTop=t;sc.scrollLeft=l}
   else if(pg==='curve')renderCurve();
   else if(pg==='basis')renderLower();
+  else if(pg==='sum')renderSum();
   else if(pg==='out'){renderCurve();renderOut()}
   else if(pg==='rel'){if(!REL.pos.size){const C=relCands(),sel=state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key).filter(k=>C.has(k));if(sel.length){relOpen(sel);return}}$('#relList').innerHTML=[...relCands().values()].slice(0,8000).map(r=>`<option value="${esc((r.abId||r.id)+' — '+dispName(r.name||''))}">`).join('');relRender()}
 }
@@ -5207,9 +5266,9 @@ function busyOff(){if(BUSY.n>0)BUSY.n--;if(BUSY.n)return;setTimeout(()=>{if(!BUS
 function afterPaint(fn){let done=false;const go=()=>{if(done)return;done=true;fn()};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,120)}
 function paintFirst(){return new Promise(r=>afterPaint(r))}
 async function withBusy(msg,fn){busyOn(msg);try{await paintFirst();return await fn()}finally{busyOff()}}
-{const PG={gantt:'Drawing the Gantt chart…',curve:'Drawing the delay curve…',rel:'Opening the relationships…',out:'Preparing the outputs…',basis:'Writing the basis of comparison…'};
+{const PG={gantt:'Drawing the Gantt chart…',curve:'Drawing the delay curve…',rel:'Opening the relationships…',out:'Preparing the outputs…',basis:'Writing the basis of comparison…',sum:'Drawing the summary chart…'};
   const CLICK='#btnCompare,#btnExample,#topbar .tab[data-page],#cvTabMenu [data-ctm],.page button,#mmDrawer [data-mmact="apply"]';
-  const SKIP='[data-nobusy],dialog *,input[type=file]';
+  const SKIP='[data-nobusy],dialog *,input[type=file],#pg-sum *';
   const msgOf=t=>{if(t.id==='btnCompare')return $('#mode-single').checked?'Reading the programme…':'Comparing the programmes…';if(t.id==='btnExample')return 'Loading the example programmes…';
     if(t.id==='btnDoExport')return /^Copy/.test(t.textContent)?'Copying…':'Preparing the export…';
     if(t.matches('#topbar .tab[data-page]'))return PG[t.dataset.page]||'Working…';
@@ -5340,6 +5399,327 @@ $('#opt-pagew').addEventListener('change',e=>{state.opts.pagew=+e.target.value;a
    Applies only where the tool is served from a web address (https, or localhost for testing) and opened as apab-xer.html
    or at the site's root. Opened from its HTML file, or as an archived version (versions/), the tool works as before.
    The service worker (sw.js) keeps the tool, libraries and fonts for offline use; programme files never leave this computer. ---------- */
+/* =====================================================================================================================
+   SUMMARY GANTT CHART
+   A chart of a few summary lines, each spanning the activities of the WBS elements and activities chosen for it (from the
+   earliest start to the latest finish among them), shown for the as-planned programme, the as-built programme or both.
+   Lines can carry milestones (at a typed date or at an activity's date), the chart can carry vertical lines across it
+   (contract dates, notices and the like), and lines are arranged in named groups. Fonts, sizes and colours are set in
+   the Style section. The set-up is kept with the programmes in this browser and in views and work files.
+   Sizes are in points and the chart's width in millimetres, so that the chart is drawn as it will appear in a report.
+   ===================================================================================================================== */
+const SG_FONTS={'Arial':'Arial, Helvetica, sans-serif','Calibri':'Calibri, Carlito, Arial, sans-serif','Work Sans':'Work Sans, Segoe UI, Helvetica, Arial, sans-serif',
+  'Georgia':'Georgia, serif','Times New Roman':"'Times New Roman', Times, serif",'Lyall Hamson':"'Lyall Hamson', Georgia, serif",'Consolas':'Consolas, Courier New, monospace'};
+const SG_SYMS={diamond:'◆ Diamond',triangle:'▲ Triangle',circle:'● Circle',star:'★ Star',flag:'⚑ Flag',bar:'│ Bar'};
+function SG_STYLE_DEF(){return {w:180,fTitle:'Lyall Hamson',fHead:'Arial',fLab:'Arial',sTitle:13,sHead:9,sLab:8,sDate:7,sMs:7,sScale:7,
+  rowH:19,barH:5.5,labW:30,apCol:'#94a3b8',abCol:'#1d5b78',fcCol:'#7fb0d9',msCol:'#b23b2a',gmsCol:'#c2185b',headCol:'#17202b',inkCol:'#17202b',
+  bandCol:'#eef3f7',gridCol:'#dfe5ec',showTitle:true,showDates:true,showLegend:true,showGrid:true,zebra:false,showDD:true,msDates:true,scale:'auto'}}
+const sgHex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v.toLowerCase():null;
+const sgId=()=>Math.random().toString(36).slice(2,9);
+function sgCleanMs(m){if(!m||typeof m!=='object')return null;const a=m.act&&m.act.key?{key:String(m.act.key),side:m.act.side==='ap'?'ap':'ab',which:m.act.which==='s'?'s':'f'}:null;
+  return {id:String(m.id||sgId()),label:String(m.label||'').slice(0,120),kind:m.kind==='act'?'act':'date',date:Number.isFinite(+m.date)&&m.date!==null&&m.date!==''?Math.round(+m.date):null,act:a,
+    sym:SG_SYMS[m.sym]?m.sym:'diamond',col:sgHex(m.col),dash:m.dash!==false}}
+function sgClean(S){S=S&&typeof S==='object'?S:{};const st=Object.assign(SG_STYLE_DEF(),store.get('xerab-sgstyle',{})||{},S.style||{});
+  for(const k of ['fTitle','fHead','fLab'])if(!SG_FONTS[st[k]])st[k]='Arial';
+  for(const k of Object.keys(st))if(/Col$/.test(k))st[k]=sgHex(st[k])||SG_STYLE_DEF()[k];
+  for(const [k,lo,hi] of [['w',60,420],['sTitle',6,36],['sHead',5,24],['sLab',5,20],['sDate',5,16],['sMs',5,16],['sScale',5,16],['rowH',8,60],['barH',2,24],['labW',10,60]])st[k]=Math.min(hi,Math.max(lo,+st[k]||SG_STYLE_DEF()[k]));
+  const groups=(Array.isArray(S.groups)?S.groups:[]).filter(g=>g&&g.id).map(g=>({id:String(g.id),name:String(g.name||'').slice(0,120),col:sgHex(g.col),band:g.band!==false}));
+  const gid=new Set(groups.map(g=>g.id));
+  const lines=(Array.isArray(S.lines)?S.lines:[]).filter(l=>l&&l.id).map(l=>({id:String(l.id),name:String(l.name||'').slice(0,160),group:gid.has(l.group)?l.group:null,col:sgHex(l.col),
+    items:(Array.isArray(l.items)?l.items:[]).filter(i=>i&&(i.t==='w'||i.t==='a')&&i.k).map(i=>({t:i.t,k:String(i.k)})),ms:(Array.isArray(l.ms)?l.ms:[]).map(sgCleanMs).filter(Boolean)}));
+  return {basis:['ap','ab','both'].includes(S.basis)?S.basis:'both',title:String(S.title??'Summary programme').slice(0,200),groups,lines,gms:(Array.isArray(S.gms)?S.gms:[]).map(sgCleanMs).filter(Boolean),style:st}}
+function saveSG(){if(state.sgFor)store.set(state.sgFor,sgClean(state.sg))}
+function sgS(){if(!state.sg)state.sg=sgClean(null);return state.sg}
+
+/* ---------- what a line covers ---------- */
+function sgRowsOf(L){const out=new Set(),R=state.rows||[];
+  for(const it of L.items){if(it.t==='a'){const r=R.find(x=>x.key===it.k);if(r)out.add(r)}
+    else{const P=it.k;for(const r of R)if(r.path===P||(r.path&&r.path.startsWith(P+'.')))out.add(r)}}
+  return [...out]}
+function sgSpan(rows,side){let s=Infinity,f=-Infinity,fc=false,n=0;
+  for(const r of rows){const a=side==='ap'?r.aS:r.bS,b=side==='ap'?r.aF:r.bF;if(a==null&&b==null)continue;n++;
+    if(a!=null&&a<s)s=a;if(b!=null&&b>f)f=b;if(b==null&&a!=null&&a>f)f=a;if(side==='ab'&&(r.fc||(b!=null&&r.abFA===false&&!r.abMs&&state.fcMode)))fc=true}
+  return n&&isFinite(s)&&isFinite(f)?{s,f,fc,n}:null}
+function sgActDate(a){if(!a)return null;const r=(state.rows||[]).find(x=>x.key===a.key);if(!r)return null;return a.side==='ap'?(a.which==='s'?r.aS:r.aF):(a.which==='s'?r.bS:r.bF)}
+function sgMsDate(m){return m.kind==='act'?sgActDate(m.act):m.date}
+function sgSides(){const S=sgS();if(state.single)return ['ab'];return S.basis==='both'?['ap','ab']:[S.basis]}
+
+/* ---------- drawing ---------- */
+let sgMeasure=null;
+function sgTw(t,font,size){if(!sgMeasure)sgMeasure=document.createElement('canvas').getContext('2d');sgMeasure.font=`${size}px ${font}`;return sgMeasure.measureText(String(t)).width}
+function sgWrap(t,font,size,w,max){const words=String(t||'').split(/\s+/).filter(Boolean),L=[];let cur='';
+  for(const wd of words){const nx=cur?cur+' '+wd:wd;if(sgTw(nx,font,size)<=w||!cur)cur=nx;else{L.push(cur);cur=wd}}if(cur)L.push(cur);
+  if(L.length>max){L.length=max;let s=L[max-1];while(s.length>1&&sgTw(s+'…',font,size)>w)s=s.slice(0,-1);L[max-1]=s.replace(/\s+$/,'')+'…'}return L}
+function sgSym(sym,x,y,r,col){const p=(a)=>a.map(v=>v.toFixed(2)).join(' ');
+  if(sym==='triangle')return `<path d="M${p([x,y-r])}L${p([x+r*0.95,y+r*0.75])}L${p([x-r*0.95,y+r*0.75])}Z" fill="${col}"/>`;
+  if(sym==='circle')return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(r*0.8).toFixed(2)}" fill="${col}"/>`;
+  if(sym==='star'){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r*1.1;d+=(i?'L':'M')+p([x+rr*Math.cos(a),y+rr*Math.sin(a)])}return `<path d="${d}Z" fill="${col}"/>`}
+  if(sym==='flag')return `<path d="M${p([x,y+r])}L${p([x,y-r*1.3])}" stroke="${col}" stroke-width="${(r*0.22).toFixed(2)}"/><path d="M${p([x,y-r*1.3])}L${p([x+r*1.2,y-r*0.85])}L${p([x,y-r*0.4])}Z" fill="${col}"/>`;
+  if(sym==='bar')return `<rect x="${(x-r*0.18).toFixed(2)}" y="${(y-r*1.2).toFixed(2)}" width="${(r*0.36).toFixed(2)}" height="${(r*2.4).toFixed(2)}" fill="${col}"/>`;
+  return `<path d="M${p([x,y-r])}L${p([x+r,y])}L${p([x,y+r])}L${p([x-r,y])}Z" fill="${col}"/>`}
+function sgFontFace(){try{for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules}catch(e){continue}for(const r of rules)if(r.type===5&&/Lyall Hamson/.test(r.cssText))return r.cssText}}catch(e){}return ''}
+/* the chart as SVG, in points; also returns its size in points and millimetres */
+function sgSvg(forExport){
+  const S=sgS(),st=S.style,sides=sgSides(),both=sides.length===2,F=k=>SG_FONTS[st[k]]||SG_FONTS.Arial;
+  const W=st.w/PT_MM,M=8,fT=F('fTitle'),fH=F('fHead'),fL=F('fLab'),q=v=>v.toFixed(2);
+  const lines=S.lines.map(L=>{const rows=sgRowsOf(L),sp={};for(const sd of sides)sp[sd]=sgSpan(rows,sd);return {L,rows,sp}});
+  // the date range
+  let lo=Infinity,hi=-Infinity;const take=d=>{if(d!=null&&isFinite(d)){if(d<lo)lo=d;if(d>hi)hi=d}};
+  for(const l of lines){for(const sd of sides)if(l.sp[sd]){take(l.sp[sd].s);take(l.sp[sd].f)}for(const m of l.L.ms)take(sgMsDate(m))}
+  for(const m of S.gms)take(sgMsDate(m));const DD=st.showDD&&state.dataDate!=null&&sides.includes('ab')?state.dataDate:null;if(DD!=null&&isFinite(lo))take(DD);
+  const empty=!isFinite(lo);if(empty){const t=Math.floor(Date.now()/864e5);lo=t-180;hi=t+180}
+  const [y0,m0]=ymd(lo),[y1,m1]=ymd(hi);let A=Date.UTC(y0,m0,1)/864e5,B=Date.UTC(y1,m1+1,1)/864e5;
+  // the columns
+  const labW=W*st.labW/100;
+  const dTxt=sd=>sd==='ap'?'AP':'AB',dW=st.showDates?Math.max(...sides.map(sd=>sgTw(`${both?dTxt(sd)+'  ':''}00-Mmm-00 – 00-Mmm-00`,fL,st.sDate)))+10:0;
+  const X0=M+labW+dW+4,X1=W-M,TW=X1-X0;
+  // the timescale tiers
+  const mons=[];for(let y=y0,m=m0;Date.UTC(y,m,1)/864e5<B;m++){if(m>11){m=0;y++}mons.push({y,m,d:Date.UTC(y,m,1)/864e5})}
+  const x=d=>X0+(d-A)/(B-A)*TW,pxM=TW/Math.max(1,mons.length);
+  let lower=st.scale;if(lower==='auto')lower=pxM>=st.sScale*2.4?'month':pxM*3>=st.sScale*2.2?'quarter':'year';
+  const MONS=['J','F','M','A','M','J','J','A','S','O','N','D'],MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const tierH=st.sScale*1.75,titleH=st.showTitle&&S.title?st.sTitle*1.7:0;
+  const hdrTop=M+titleH,hdrH=lower==='year'?tierH:tierH*2,bodyTop=hdrTop+hdrH;
+  // the rows: ungrouped lines first, then each group with its heading
+  const R=[];const byG=new Map(S.groups.map(g=>[g.id,[]]));const loose=[];
+  for(const l of lines){(l.L.group&&byG.has(l.L.group)?byG.get(l.L.group):loose).push(l)}
+  for(const l of loose)R.push({t:'l',l});
+  for(const g of S.groups){R.push({t:'g',g});for(const l of byG.get(g.id))R.push({t:'l',l,g})}
+  const headH=st.sHead*1.9;let y=bodyTop;
+  for(const r of R){r.y=y;if(r.t==='g'){r.h=headH}else{const lab=sgWrap(r.l.L.name||'(unnamed line)',fL,st.sLab,labW-6,2);r.lab=lab;r.h=Math.max(st.rowH,lab.length*st.sLab*1.22+6,both?st.barH*2+8:0)}y+=r.h}
+  const bodyBot=y;
+  // labels of the chart-wide lines, below the body, staggered where they would overlap
+  const gl=[];for(const m of S.gms){const d=sgMsDate(m);if(d!=null)gl.push({d,txt:(m.label||'')+(st.msDates?(m.label?' ':'')+fD(d):''),col:m.col||st.gmsCol,dash:m.dash})}
+  if(DD!=null)gl.push({d:DD,txt:'Data date '+fD(DD),col:st.gmsCol,dash:true,dd:true});
+  gl.sort((a,b)=>a.d-b.d);const lvEnd=[];for(const g of gl){const w=sgTw(g.txt,fL,st.sMs)+4,cx=x(g.d);let lx=Math.min(Math.max(cx-w/2,M),W-M-w);let lv=0;while(lvEnd[lv]!=null&&lvEnd[lv]>lx)lv++;lvEnd[lv]=lx+w;g.lx=lx;g.lv=lv}
+  const glH=gl.length?(Math.max(...gl.map(g=>g.lv))+1)*st.sMs*1.35+4:0;
+  const legH=st.showLegend?st.sMs*2.4:0,H=bodyBot+glH+legH+M;
+  const o=[];
+  o.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${forExport?q(st.w)+'mm':'100%'}" ${forExport?`height="${q(H*PT_MM)}mm"`:''} viewBox="0 0 ${q(W)} ${q(H)}" font-family="${fL}">`);
+  if(['fTitle','fHead','fLab'].some(k=>st[k]==='Lyall Hamson')){const ff=sgFontFace();if(ff)o.push(`<defs><style>${ff}</style></defs>`)}
+  o.push(`<rect width="${q(W)}" height="${q(H)}" fill="#fff"/>`);
+  if(titleH)o.push(`<text x="${M}" y="${q(M+st.sTitle)}" font-family="${fT}" font-size="${st.sTitle}" fill="${st.inkCol}">${esc(S.title)}</text>`);
+  // group bands and zebra
+  R.forEach((r,i)=>{if(r.t==='l'&&st.zebra&&i%2)o.push(`<rect x="${M}" y="${q(r.y)}" width="${q(W-2*M)}" height="${q(r.h)}" fill="#f6f8fa"/>`)});
+  for(const g of S.groups){if(!g.band)continue;const rs=R.filter(r=>r.g===g||(r.t==='g'&&r.g===g));const gr=R.find(r=>r.t==='g'&&r.g===g);if(!gr)continue;const last=rs.length?rs[rs.length-1]:gr;
+    const by=gr.y+1.2,bh2=last.y+last.h-gr.y-2.4;o.push(`<rect x="${M}" y="${q(by)}" width="${q(W-2*M)}" height="${q(bh2)}" fill="${g.col||st.bandCol}" fill-opacity="${g.col?0.12:1}"/><rect x="${M}" y="${q(by)}" width="2.2" height="${q(bh2)}" fill="${g.col||st.headCol}"/>`)}
+  // the timescale and grid
+  o.push(`<g font-size="${st.sScale}" fill="${st.inkCol}" text-anchor="middle">`);
+  const yrs=[];for(const mo of mons){if(!yrs.length||yrs[yrs.length-1].y!==mo.y)yrs.push({y:mo.y,a:mo.d,b:mo.d});const e=Date.UTC(mo.y,mo.m+1,1)/864e5;yrs[yrs.length-1].b=e}
+  const tier=(cells,ty,th)=>{for(const c of cells){const xa=x(c.a),xb=x(c.b);o.push(`<rect x="${q(xa)}" y="${q(ty)}" width="${q(xb-xa)}" height="${q(th)}" fill="none" stroke="${st.gridCol}" stroke-width="0.5"/>`);
+    if(xb-xa>=sgTw(c.t,fL,st.sScale)+2)o.push(`<text x="${q((xa+xb)/2)}" y="${q(ty+th/2+st.sScale*0.35)}">${esc(c.t)}</text>`)}};
+  tier(yrs.map(c=>({a:c.a,b:c.b,t:String(c.y)})),hdrTop,tierH);
+  let low=[];if(lower==='month')low=mons.map(mo=>({a:mo.d,b:Date.UTC(mo.y,mo.m+1,1)/864e5,t:pxM>=sgTw('Mmm',fL,st.sScale)+3?MON3[mo.m]:MONS[mo.m]}));
+  else if(lower==='quarter'){for(const mo of mons){const qn=Math.floor(mo.m/3);const k=mo.y*4+qn;if(!low.length||low[low.length-1].k!==k)low.push({k,a:mo.d,b:mo.d,t:'Q'+(qn+1)});low[low.length-1].b=Date.UTC(mo.y,mo.m+1,1)/864e5}}
+  if(low.length)tier(low,hdrTop+tierH,tierH);
+  o.push('</g>');
+  if(st.showGrid){const gx=(low.length?low:yrs.map(c=>({a:c.a})));for(const c of gx){const xa=x(c.a);if(xa<=X0+0.5)continue;const yr=ymd(c.a)[1]===0;o.push(`<line x1="${q(xa)}" y1="${q(bodyTop)}" x2="${q(xa)}" y2="${q(bodyBot)}" stroke="${st.gridCol}" stroke-width="${yr?0.8:0.4}"/>`)}}
+  o.push(`<line x1="${M}" y1="${q(bodyTop)}" x2="${q(W-M)}" y2="${q(bodyTop)}" stroke="${st.gridCol}" stroke-width="0.8"/><line x1="${M}" y1="${q(bodyBot)}" x2="${q(W-M)}" y2="${q(bodyBot)}" stroke="${st.gridCol}" stroke-width="0.8"/>`);
+  if(st.showDates){o.push(`<text x="${q(M+labW+dW/2)}" y="${q(hdrTop+hdrH/2+st.sScale*0.35)}" font-size="${st.sScale}" text-anchor="middle" fill="${st.inkCol}">Start – Finish</text>`)}
+  // rows
+  const bh=st.barH,ms=[];
+  for(const r of R){
+    if(r.t==='g'){o.push(`<text x="${M+3}" y="${q(r.y+r.h/2+st.sHead*0.36)}" font-family="${fH}" font-size="${st.sHead}" font-weight="700" fill="${r.g.col||st.headCol}">${esc(r.g.name||'(unnamed group)')}</text>`);continue}
+    const l=r.l,cy=r.y+r.h/2,lab=r.lab,lh=st.sLab*1.22,ty=cy-(lab.length-1)*lh/2+st.sLab*0.35;
+    lab.forEach((t,i)=>o.push(`<text x="${M+3+(r.g?6:0)}" y="${q(ty+i*lh)}" font-size="${st.sLab}" fill="${st.inkCol}">${esc(t)}</text>`));
+    const yOf=sd=>both?(sd==='ap'?cy-bh-1:cy+1):cy-bh/2;
+    sides.forEach((sd,k)=>{const sp=l.sp[sd];
+      if(st.showDates){const dy=both?cy+(k?1:-1)*st.sDate*0.62+st.sDate*0.35:cy+st.sDate*0.35;o.push(`<text x="${q(M+labW+4)}" y="${q(dy)}" font-size="${st.sDate}" fill="${sd==='ap'?'#586475':st.inkCol}">${esc((both?dTxt(sd)+'  ':'')+(sp?`${fD(sp.s)} – ${fD(sp.f)}`:'—'))}</text>`)}
+      if(!sp)return;const xa=x(sp.s),xb=Math.max(x(sp.f+1),xa+1.2),yy=yOf(sd),col=sd==='ap'?st.apCol:(l.L.col||(r.g&&r.g.col)||st.abCol);
+      if(sd==='ab'&&sp.fc&&state.dataDate!=null&&state.dataDate<sp.f){const xd=Math.min(xb,Math.max(xa,x(state.dataDate)));
+        if(xd>xa)o.push(`<rect x="${q(xa)}" y="${q(yy)}" width="${q(xd-xa)}" height="${q(bh)}" rx="0.8" fill="${col}"/>`);
+        o.push(`<rect x="${q(xd)}" y="${q(yy)}" width="${q(xb-xd)}" height="${q(bh)}" rx="0.8" fill="${st.fcCol}"/>`)}
+      else o.push(`<rect x="${q(xa)}" y="${q(yy)}" width="${q(xb-xa)}" height="${q(bh)}" rx="0.8" fill="${col}"/>`);
+    });
+    for(const m of l.L.ms){const d=sgMsDate(m);if(d==null)continue;ms.push({m,d,cy,r})}
+  }
+  // milestones on lines, drawn over the bars
+  for(const {m,d,cy} of ms){const xm=x(d+(m.kind==='act'&&m.act.which==='f'?1:0)),rr=Math.max(2.4,bh*0.85),col=m.col||st.msCol;o.push(sgSym(m.sym,xm,cy,rr,col));
+    const t=(m.label||'')+(st.msDates?(m.label?' ':'')+fD(d):'');if(t)o.push(`<text x="${q(xm+rr+1.5)}" y="${q(cy-rr*0.35)}" font-size="${st.sMs}" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="2" stroke-linejoin="round">${esc(t)}</text>`)}
+  // chart-wide lines and their labels
+  for(const g of gl){const xg=x(g.d+(g.dd?0:0));o.push(`<line x1="${q(xg)}" y1="${q(bodyTop)}" x2="${q(xg)}" y2="${q(bodyBot+2)}" stroke="${g.col}" stroke-width="0.9"${g.dash?' stroke-dasharray="3 2"':''}/>`);
+    o.push(`<text x="${q(g.lx+2)}" y="${q(bodyBot+4+(g.lv+1)*st.sMs*1.35-st.sMs*0.3)}" font-size="${st.sMs}" fill="${g.col}">${esc(g.txt)}</text>`)}
+  // legend
+  if(legH){let lx=M+3;const ly=bodyBot+glH+legH/2+1,sw=(col,t)=>{o.push(`<rect x="${q(lx)}" y="${q(ly-bh/2)}" width="14" height="${q(bh)}" rx="0.8" fill="${col}"/><text x="${q(lx+17)}" y="${q(ly+st.sMs*0.35)}" font-size="${st.sMs}" fill="${st.inkCol}">${esc(t)}</text>`);lx+=17+sgTw(t,fL,st.sMs)+12};
+    if(sides.includes('ap'))sw(st.apCol,state.single?'Programme':'As-planned');if(sides.includes('ab'))sw(st.abCol,state.single?'Programme':'As-built');
+    if(sides.includes('ab')&&lines.some(l=>l.sp.ab&&l.sp.ab.fc))sw(st.fcCol,'Forecast (after the data date)');
+    o.push(`<text x="${q(W-M)}" y="${q(ly+st.sMs*0.35)}" font-size="${st.sMs}" fill="#586475" text-anchor="end">Each bar spans the earliest start to the latest finish of the activities in its line</text>`)}
+  if(empty)o.push(`<text x="${q(W/2)}" y="${q(bodyTop+30)}" font-size="9" fill="#586475" text-anchor="middle">Add a line, and choose the WBS elements or activities it covers.</text>`);
+  o.push('</svg>');
+  return {svg:o.join(''),w:W,h:H,wMm:st.w,hMm:H*PT_MM,lines}
+}
+
+/* ---------- the editor ---------- */
+const SG_OPEN=new Set(['lines']);let sgEditLine=null;
+function sgItemsTxt(L){const N=state.tree&&state.tree.nodes;return L.items.map(i=>{if(i.t==='w'){const n=N&&N.get(i.k);return n?`${nodeCode(n)}${nodeLabel(n)?' '+nodeLabel(n):''}`:'WBS '+i.k}
+  const r=(state.rows||[]).find(x=>x.key===i.k);return r?`${r.abId||r.apId||r.id} ${r.name||''}`:i.k})}
+function sgColIn(key,val,title){return `<input type="color" data-sgst="${key}" value="${val}" title="${esc(title)}">`}
+function sgEdRender(){
+  const S=sgS(),st=S.style,el=$('#sgEd');if(!el)return;const gOpt=sel=>`<option value="">No group</option>`+S.groups.map(g=>`<option value="${esc(g.id)}"${g.id===sel?' selected':''}>${esc(g.name||'(unnamed group)')}</option>`).join('');
+  const sec=(id,title,body)=>`<details class="sg-sec" data-sgsec="${id}"${SG_OPEN.has(id)?' open':''}><summary>${title}</summary><div class="sg-body">${body}</div></details>`;
+  const msRow=(m,lid)=>{const acts=m.kind==='act';return `<div class="sg-ms" data-sgms="${esc(m.id)}" data-sgline="${esc(lid||'')}">
+      <input type="text" data-sgm="label" value="${esc(m.label)}" placeholder="Label, e.g. Practical completion" aria-label="Milestone label">
+      <select data-sgm="kind" aria-label="Date from"><option value="date"${!acts?' selected':''}>Date</option><option value="act"${acts?' selected':''}>Activity</option></select>
+      ${acts?`<input type="text" data-sgm="actkey" list="sgActList" value="${esc(m.act?m.act.key:'')}" placeholder="Activity ID" aria-label="Activity" class="sg-act">
+        <select data-sgm="side" aria-label="Programme"${state.single?' hidden':''}><option value="ab"${!m.act||m.act.side==='ab'?' selected':''}>AB</option><option value="ap"${m.act&&m.act.side==='ap'?' selected':''}>AP</option></select>
+        <select data-sgm="which" aria-label="Start or finish"><option value="f"${!m.act||m.act.which==='f'?' selected':''}>Finish</option><option value="s"${m.act&&m.act.which==='s'?' selected':''}>Start</option></select>`
+       :`<input type="date" data-sgm="date" value="${m.date!=null?isoD(m.date):''}" aria-label="Date">`}
+      ${lid?`<select data-sgm="sym" aria-label="Symbol">${Object.entries(SG_SYMS).map(([k,v])=>`<option value="${k}"${m.sym===k?' selected':''}>${v}</option>`).join('')}</select>`:`<label class="chk"><input type="checkbox" data-sgm="dash"${m.dash?' checked':''}> Dashed</label>`}
+      <input type="color" data-sgm="col" value="${m.col||(lid?st.msCol:st.gmsCol)}" title="Colour">
+      <span class="sg-msd">${(()=>{const d=sgMsDate(m);return d==null?(acts?'activity not found':''):fD(d)})()}</span>
+      <button type="button" class="btn small ghost" data-sga="msdel" title="Remove this milestone">✕</button></div>`};
+  const lineCard=(L,i)=>{const on=sgEditLine===L.id,its=sgItemsTxt(L);return `<div class="sg-line${on?' open':''}" data-sgl="${esc(L.id)}" draggable="true">
+      <div class="sg-lh"><span class="sg-grip" title="Drag to reorder or to move into another group">⠿</span>
+        <input type="text" data-sgf="name" value="${esc(L.name)}" placeholder="Line name" aria-label="Line name">
+        <button type="button" class="btn small ghost" data-sga="ledit" aria-expanded="${on}" title="${on?'Close':'Edit the items, group, colour and milestones'}">${on?'Done':'Edit'}</button></div>
+      <div class="sg-lsub">${its.length?esc(its.slice(0,3).join('; '))+(its.length>3?` and ${its.length-3} more`:''):'<i>No items yet: choose WBS elements or activities</i>'}${L.ms.length?` · ${L.ms.length} milestone${L.ms.length>1?'s':''}`:''}</div>
+      ${on?`<div class="sg-ledit">
+        <div class="sg-r"><button type="button" class="btn small" data-sga="pick">Choose WBS elements and activities…</button></div>
+        <div class="sg-r"><label>Group <select data-sgf="group">${gOpt(L.group)}</select></label>
+          <label class="chk"><input type="checkbox" data-sgf="ownCol"${L.col?' checked':''}> Own colour</label>${L.col?`<input type="color" data-sgf="col" value="${L.col}" title="Colour of this line's as-built bar">`:''}</div>
+        <div class="sg-sub">Milestones on this line</div>${L.ms.map(m=>msRow(m,L.id)).join('')}
+        <div class="sg-r"><button type="button" class="btn small ghost" data-sga="msadd">+ Milestone</button><span class="sp"></span>
+          <button type="button" class="btn small ghost" data-sga="ldup">Duplicate</button><button type="button" class="btn small ghost danger" data-sga="ldel">Delete line</button></div></div>`:''}
+    </div>`};
+  const groupBlock=g=>{const L=S.lines.filter(l=>l.group===(g?g.id:null));return `<div class="sg-grp${g?'':' loose'}" data-sgg="${g?esc(g.id):''}"${g?' draggable="true"':''}>
+      ${g?`<div class="sg-gh"><span class="sg-grip" title="Drag to reorder the groups">⠿</span><input type="text" data-sgg-f="name" value="${esc(g.name)}" placeholder="Group name" aria-label="Group name">
+        <input type="color" data-sgg-f="col" value="${g.col||st.headCol}" title="Colour of the heading, band and bars in this group">
+        <label class="chk" title="Shade the group behind its lines"><input type="checkbox" data-sgg-f="band"${g.band?' checked':''}> Band</label>
+        <button type="button" class="btn small ghost" data-sga="gdel" title="Delete the group (its lines are kept, without a group)">✕</button></div>`:(S.groups.length?'<div class="sg-gh loose"><i>Not in a group</i></div>':'')}
+      <div class="sg-ll">${L.map(lineCard).join('')||(g?'<div class="sg-empty">Drag lines here</div>':'')}</div></div>`};
+  const num=(k,lab,step,min,max)=>`<label>${lab} <input type="number" data-sgst="${k}" value="${st[k]}" step="${step}" min="${min}" max="${max}"></label>`;
+  const font=(k,lab)=>`<label>${lab} <select data-sgst="${k}">${Object.keys(SG_FONTS).map(f=>`<option${st[k]===f?' selected':''}>${f}</option>`).join('')}</select></label>`;
+  const chk=(k,lab)=>`<label class="chk"><input type="checkbox" data-sgst="${k}"${st[k]?' checked':''}> ${lab}</label>`;
+  const N=state.tree&&state.tree.maxL||0;
+  el.innerHTML=
+   sec('chart','Chart',`<label class="w">Title <input type="text" data-sgc="title" value="${esc(S.title)}"></label>
+      <div class="sg-r">${state.single?'':`<label>Bars <select data-sgc="basis"><option value="both"${S.basis==='both'?' selected':''}>As-planned and as-built</option><option value="ap"${S.basis==='ap'?' selected':''}>As-planned only</option><option value="ab"${S.basis==='ab'?' selected':''}>As-built only</option></select></label>`}
+        <label>Width <select data-sgst="w">${[[150,'150 mm (report figure)'],[165,'165 mm'],[180,'180 mm (A4 portrait)'],[260,'260 mm (A4 landscape)'],[380,'380 mm (A3 landscape)']].map(([v,t])=>`<option value="${v}"${+st.w===v?' selected':''}>${t}</option>`).join('')}${[150,165,180,260,380].includes(+st.w)?'':`<option value="${st.w}" selected>${st.w} mm</option>`}</select></label></div>`)
+  +sec('lines',`Lines and groups <span class="sg-n">${S.lines.length}</span>`,`<div class="sg-r"><button type="button" class="btn small" data-sga="ladd">+ Line</button><button type="button" class="btn small" data-sga="gadd">+ Group</button><span class="sp"></span>
+        <span class="sg-quick">${N?`<button type="button" class="btn small ghost" data-sga="quick" title="Add one line for each WBS element at this level">Add a line per WBS element at level</button> <select id="sgQL">${Array.from({length:N},(_,i)=>`<option${i===1?' selected':''}>${i+1}</option>`).join('')}</select> <label class="chk" title="Put the new lines in a group for each parent element"><input type="checkbox" id="sgQG" checked> grouped by parent</label>`:''}</span></div>
+      <div class="sg-tree">${groupBlock(null)}${S.groups.map(groupBlock).join('')}</div>`)
+  +sec('gms',`Lines across the chart <span class="sg-n">${S.gms.length}</span>`,`<p class="sg-hint">Vertical lines at a date, such as a contract date or a notice, drawn across every line. The data date line is set under Style.</p>
+      ${S.gms.map(m=>msRow(m,null)).join('')}<div class="sg-r"><button type="button" class="btn small ghost" data-sga="gmsadd">+ Line across the chart</button></div>`)
+  +sec('style','Style',`<div class="sg-sub">Fonts and sizes (pt)</div>
+      <div class="sg-grid">${font('fTitle','Title')}${num('sTitle','size',0.5,6,36)}${font('fHead','Group headings')}${num('sHead','size',0.5,5,24)}${font('fLab','Lines and dates')}${num('sLab','size',0.5,5,20)}
+        ${num('sDate','Dates',0.5,5,16)}${num('sMs','Milestones',0.5,5,16)}${num('sScale','Timescale',0.5,5,16)}</div>
+      <div class="sg-sub">Layout</div>
+      <div class="sg-grid">${num('rowH','Row height',1,8,60)}${num('barH','Bar thickness',0.5,2,24)}${num('labW','Name column %',1,10,60)}
+        <label>Timescale <select data-sgst="scale">${[['auto','Automatic'],['month','Months'],['quarter','Quarters'],['year','Years']].map(([v,t])=>`<option value="${v}"${st.scale===v?' selected':''}>${t}</option>`).join('')}</select></label></div>
+      <div class="sg-sub">Colours</div>
+      <div class="sg-cols">${state.single?'':`<label>${sgColIn('apCol',st.apCol,'As-planned bars')} As-planned</label>`}<label>${sgColIn('abCol',st.abCol,'As-built bars')} ${state.single?'Bars':'As-built'}</label><label>${sgColIn('fcCol',st.fcCol,'Forecast part of as-built bars')} Forecast</label>
+        <label>${sgColIn('msCol',st.msCol,'Milestones on lines')} Milestones</label><label>${sgColIn('gmsCol',st.gmsCol,'Lines across the chart and the data date')} Lines across</label>
+        <label>${sgColIn('headCol',st.headCol,'Group headings')} Headings</label><label>${sgColIn('inkCol',st.inkCol,'Text')} Text</label><label>${sgColIn('bandCol',st.bandCol,'Group bands')} Bands</label><label>${sgColIn('gridCol',st.gridCol,'Gridlines and timescale')} Grid</label></div>
+      <div class="sg-sub">Show</div>
+      <div class="sg-r wrap">${chk('showTitle','Title')}${chk('showDates','Dates column')}${chk('msDates','Milestone dates')}${chk('showGrid','Gridlines')}${chk('zebra','Alternate shading')}${chk('showLegend','Legend')}${state.single?'':chk('showDD','Data date line')}</div>
+      <div class="sg-r"><button type="button" class="btn small ghost" data-sga="stdef" title="Use this style for new summary charts">Save as my default style</button><button type="button" class="btn small ghost" data-sga="streset" title="Go back to the standard style">Reset style</button></div>`);
+}
+function sgRender(){const pg=$('#pg-sum');if(!pg||pg.hidden)return;const c=$('#sgCanvas');
+  if(!state.res){c.innerHTML='<p class="sg-hint">Load the programmes first.</p>';$('#sgEd').innerHTML='';return}
+  const x=sgSvg(false);c.innerHTML=x.svg;const S=sgS(),noItems=S.lines.filter(l=>!l.items.length).length,noDates=x.lines.filter(l=>l.L.items.length&&!Object.values(l.sp).some(Boolean)).length;
+  $('#sgNote').textContent=`${S.lines.length} line${S.lines.length===1?'':'s'}, ${S.style.w} mm wide`+(noItems?` · ${noItems} without items`:'')+(noDates?` · ${noDates} with no dates`:'')}
+function sgAll(){sgEdRender();sgRender()}
+let sgT=null;function sgSoon(){clearTimeout(sgT);sgT=setTimeout(sgRender,80)}
+function sgChanged(full){saveSG();if(full)sgAll();else sgSoon()}
+function sgLine(id){return sgS().lines.find(l=>l.id===id)}
+
+/* ---------- the picker for a line's WBS elements and activities ---------- */
+function sgPickOpen(lid){const L=sgLine(lid);if(!L)return;const dlg=$('#sgPick');dlg.dataset.line=lid;
+  const sel=new Set(L.items.map(i=>i.t+':'+i.k));dlg._sel=sel;$('#sgPickQ').value='';sgPickFill();dlg.showModal();$('#sgPickQ').focus()}
+function sgPickFill(){const dlg=$('#sgPick'),sel=dlg._sel,q=$('#sgPickQ').value.trim().toLowerCase(),N=state.tree&&state.tree.nodes,R=state.rows||[];
+  const hit=s=>!q||String(s).toLowerCase().includes(q);const W=[];
+  if(N){const walk=x=>{const n=typeof x==='string'?N.get(x):x;if(!n)return;const p=n.path;const code=nodeCode(n),name=nodeLabel(n)||'';if(hit(code+' '+name))W.push({p,code,name,lvl:n.lvl,count:n.count});(n.children||[]).forEach(walk)};(state.tree.roots||[]).forEach(r=>walk(typeof r==='string'?r:r.path))}
+  const A=R.filter(r=>hit((r.abId||r.apId||r.id)+' '+(r.name||''))).slice(0,q?600:250);
+  $('#sgPickW').innerHTML=W.map(w=>`<label class="sg-pi" style="padding-left:${(w.lvl-1)*12+4}px"><input type="checkbox" data-sgpi="w:${esc(w.p)}"${sel.has('w:'+w.p)?' checked':''}> <span class="c">${esc(w.code)}</span> ${esc(w.name)} <span class="k">${w.count}</span></label>`).join('')||'<p class="sg-hint">No WBS elements match.</p>';
+  $('#sgPickA').innerHTML=A.map(r=>`<label class="sg-pi"><input type="checkbox" data-sgpi="a:${esc(r.key)}"${sel.has('a:'+r.key)?' checked':''}> <span class="c">${esc(r.abId||r.apId||r.id)}</span> ${esc(r.name||'')} <span class="k">${fD(r.bS??r.aS)} – ${fD(r.bF??r.aF)}</span></label>`).join('')+(R.length>A.length&&!q?`<p class="sg-hint">Showing ${A.length} of ${R.length} activities: type to find others.</p>`:'');
+  $('#sgPickN').textContent=`${sel.size} chosen`}
+function sgPickApply(){const dlg=$('#sgPick'),L=sgLine(dlg.dataset.line);if(!L)return;const N=state.tree&&state.tree.nodes;
+  L.items=[...dlg._sel].map(s=>{const i=s.indexOf(':');return {t:s.slice(0,i),k:s.slice(i+1)}});
+  if(!L.name&&L.items.length){const t=sgItemsTxt({items:[L.items[0]]})[0]||'';const it=L.items[0];L.name=it.t==='w'&&N&&N.get(it.k)?(nodeLabel(N.get(it.k))||nodeCode(N.get(it.k))):t}
+  dlg.close();sgChanged(true)}
+
+/* ---------- export ---------- */
+async function sgExport(kind){const S=sgS();if(!state.res||!S.lines.length){toast('Add at least one line first.');return}
+  busyOn('Preparing the export…');try{await paintFirst();const x=sgSvg(true),nm=ext=>fileName('Summary chart',[S.title,`${S.style.w}mm`],ext);
+    if(kind==='svg')return download(new Blob([x.svg],{type:'image/svg+xml'}),nm('svg'));
+    const c=await pageCanvas(x,Math.round(x.wMm/25.4*300));
+    if(kind==='png'){const b=await canvasBlob(c);return download(new Blob([withPhys(await b.arrayBuffer(),300)],{type:'image/png'}),nm('png'))}
+    if(kind==='copy'){const b=await canvasBlob(c);await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Summary chart copied as an image');return}
+    if(kind==='pdf'){if(!window.jspdf){toast('The PDF library failed to load. Use PNG or SVG instead.');return}
+      const land=x.wMm>190,pw=land?297:210,ph=land?210:297,k=Math.min(1,(pw-10)/x.wMm,(ph-10)/x.hMm),w=x.wMm*k,h=x.hMm*k;
+      const doc=new window.jspdf.jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4',compress:true});
+      doc.addImage(c,'PNG',(pw-w)/2,Math.min(20,(ph-h)/2),w,h,undefined,'FAST');doc.setProperties({title:S.title||'Summary programme'});return download(doc.output('blob'),nm('pdf'))}
+  }catch(err){console.error(err);toast(err&&err.message==='large'?'The chart is too large for an image. Use SVG.':kind==='copy'?'Copying failed: this browser may not allow it. Use PNG instead.':'Export failed. Try SVG instead.')}finally{busyOff()}}
+
+/* ---------- events ---------- */
+{const ed=$('#sgEd');
+  ed.addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('[data-sgsec]');if(d)(d.open?SG_OPEN.add:SG_OPEN.delete).call(SG_OPEN,d.dataset.sgsec)},true);
+  const msOf=el=>{const box=el.closest('[data-sgms]');if(!box)return null;const S=sgS(),lid=box.dataset.sgline,list=lid?(sgLine(lid)||{ms:[]}).ms:S.gms;return {m:list.find(m=>m.id===box.dataset.sgms),list}};
+  const onField=(e,typing)=>{const t=e.target,S=sgS();
+    if(t.dataset.sgc){S[t.dataset.sgc]=t.value;sgChanged(!typing&&t.dataset.sgc==='basis');return}
+    if(t.dataset.sgst){const k=t.dataset.sgst;S.style[k]=t.type==='checkbox'?t.checked:t.type==='number'||k==='w'?+t.value:t.value;if(typing&&t.type==='number'&&t.value==='')return;state.sg=sgClean(S);sgChanged(false);return}
+    const lineEl=t.closest('[data-sgl]');
+    if(t.dataset.sgf&&lineEl){const L=sgLine(lineEl.dataset.sgl);if(!L)return;const f=t.dataset.sgf;
+      if(f==='name'){L.name=t.value;sgChanged(false);return}
+      if(f==='group'){L.group=t.value||null;sgChanged(true);return}
+      if(f==='ownCol'){L.col=t.checked?(L.col||S.style.abCol):null;sgChanged(true);return}
+      if(f==='col'){L.col=sgHex(t.value);sgChanged(false);return}}
+    const gEl=t.closest('[data-sgg]');
+    if(t.dataset.sggF&&gEl){const g=S.groups.find(g=>g.id===gEl.dataset.sgg);if(!g)return;const f=t.dataset.sggF;
+      if(f==='name')g.name=t.value;else if(f==='col')g.col=sgHex(t.value);else if(f==='band')g.band=t.checked;sgChanged(false);return}
+    if(t.dataset.sgm){const r=msOf(t);if(!r||!r.m)return;const m=r.m,f=t.dataset.sgm;
+      if(f==='label')m.label=t.value;else if(f==='kind'){m.kind=t.value;if(m.kind==='act'&&!m.act)m.act={key:'',side:'ab',which:'f'}}
+      else if(f==='date'){const d=parseDate(t.value);m.date=d}
+      else if(f==='actkey'){const v=t.value.trim(),R=state.rows||[],r=R.find(x=>(x.abId||x.apId||x.id)===v||x.key===v);m.act=Object.assign(m.act||{side:'ab',which:'f'},{key:r?r.key:v})}
+      else if(f==='side'||f==='which'){m.act=Object.assign(m.act||{key:'',side:'ab',which:'f'},{[f]:t.value})}
+      else if(f==='sym')m.sym=t.value;else if(f==='col')m.col=sgHex(t.value);else if(f==='dash')m.dash=t.checked;
+      const box=t.closest('[data-sgms]'),sp=box&&box.querySelector('.sg-msd');if(sp){const d=sgMsDate(m);sp.textContent=d==null?(m.kind==='act'?'activity not found':''):fD(d)}
+      sgChanged(!typing&&f==='kind');return}};
+  ed.addEventListener('input',e=>{if(e.target.matches('input[type=text],input[type=number],input[type=color]'))onField(e,true)});
+  ed.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox],input[type=date],input[type=number]')||e.target.dataset.sgm==='actkey')onField(e,false)});
+  ed.addEventListener('click',e=>{const b=e.target.closest('[data-sga]');if(!b)return;const a=b.dataset.sga,S=sgS(),lineEl=b.closest('[data-sgl]'),L=lineEl&&sgLine(lineEl.dataset.sgl);
+    if(a==='ladd'){const nl={id:sgId(),name:'',group:S.groups.length?S.groups[S.groups.length-1].id:null,col:null,items:[],ms:[]};S.lines.push(nl);sgEditLine=nl.id;SG_OPEN.add('lines');sgChanged(true);setTimeout(()=>sgPickOpen(nl.id),0);return}
+    if(a==='gadd'){S.groups.push({id:sgId(),name:'Group '+(S.groups.length+1),col:null,band:true});SG_OPEN.add('lines');sgChanged(true);return}
+    if(a==='gdel'){const id=b.closest('[data-sgg]').dataset.sgg;S.groups=S.groups.filter(g=>g.id!==id);S.lines.forEach(l=>{if(l.group===id)l.group=null});sgChanged(true);return}
+    if(a==='ledit'&&L){sgEditLine=sgEditLine===L.id?null:L.id;sgEdRender();return}
+    if(a==='pick'&&L){sgPickOpen(L.id);return}
+    if(a==='ldel'&&L){S.lines=S.lines.filter(l=>l!==L);sgEditLine=null;sgChanged(true);return}
+    if(a==='ldup'&&L){const c=JSON.parse(JSON.stringify(L));c.id=sgId();c.name=(L.name||'Line')+' (copy)';c.ms.forEach(m=>m.id=sgId());S.lines.splice(S.lines.indexOf(L)+1,0,c);sgEditLine=c.id;sgChanged(true);return}
+    if(a==='msadd'&&L){L.ms.push(sgCleanMs({label:'',kind:'date',date:null}));sgChanged(true);return}
+    if(a==='gmsadd'){S.gms.push(sgCleanMs({label:'',kind:'date',date:null,dash:true}));SG_OPEN.add('gms');sgChanged(true);return}
+    if(a==='msdel'){const box=b.closest('[data-sgms]'),lid=box.dataset.sgline;if(lid){const l=sgLine(lid);if(l)l.ms=l.ms.filter(m=>m.id!==box.dataset.sgms)}else S.gms=S.gms.filter(m=>m.id!==box.dataset.sgms);sgChanged(true);return}
+    if(a==='stdef'){store.set('xerab-sgstyle',S.style);toast('Saved as your default style for new summary charts');return}
+    if(a==='streset'){store.set('xerab-sgstyle',{});S.style=SG_STYLE_DEF();sgChanged(true);return}
+    if(a==='quick'){const lv=+$('#sgQL').value,grp=$('#sgQG').checked,N=state.tree&&state.tree.nodes;if(!N)return;const gOf=new Map();let n=0;
+      for(const nd of N.values()){if(nd.lvl!==lv)continue;let g=null;
+        if(grp&&nd.parent&&N.get(nd.parent)){const pn=N.get(nd.parent);if(!gOf.has(pn.path)){const nm=nodeLabel(pn)||nodeCode(pn);let ex=S.groups.find(x=>x.name===nm);if(!ex){ex={id:sgId(),name:nm,col:null,band:true};S.groups.push(ex)}gOf.set(pn.path,ex.id)}g=gOf.get(pn.path)}
+        if(S.lines.some(l=>l.items.length===1&&l.items[0].t==='w'&&l.items[0].k===nd.path))continue;
+        S.lines.push({id:sgId(),name:nodeLabel(nd)||nodeCode(nd),group:g,col:null,items:[{t:'w',k:nd.path}],ms:[]});n++}
+      toast(n?`Added ${n} line${n>1?'s':''}`:'Those WBS elements already have lines');sgChanged(true);return}
+  });
+  // dragging lines (onto a line: before it; onto a group: to its end) and groups (onto a group: before it)
+  let drag=null;
+  ed.addEventListener('dragstart',e=>{const l=e.target.closest&&e.target.closest('[data-sgl]'),g=e.target.closest&&e.target.closest('.sg-grp[data-sgg]');
+    if(e.target.matches&&e.target.matches('input,select,button')){e.preventDefault();return}
+    drag=l?{t:'l',id:l.dataset.sgl}:g&&g.dataset.sgg?{t:'g',id:g.dataset.sgg}:null;if(!drag)return;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag.id);(l||g).classList.add('dragging')});
+  ed.addEventListener('dragend',()=>{drag=null;ed.querySelectorAll('.dragging,.dropat').forEach(x=>x.classList.remove('dragging','dropat'))});
+  ed.addEventListener('dragover',e=>{if(!drag)return;const tgt=drag.t==='l'?(e.target.closest('[data-sgl]')||e.target.closest('.sg-grp')):e.target.closest('.sg-grp[data-sgg]');if(!tgt)return;e.preventDefault();
+    ed.querySelectorAll('.dropat').forEach(x=>x.classList.remove('dropat'));tgt.classList.add('dropat')});
+  ed.addEventListener('drop',e=>{if(!drag)return;e.preventDefault();const S=sgS();
+    if(drag.t==='l'){const L=sgLine(drag.id);if(!L)return;const onL=e.target.closest('[data-sgl]'),onG=e.target.closest('.sg-grp');
+      if(onL&&onL.dataset.sgl!==L.id){const T=sgLine(onL.dataset.sgl);S.lines.splice(S.lines.indexOf(L),1);S.lines.splice(S.lines.indexOf(T),0,L);L.group=T.group}
+      else if(onG&&!onL){S.lines.splice(S.lines.indexOf(L),1);S.lines.push(L);L.group=onG.dataset.sgg||null}}
+    else{const onG=e.target.closest('.sg-grp[data-sgg]');if(onG&&onG.dataset.sgg&&onG.dataset.sgg!==drag.id){const G=S.groups.find(g=>g.id===drag.id),T=S.groups.find(g=>g.id===onG.dataset.sgg);S.groups.splice(S.groups.indexOf(G),1);S.groups.splice(S.groups.indexOf(T),0,G)}}
+    drag=null;sgChanged(true)});
+  $('#sgPickQ').addEventListener('input',()=>{clearTimeout(sgT);sgT=setTimeout(sgPickFill,120)});
+  $('#sgPick').addEventListener('change',e=>{const t=e.target;if(!t.dataset.sgpi)return;const s=$('#sgPick')._sel;if(t.checked)s.add(t.dataset.sgpi);else s.delete(t.dataset.sgpi);$('#sgPickN').textContent=`${s.size} chosen`});
+  $('#sgPickOk').addEventListener('click',sgPickApply);$('#sgPickCancel').addEventListener('click',()=>$('#sgPick').close());
+  $('#sgPickClear').addEventListener('click',()=>{$('#sgPick')._sel.clear();sgPickFill()});
+  document.querySelectorAll('[data-sgx]').forEach(b=>b.addEventListener('click',()=>sgExport(b.dataset.sgx)));
+}
+function sgActList(){const dl=$('#sgActList');if(!dl)return;const R=state.rows||[];if(dl._for===R)return;dl._for=R;dl.innerHTML=R.slice(0,6000).map(r=>`<option value="${esc(r.abId||r.apId||r.id)}">${esc(r.name||'')}</option>`).join('')}
+function renderSum(){sgActList();sgAll()}
+
 (function pwa(){
   const P=location.pathname,LH=['localhost','127.0.0.1','[::1]'];
   const atApp=/(^|\/)(apab-xer(\.html)?|index\.html)?$/.test(P)&&!/\/versions\//.test(P);
