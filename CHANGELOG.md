@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v124 — 15-Dec-26
+
+**Actual dates marked A; late dates in italics.** In the start and finish columns of the Gantt chart (on screen and in exports), a date that is an actual date is followed by A, and an as-planned date taken from the P6 late dates is shown in italics. The legend gives the key where either appears. The date columns are a little wider to fit the A.
+
 ## v123 — 15-Dec-26
 
 **As-planned dates: actual where started or finished, otherwise late.** A new as-planned date basis, now the default when loading programmes: an activity recorded as started takes its actual start, and one recorded as finished its actual finish; otherwise the late start or late finish is used (falling back to the early, remaining or planned date where P6 holds no late date). The status code decides whether an activity is started or finished. The other bases remain available, and views and work files keep the basis they were saved with.
