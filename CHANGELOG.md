@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v117 — 15-Dec-26
+
+**Summary chart: milestone label options.** Milestone labels on the summary chart can be set to show the label and date, the label only, the date only, the label, date and activity ID, or nothing; placed right, left, above or below the symbol (lines across the chart: below the chart, at the top of the line or at its foot); and drawn level, sloping at 45 degrees or vertical. Chart-wide defaults are set under Style, with a choice of date format, and each milestone can override them under Label….
+
 ## v116 — 15-Dec-26
 
 **Summary chart.** A new Summary chart page builds a summary Gantt chart. Each line spans the earliest start to the latest finish of the WBS elements and activities chosen for it, shown for the as-planned programme, the as-built programme or both (the forecast part after the data date shaded). Lines can carry milestones at a typed date or at an activity's start or finish, and lines can be drawn across the whole chart at a date, with the data date. Lines are arranged in named groups, reordered by dragging, and can be added one per WBS element at a chosen level, grouped by parent. Fonts, sizes, colours, layout and what is shown are set in the Style section, which can be saved as the default. The chart is drawn at report width in millimetres and exports to PNG (300 dpi), PDF, SVG or the clipboard; it is kept with the programmes and in views and work files.
