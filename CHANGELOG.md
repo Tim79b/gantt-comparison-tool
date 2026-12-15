@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v118 — 15-Dec-26
+
+**Summary chart: line extents set by hand.** Each end of each bar on a summary chart line (start and finish, as-planned and as-built) can be left automatic, set to a typed date or taken from an activity's start or finish, under Extent in the line's Edit panel. A line can be drawn from dates alone, without choosing any activities. Dates set by hand are marked * in the dates column and noted in the legend; an as-built bar whose finish is set by hand after the data date is shaded as forecast. The legend's note moves to a line of its own where it would otherwise overlap.
+
 ## v117 — 15-Dec-26
 
 **Summary chart: milestone label options.** Milestone labels on the summary chart can be set to show the label and date, the label only, the date only, the label, date and activity ID, or nothing; placed right, left, above or below the symbol (lines across the chart: below the chart, at the top of the line or at its foot); and drawn level, sloping at 45 degrees or vertical. Chart-wide defaults are set under Style, with a choice of date format, and each milestone can override them under Label….
