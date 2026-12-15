@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v125 — 15-Dec-26
+
+**Single programme: actual, otherwise forecast dates.** When a single programme is shown, Dates to compare now also offers Actual dates, otherwise forecast (remaining early) dates, as the as-built programme does, with the forecast part of bars shaded after the data date; Actual Start / Actual Finish only remains available. The basis statement and legend describe the choice.
+
 ## v124 — 15-Dec-26
 
 **Actual dates marked A; late dates in italics.** In the start and finish columns of the Gantt chart (on screen and in exports), a date that is an actual date is followed by A, and an as-planned date taken from the P6 late dates is shown in italics. The legend gives the key where either appears. The date columns are a little wider to fit the A.
