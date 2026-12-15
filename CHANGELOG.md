@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v119 — 15-Dec-26
+
+**Summary chart: no marking of dates set by hand.** Dates set by hand for a summary chart line are no longer marked with an asterisk; where any are set, the legend's note reads that each bar spans the activities in its line or the dates set for it.
+
 ## v118 — 15-Dec-26
 
 **Summary chart: line extents set by hand.** Each end of each bar on a summary chart line (start and finish, as-planned and as-built) can be left automatic, set to a typed date or taken from an activity's start or finish, under Extent in the line's Edit panel. A line can be drawn from dates alone, without choosing any activities. Dates set by hand are marked * in the dates column and noted in the legend; an as-built bar whose finish is set by hand after the data date is shaded as forecast. The legend's note moves to a line of its own where it would otherwise overlap.
