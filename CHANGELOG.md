@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v123 — 15-Dec-26
+
+**As-planned dates: actual where started or finished, otherwise late.** A new as-planned date basis, now the default when loading programmes: an activity recorded as started takes its actual start, and one recorded as finished its actual finish; otherwise the late start or late finish is used (falling back to the early, remaining or planned date where P6 holds no late date). The status code decides whether an activity is started or finished. The other bases remain available, and views and work files keep the basis they were saved with.
+
 ## v122 — 15-Dec-26
 
 **Summary chart: collapsible groups in the set-up.** In the summary chart's Lines and groups list, each group (and the lines not in a group) can be collapsed to its heading with the ▸/▾ toggle, showing how many lines are hidden; Collapse all and Expand all do every group at once. Collapsing affects only the set-up list, not the chart, and is remembered in the browser. A group opens again by itself while one of its lines is being edited.
