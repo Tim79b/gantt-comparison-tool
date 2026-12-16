@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v130 — 16-Dec-26
+
+**Relationships: activity limit and find in chain.** Show up to sets the most activities the Relationships canvas will hold: 300, 500, 1,000 or All (kept in the browser). Changing it rebuilds the canvas around the selected activity (Back returns to the previous canvas). A Find in chain box highlights the activities on the canvas whose ID or name contains all the words typed, fades the rest and counts them; Enter and Shift+Enter move between them, scrolling each into view, and Esc clears the search.
+
 ## v129 — 16-Dec-26
 
 **Relationships: double-click to move the selection.** Double-clicking an activity on the Relationships page makes it the selected activity: the canvas is rebuilt around it in generation columns, with its predecessors and successors as many steps back and forward as set by Steps. A new Back button returns to the previously selected activity and its canvas (up to 30 steps back); opening the page afresh from the Gantt chart or clearing the canvas starts the history again.
