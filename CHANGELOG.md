@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v129 — 16-Dec-26
+
+**Relationships: double-click to move the selection.** Double-clicking an activity on the Relationships page makes it the selected activity: the canvas is rebuilt around it in generation columns, with its predecessors and successors as many steps back and forward as set by Steps. A new Back button returns to the previously selected activity and its canvas (up to 30 steps back); opening the page afresh from the Gantt chart or clearing the canvas starts the history again.
+
 ## v128 — 16-Dec-26
 
 **Relationships: generation columns.** The Relationships page is arranged in generations. Each column holds the activities a given number of steps back or forward from the activity opened on, headed Predecessors · step n, Selected or Successors · step n, with a dashed vertical line between steps. The activity opened on is coloured yellow, predecessors pale blue and successors pale green. Activities brought in by double-clicking join the column for their generation; an activity can be dragged up or down its column, and stays in its generation. Tidy layout re-sorts each column by start date. Views keep the generations.
