@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v131 — 16-Dec-26
+
+**Relationships: roll steps up to WBS.** Each step (generation) on the Relationships page can be rolled up to the WBS elements its activities belong to: click the step's heading to roll it up or expand it, or use All steps and None. Roll up to WBS chooses the level: each activity's own (lowest) element, or its ancestor at level 1, 2, 3 and so on. A rolled-up element shows its WBS code and name, the number of the step's activities in it and their span, and lists them on hover; double-clicking it expands the step. Links into and out of an element are combined into one line with a count. The selected activity's column is not rolled up. Find in chain also highlights elements containing a matching activity. Views and Back keep the steps rolled up.
+
 ## v130 — 16-Dec-26
 
 **Relationships: activity limit and find in chain.** Show up to sets the most activities the Relationships canvas will hold: 300, 500, 1,000 or All (kept in the browser). Changing it rebuilds the canvas around the selected activity (Back returns to the previous canvas). A Find in chain box highlights the activities on the canvas whose ID or name contains all the words typed, fades the rest and counts them; Enter and Shift+Enter move between them, scrolling each into view, and Esc clears the search.
