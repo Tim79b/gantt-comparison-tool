@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v133 — 16-Dec-26
+
+**Relationships: WBS summary view.** A WBS summary toggle on the Relationships page shows a simplified view: the selected activity in the middle, a column of the unique WBS elements (at the level chosen in Roll up to WBS) that hold its predecessors on the left, and a column of those that hold its successors on the right, across all the steps brought onto the canvas. Each element shows its code and name, how many of the predecessors or successors it holds, the nearest step at which they occur and their span, and lists them on hover; elements are ordered by nearest step and then start date. An element holding both predecessors and successors appears in both columns. Find in chain highlights elements containing matching activities. The setting is kept in the browser.
+
 ## v132 — 16-Dec-26
 
 **Relationships: click to highlight a chain.** A single click on an activity or a rolled-up WBS element on the Relationships page highlights the chain of logic on the canvas between it and the selected activity: the activities, elements and links on any path between the two are outlined in crimson and the rest are faded. Clicking the selected activity highlights all of its chains on the canvas. Click the same box again, click clear of the boxes, or press Esc to clear. Dragging a box no longer counts as a click unless it moves.
