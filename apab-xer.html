@@ -556,6 +556,10 @@ tr.mmediting td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .sg-plist{height:min(52vh,520px);overflow:auto;border:1px solid var(--rule);border-radius:6px;padding:4px}
 .sg-pi{display:flex;gap:6px;align-items:baseline;font-size:12.5px;padding:2px 4px;border-radius:4px;cursor:pointer}.sg-pi:hover{background:var(--band)}
 .sg-pi .c{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);flex:none}.sg-pi .k{margin-left:auto;font-size:11px;color:var(--muted);flex:none;padding-left:8px}
+.ef-list{height:min(46vh,480px)}
+.ef-tblwrap{margin-top:12px;max-height:360px;overflow:auto;border:1px solid var(--rule);border-radius:6px}
+.eftbl{border-collapse:collapse;font-size:12px;width:100%}.eftbl th,.eftbl td{padding:3px 8px;border-bottom:1px solid var(--rule-soft);text-align:left;white-space:nowrap}
+.eftbl th{position:sticky;top:0;background:var(--band);font-weight:600}.eftbl td.n{text-align:right;font-family:var(--f-mono)}
 .legend .datekey{font-family:var(--f-mono);font-size:11.5px}
 .legend .unitlg{font-weight:600;color:var(--ink)}
 .statusbar .summary{display:flex;flex-wrap:wrap;gap:2px 13px;background:none;border:0;border-radius:0;overflow:visible;margin-left:auto;justify-content:flex-end}
@@ -614,7 +618,7 @@ body.ctl-pinned main.wrap{width:100%;padding-left:calc(var(--cdw) + 18px)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <img class="logo" id="lhLogo" alt="Lyall Hamson" width="44" height="44" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAQAAABs6TzAAAAT7UlEQVR4XtWdCZSU1ZXHf11d3WDTLC6AigYXQERxV0Qdl9FxIy5oXMMkaoxHjTkmZlzGzMSYTIyOo3Fc44pLosY4WdCAGpd4MmJQ1IggwqCowSi4ALL2VjXnf+/7lloaiupqpP99sKur6nvv3XfX9+59zzpqhzoy1NEeNziYYYxkBNsxhIEMoIle1APttLCSpSxiAfOZy1vMY1H8VJY8OfK1GlZdjRrKkIlJG84Y9mMPtmezClv/mHm8ylSm8XZ4IkuOXIVPrxFdJ1B805xDlrGM43BGk437dF7UWT/pvvRuPnyWib/dxgye5A9MowNMHvT7C0SdiZywMz9mlg1ZP+200WHE+Y+40UEH7eFHr/Ve8rmeaI//foMfsmNoub4GTKgSTlw9xzOZtkBIQphIarNhJ4REBBUTFk2GP+Pfb+ExjgnERdNYBaoV0XobRi++yrfZzfptNz0UxJuEt0ILS1nGclpoBRrpRTP96Eev1Ig7yBe04GI+nRt5iHYT8qp0shoCpXXSjQlcys5GkIamlkRaJFJtzGMWb/AW77KQxawo0KcsfRjA5mzDjoxmJ7YPBOXpCGRKsNUTvM7VPGyyUkPr2jlcXA7mf4O2aeY1mPbwKs9c7uQ0hqWMRwQN2KeiEPUMZwJ3My8Ir7TVBVWv9Ps5DggK0a1wwRvEnSXEuVbN5VoOoDEeQz1ZstQbUYVk6e9M/HmEXhzI9bwdm6pCIm9hU+NjNVJXEVzDTuJvgWMR5/S7jd9yDL1DO/WBqEohYjURjibG81jgXMRJ/z2f4+wbiWOpIaT0zdwRyIncgX4v51ZGh540zOpnWBIS+dDduIOVQVK8N7fUt7CR+dwaQw3uygzzca518mV5WrmNYWFWu0JaGiLTeTSSO42ThRo5nVG1JdE171SWxbOoLkXkpOAiogHVEtJQYS8ml/BxCeONxOplJQU31d9PdSKLmeddTrZvdQdxESIiJ7AgxUef3H+pjcFx8m4paX6iWbTItXcnvI/B/CIoRuI8rg/xahfgfuuXKdGUoi9hgrVZc0XvFN7TWSklydlI7u4aib6+e8RMSWLHXjUVr5VBqRRuB3bhjdRka1T3VT8Wb1LcS5P3KM3rlXdpiI/9mVRE4j3Vmhs1d2tMnovEDcGsfFFwu3pbEYnXVTPlIk+W07nn5F1RvTjUDG5yrioi8aJ1JVHknWyNeDQo8i6rVhRqDFedK2MSffKPtcmvEJqjnW15k5An7tXIsXYZdcaAhIuKqZYyotIYVTPUZNsPHpJFurehkCc4ibfHXJTrf8327CqIbfToXfGjIu83GxD3Irig/iEOGjXOmyrRRD02PiZPPHydpvUSsawr5KP78VaBpB21Nk2UjdqUD8NKQVtAn5tsV6y+6xUalWyFrzVkMd6nf9kdgxh65O4C8Ty9ErZ/YZA6nVUw3pvXxA6Rt38s1VJcBULrL+KsBhqdgkmN1veF9uycRAnotPBlMXwBA9bM8A0AGvNAFgalEpnPd+YuNBenFfDvxA1W+4oj1AkF4z6+3Li1cmhkjhkWZ/iUHkGeINV6LoxaBmcG2dJtKfHv67Esd9DKqKLd6Q0XInD3eK9IzNFeQ5HtUGwwM/BPTvP2HsO/iIcPBGsqHr5S7Lk1B8fE/MuxgqFhs6JnQE5/OKtDxkpKdlghgxRePxU2k8S/n/co/kU8vD/wUBT8Pk2ByBsZL41ytLJDj+KfE1jHrmH9oxTQarZN3IXU8T9S1E/qcfwTxKY/BjUTDy+PDI3SIA3MCUGr5PfoHmM/C/1hHSfGYUqeGVGQIgOzX4q8+fQqyQW5EJRfbWlztjQZouVM8feVYCm/qvRvl8eaPktDK8EmPgiUSEz30Kg9W6ecjfKn+vcoLdSXKePwXEQpFBooVVmIKHeRhmJFealS+LfLY02fpZEny0p+G6jooM62Meq8AuKvKQ6OLauBDRzIoQwuqpUQxnKgzVUCtTiQQziIQfH3xeODuZor2bRIPjQ1AzmUg1J5xQj6bGMO5RBLzK1ttS6JOSRQoon8S/TM9qaUHqS9TUNJU2p4MKvJ89WiCEHm6edmnoal7K6E7T7Thu1jSyYC97ItkB+UaeMU27/boqRntXSkPbVNBTsuGudGlsXw3aTVbOW2ZyxZY6kE9FnarNaoGMoCav+qEHrixywly7ctTy9kyLGtBeo38rbl1QUJ8XSm0s459LXe0lD0sbyT6iZ9pjzh2pGnnlX8KfTWQS/2dQL3t6IcF4FnOm2nXHZdJQcfcIctO7e18gG1KC71YTHXUBcPTLzYl73oYAhn2FAKhbrzNI7nRypDmgJRtJ8/pjWgM7WV7cqIgh4bxGfkOaUkiFX32uTI86h9poEfYCKvzdiEDL16PGwiv0PvlB5KzL9iKZ3Ny4roP5FnFUMrEFFn145hCyNaGzKQT2MNnF3WWK+JQCfidBv6aUADTbxJnpcLktlS/z1Mx1+2jr+emqhaEqiRNjI/ZtiH9M8wgo1t5qQrM+lY5w0mPfEgD1kmYzRt3MmOrOTMkKaMkOcS6nifccwlx/dM62sPiX4rM03lnC3DMoxMlbzNqMAYlyJHhnN4gwH8kuttm+pCZsbmxc3OKMZTx0QWcT0ZRnOs+a3aQ2Q5gTJsGXbIsEPoRR+9VVWPamw5J7GY0XwXuIm7CjgkU3MxjSzmNjLcbyJ8cbWlWRVgdviOxjUiY1G3m3d4L9C+rsiRZQ6nsZJ2pnAh9SkBFP+2tzX2AyykkVZ+Qh37cpjZ4FpDRM1PGaTtMnKGNsd1tPJRlQRiLuJJPiBrm3iJe/C2L6KJNm6ljhbgYV4DLqm6rzVBBH5ko3Et3EqbblEQtJQlXeg0Z0E65gISiH9b8c+W79CKJcNG1HMNOf6Rsd3AQxH4GctsAGZmsvS3P0TvUlasRWK89iyNdADuMYscRgJZ5wvpSwufci+j6GvPy+P24rJQmBXB1xrpp5PX+kyTlSCpDS/GCpYxIHCwf5amIEaEgsc1BUVLbT1QOTSkwXyTDhr5t5LHxllRgWJfn5iPS9pOIphP1qHflhSj+mRDUarIWh2TWh4dnMMBKfMvrt/O/NTMesCeFtB2LqCf1eJPZSafhQrgNhq4kEFcxBlBoDUF17EsFm+1vYSfmc4qcr2aJaZXkbQt51paivjtn+mfKHER7eUi5Vu9f+4kHHKX6enQ4p8jQyyj7zTYcvOCOErR/G9NC3lesMLZQlxubXkR36ll287RFziq7Gf5EJ6UQiN5Od7pXlWps23hOVsFFGpIHQtTZinPNIawIH5HXR3EDFZyOh8UrO8luvdwOH04iDeAD3kppMsjiIOLTCw/5aWikxTOXRVHVwQvUixYIHYDKl0P1AbRAj7PiiytZtfcwLsMl0eDhbARtFPiBwOSdyIL6EsvOXFxQOt7P1eRvOdZdsmD13+7zxIUlutv/+1WU7s+6b79W8VrU4d7dC/M1asW7WM0hWE2k7X69vJEFjboQ06gp9IOXjLh3SVuw9+LhuHtRaT7pCSnZ/yb7hj8DEzaSazZkveiTzywFRlz7s7BfuYySqHP6rmB84IR0t8DuNu8mERPvDqEv3BcWMjqve2401b5UTDmy9YrrO5aZG/ONcxkAc9zARvFHOxgDHcxm3d5mm/Y8R49P5pbODMOCtT6eVxloyi/S9NsxskZtQSmxqunlk6WlW4hPbWoDtXFl8jzn8Feerljnlnx2jtDbx4lb1PiZkz/vZk8P7FNxqG2ZpvJsywkz/sMD4UhPzV+T+fPfGJrxy/Zk314MpUx0ghU8a/fpQRqLCNCvlei/kw6AZxnn7I7ak7gYh5HXjNLA/V8ibZQHOSDP9uG9uXwvO+1KqF8qL2jb3zL9nX8uNY95PmaverFmUxhs7jo9n62tPcbmWCZviZ79nA6WKUdlrB/+jgfd0Kgej4wtbN2L1wTpw7LbUlE4tvAch5PSW9/8lwZ6mfqbBW9iBVMSwmt/FeOJbYJAkdbeNZmNRtasX1eoglDaGdy0Dy3uXpGdb2+pZFnkXFUhxamsLgTAqM8p3yDPMMVGeYEVktiR5bVQSeylS05n8v5Ggezpy1/3MzIwp3ENpzLDezDAbGuyOIqPJtElmH8mlf4GdlgWqbRl0c5k/EcaBuCTk49P7Q0gh8NyjKZWZxt8qOxfZdmfk9TBTsB0bEuPTlHopRUpGnjqHSN5vuN75VEFKpfazAjPpeFZNiCVp4OZh0OI88YE5fJzGAVW3Ee+aDlA3kkdWRrkonlteTYJKVXCq7vZZUdIjiBPMNNJjTCDE90ysHC+qd29sgyl8/YNOxqji5YqqbRQV9e4Zvk2JytaaSNO4IFbeN4hvOv5PiQm7iI3flrvJ4fzCQuMWN0Agusytul4WNOZjOGsCnNHMH5rOA0FptGSjgjN5VjEKvNJeidLZjCj/gB13Jxp2GDfGcjO8X+cBHz1OGLccl5a2ovOoEbmeU2exH6BR1ssI3/v9NII00M5XPLDkhPxMGjbSj32m52HZcEDhZjOh8Ce4Y4ViV19dbCAFYErVRx2X7WliqQT+RhPi+rg/rGTmELVBr4Jzf5rwav30EDYzrdf8zRSL1Z0EayFuoKbRzJrqziBT5lMbPpy7GMMk2TmktPs5zBj8zNeCggcb+Bk2IqmxhkEe0rTOU69qHFEjGt9OY+mrgmfM/LcrOcxXQe4h9YXDYcETX7hrNx6n26E/hCyszIrJePZOQ4FTz5Oc4kaJMh6UMbzzCJSTxAhktDC35AVUS50/VTgPr2CTzC7RzFQZzNi2xtQpxhAouYxs2M4xC+w5scy/d5PqRk3ONpy+NEFrMlq8o6efWi7Lx/1ykDtrXCZV/LzbcGCx2oi+hKHks5+q3Ic1VQ/1sscojwa/JmjQ8hlyoFkPn+Djkz9MoYKTnjP59wbnwCY2t+Fb//f2ap3YeOJxeyXl5utox5xprScXqG0KPkVe5TNauvpjKjylSUs6SjzaBHTTawmz0+zNyvO2AX4I0Za2m2JkakQj89tzEj4sAehvJlTmG/sKMguPfbmiM4jl3tiWgN0syI+GSbx1HDSzTZQ3BpflTKNNVbSJcHS290nqTSVWKE8jFh5/DzNBGS6SxMs3S2qdjZ0itJ5nmd8r87JWpmTFhSivb3ClIjCYpzPJ4b1hKoWFD8HT9WkkYhWX48sjQtrvf9SGWCwifLHynS95stDSTxlMLtGsmioobZKdYeG0LfngXxT4lUP46nGm6bJF/utPOrOPSCc0tWez0BChxlrgRZ04eTXVcROZzWEDwpj6tCvPW7ydBVRAk6KZlsaFFGUXo4OVXKpVNdtc8bdCc02gdTxUz/U0iBPlYo64XBon+7HsVDadtIWuPDt3kOLmaRrOHrKR5O7FE8FIMeTpVTTitlj2yQEtHOQ90osUuPIVHk7R0KlZyCE8oVxGZoYFaqpPmPPYpA7dJE57VfLX+uWPOgrQE/Aqz/ntojSJTsnVkw7nGdjVum9oU4Ku3gIzZdhxqVLwYyL5vzaepYgSp9OvEAensfMzQKdsRD1U6sa1y6fqHR/S51MKQtCdDKQSQmB0gVsJ6xQZMo8hR3eX4lWiqswYMrfhnAgmBqxMsVtsOxYTp9jWoP27WJDme9Q/PazurooXEFx+tm02+D1ERp3yZ2NYuHZ+KfbzOvBWK7Tl8naTVt+FZ0tnI9wi/0eDq2nhpthaex9Whvy7C5w4iOGWx4R1zvLWDDNNtPqGjprXXEDnwexwYiUfsvGwqJfoL3+pQi5fgsfYxg7ZAcKxmWPmauTESFM9St8DTq1UXHzI+oRPvS0Bx9r+iaB3Gx8uLU7oH3n3DPrzL4VjXOLBKD9E0WOvJTgZ3qNoh39UwsugfB1Wed4ZKuTF6axMcZUF1zNYDGsxlPFZF3a/XWwaVdW7RpEmfZNUfrWxv9bqC9mVtE3l1dG4vvzPi57CTJtpyzjR9ViEWV8J7OZ1XsvNyxi3tdnGon8br4JEt0AcRDdsphfZgcJ2Bry/lHvfspHOleF8kTXFBlUSPX75dW/d1Ky9VF9+2/RZdWnW3FCsklchqLSsZqQJ6TKBE53lJWHsBFpD5l6bbuITIibn+eTfXoI/iYo2utIiJxRytyc/HwY/n6a6Ld8eT1SBUFSmtFcnHcLuEuruTiOPU91a6qq7kFUIO9uTGOTxM+rmYie4Vhd/3qv2g1MIYHQlovujnWpee/rMK05uQ5j4RjbIni/Evr5RROjvOESquUu2azMxRe3tif0+wsZ9J6pBJzrHyzmy5vTAzOxtwYcnBpYdVw3uNmDk1VihVev5kIsHKSyfWbiZFq5nBus/NjTlz6+s02rqNf9U69crgIjbW1WHKVo15FPH2PX3AWo8qcB/R0ayl6szPf4EG72NNbjdqKLlB9IijBWpezxajGLERX4H6Fy+zuj8IrcCPfqHT4m8zkLebzEZ/ZDb9R9l8Fj81swuZsy0hGMyouB0ou0U2uwH2Jn/I7s9VVXIFbDYGuBZrpek7mwuAq1nSJcY5lLGMFq63+ooHe9KEvfQs8qOph0tcguxl5gf82Fy8xruoS464gEpcj+Y0FUb7+jzTH6zF0EXX5am+PS/yi6uQaaj3hLa3gkbhiYp0Fs1ZILpsezuVWyhDpUOH92tFF4lEJytouEn+ZS60kKYqjuoBqRTQNleO5+OzN0RzB7nFFhOun12ZE/wQv/o/OnSZWdCWv8QSTrTTJ151dPoRXCwJdJ5Ny5KHszVj2ZASDK4pTlSSYyyu8yMv8LczcBnSZfwKvq0iOHmzMdoxgBNszhEH0pzkU2+VoYTlLWMQHvM1c5vJOKKx2kazR/6fA8f9M0QQz1olY3QAAAABJRU5ErkJggg=="><div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 125</a><span class="prevtag" id="prevTag" hidden title="This is the preview site: a version not yet made live. The live tool is at the main address.">PREVIEW</span><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <img class="logo" id="lhLogo" alt="Lyall Hamson" width="44" height="44" src="data:image/png;base64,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"><div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 126</a><span class="prevtag" id="prevTag" hidden title="This is the preview site: a version not yet made live. The live tool is at the main address.">PREVIEW</span><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -639,6 +643,7 @@ body.ctl-pinned main.wrap{width:100%;padding-left:calc(var(--cdw) + 18px)}
       <span class="vwrap cmp-only cvtab"><button class="tab" type="button" data-page="curve">Delay curve</button><button class="tab tabbtn cvtabc" id="cvTabBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cvTabMenu" title="Choose a saved delay curve, or start a new one" aria-label="Delay curves"><span class="caret" aria-hidden="true">▾</span></button>
         <div class="menu" id="cvTabMenu" hidden></div></span>
       <button class="tab" type="button" data-page="rel">Relationships</button>
+      <button class="tab" type="button" data-page="eff" title="A cumulative effort curve for chosen WBS elements">Effort curve</button>
       <button class="tab" type="button" data-page="sum" title="Build a summary Gantt chart of a few lines, each spanning chosen WBS elements or activities">Summary chart</button>
       <button class="tab" type="button" data-page="out">Outputs</button>
       <button class="tab" type="button" data-page="basis"><span data-single-label="Basis of presentation">Basis of comparison</span></button>
@@ -1009,6 +1014,17 @@ body.ctl-pinned main.wrap{width:100%;padding-left:calc(var(--cdw) + 18px)}
     </section>
   </div>
   </div>
+  <div class="page" id="pg-eff" data-page="eff" hidden>
+    <div class="sg-wrap">
+      <aside class="sg-ed" id="efEd" aria-label="Effort curve set-up"></aside>
+      <section class="sg-view card">
+        <div class="sg-bar"><h2>Effort curve</h2><span class="sg-note" id="efNote"></span><span class="sp"></span>
+          <button type="button" class="btn small" data-efx="png">PNG</button><button type="button" class="btn small" data-efx="pdf">PDF</button><button type="button" class="btn small" data-efx="svg">SVG</button><button type="button" class="btn small" data-efx="copy">Copy image</button><button type="button" class="btn small" data-efx="table" title="Copy the table, to paste into Excel or Word">Copy table</button></div>
+        <div class="sg-canvas" id="efCanvas"></div>
+        <div class="ef-tblwrap" id="efTbl"></div>
+      </section>
+    </div>
+  </div>
   <div class="page" id="pg-sum" data-page="sum" hidden>
     <div class="sg-wrap">
       <aside class="sg-ed" id="sgEd" aria-label="Summary chart set-up"></aside>
@@ -1235,7 +1251,9 @@ function loadXERText(text,fileName){
   const projs=rowsOf(X,'PROJECT').map(p=>({id:p.proj_id,code:(p.proj_short_name||'').trim()||('Project '+p.proj_id),name:(rootName[p.proj_id]||'').trim(),dd:parseDate(p.last_recalc_date),ddRaw:p.last_recalc_date||'',critType:p.critical_path_type||'',critHrs:p.critical_drtn_hr_cnt===''||p.critical_drtn_hr_cnt==null?0:+p.critical_drtn_hr_cnt,n:cnt[p.proj_id]||0,clndr:p.clndr_id}));
   for(const id of Object.keys(cnt))if(!projs.some(p=>p.id===id))projs.push({id,code:'Project '+id,name:rootName[id]||'',dd:null,ddRaw:'',n:cnt[id],clndr:''});
   const cals=new Map();for(const c of rowsOf(X,'CALENDAR'))cals.set(c.clndr_id,parseCal(c));
-  return {fileName,tasks,wbs,preds:rowsOf(X,'TASKPRED'),projs:projs.filter(p=>p.n>0),cals,sched:rowsOf(X,'SCHEDOPTIONS'),version:X.version,exported:X.exported};
+  // resource units per activity, summed over its resource assignments: budgeted (target), actual (regular + overtime) and remaining
+  const units=new Map();for(const a of rowsOf(X,'TASKRSRC')){const u=units.get(a.task_id)||{tq:0,aq:0,rq:0,n:0};u.tq+=+a.target_qty||0;u.aq+=(+a.act_reg_qty||0)+(+a.act_ot_qty||0);u.rq+=+a.remain_qty||0;u.n++;units.set(a.task_id,u)}
+  return {fileName,tasks,wbs,units,preds:rowsOf(X,'TASKPRED'),projs:projs.filter(p=>p.n>0),cals,sched:rowsOf(X,'SCHEDOPTIONS'),version:X.version,exported:X.exported};
 }
 async function readXER(file){const text=decodeXER(await file.arrayBuffer()),d=loadXERText(text,file.name);d.text=text;d.lastMod=file.lastModified||null;return d}
 function pickDates(t,b){
@@ -1297,7 +1315,7 @@ function extractXER(src,ci,wbsRows){
     let n=byId.get(t.wbs_id);if(!n||!seen.has(n))n=root;
     const cal=D.cals.get(t.clndr_id)||projCal;
     const tfh=t.total_float_hr_cnt;
-    const rec={id,key,kind:'Act',atype:t.task_type||'',stat:t.status_code||'',name:String(t.task_name||'').trim(),group:n===root?'':String(n.w.wbs_name||'').trim(),path:n.path,wbsCode:n.code,s:d.s,f:d.f,sA:d.sA,fA:d.fA,sL:d.sL,fL:d.fL,cal,
+    const rec={id,key,kind:'Act',atype:t.task_type||'',stat:t.status_code||'',name:String(t.task_name||'').trim(),group:n===root?'':String(n.w.wbs_name||'').trim(),path:n.path,wbsCode:n.code,s:d.s,f:d.f,sA:d.sA,fA:d.fA,sL:d.sL,fL:d.fL,cal,u:D.units?D.units.get(t.task_id)||null:null,
       tf:tfh!==''&&tfh!=null&&t.status_code!=='TK_Complete'?Math.round((+tfh)/(cal?cal.hpd:8)*10)/10:null,tfh:tfh!==''&&tfh!=null&&t.status_code!=='TK_Complete'?+tfh:null,dp:t.driving_path_flag==='Y',preds:[],succs:[],ord:ord++};
     out.set(key,rec);n.acts.push(rec);
   }
@@ -1362,6 +1380,7 @@ function compare(apRes,abRes){
   {const ck='xerab-cs:'+manualKey(apRes,abRes).slice(9);if(state.csFor!==ck){state.csFor=ck;state.cvSets=cvSetsClean(store.get(ck,[]));state.cvSetCur=null}}
   {const wk='xerab-win:'+manualKey(apRes,abRes).slice(9);if(state.winFor!==wk){state.winFor=wk;state.win=winClean(store.get(wk,[]));state.winEdit=null}}
   {const kk='xerab-cc:'+manualKey(apRes,abRes).slice(9);if(state.ccFor!==kk){state.ccFor=kk;state.cvCat=cvCatClean(store.get(kk,null))}}
+  {const ek='xerab-ef:'+manualKey(apRes,abRes).slice(9);if(state.efFor!==ek){state.efFor=ek;state.ef=efClean(store.get(ek,null))}}
   {const sk='xerab-sg:'+manualKey(apRes,abRes).slice(9);if(state.sgFor!==sk){state.sgFor=sk;state.sg=sgClean(store.get(sk,null));sgEditLine=null}}
   {const ck='xerab-ca:'+manualKey(apRes,abRes).slice(9);if(state.caFor!==ck){state.caFor=ck;state.custom=store.get(ck,[])||[]}}caInject(abRes);
   {const mk=manualKey(apRes,abRes);if(state.manualFor!==mk){state.manualFor=mk;state.manual=store.get(mk,[])||[];if(state.mmEdit!=null){state.mmEdit=null;state.mmAll=!!state.mmAllPrev}}}
@@ -4789,7 +4808,7 @@ function buildView(name,withFiles){
     sets:{collapsed:A(state.collapsed),wsel:A(state.wsel),focus:state.focus||null,sel:A(state.sel),excl:A(state.excl),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks),cvMan:A(state.cvMan),cvDrawing:!!state.cvDrawing},
     colW:state.colW||{},colours:state.colours||{},preset:state.preset||'',rep:state.rep,
     manual:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})),userLinks:(state.userLinks||[]).map(u=>({side:u.side,f:u.f,t:u.t,type:u.type||'FS',lag:+u.lag||0,...(u.note?{note:u.note}:{})})),
-    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),ovr:state.ovr||{},custom:caClean(state.custom),cvCat:cvCatClean(state.cvCat),win:winClean(state.win),pd:pdClean(state.pd),labAdj:state.cvLabAdj||{},cvSets:cvSetsClean(state.cvSets),cvSetCur:state.cvSetCur||null,sg:sgClean(state.sg),
+    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),ovr:state.ovr||{},custom:caClean(state.custom),cvCat:cvCatClean(state.cvCat),win:winClean(state.win),pd:pdClean(state.pd),labAdj:state.cvLabAdj||{},cvSets:cvSetsClean(state.cvSets),cvSetCur:state.cvSetCur||null,sg:sgClean(state.sg),ef:efClean(state.ef),
     scroll:{top:$('#scroller').scrollTop,left:$('#scroller').scrollLeft}};
   delete j.opts.ci;delete j.opts.wbsrows;delete j.opts.namematch;delete j.opts.pagew;
   if(withFiles){const S=state.src,one=s=>s&&s.data&&s.data.text?{fileName:s.fileName,proj:s.proj,basis:s.basis,lastMod:s.data.lastMod||null,text:s.data.text}:null;
@@ -4812,6 +4831,7 @@ function applyView(j){
   if(Array.isArray(j.pd)){state.pd=pdClean(j.pd);state.pdEdit=null;state.pdCur=0;savePd()}
   if(Array.isArray(j.win)){state.win=winClean(j.win);state.winEdit=null;saveWin()}
   if(j.cvCat&&typeof j.cvCat==='object'){state.cvCat=cvCatClean(j.cvCat);saveCC()}
+  if(j.ef&&typeof j.ef==='object'){state.ef=efClean(j.ef);saveEF()}
   if(j.sg&&typeof j.sg==='object'){state.sg=sgClean(j.sg);sgEditLine=null;saveSG()}
   if(Array.isArray(j.cvSets)){state.cvSets=cvSetsClean(j.cvSets);state.cvSetCur=j.cvSetCur&&state.cvSets.some(c=>c.id===j.cvSetCur)?j.cvSetCur:null;saveCS()}
   if(Array.isArray(j.custom)){state.custom=caClean(j.custom);saveCA();state._mmdlFor=null}
@@ -4865,7 +4885,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='125';
+const APP_VERSION='126';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -5280,6 +5300,7 @@ function showPage(pg,quiet){
   else if(pg==='curve')renderCurve();
   else if(pg==='basis')renderLower();
   else if(pg==='sum')renderSum();
+  else if(pg==='eff')renderEff();
   else if(pg==='out'){renderCurve();renderOut()}
   else if(pg==='rel'){if(!REL.pos.size){const C=relCands(),sel=state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key).filter(k=>C.has(k));if(sel.length){relOpen(sel);return}}$('#relList').innerHTML=[...relCands().values()].slice(0,8000).map(r=>`<option value="${esc((r.abId||r.id)+' — '+dispName(r.name||''))}">`).join('');relRender()}
 }
@@ -5293,9 +5314,9 @@ function busyOff(){if(BUSY.n>0)BUSY.n--;if(BUSY.n)return;setTimeout(()=>{if(!BUS
 function afterPaint(fn){let done=false;const go=()=>{if(done)return;done=true;fn()};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,120)}
 function paintFirst(){return new Promise(r=>afterPaint(r))}
 async function withBusy(msg,fn){busyOn(msg);try{await paintFirst();return await fn()}finally{busyOff()}}
-{const PG={gantt:'Drawing the Gantt chart…',curve:'Drawing the delay curve…',rel:'Opening the relationships…',out:'Preparing the outputs…',basis:'Writing the basis of comparison…',sum:'Drawing the summary chart…'};
+{const PG={gantt:'Drawing the Gantt chart…',curve:'Drawing the delay curve…',rel:'Opening the relationships…',out:'Preparing the outputs…',basis:'Writing the basis of comparison…',sum:'Drawing the summary chart…',eff:'Drawing the effort curve…'};
   const CLICK='#btnCompare,#btnExample,#topbar .tab[data-page],#cvTabMenu [data-ctm],.page button,#mmDrawer [data-mmact="apply"]';
-  const SKIP='[data-nobusy],dialog *,input[type=file],#pg-sum *';
+  const SKIP='[data-nobusy],dialog *,input[type=file],#pg-sum *,#efEd *';
   const msgOf=t=>{if(t.id==='btnCompare')return $('#mode-single').checked?'Reading the programme…':'Comparing the programmes…';if(t.id==='btnExample')return 'Loading the example programmes…';
     if(t.id==='btnDoExport')return /^Copy/.test(t.textContent)?'Copying…':'Preparing the export…';
     if(t.matches('#topbar .tab[data-page]'))return PG[t.dataset.page]||'Working…';
@@ -5827,6 +5848,151 @@ async function sgExport(kind){const S=sgS();if(!state.res||!S.lines.length){toas
 }
 function sgActList(){const dl=$('#sgActList');if(!dl)return;const R=state.rows||[];if(dl._for===R)return;dl._for=R;dl.innerHTML=R.slice(0,6000).map(r=>`<option value="${esc(r.abId||r.apId||r.id)}">${esc(r.name||'')}</option>`).join('')}
 function renderSum(){sgActList();sgAll()}
+
+/* =====================================================================================================================
+   EFFORT CURVE
+   A cumulative S-curve of the effort in the WBS elements chosen, as planned and as built (actual, then forecast after the
+   data date). Effort is measured in resource units where the programmes are resource-loaded (the budgeted units of each
+   activity's resource assignments as planned; actual plus remaining units as built) and otherwise in working days (each
+   activity's duration on its own calendar). Each activity's effort is spread evenly over the working days from its start
+   to its finish. The elements can be combined into one pair of curves or shown with a pair each.
+   ===================================================================================================================== */
+const EF_PAL=['#1d5b78','#b5651d','#2e7d32','#7b3fa0','#c2185b','#00838f','#8d6e00','#455a64'];
+function efClean(E){E=E&&typeof E==='object'?E:{};
+  return {sel:(Array.isArray(E.sel)?E.sel:[]).map(String).slice(0,60),split:!!E.split,pct:!!E.pct,ap:E.ap!==false,ab:E.ab!==false,
+    per:E.per==='w'?'w':'m',w:[150,165,180,260,380].includes(+E.w)?+E.w:180,title:String(E.title??'Effort curve').slice(0,200),measure:['auto','units','days'].includes(E.measure)?E.measure:'auto'}}
+function efS(){if(!state.ef)state.ef=efClean(null);return state.ef}
+function saveEF(){if(state.efFor)store.set(state.efFor,efClean(state.ef))}
+function efRows(paths){const R=state.rows||[],P=paths.length?paths:['1'];const out=new Set();
+  for(const r of R){if(r.kind==='WBS')continue;for(const p of P)if(r.path===p||(r.path&&r.path.startsWith(p+'.'))){out.add(r);break}}return [...out]}
+/* the activity's record on one side, for its calendar and resource units */
+function efRec(r,sd){const res=state.res&&state.res[sd];if(!res)return null;const k=sd==='ap'?r.apKey:r.abKey;return k!=null?res.recs.get(k)||null:null}
+function efSides(){const E=efS();if(state.single)return ['ab'];return ['ap','ab'].filter(sd=>E[sd])}
+/* whether to measure in resource units: when every side shown has units for the activities chosen */
+function efMeasure(rows){const E=efS();if(E.measure!=='auto')return E.measure;
+  const has=sd=>rows.some(r=>{const c=efRec(r,sd);return c&&c.u&&(c.u.tq>0||c.u.aq>0||c.u.rq>0)});
+  const sds=state.single?['ab']:['ap','ab'];return sds.every(has)?'units':'days'}
+/* cumulative effort per day for one set of rows and one side */
+function efCurve(rows,sd,meas,lo,hi){const N=hi-lo+1,DD=state.dataDate,byCal=new Map();
+  const maskOf=cal=>{let m=byCal.get(cal||null);if(m)return m;const mask=new Uint8Array(N),pre=new Float64Array(N+1);
+    for(let i=0;i<N;i++){const d=lo+i;mask[i]=cal?(calWork(cal,d)?1:0):(isWd(d)?1:0);pre[i+1]=pre[i]+mask[i]}
+    m={mask,pre,diff:new Float64Array(N+1),cal};byCal.set(cal||null,m);return m};
+  let total=0,used=0;const lump=new Float64Array(N+1); // effort on a span with no working day sits on its first day
+  const add=(cal,s,f,E)=>{if(!(E>0))return;s=Math.max(lo,s);f=Math.min(hi,f);if(f<s)return;const m=maskOf(cal),a=s-lo,b=f-lo;let n=m.pre[b+1]-m.pre[a];
+    if(n<=0){lump[a]+=E;return}const rt=E/n;m.diff[a]+=rt;m.diff[b+1]-=rt};
+  for(const r of rows){const c=efRec(r,sd);if(!c)continue;const cal=c.cal||null;
+    let s=sd==='ap'?r.aS:r.bS,f=sd==='ap'?r.aF:r.bF;if(s==null&&f==null)continue;
+    let partial=false;if(f==null){if(sd==='ab'&&s!=null&&DD!=null&&DD>s){f=DD-1;partial=true}else f=s}if(s==null)s=f;if(f<s)[s,f]=[f,s];
+    let E;
+    if(meas==='units'){const u=c.u||{tq:0,aq:0,rq:0};E=sd==='ap'?(u.tq||0):partial?(u.aq||0):((u.aq||0)+(u.rq||0))||u.tq||0}
+    else{if(/Mile/.test(c.atype||''))continue; // a milestone has no duration
+      const m=maskOf(cal);E=m.pre[Math.min(hi,f)-lo+1]-m.pre[Math.max(lo,s)-lo]}
+    // an as-built activity in progress at the data date: its actual units before the data date, its remaining units after
+    if(meas==='units'&&sd==='ab'&&!partial&&DD!=null&&s<DD&&f>=DD&&c.u&&(c.u.aq>0||c.u.rq>0)){add(cal,s,DD-1,c.u.aq||0);add(cal,DD,f,c.u.rq||0);total+=(c.u.aq||0)+(c.u.rq||0);used++;continue}
+    if(E>0){add(cal,s,f,E);total+=E;used++}}
+  const cum=new Float64Array(N),Ms=[...byCal.values()],rt=new Float64Array(Ms.length);let run=0;
+  for(let i=0;i<N;i++){let day=lump[i];for(let k=0;k<Ms.length;k++){rt[k]+=Ms[k].diff[i];if(Ms[k].mask[i])day+=rt[k]}run+=day;cum[i]=run}
+  return {cum,total,used}}
+function efCompute(){const E=efS(),sides=efSides(),groups=[];
+  if(E.split&&E.sel.length)for(const p of E.sel)groups.push({paths:[p],name:efNodeName(p)});else groups.push({paths:E.sel,name:E.sel.length?E.sel.map(efNodeName).join(', '):'Whole programme'});
+  const allRows=efRows(E.sel),meas=efMeasure(allRows);
+  let lo=Infinity,hi=-Infinity;for(const r of allRows)for(const sd of sides){const s=sd==='ap'?r.aS:r.bS,f=sd==='ap'?r.aF:r.bF;for(const d of [s,f])if(d!=null){if(d<lo)lo=d;if(d>hi)hi=d}}
+  if(state.dataDate!=null&&sides.includes('ab')&&isFinite(lo)){if(state.dataDate<lo)lo=state.dataDate;if(state.dataDate>hi)hi=state.dataDate}
+  if(!isFinite(lo))return {groups:[],meas,lo:0,hi:0,empty:true};
+  const [y0,m0]=ymd(lo),[y1,m1]=ymd(hi);lo=Date.UTC(y0,m0,1)/864e5;hi=Date.UTC(y1,m1+1,1)/864e5-1;
+  for(const g of groups){g.rows=efRows(g.paths);g.c={};for(const sd of sides)g.c[sd]=efCurve(g.rows,sd,meas,lo,hi)}
+  return {groups,meas,lo,hi,sides}}
+function efNodeName(p){const N=state.tree&&state.tree.nodes,n=N&&N.get(p);return n?`${nodeCode(n)}${nodeLabel(n)?' '+nodeLabel(n):''}`:p}
+const efUnit=m=>m==='units'?'units':'working days';
+function efFmt(v){return Math.abs(v)>=1000?Math.round(v).toLocaleString('en-AU'):Math.abs(v)>=100?Math.round(v).toString():(Math.round(v*10)/10).toString()}
+/* the chart */
+function efSvg(forExport){const E=efS(),X=efCompute(),W=E.w/PT_MM,M=8,F="Arial, Helvetica, sans-serif",fs=8,q=v=>v.toFixed(2);
+  const H=W*0.6,titleH=E.title?13*1.7:0,legH=fs*2.6,capH=fs*3.4,o=[];
+  const PL=M+44,PR=W-M-8,PT=M+titleH+6,PB=H-M-legH-capH-fs*2.2;
+  o.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${forExport?q(E.w)+'mm':'100%'}" ${forExport?`height="${q(H*PT_MM)}mm"`:''} viewBox="0 0 ${q(W)} ${q(H)}" font-family="${F}"><rect width="${q(W)}" height="${q(H)}" fill="#fff"/>`);
+  if(E.title)o.push(`<text x="${M}" y="${q(M+13)}" font-size="13" fill="#17202b">${esc(E.title)}</text>`);
+  if(X.empty||!X.groups.length){o.push(`<text x="${q(W/2)}" y="${q(H/2)}" font-size="9" fill="#586475" text-anchor="middle">No activities with dates in the WBS elements chosen.</text></svg>`);return {svg:o.join(''),w:W,h:H,wMm:E.w,hMm:H*PT_MM,X}}
+  const sides=X.sides,N=X.hi-X.lo+1,DD=state.dataDate;
+  // the y scale: units or % of the as-planned total of each group (of the as-built total where as-planned is not shown)
+  const base=g=>g.c.ap&&g.c.ap.total>0?g.c.ap.total:g.c.ab?g.c.ab.total:1;
+  const val=(g,sd,i)=>E.pct?g.c[sd].cum[i]/base(g)*100:g.c[sd].cum[i];
+  let ymax=0;for(const g of X.groups)for(const sd of sides){const c=g.c[sd];if(!c)continue;const end=sd==='ab'&&!state.fcMode&&DD!=null?Math.min(N-1,DD-X.lo):N-1;for(let i=0;i<=end;i++){const v=val(g,sd,i);if(v>ymax)ymax=v}}
+  if(ymax<=0)ymax=1;const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),k=v/p;return (k<=1?1:k<=2?2:k<=2.5?2.5:k<=5?5:10)*p};
+  const step=nice(ymax/5),Y1=Math.ceil(ymax/step)*step;
+  const x=d=>PL+(d-X.lo)/(N)*(PR-PL),y=v=>PB-v/Y1*(PB-PT);
+  // grid and axes
+  for(let v=0;v<=Y1+1e-9;v+=step){o.push(`<line x1="${q(PL)}" y1="${q(y(v))}" x2="${q(PR)}" y2="${q(y(v))}" stroke="#e2e8f0" stroke-width="0.5"/><text x="${q(PL-3)}" y="${q(y(v)+fs*0.35)}" font-size="${fs}" fill="#334155" text-anchor="end">${efFmt(v)}${E.pct?'%':''}</text>`)}
+  const mons=[];{const [ya,ma]=ymd(X.lo);for(let yy=ya,mm=ma;;mm++){if(mm>11){mm=0;yy++}const d=Date.UTC(yy,mm,1)/864e5;if(d>X.hi)break;mons.push({y:yy,m:mm,d})}}
+  const pxM=(PR-PL)/Math.max(1,mons.length),every=pxM>=fs*2.6?1:pxM*3>=fs*2.6?3:pxM*6>=fs*2.6?6:12,M3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  mons.forEach((mo,i)=>{const xa=x(mo.d);o.push(`<line x1="${q(xa)}" y1="${q(PT)}" x2="${q(xa)}" y2="${q(PB)}" stroke="${mo.m===0?'#cbd5e1':'#eef2f6'}" stroke-width="0.5"/>`);
+    if(mo.m%every===0)o.push(`<text x="${q(xa+1.5)}" y="${q(PB+fs*1.2)}" font-size="${fs}" fill="#334155">${M3[mo.m]}${mo.m===0||i===0?' '+String(mo.y).slice(2):''}</text>`)});
+  o.push(`<line x1="${q(PL)}" y1="${q(PB)}" x2="${q(PR)}" y2="${q(PB)}" stroke="#64748b" stroke-width="0.8"/><line x1="${q(PL)}" y1="${q(PT)}" x2="${q(PL)}" y2="${q(PB)}" stroke="#64748b" stroke-width="0.8"/>`);
+  o.push(`<text transform="translate(${q(M+fs*0.9)} ${q((PT+PB)/2)}) rotate(-90)" font-size="${fs}" fill="#334155" text-anchor="middle">${E.pct?'Cumulative effort, % of as-planned total':'Cumulative effort ('+efUnit(X.meas)+')'}</text>`);
+  // data date
+  if(DD!=null&&sides.includes('ab')&&DD>=X.lo&&DD<=X.hi){const xd=x(DD);o.push(`<line x1="${q(xd)}" y1="${q(PT)}" x2="${q(xd)}" y2="${q(PB)}" stroke="#c2185b" stroke-width="0.8" stroke-dasharray="3 2"/><text x="${q(xd+2)}" y="${q(PT+fs)}" font-size="${fs-0.5}" fill="#c2185b">Data date ${fD(DD)}</text>`)}
+  // curves: sampled weekly (and at the data date) for a light drawing
+  const pts=(g,sd,a,b)=>{const P=[];for(let i=a;i<=b;i+=7)P.push(i);if(P[P.length-1]!==b)P.push(b);return P.map(i=>`${q(x(X.lo+i+1))},${q(y(val(g,sd,i)))}`).join(' ')};
+  const leg=[];
+  X.groups.forEach((g,k)=>{const col=X.groups.length>1?EF_PAL[k%EF_PAL.length]:null;
+    for(const sd of sides){const c=g.c[sd];if(!c||!(c.total>0))continue;const cl=col||(sd==='ap'?'#8a97a8':'#1d5b78'),sw=sd==='ap'?1:1.4,da=sd==='ap'&&!state.single?' stroke-dasharray="1.5 1.5"':'';
+      if(sd==='ab'&&DD!=null&&DD>X.lo){const iD=Math.min(N-1,DD-X.lo-1);o.push(`<polyline points="${pts(g,sd,0,iD)}" fill="none" stroke="${cl}" stroke-width="${sw}" stroke-linejoin="round"/>`);
+        if(state.fcMode&&iD<N-1)o.push(`<polyline points="${pts(g,sd,iD,N-1)}" fill="none" stroke="${cl}" stroke-width="${sw}" stroke-dasharray="4 2" stroke-opacity="0.8"/>`)}
+      else o.push(`<polyline points="${pts(g,sd,0,N-1)}" fill="none" stroke="${cl}" stroke-width="${sw}" stroke-linejoin="round"${da}/>`);
+      leg.push({cl,da,sw,t:(X.groups.length>1?g.name+' – ':'')+(state.single?'Programme':sd==='ap'?'As-planned':'As-built')})}});
+  // legend and caption
+  let lx=M,ly=PB+fs*2.6+fs*0.6;for(const L of leg){const tw=L.t.length*fs*0.5+28;if(lx+tw>W-M){lx=M;ly+=fs*1.4}
+    o.push(`<line x1="${q(lx)}" y1="${q(ly-fs*0.3)}" x2="${q(lx+14)}" y2="${q(ly-fs*0.3)}" stroke="${L.cl}" stroke-width="${L.sw+0.4}"${L.da}/><text x="${q(lx+17)}" y="${q(ly)}" font-size="${fs}" fill="#17202b">${esc(L.t)}</text>`);lx+=tw}
+  const tot=X.groups.map(g=>sides.map(sd=>g.c[sd]&&g.c[sd].total>0?`${state.single?'':sd==='ap'?'AP ':'AB '}${efFmt(g.c[sd].total)}`:null).filter(Boolean).join(', ')).join('; ');
+  const cap=`Effort in ${efUnit(X.meas)}${X.meas==='units'?' (resource assignments: budgeted as planned; actual plus remaining as built)':' (each activity’s duration on its calendar)'}, spread evenly over each activity’s working days. ${X.groups.length===1?'Scope: '+X.groups[0].name+'. ':''}Totals: ${tot}.${sides.includes('ab')&&state.fcMode?' As-built after the data date is forecast (dashed).':''}`;
+  sgWrap(cap,F,fs-0.5,W-2*M,3).forEach((t,i,A)=>o.push(`<text x="${M}" y="${q(H-M-fs*0.4-(A.length-1-i)*(fs-0.5)*1.25)}" font-size="${fs-0.5}" fill="#586475">${esc(t)}</text>`));
+  o.push('</svg>');return {svg:o.join(''),w:W,h:H,wMm:E.w,hMm:H*PT_MM,X,cap}}
+/* the table: cumulative effort at the end of each week or month */
+function efTable(X){const E=efS();if(!X||X.empty||!X.groups.length)return {head:[],rows:[]};const sides=X.sides,N=X.hi-X.lo+1,head=['Period ending'],cols=[];
+  for(const g of X.groups)for(const sd of sides)if(g.c[sd]&&g.c[sd].total>0){head.push((X.groups.length>1?g.name+' – ':'')+(state.single?'Programme':sd==='ap'?'As-planned':'As-built')+(E.pct?' (%)':` (${efUnit(X.meas)})`));cols.push([g,sd])}
+  const ends=[];if(E.per==='w'){for(let d=X.lo;d<=X.hi;d++)if(dow(d)===0)ends.push(d)}else{const [ya,ma]=ymd(X.lo);for(let yy=ya,mm=ma;;mm++){if(mm>11){mm=0;yy++}const d=Date.UTC(yy,mm+1,1)/864e5-1;if(d>X.hi)break;ends.push(d)}}
+  const base=g=>g.c.ap&&g.c.ap.total>0?g.c.ap.total:g.c.ab?g.c.ab.total:1;
+  const rows=ends.map(d=>[fD(d),...cols.map(([g,sd])=>{const i=d-X.lo;if(sd==='ab'&&!state.fcMode&&state.dataDate!=null&&d>=state.dataDate)return '';const v=g.c[sd].cum[i];return efFmt(E.pct?v/base(g)*100:v)})]);
+  return {head,rows}}
+function efEdRender(){const E=efS(),el=$('#efEd');if(!el)return;const N=state.tree&&state.tree.nodes;const q=($('#efQ')&&$('#efQ').value||'').toLowerCase();
+  const W=[];if(N){const walk=x=>{const n=typeof x==='string'?N.get(x):x;if(!n)return;const code=nodeCode(n),name=nodeLabel(n)||'';W.push({p:n.path,code,name,lvl:n.lvl,count:n.count});(n.children||[]).forEach(walk)};(state.tree.roots||[]).forEach(r=>walk(typeof r==='string'?r:r.path))}
+  const sel=new Set(E.sel),list=W.filter(w=>!q||(w.code+' '+w.name).toLowerCase().includes(q));
+  el.innerHTML=`<div class="sg-sec"><div class="sg-body" style="padding-top:10px">
+    <label class="w">Title <input type="text" data-efc="title" value="${esc(E.title)}"></label>
+    <div class="sg-r">${state.single?'':`<label class="chk"><input type="checkbox" data-efc="ap"${E.ap?' checked':''}> As-planned</label><label class="chk"><input type="checkbox" data-efc="ab"${E.ab?' checked':''}> As-built</label>`}
+      <label class="chk" title="Show each curve as a percentage of its as-planned total"><input type="checkbox" data-efc="pct"${E.pct?' checked':''}> % of total</label></div>
+    <div class="sg-r"><label>Elements <select data-efc="split"><option value="0"${!E.split?' selected':''}>Combined</option><option value="1"${E.split?' selected':''}>A curve each</option></select></label>
+      <label>Effort <select data-efc="measure"><option value="auto"${E.measure==='auto'?' selected':''}>Units if loaded, else days</option><option value="units"${E.measure==='units'?' selected':''}>Resource units</option><option value="days"${E.measure==='days'?' selected':''}>Working days</option></select></label></div>
+    <div class="sg-r"><label>Table <select data-efc="per"><option value="m"${E.per==='m'?' selected':''}>Monthly</option><option value="w"${E.per==='w'?' selected':''}>Weekly</option></select></label>
+      <label>Width <select data-efc="w">${[[150,'150 mm'],[165,'165 mm'],[180,'180 mm'],[260,'260 mm'],[380,'380 mm']].map(([v,t])=>`<option value="${v}"${E.w===v?' selected':''}>${t}</option>`).join('')}</select></label></div>
+    <div class="sg-sub">WBS elements <span class="sg-n">${E.sel.length?E.sel.length+' chosen':'none chosen: whole programme'}</span></div>
+    <div class="sg-r"><input type="search" id="efQ" placeholder="Find by code or name" value="${esc(q)}" style="flex:1"><button type="button" class="btn small ghost" data-efa="clear">Clear</button></div>
+    <div class="sg-plist ef-list">${list.map(w=>`<label class="sg-pi" style="padding-left:${(w.lvl-1)*12+4}px"><input type="checkbox" data-efp="${esc(w.p)}"${sel.has(w.p)?' checked':''}> <span class="c">${esc(w.code)}</span> ${esc(w.name)} <span class="k">${w.count}</span></label>`).join('')}</div>
+  </div></div>`}
+function efRender(){const pg=$('#pg-eff');if(!pg||pg.hidden)return;if(!state.res){$('#efCanvas').innerHTML='<p class="sg-hint">Load the programmes first.</p>';return}
+  const x=efSvg(false);$('#efCanvas').innerHTML=x.svg;const T=efTable(x.X);
+  $('#efNote').textContent=x.X.empty?'':`${efUnit(x.X.meas)}${efS().measure==='auto'?(x.X.meas==='units'?' (resource-loaded)':' (no resource units found)'):''}`;
+  $('#efTbl').innerHTML=T.rows.length?`<table class="eftbl"><thead><tr>${T.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="n"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}
+function renderEff(){efEdRender();efRender()}
+async function efExport(kind){const E=efS();if(!state.res){toast('Load the programmes first.');return}
+  if(kind==='table'){const T=efTable(efCompute());const tsv=[T.head,...T.rows].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(tsv);toast('Table copied: paste into Excel or Word')}catch(e){download(new Blob([tsv],{type:'text/tab-separated-values'}),fileName('Effort curve table',[E.title],'tsv'))}return}
+  busyOn('Preparing the export…');try{await paintFirst();const x=efSvg(true),nm=ext=>fileName('Effort curve',[E.title,`${E.w}mm`],ext);
+    if(kind==='svg')return download(new Blob([x.svg],{type:'image/svg+xml'}),nm('svg'));
+    const c=await pageCanvas(x,Math.round(x.wMm/25.4*300));
+    if(kind==='png'){const b=await canvasBlob(c);return download(new Blob([withPhys(await b.arrayBuffer(),300)],{type:'image/png'}),nm('png'))}
+    if(kind==='copy'){const b=await canvasBlob(c);await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Effort curve copied as an image');return}
+    if(kind==='pdf'){if(!window.jspdf){toast('The PDF library failed to load. Use PNG or SVG instead.');return}
+      const land=x.wMm>190,pw=land?297:210,ph=land?210:297,k=Math.min(1,(pw-10)/x.wMm,(ph-10)/x.hMm),w=x.wMm*k,h=x.hMm*k;
+      const doc=new window.jspdf.jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4',compress:true});doc.addImage(c,'PNG',(pw-w)/2,Math.min(20,(ph-h)/2),w,h,undefined,'FAST');return download(doc.output('blob'),nm('pdf'))}
+  }catch(err){console.error(err);toast('Export failed. Try SVG instead.')}finally{busyOff()}}
+{const ed=$('#efEd');let T=null;const soon=()=>{clearTimeout(T);T=setTimeout(efRender,80)};
+  ed.addEventListener('input',e=>{const t=e.target,E=efS();if(t.id==='efQ'){clearTimeout(T);T=setTimeout(()=>{const pos=t.selectionStart;efEdRender();const n=$('#efQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}},150);return}
+    if(t.dataset.efc==='title'){E.title=t.value;saveEF();soon()}});
+  ed.addEventListener('change',e=>{const t=e.target,E=efS();
+    if(t.dataset.efp!=null){const p=t.dataset.efp;if(t.checked){if(!E.sel.includes(p))E.sel.push(p)}else E.sel=E.sel.filter(x=>x!==p);saveEF();efRender();const n=ed.querySelector('.sg-sub .sg-n');if(n)n.textContent=E.sel.length?E.sel.length+' chosen':'none chosen: whole programme';return}
+    const k=t.dataset.efc;if(!k)return;if(t.type==='checkbox')E[k]=t.checked;else if(k==='split')E.split=t.value==='1';else if(k==='w')E.w=+t.value;else if(k!=='title')E[k]=t.value;saveEF();efRender()});
+  ed.addEventListener('click',e=>{const b=e.target.closest('[data-efa]');if(!b)return;if(b.dataset.efa==='clear'){efS().sel=[];saveEF();renderEff()}});
+  document.querySelectorAll('[data-efx]').forEach(b=>b.addEventListener('click',()=>efExport(b.dataset.efx)));
+}
 
 (function pwa(){
   const P=location.pathname,LH=['localhost','127.0.0.1','[::1]'];
