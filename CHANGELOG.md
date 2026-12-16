@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v128 — 16-Dec-26
+
+**Relationships: generation columns.** The Relationships page is arranged in generations. Each column holds the activities a given number of steps back or forward from the activity opened on, headed Predecessors · step n, Selected or Successors · step n, with a dashed vertical line between steps. The activity opened on is coloured yellow, predecessors pale blue and successors pale green. Activities brought in by double-clicking join the column for their generation; an activity can be dragged up or down its column, and stays in its generation. Tidy layout re-sorts each column by start date. Views keep the generations.
+
 ## v127 — 16-Dec-26
 
 **Relationships: several steps of logic.** The Relationships page now brings in logic beyond a single step. Steps back and forward (0 to 50 each, kept in the browser) set how many steps of predecessors and successors are brought in when the page opens on the selected activities, when an activity is added with the box, and when an activity is double-clicked. The expansion follows the logic shown (as-built, as-planned or both). The layout places each activity in a column by its number of steps from the activity opened on, predecessors to the left and successors to the right, and the canvas scrolls to that activity. The canvas holds up to 300 activities; a note says when the limit is reached. Double-clicking an activity now works reliably.
