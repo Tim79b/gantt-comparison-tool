@@ -2,6 +2,22 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v134 — 16-Dec-26
+
+**Relationships: WBS summary by step.** In the WBS summary on the Relationships page, each unique predecessor or successor WBS element is now placed in the column of the nearest step at which its activities occur (Predecessor WBS · step 3, 2, 1; Selected; Successor WBS · step 1, 2, 3), with a count in each heading and a dashed line between steps. Arrows join elements in neighbouring steps whose activities are linked, and the step-1 elements to the selected activity; an element with no link to the next step is joined directly, by a dashed arrow. Each element shows the steps its activities fall in, and its hover list gives each activity's step.
+
+## v133 — 16-Dec-26
+
+**Relationships: WBS summary view.** A WBS summary toggle on the Relationships page shows a simplified view: the selected activity in the middle, a column of the unique WBS elements (at the level chosen in Roll up to WBS) that hold its predecessors on the left, and a column of those that hold its successors on the right, across all the steps brought onto the canvas. Each element shows its code and name, how many of the predecessors or successors it holds, the nearest step at which they occur and their span, and lists them on hover; elements are ordered by nearest step and then start date. An element holding both predecessors and successors appears in both columns. Find in chain highlights elements containing matching activities. The setting is kept in the browser.
+
+## v132 — 16-Dec-26
+
+**Relationships: click to highlight a chain.** A single click on an activity or a rolled-up WBS element on the Relationships page highlights the chain of logic on the canvas between it and the selected activity: the activities, elements and links on any path between the two are outlined in crimson and the rest are faded. Clicking the selected activity highlights all of its chains on the canvas. Click the same box again, click clear of the boxes, or press Esc to clear. Dragging a box no longer counts as a click unless it moves.
+
+## v131 — 16-Dec-26
+
+**Relationships: roll steps up to WBS.** Each step (generation) on the Relationships page can be rolled up to the WBS elements its activities belong to: click the step's heading to roll it up or expand it, or use All steps and None. Roll up to WBS chooses the level: each activity's own (lowest) element, or its ancestor at level 1, 2, 3 and so on. A rolled-up element shows its WBS code and name, the number of the step's activities in it and their span, and lists them on hover; double-clicking it expands the step. Links into and out of an element are combined into one line with a count. The selected activity's column is not rolled up. Find in chain also highlights elements containing a matching activity. Views and Back keep the steps rolled up.
+
 ## v130 — 16-Dec-26
 
 **Relationships: activity limit and find in chain.** Show up to sets the most activities the Relationships canvas will hold: 300, 500, 1,000 or All (kept in the browser). Changing it rebuilds the canvas around the selected activity (Back returns to the previous canvas). A Find in chain box highlights the activities on the canvas whose ID or name contains all the words typed, fades the rest and counts them; Enter and Shift+Enter move between them, scrolling each into view, and Esc clears the search.

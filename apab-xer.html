@@ -405,6 +405,7 @@ body.single .cmp-only,body.single #lgAp,body.single .legend .sw.ap,body.single #
 .relbar h2{margin:0;font-size:17px}
 .relbar .relsp{flex:1}
 .relfind{display:inline-flex;align-items:center;gap:6px}.relfind input{width:190px}#relFindN{font-size:12px;white-space:nowrap}
+.relroll{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .relsteps{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.relsteps input{width:52px}
 .reladd input{min-width:240px;font:inherit;padding:4px 6px}
 .relbody{flex:1;display:flex;min-height:0}
@@ -620,7 +621,7 @@ body.ctl-pinned main.wrap{width:100%;padding-left:calc(var(--cdw) + 18px)}
 <dialog id="vDlg" class="vdlg"><form method="dialog" id="vForm"></form></dialog>
 <header class="top" id="topbar">
   <div class="wrap">
-    <img class="logo" id="lhLogo" alt="Lyall Hamson" width="44" height="44" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAQAAABs6TzAAAAT7UlEQVR4XtWdCZSU1ZXHf11d3WDTLC6AigYXQERxV0Qdl9FxIy5oXMMkaoxHjTkmZlzGzMSYTIyOo3Fc44pLosY4WdCAGpd4MmJQ1IggwqCowSi4ALL2VjXnf+/7lloaiupqpP99sKur6nvv3XfX9+59zzpqhzoy1NEeNziYYYxkBNsxhIEMoIle1APttLCSpSxiAfOZy1vMY1H8VJY8OfK1GlZdjRrKkIlJG84Y9mMPtmezClv/mHm8ylSm8XZ4IkuOXIVPrxFdJ1B805xDlrGM43BGk437dF7UWT/pvvRuPnyWib/dxgye5A9MowNMHvT7C0SdiZywMz9mlg1ZP+200WHE+Y+40UEH7eFHr/Ve8rmeaI//foMfsmNoub4GTKgSTlw9xzOZtkBIQphIarNhJ4REBBUTFk2GP+Pfb+ExjgnERdNYBaoV0XobRi++yrfZzfptNz0UxJuEt0ILS1nGclpoBRrpRTP96Eev1Ig7yBe04GI+nRt5iHYT8qp0shoCpXXSjQlcys5GkIamlkRaJFJtzGMWb/AW77KQxawo0KcsfRjA5mzDjoxmJ7YPBOXpCGRKsNUTvM7VPGyyUkPr2jlcXA7mf4O2aeY1mPbwKs9c7uQ0hqWMRwQN2KeiEPUMZwJ3My8Ir7TVBVWv9Ps5DggK0a1wwRvEnSXEuVbN5VoOoDEeQz1ZstQbUYVk6e9M/HmEXhzI9bwdm6pCIm9hU+NjNVJXEVzDTuJvgWMR5/S7jd9yDL1DO/WBqEohYjURjibG81jgXMRJ/z2f4+wbiWOpIaT0zdwRyIncgX4v51ZGh540zOpnWBIS+dDduIOVQVK8N7fUt7CR+dwaQw3uygzzca518mV5WrmNYWFWu0JaGiLTeTSSO42ThRo5nVG1JdE171SWxbOoLkXkpOAiogHVEtJQYS8ml/BxCeONxOplJQU31d9PdSKLmeddTrZvdQdxESIiJ7AgxUef3H+pjcFx8m4paX6iWbTItXcnvI/B/CIoRuI8rg/xahfgfuuXKdGUoi9hgrVZc0XvFN7TWSklydlI7u4aib6+e8RMSWLHXjUVr5VBqRRuB3bhjdRka1T3VT8Wb1LcS5P3KM3rlXdpiI/9mVRE4j3Vmhs1d2tMnovEDcGsfFFwu3pbEYnXVTPlIk+W07nn5F1RvTjUDG5yrioi8aJ1JVHknWyNeDQo8i6rVhRqDFedK2MSffKPtcmvEJqjnW15k5An7tXIsXYZdcaAhIuKqZYyotIYVTPUZNsPHpJFurehkCc4ibfHXJTrf8327CqIbfToXfGjIu83GxD3Irig/iEOGjXOmyrRRD02PiZPPHydpvUSsawr5KP78VaBpB21Nk2UjdqUD8NKQVtAn5tsV6y+6xUalWyFrzVkMd6nf9kdgxh65O4C8Ty9ErZ/YZA6nVUw3pvXxA6Rt38s1VJcBULrL+KsBhqdgkmN1veF9uycRAnotPBlMXwBA9bM8A0AGvNAFgalEpnPd+YuNBenFfDvxA1W+4oj1AkF4z6+3Li1cmhkjhkWZ/iUHkGeINV6LoxaBmcG2dJtKfHv67Esd9DKqKLd6Q0XInD3eK9IzNFeQ5HtUGwwM/BPTvP2HsO/iIcPBGsqHr5S7Lk1B8fE/MuxgqFhs6JnQE5/OKtDxkpKdlghgxRePxU2k8S/n/co/kU8vD/wUBT8Pk2ByBsZL41ytLJDj+KfE1jHrmH9oxTQarZN3IXU8T9S1E/qcfwTxKY/BjUTDy+PDI3SIA3MCUGr5PfoHmM/C/1hHSfGYUqeGVGQIgOzX4q8+fQqyQW5EJRfbWlztjQZouVM8feVYCm/qvRvl8eaPktDK8EmPgiUSEz30Kg9W6ecjfKn+vcoLdSXKePwXEQpFBooVVmIKHeRhmJFealS+LfLY02fpZEny0p+G6jooM62Meq8AuKvKQ6OLauBDRzIoQwuqpUQxnKgzVUCtTiQQziIQfH3xeODuZor2bRIPjQ1AzmUg1J5xQj6bGMO5RBLzK1ttS6JOSRQoon8S/TM9qaUHqS9TUNJU2p4MKvJ89WiCEHm6edmnoal7K6E7T7Thu1jSyYC97ItkB+UaeMU27/boqRntXSkPbVNBTsuGudGlsXw3aTVbOW2ZyxZY6kE9FnarNaoGMoCav+qEHrixywly7ctTy9kyLGtBeo38rbl1QUJ8XSm0s459LXe0lD0sbyT6iZ9pjzh2pGnnlX8KfTWQS/2dQL3t6IcF4FnOm2nXHZdJQcfcIctO7e18gG1KC71YTHXUBcPTLzYl73oYAhn2FAKhbrzNI7nRypDmgJRtJ8/pjWgM7WV7cqIgh4bxGfkOaUkiFX32uTI86h9poEfYCKvzdiEDL16PGwiv0PvlB5KzL9iKZ3Ny4roP5FnFUMrEFFn145hCyNaGzKQT2MNnF3WWK+JQCfidBv6aUADTbxJnpcLktlS/z1Mx1+2jr+emqhaEqiRNjI/ZtiH9M8wgo1t5qQrM+lY5w0mPfEgD1kmYzRt3MmOrOTMkKaMkOcS6nifccwlx/dM62sPiX4rM03lnC3DMoxMlbzNqMAYlyJHhnN4gwH8kuttm+pCZsbmxc3OKMZTx0QWcT0ZRnOs+a3aQ2Q5gTJsGXbIsEPoRR+9VVWPamw5J7GY0XwXuIm7CjgkU3MxjSzmNjLcbyJ8cbWlWRVgdviOxjUiY1G3m3d4L9C+rsiRZQ6nsZJ2pnAh9SkBFP+2tzX2AyykkVZ+Qh37cpjZ4FpDRM1PGaTtMnKGNsd1tPJRlQRiLuJJPiBrm3iJe/C2L6KJNm6ljhbgYV4DLqm6rzVBBH5ko3Et3EqbblEQtJQlXeg0Z0E65gISiH9b8c+W79CKJcNG1HMNOf6Rsd3AQxH4GctsAGZmsvS3P0TvUlasRWK89iyNdADuMYscRgJZ5wvpSwufci+j6GvPy+P24rJQmBXB1xrpp5PX+kyTlSCpDS/GCpYxIHCwf5amIEaEgsc1BUVLbT1QOTSkwXyTDhr5t5LHxllRgWJfn5iPS9pOIphP1qHflhSj+mRDUarIWh2TWh4dnMMBKfMvrt/O/NTMesCeFtB2LqCf1eJPZSafhQrgNhq4kEFcxBlBoDUF17EsFm+1vYSfmc4qcr2aJaZXkbQt51paivjtn+mfKHER7eUi5Vu9f+4kHHKX6enQ4p8jQyyj7zTYcvOCOErR/G9NC3lesMLZQlxubXkR36ll287RFziq7Gf5EJ6UQiN5Od7pXlWps23hOVsFFGpIHQtTZinPNIawIH5HXR3EDFZyOh8UrO8luvdwOH04iDeAD3kppMsjiIOLTCw/5aWikxTOXRVHVwQvUixYIHYDKl0P1AbRAj7PiiytZtfcwLsMl0eDhbARtFPiBwOSdyIL6EsvOXFxQOt7P1eRvOdZdsmD13+7zxIUlutv/+1WU7s+6b79W8VrU4d7dC/M1asW7WM0hWE2k7X69vJEFjboQ06gp9IOXjLh3SVuw9+LhuHtRaT7pCSnZ/yb7hj8DEzaSazZkveiTzywFRlz7s7BfuYySqHP6rmB84IR0t8DuNu8mERPvDqEv3BcWMjqve2401b5UTDmy9YrrO5aZG/ONcxkAc9zARvFHOxgDHcxm3d5mm/Y8R49P5pbODMOCtT6eVxloyi/S9NsxskZtQSmxqunlk6WlW4hPbWoDtXFl8jzn8Feerljnlnx2jtDbx4lb1PiZkz/vZk8P7FNxqG2ZpvJsywkz/sMD4UhPzV+T+fPfGJrxy/Zk314MpUx0ghU8a/fpQRqLCNCvlei/kw6AZxnn7I7ak7gYh5HXjNLA/V8ibZQHOSDP9uG9uXwvO+1KqF8qL2jb3zL9nX8uNY95PmaverFmUxhs7jo9n62tPcbmWCZviZ79nA6WKUdlrB/+jgfd0Kgej4wtbN2L1wTpw7LbUlE4tvAch5PSW9/8lwZ6mfqbBW9iBVMSwmt/FeOJbYJAkdbeNZmNRtasX1eoglDaGdy0Dy3uXpGdb2+pZFnkXFUhxamsLgTAqM8p3yDPMMVGeYEVktiR5bVQSeylS05n8v5Ggezpy1/3MzIwp3ENpzLDezDAbGuyOIqPJtElmH8mlf4GdlgWqbRl0c5k/EcaBuCTk49P7Q0gh8NyjKZWZxt8qOxfZdmfk9TBTsB0bEuPTlHopRUpGnjqHSN5vuN75VEFKpfazAjPpeFZNiCVp4OZh0OI88YE5fJzGAVW3Ee+aDlA3kkdWRrkonlteTYJKVXCq7vZZUdIjiBPMNNJjTCDE90ysHC+qd29sgyl8/YNOxqji5YqqbRQV9e4Zvk2JytaaSNO4IFbeN4hvOv5PiQm7iI3flrvJ4fzCQuMWN0Agusytul4WNOZjOGsCnNHMH5rOA0FptGSjgjN5VjEKvNJeidLZjCj/gB13Jxp2GDfGcjO8X+cBHz1OGLccl5a2ovOoEbmeU2exH6BR1ssI3/v9NII00M5XPLDkhPxMGjbSj32m52HZcEDhZjOh8Ce4Y4ViV19dbCAFYErVRx2X7WliqQT+RhPi+rg/rGTmELVBr4Jzf5rwav30EDYzrdf8zRSL1Z0EayFuoKbRzJrqziBT5lMbPpy7GMMk2TmktPs5zBj8zNeCggcb+Bk2IqmxhkEe0rTOU69qHFEjGt9OY+mrgmfM/LcrOcxXQe4h9YXDYcETX7hrNx6n26E/hCyszIrJePZOQ4FTz5Oc4kaJMh6UMbzzCJSTxAhktDC35AVUS50/VTgPr2CTzC7RzFQZzNi2xtQpxhAouYxs2M4xC+w5scy/d5PqRk3ONpy+NEFrMlq8o6efWi7Lx/1ykDtrXCZV/LzbcGCx2oi+hKHks5+q3Ic1VQ/1sscojwa/JmjQ8hlyoFkPn+Djkz9MoYKTnjP59wbnwCY2t+Fb//f2ap3YeOJxeyXl5utox5xprScXqG0KPkVe5TNauvpjKjylSUs6SjzaBHTTawmz0+zNyvO2AX4I0Za2m2JkakQj89tzEj4sAehvJlTmG/sKMguPfbmiM4jl3tiWgN0syI+GSbx1HDSzTZQ3BpflTKNNVbSJcHS290nqTSVWKE8jFh5/DzNBGS6SxMs3S2qdjZ0itJ5nmd8r87JWpmTFhSivb3ClIjCYpzPJ4b1hKoWFD8HT9WkkYhWX48sjQtrvf9SGWCwifLHynS95stDSTxlMLtGsmioobZKdYeG0LfngXxT4lUP46nGm6bJF/utPOrOPSCc0tWez0BChxlrgRZ04eTXVcROZzWEDwpj6tCvPW7ydBVRAk6KZlsaFFGUXo4OVXKpVNdtc8bdCc02gdTxUz/U0iBPlYo64XBon+7HsVDadtIWuPDt3kOLmaRrOHrKR5O7FE8FIMeTpVTTitlj2yQEtHOQ90osUuPIVHk7R0KlZyCE8oVxGZoYFaqpPmPPYpA7dJE57VfLX+uWPOgrQE/Aqz/ntojSJTsnVkw7nGdjVum9oU4Ku3gIzZdhxqVLwYyL5vzaepYgSp9OvEAensfMzQKdsRD1U6sa1y6fqHR/S51MKQtCdDKQSQmB0gVsJ6xQZMo8hR3eX4lWiqswYMrfhnAgmBqxMsVtsOxYTp9jWoP27WJDme9Q/PazurooXEFx+tm02+D1ERp3yZ2NYuHZ+KfbzOvBWK7Tl8naTVt+FZ0tnI9wi/0eDq2nhpthaex9Whvy7C5w4iOGWx4R1zvLWDDNNtPqGjprXXEDnwexwYiUfsvGwqJfoL3+pQi5fgsfYxg7ZAcKxmWPmauTESFM9St8DTq1UXHzI+oRPvS0Bx9r+iaB3Gx8uLU7oH3n3DPrzL4VjXOLBKD9E0WOvJTgZ3qNoh39UwsugfB1Wed4ZKuTF6axMcZUF1zNYDGsxlPFZF3a/XWwaVdW7RpEmfZNUfrWxv9bqC9mVtE3l1dG4vvzPi57CTJtpyzjR9ViEWV8J7OZ1XsvNyxi3tdnGon8br4JEt0AcRDdsphfZgcJ2Bry/lHvfspHOleF8kTXFBlUSPX75dW/d1Ky9VF9+2/RZdWnW3FCsklchqLSsZqQJ6TKBE53lJWHsBFpD5l6bbuITIibn+eTfXoI/iYo2utIiJxRytyc/HwY/n6a6Ld8eT1SBUFSmtFcnHcLuEuruTiOPU91a6qq7kFUIO9uTGOTxM+rmYie4Vhd/3qv2g1MIYHQlovujnWpee/rMK05uQ5j4RjbIni/Evr5RROjvOESquUu2azMxRe3tif0+wsZ9J6pBJzrHyzmy5vTAzOxtwYcnBpYdVw3uNmDk1VihVev5kIsHKSyfWbiZFq5nBus/NjTlz6+s02rqNf9U69crgIjbW1WHKVo15FPH2PX3AWo8qcB/R0ayl6szPf4EG72NNbjdqKLlB9IijBWpezxajGLERX4H6Fy+zuj8IrcCPfqHT4m8zkLebzEZ/ZDb9R9l8Fj81swuZsy0hGMyouB0ou0U2uwH2Jn/I7s9VVXIFbDYGuBZrpek7mwuAq1nSJcY5lLGMFq63+ooHe9KEvfQs8qOph0tcguxl5gf82Fy8xruoS464gEpcj+Y0FUb7+jzTH6zF0EXX5am+PS/yi6uQaaj3hLa3gkbhiYp0Fs1ZILpsezuVWyhDpUOH92tFF4lEJytouEn+ZS60kKYqjuoBqRTQNleO5+OzN0RzB7nFFhOun12ZE/wQv/o/OnSZWdCWv8QSTrTTJ151dPoRXCwJdJ5Ny5KHszVj2ZASDK4pTlSSYyyu8yMv8LczcBnSZfwKvq0iOHmzMdoxgBNszhEH0pzkU2+VoYTlLWMQHvM1c5vJOKKx2kazR/6fA8f9M0QQz1olY3QAAAABJRU5ErkJggg=="><div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 130</a><span class="prevtag" id="prevTag" hidden title="This is the preview site: a version not yet made live. The live tool is at the main address.">PREVIEW</span><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
+    <img class="logo" id="lhLogo" alt="Lyall Hamson" width="44" height="44" src="data:image/png;base64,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"><div class="brand"><h1>Lyall Hamson Pty Ltd – Programme Based Delay Analysis Tool</h1><span class="verline"><a class="ver" id="appVer" href="https://claude.ai/artifact/Vf13bE4cnZ32z5PMUGhas7" target="_blank" rel="noopener" title="Open the version history">Version 134</a><span class="prevtag" id="prevTag" hidden title="This is the preview site: a version not yet made live. The live tool is at the main address.">PREVIEW</span><button class="verbtn" id="pwaInstall" type="button" hidden title="Install the tool on this computer as an app, with its own window and icon, that opens without an internet connection">Install as app</button></span></div>
     <nav class="tabs" aria-label="Pages">
       <button class="tab" type="button" id="btnSetup" data-page="load">Load programmes</button>
       <button class="tab tabbtn" id="btnLast" type="button" disabled title="No programmes have been kept in this browser yet">Reload last</button>
@@ -1056,6 +1057,8 @@ body.ctl-pinned main.wrap{width:100%;padding-left:calc(var(--cdw) + 18px)}
     <span class="reladd"><input id="rel-add" list="relList" placeholder="Add activity: ID or name" aria-label="Add an activity to the canvas"><datalist id="relList"></datalist></span>
     <label title="Most activities the canvas will hold">Show up to <select id="rel-max"><option value="300">300</option><option value="500">500</option><option value="1000">1,000</option><option value="all">All</option></select></label>
     <span class="relfind"><input id="rel-find" type="search" placeholder="Find in chain: ID or name" aria-label="Find activities on the canvas" title="Highlights the activities on the canvas whose ID or name contains the words typed. Enter moves to the next; Shift+Enter to the previous."><span id="relFindN" class="mut"></span></span>
+    <span class="relroll" title="Roll a step up to the WBS elements its activities belong to: click a step's heading, or use these buttons">Roll up to WBS: <select id="rel-rolllv" aria-label="WBS level to roll up to"><option value="low">its own (lowest) element</option></select> <button class="btn small" type="button" id="relRollAll" data-nobusy>All steps</button> <button class="btn small" type="button" id="relRollNone" data-nobusy>None</button></span>
+    <label class="chk" title="Show only the selected activity, with the unique WBS elements (at the level chosen) that hold its predecessors on the left and its successors on the right"><input type="checkbox" id="rel-simple"> WBS summary</label>
     <button class="btn small" type="button" id="relBack" disabled title="Return to the activity selected before the last double-click">◀ Back</button>
     <button class="btn small" type="button" id="relTidy" title="Lay the canvas out again: predecessors left, successors right">Tidy layout</button>
     <button class="btn small" type="button" id="relClearCanvas">Clear canvas</button>
@@ -1064,7 +1067,7 @@ body.ctl-pinned main.wrap{width:100%;padding-left:calc(var(--cdw) + 18px)}
     <div class="relcanvas" id="relCanvas"></div>
     <aside class="relside">
       <h3>How to use</h3>
-      <p class="sub">Drag from the ● on the right of an activity to another activity to add a relationship (predecessor → successor) to the logic chosen above. Drag an activity up or down its column; each column is a generation, steps back (pale blue) or forward (pale green) from the activity opened on (yellow). Double-click an activity to make it the selected one: the canvas is rebuilt around it, with its predecessors and successors as many steps back and forward as set by <b>Steps</b>. <b>◀ Back</b> returns to the previous one. Find in chain highlights matching activities on the canvas and fades the rest. Recorded links: <span class="relkey ab"></span> as-built, <span class="relkey ap"></span> as-planned, <span class="relkey ul"></span> added by you.</p>
+      <p class="sub">Drag from the ● on the right of an activity to another activity to add a relationship (predecessor → successor) to the logic chosen above. Drag an activity up or down its column; each column is a generation, steps back (pale blue) or forward (pale green) from the activity opened on (yellow). Double-click an activity to make it the selected one: the canvas is rebuilt around it, with its predecessors and successors as many steps back and forward as set by <b>Steps</b>. <b>◀ Back</b> returns to the previous one. Click an activity or WBS element to highlight the chain of logic between it and the selected activity (click it again, or clear of the boxes, to clear it). Click a step's heading to roll it up to the WBS elements its activities belong to (at the level chosen in <b>Roll up to WBS</b>), and again, or double-click an element, to expand it; links into and out of an element are combined, with a count. <b>WBS summary</b> shows just the selected activity and the unique WBS elements (at the level chosen) holding its predecessors (left) and successors (right), each in the column of the nearest step at which they occur; arrows join elements in neighbouring steps whose activities are linked (dashed where the link skips a step). Find in chain highlights matching activities on the canvas and fades the rest. Recorded links: <span class="relkey ab"></span> as-built, <span class="relkey ap"></span> as-planned, <span class="relkey ul"></span> added by you.</p>
       <h3>Added relationships</h3>
       <div id="relTable"></div>
     </aside>
@@ -3119,57 +3122,149 @@ function relOpen(keys){
   if(!state.res)return;
   const C=relCands();keys=(keys||[]).filter(k=>C.has(k));
   if(!keys.length){const sel=state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key);keys=sel.filter(k=>C.has(k))}
-  if(keys.length){REL.pos=new Map();REL.lvl=new Map();REL.focus=keys.slice();const T=relSteps(),{lv,cut}=relWalk(keys,T.b,T.f,relMax());for(const [k,l] of lv){REL.pos.set(k,{x:0,y:0});REL.lvl.set(k,l)}relLayout(keys);if(cut)toast(`Limited to ${relMaxTxt()} activities; raise the limit or reduce the steps to see the whole chain`)}
+  if(keys.length){REL.pos=new Map();REL.lvl=new Map();REL.focus=keys.slice();REL.chain=null;const T=relSteps(),{lv,cut}=relWalk(keys,T.b,T.f,relMax());for(const [k,l] of lv){REL.pos.set(k,{x:0,y:0});REL.lvl.set(k,l)}relLayout(keys);if(cut)toast(`Limited to ${relMaxTxt()} activities; raise the limit or reduce the steps to see the whole chain`)}
   $('#relList').innerHTML=[...C.values()].slice(0,8000).map(r=>`<option value="${esc((r.abId||r.id)+' — '+dispName(r.name||''))}">`).join('');
-  showPage('rel',true);relRender();
+  relRollSync();showPage('rel',true);relRender();
   // bring the activity opened on into view when the chain runs off the canvas
-  if(keys.length){const cv=$('#relCanvas'),q=REL.pos.get(keys[0]);if(cv&&q){cv.scrollLeft=Math.max(0,q.x+RW/2-cv.clientWidth/2);cv.scrollTop=Math.max(0,q.y-40)}}
+  if(keys.length){const cv=$('#relCanvas'),q=(REL.ip&&REL.ip.get(keys[0]))||REL.pos.get(keys[0]);if(cv&&q){cv.scrollLeft=Math.max(0,q.x+RW/2-cv.clientWidth/2);cv.scrollTop=Math.max(0,q.y-40)}}
 }
 function relRender(){
   const CA=relCands(),cv=$('#relCanvas');if(state.page!=='rel')return;
+  if($('#rel-simple').checked&&(REL.focus||[]).some(k=>REL.pos.has(k)))return relRenderSimple();
   for(const k of [...REL.pos.keys()])if(!CA.has(k)){REL.pos.delete(k);REL.lvl.delete(k)}
   for(const k of [...REL.lvl.keys()])if(!REL.pos.has(k))REL.lvl.delete(k);
   const P=REL.pos,cx=relColX(),FO=new Set((REL.focus||[]).filter(k=>P.has(k)));for(const [k,p] of P){p.x=cx(relLv(k));p.y=Math.max(RTOP,p.y)}
-  let W=600,H=300;for(const p of P.values()){W=Math.max(W,p.x+RW+60);H=Math.max(H,p.y+RH+60)}
-  W=Math.max(W,cv.clientWidth-4);H=Math.max(H,cv.clientHeight-4);
   const GL=[...new Set([...P.keys()].map(relLv))].sort((a,b)=>a-b);
+  // rolled-up generations: the activities in the step are shown as the WBS elements they belong to
+  const RL=REL.roll||new Set(),rolled=k=>{const l=relLv(k);return l!==0&&RL.has(l)},G=new Map(),IT=new Map(),IP=new Map(),st=k=>{const r=CA.get(k);return r?(r.bS??r.aS??1e9):1e9};
+  for(const k of P.keys()){if(!rolled(k)){IT.set(k,k);IP.set(k,P.get(k));continue}const l=relLv(k),w=relWbsOf(CA.get(k)),id='W'+l+'|'+w;IT.set(k,id);
+    let g=G.get(id);if(!g)G.set(id,g={l,path:w,keys:[],s:1e9});g.keys.push(k);g.s=Math.min(g.s,st(k))}
+  {const byL=new Map();for(const [id,g] of G){if(!byL.has(g.l))byL.set(g.l,[]);byL.get(g.l).push(id)}
+    for(const [l,ids] of byL){ids.sort((a,b)=>G.get(a).s-G.get(b).s||pathCmp(G.get(a).path,G.get(b).path));ids.forEach((id,j)=>IP.set(id,{x:cx(l),y:RTOP+j*RVS}))}}
+  REL.ip=IP;
+  if(REL.chain&&!IP.has(REL.chain))REL.chain=null;
+  const CH=REL.chain?relChainSet(G.has(REL.chain)?G.get(REL.chain).keys:[REL.chain]):null,CHI=CH?new Set([...CH].map(k=>IT.get(k))):null,CHC='#c2255c';
+  if(CHI)CHI.add(REL.chain);
+  let W=600,H=300;for(const p of IP.values()){W=Math.max(W,p.x+RW+60);H=Math.max(H,p.y+RH+60)}
+  W=Math.max(W,cv.clientWidth-4);H=Math.max(H,cv.clientHeight-4);
   const t=[`<defs><marker id="relArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`];
-  // generations: a heading over each column and a dashed line between steps
+  // generations: a heading over each column (click to roll up or expand) and a dashed line between steps
   if(P.size){const lo=GL[0],hi=GL[GL.length-1];
-    for(let l=lo;l<=hi;l++){const x=cx(l),lab=l===0?(FO.size?'Selected':'Step 0'):l<0?`Predecessors · step ${-l}`:`Successors · step ${l}`;
-      t.push(`<text x="${x+RW/2}" y="24" font-size="11.5" font-weight="700" text-anchor="middle" fill="${l===0?(C.ink||'#222'):l<0?'#3d6f99':'#3f7a3f'}" letter-spacing=".04em">${esc(lab.toUpperCase())}</text>`);
+    for(let l=lo;l<=hi;l++){const x=cx(l),lab=l===0?(FO.size?'Selected':'Step 0'):l<0?`Predecessors · step ${-l}`:`Successors · step ${l}`,can=l!==0&&GL.includes(l);
+      t.push(`<g${can?` class="relcolh" data-gl="${l}" style="cursor:pointer"`:''}>${can?`<title>${RL.has(l)?'Expand this step to its activities':'Roll this step up to its WBS elements'}</title><rect x="${x}" y="8" width="${RW}" height="24" fill="transparent"/>`:''}<text x="${x+RW/2}" y="24" font-size="11.5" font-weight="700" text-anchor="middle" fill="${l===0?(C.ink||'#222'):l<0?'#3d6f99':'#3f7a3f'}" letter-spacing=".04em">${can?(RL.has(l)?'▸ ':'▾ '):''}${esc(lab.toUpperCase())}${can&&RL.has(l)?' · WBS':''}</text></g>`);
       if(l<hi){const xl=x+RW+RGAP/2;t.push(`<line x1="${xl}" y1="8" x2="${xl}" y2="${H-8}" stroke="${C.muted||'#999'}" stroke-width="1" stroke-dasharray="5 5" opacity=".7"/>`)}}
     t.push(`<line x1="20" y1="36" x2="${cx(hi)+RW+10}" y2="36" stroke="${C.rule||'#ccc'}" stroke-width="1"/>`)}
   if(!P.size)t.push(`<text x="30" y="40" font-size="14" fill="${C.muted||'#666'}">Select rows in the chart, or a manual match, and open this page again; or add an activity with the box above.</text>`);
-  const SD=relSides(),cen=(k,side)=>{const p=P.get(k);return side==='out'?[p.x+RW,p.y+RH/2]:[p.x,p.y+RH/2]};
+  const SD=relSides(),cen=(i,side)=>{const p=IP.get(i);return side==='out'?[p.x+RW,p.y+RH/2]:[p.x,p.y+RH/2]};
+  // links between the items shown; links into or out of a rolled-up WBS element are combined, with a count
+  const AG=new Map();
   for(const sd of SD)(state.links[sd]||[]).forEach(l=>{
-    if(!P.has(l.f)||!P.has(l.t))return;
-    const ty=l.type||'FS',fo=ty[0]==='F',ti=ty[1]==='S';
-    let [x1,y1]=cen(l.f,fo?'out':'in'),[x2,y2]=cen(l.t,ti?'in':'out');if(sd==='ap'&&!l.user){y1+=6;y2+=6}
-    const dx=Math.max(40,Math.abs(x2-x1)/2),s1=fo?1:-1,s2=ti?1:-1,d=`M${x1} ${y1}C${x1+s1*dx} ${y1} ${x2-s2*dx} ${y2} ${x2-s2*2} ${y2}`;
-    const ui=l.user?(state.userLinks||[]).indexOf(l.u):-1;
-    const col=l.user?ALT:sd==='ab'?C.built:C.planned,dash=l.user?'6 3':sd==='ap'?'2 3':'';
-    t.push(`<g${ui>=0?` data-ul="${ui}" class="relul"`:''}><path d="${d}" fill="none" stroke="transparent" stroke-width="10"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${l.user?(REL.sel===ui?3:2):1.4}"${dash?` stroke-dasharray="${dash}"`:''} marker-end="url(#relArr)"/>${l.user||l.type!=='FS'||l.lag?`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-5}" font-size="11" text-anchor="middle" fill="${col}" stroke="${C.surface||'#fff'}" stroke-width="3" paint-order="stroke">${esc(l.type+(l.lag?' '+l.lag:''))}${l.user?' (added)':sd==='ap'?' AP':''}</text>`:''}</g>`);
-  });
+    if(!P.has(l.f)||!P.has(l.t))return;const fi=IT.get(l.f),ti=IT.get(l.t);if(fi===ti&&fi!==l.f)return;
+    const agg=fi!==l.f||ti!==l.t,key=agg?sd+'|'+fi+'|'+ti+'|'+(l.user?1:0):null;
+    if(agg){const a=AG.get(key);if(a){a.n++;if(a.l.type!==l.type)a.mix=true;return}AG.set(key,{sd,l,fi,ti,n:1,mix:false});return}
+    AG.set(Symbol(),{sd,l,fi,ti,n:1,mix:false})});
+  const CHL=CH?new Set():null;if(CH)for(const sd of SD)for(const l of state.links[sd]||[])if(CH.has(l.f)&&CH.has(l.t))CHL.add(IT.get(l.f)+'>'+IT.get(l.t));
+  for(const {sd,l,fi,ti,n,mix} of [...AG.values()]){const onC=CHL?CHL.has(fi+'>'+ti):null;
+    const ty=mix?'FS':(l.type||'FS'),fo=ty[0]==='F',tS=ty[1]==='S';
+    let [x1,y1]=cen(fi,fo?'out':'in'),[x2,y2]=cen(ti,tS?'in':'out');if(sd==='ap'&&!l.user){y1+=6;y2+=6}
+    const dx=Math.max(40,Math.abs(x2-x1)/2),s1=fo?1:-1,s2=tS?1:-1,d=`M${x1} ${y1}C${x1+s1*dx} ${y1} ${x2-s2*dx} ${y2} ${x2-s2*2} ${y2}`;
+    const ui=l.user&&n===1?(state.userLinks||[]).indexOf(l.u):-1;
+    const col=onC?CHC:l.user?ALT:sd==='ab'?C.built:C.planned,dash=l.user?'6 3':sd==='ap'?'2 3':'';
+    const lab=n>1?`${n} links${sd==='ap'&&!l.user?' AP':''}`:(l.user||l.type!=='FS'||l.lag)?esc(l.type+(l.lag?' '+l.lag:''))+(l.user?' (added)':sd==='ap'?' AP':''):'';
+    t.push(`<g${ui>=0?` data-ul="${ui}" class="relul"`:''}${onC===false?' opacity=".15"':''}><path d="${d}" fill="none" stroke="transparent" stroke-width="10"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${(onC?1:0)+(l.user?(REL.sel===ui?3:2):n>1?Math.min(3.4,1.4+Math.log2(n)*.5):1.4)}"${dash?` stroke-dasharray="${dash}"`:''} marker-end="url(#relArr)"/>${lab?`<text x="${(x1+x2)/2}" y="${(y1+y2)/2+(sd==='ap'&&!l.user&&n>1?12:-5)}" font-size="11" text-anchor="middle" fill="${col}" stroke="${C.surface||'#fff'}" stroke-width="3" paint-order="stroke">${lab}</text>`:''}</g>`);
+  }
   const NF={sel:['#fff2a8','#c9a400'],p:['#e2effa','#7fa7c9'],s:['#e3f3df','#86b57d']};
   const FQ=relFindTerms(),hit=k=>{if(!FQ.length)return null;const r=CA.get(k),h=((r.abId||'')+' '+r.id+' '+(r.apId||'')+' '+dispName(r.name||'')).toLowerCase();return FQ.every(w=>h.includes(w))};REL.hits=[];
-  for(const [k,p] of P){const r=CA.get(k);const ht=hit(k);if(ht)REL.hits.push(k);const ab=r.abOnly?'as built only':'',l=relLv(k),nf=FO.has(k)?NF.sel:l<0?NF.p:l>0?NF.s:null,ink=nf?'#222':(C.ink||'#222'),mut=nf?'#555':(C.muted||'#666');
+  for(const [k,p] of P){if(rolled(k))continue;const r=CA.get(k);const ht=hit(k);if(ht)REL.hits.push(k);const ab=r.abOnly?'as built only':'',l=relLv(k),nf=FO.has(k)?NF.sel:l<0?NF.p:l>0?NF.s:null,ink=nf?'#222':(C.ink||'#222'),mut=nf?'#555':(C.muted||'#666');
     const l2=`AP ${r.aS!=null?fD(r.aS)+' – '+fD(r.aF):'—'} · AB ${r.bS!=null?fD(r.bS)+' – '+fD(r.bF):'—'}`;
-    t.push(`<g class="relnode" data-k="${esc(k)}" transform="translate(${p.x},${p.y})"${ht===false?' opacity=".28"':''}>${ht?`<rect x="-4" y="-4" width="${RW+8}" height="${RH+8}" rx="8" fill="none" stroke="#e8590c" stroke-width="${REL.hitK===k?3.5:2}"/>`:''}<rect width="${RW}" height="${RH}" rx="5" fill="${nf?nf[0]:C.surface||'#fff'}" stroke="${r.match==='manual'?ALT:nf?nf[1]:C.rule||'#bbb'}" stroke-width="${r.match==='manual'||FO.has(k)?1.8:1}"/>`+
+    const inC=CHI?CHI.has(k):null;
+    t.push(`<g class="relnode" data-k="${esc(k)}" transform="translate(${p.x},${p.y})"${inC===false||(inC==null&&ht===false)?' opacity=".28"':''}>${inC?`<rect x="-3" y="-3" width="${RW+6}" height="${RH+6}" rx="7" fill="none" stroke="${CHC}" stroke-width="${REL.chain===k?3:2}"/>`:''}${ht?`<rect x="-4" y="-4" width="${RW+8}" height="${RH+8}" rx="8" fill="none" stroke="#e8590c" stroke-width="${REL.hitK===k?3.5:2}"/>`:''}<rect width="${RW}" height="${RH}" rx="5" fill="${nf?nf[0]:C.surface||'#fff'}" stroke="${r.match==='manual'?ALT:nf?nf[1]:C.rule||'#bbb'}" stroke-width="${r.match==='manual'||FO.has(k)?1.8:1}"/>`+
       `<text x="10" y="17" font-size="12" font-weight="700" font-family="${FM}" fill="${ink}">${esc(fitText(r.id,RW-40,'700 12px '+FM))}</text>`+
       `<text x="10" y="32" font-size="11.5" fill="${ink}">${esc(fitText(dispName(r.name||''),RW-24,'11.5px '+FB))}</text>`+
       `<text x="10" y="47" font-size="10.5" fill="${mut}">${esc(fitText(ab||l2,RW-24,'10.5px '+FB))}</text>`+
       `<g class="relx" data-x="${esc(k)}"><title>Remove from canvas</title><rect x="${RW-20}" y="3" width="16" height="16" fill="transparent"/><path d="M${RW-15} 8l6 6M${RW-9} 8l-6 6" stroke="${mut}" stroke-width="1.3"/></g>`+
       `<circle class="relh" data-h="${esc(k)}" cx="${RW}" cy="${RH/2}" r="6" fill="${ALT}" stroke="${C.surface||'#fff'}" stroke-width="1.5"><title>Drag to another activity to add a relationship</title></circle></g>`)}
+  // a rolled-up WBS element: its code, name, the number of activities in this step and their span
+  for(const [id,g] of G){const p=IP.get(id),nf=g.l<0?NF.p:NF.s,n=state.tree&&state.tree.nodes.get(g.path);
+    const code=g.path?(n?nodeCode(n):g.path):'—',name=g.path?(n?nodeLabel(n)||'':''):'Not in a WBS element',rs=g.keys.map(k=>CA.get(k));
+    const sv=rs.map(r=>r.bS??r.aS).filter(v=>v!=null),fv=rs.map(r=>r.bF??r.aF).filter(v=>v!=null),span=sv.length?` · ${fD(Math.min(...sv))} – ${fD(Math.max(...fv.length?fv:sv))}`:'';
+    const ht=FQ.length?g.keys.some(k=>hit(k))||FQ.every(w=>(code+' '+name).toLowerCase().includes(w)):null;if(ht)REL.hits.push(id);
+    const inC=CHI?CHI.has(id):null;
+    t.push(`<g class="relwbs" data-gw="${esc(id)}" transform="translate(${p.x},${p.y})" style="cursor:pointer"${inC===false||(inC==null&&ht===false)?' opacity=".28"':''}>${inC?`<rect x="-3" y="-3" width="${RW+10}" height="${RH+10}" rx="7" fill="none" stroke="${CHC}" stroke-width="${REL.chain===id?3:2}"/>`:''}<title>${esc(g.keys.map(k=>CA.get(k).id).slice(0,40).join(', ')+(g.keys.length>40?', …':''))}\nDouble-click to expand this step</title>${ht?`<rect x="-4" y="-4" width="${RW+8}" height="${RH+8}" rx="8" fill="none" stroke="#e8590c" stroke-width="${REL.hitK===id?3.5:2}"/>`:''}<rect x="4" y="4" width="${RW}" height="${RH}" rx="5" fill="${nf[0]}" stroke="${nf[1]}" opacity=".6"/><rect width="${RW}" height="${RH}" rx="5" fill="${nf[0]}" stroke="${nf[1]}" stroke-width="1.4"/>`+
+      `<text x="10" y="17" font-size="12" font-weight="700" font-family="${FM}" fill="#222">${esc(fitText(code,RW-20,'700 12px '+FM))}</text>`+
+      `<text x="10" y="32" font-size="11.5" fill="#222">${esc(fitText(dispName(name),RW-20,'11.5px '+FB))}</text>`+
+      `<text x="10" y="47" font-size="10.5" fill="#555">${esc(fitText(`${g.keys.length} activit${g.keys.length===1?'y':'ies'}${span}`,RW-20,'10.5px '+FB))}</text></g>`)}
   t.push('<path id="relTmp" pointer-events="none" fill="none" stroke="'+ALT+'" stroke-width="2" stroke-dasharray="6 3" marker-end="url(#relArr)" d=""/>');
   cv.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FB}">${t.join('')}</svg>`;
   relTable();relFindCount();
 }
+// WBS summary: the selected activity in the middle, the unique WBS elements holding its predecessors (any step on the canvas) on the left and its successors on the right
+function relRenderSimple(){
+  const CA=relCands(),cv=$('#relCanvas'),P=REL.pos,FO=(REL.focus||[]).filter(k=>P.has(k)),st=k=>{const r=CA.get(k);return r?(r.bS??r.aS??1e9):1e9};
+  // each unique WBS element holding predecessors (or successors) is placed in the column of the nearest step at which they occur
+  const G={p:new Map(),s:new Map()},IT=new Map();
+  for(const k of P.keys()){const l=relLv(k);if(FO.includes(k)){IT.set(k,'F');continue}if(!l)continue;const sd=l<0?'p':'s',w=relWbsOf(CA.get(k)),id=sd+'|'+w;IT.set(k,id);
+    let g=G[sd].get(w);if(!g)G[sd].set(w,g={id,sd,path:w,keys:[],near:99,s:1e9});g.keys.push(k);g.near=Math.min(g.near,Math.abs(l));g.s=Math.min(g.s,st(k))}
+  const ALL=[...G.p.values(),...G.s.values()],col=g=>g.sd==='p'?-g.near:g.near,byC=new Map([[0,[]]]);
+  for(const g of ALL){const c=col(g);if(!byC.has(c))byC.set(c,[]);byC.get(c).push(g)}
+  for(const L of byC.values())L.sort((a,b)=>a.s-b.s||pathCmp(a.path,b.path));
+  const cols=[...byC.keys()].sort((a,b)=>a-b),lo=cols[0],hi=cols[cols.length-1],CW=RW+20,GAP=110,VS=RH+18,cx=c=>30+(c-lo)*(CW+GAP);
+  const nRows=Math.max(FO.length,...[...byC.values()].map(L=>L.length),1),top=n=>RTOP+Math.max(0,(nRows-n)*VS/2);
+  const W=Math.max(cx(hi)+CW+40,cv.clientWidth-4),H=Math.max(RTOP+nRows*VS+60,cv.clientHeight-4);
+  const IP=new Map();REL.ip=new Map();
+  FO.forEach((k,j)=>{const p={x:cx(0)+(CW-RW)/2,y:top(FO.length)+j*VS};IP.set('F',IP.get('F')||p);REL.ip.set(k,p)});
+  for(const [c,L] of byC)if(c)L.forEach((g,j)=>{const p={x:cx(c),y:top(L.length)+j*VS};IP.set(g.id,p);REL.ip.set(g.id,p)});
+  const NF={sel:['#fff2a8','#c9a400'],p:['#e2effa','#7fa7c9'],s:['#e3f3df','#86b57d']},FQ=relFindTerms();REL.hits=[];
+  const hitR=r=>FQ.every(w=>((r.abId||'')+' '+r.id+' '+(r.apId||'')+' '+dispName(r.name||'')).toLowerCase().includes(w));
+  const t=[`<defs><marker id="relArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`];
+  const lvTxt=$('#rel-rolllv').value==='low'?'':` · level ${$('#rel-rolllv').value}`;
+  for(let c=lo;c<=hi;c++){const n=(byC.get(c)||[]).length,lab=c===0?'Selected':c<0?`Predecessor WBS · step ${-c} · ${n}`:`Successor WBS · step ${c} · ${n}`;
+    t.push(`<text x="${cx(c)+CW/2}" y="24" font-size="11.5" font-weight="700" text-anchor="middle" fill="${c===0?(C.ink||'#222'):c<0?'#3d6f99':'#3f7a3f'}" letter-spacing=".04em">${esc(lab.toUpperCase())}</text>`);
+    if(c<hi){const xl=cx(c)+CW+GAP/2;t.push(`<line x1="${xl}" y1="8" x2="${xl}" y2="${H-8}" stroke="${C.muted||'#999'}" stroke-width="1" stroke-dasharray="5 5" opacity=".7"/>`)}}
+  t.push(`<line x1="20" y1="36" x2="${cx(hi)+CW+10}" y2="36" stroke="${C.rule||'#ccc'}" stroke-width="1"/>`);
+  if(lvTxt)t.push(`<text x="${cx(0)+CW/2}" y="${H-14}" font-size="11" text-anchor="middle" fill="${C.muted||'#666'}">WBS elements rolled up to${esc(lvTxt.replace(' ·',''))}</text>`);
+  // arrows: between elements in neighbouring steps where any of their activities are linked, and on to the selected activity
+  const E=new Map(),put=(a,b)=>{const k=a+'>'+b;E.set(k,(E.get(k)||0)+1)},cOf=id=>id==='F'?0:col(G[id[0]].get(id.slice(2)));
+  for(const sd of relLinkSides())for(const l of state.links[sd]||[]){if(!P.has(l.f)||!P.has(l.t))continue;const a=IT.get(l.f),b=IT.get(l.t);if(!a||!b||a===b)continue;if(cOf(b)===cOf(a)+1)put(a,b)}
+  for(const g of ALL){const towards=g.sd==='p'?[...E.keys()].some(k=>k.startsWith(g.id+'>')):[...E.keys()].some(k=>k.endsWith('>'+g.id));if(!towards){g.sd==='p'?put(g.id,'F'):put('F',g.id);g.indirect=true}}
+  const at=(id,side)=>{const p=IP.get(id),w=id==='F'?RW:CW;return side==='out'?[p.x+w,p.y+RH/2]:[p.x,p.y+RH/2]};
+  for(const [k,n] of E){const [a,b]=k.split('>');if(!IP.has(a)||!IP.has(b))continue;const [x1,y1]=at(a,'out'),[x2,y2]=at(b,'in'),dx=Math.max(40,Math.abs(x2-x1)/2),far=Math.abs(cOf(b)-cOf(a))>1;
+    t.push(`<path d="M${x1} ${y1}C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2-2} ${y2}" fill="none" stroke="${C.built}" stroke-width="${Math.min(3.2,1.3+Math.log2(n)*.5)}"${far?' stroke-dasharray="5 4" opacity=".7"':''} marker-end="url(#relArr)"/>`)}
+  for(const g of ALL){const p=IP.get(g.id),n=g.path&&state.tree&&state.tree.nodes.get(g.path),code=g.path?(n?nodeCode(n):g.path):'—',name=g.path?(n?nodeLabel(n)||'':''):'Not in a WBS element',nf=NF[g.sd];
+    const rs=g.keys.map(k=>CA.get(k)),sv=rs.map(r=>r.bS??r.aS).filter(v=>v!=null),fv=rs.map(r=>r.bF??r.aF).filter(v=>v!=null),span=sv.length?`${fD(Math.min(...sv))} – ${fD(Math.max(...(fv.length?fv:sv)))}`:'';
+    const ht=FQ.length?rs.some(hitR)||FQ.every(w=>(code+' '+name).toLowerCase().includes(w)):null;if(ht)REL.hits.push(g.id);
+    const steps=[...new Set(g.keys.map(k=>Math.abs(relLv(k))))].sort((a,b)=>a-b),stx=steps.length>1?`steps ${steps[0]}–${steps[steps.length-1]}`:`step ${steps[0]}`;
+    t.push(`<g class="relsum" transform="translate(${p.x},${p.y})"${ht===false?' opacity=".28"':''}><title>${esc(code+' '+name)}\n${esc(rs.slice(0,40).map(r=>r.id+' (step '+Math.abs(relLv(r.key))+')').join(', ')+(rs.length>40?', …':''))}</title>${ht?`<rect x="-4" y="-4" width="${CW+8}" height="${RH+8}" rx="8" fill="none" stroke="#e8590c" stroke-width="${REL.hitK===g.id?3.5:2}"/>`:''}<rect width="${CW}" height="${RH}" rx="5" fill="${nf[0]}" stroke="${nf[1]}" stroke-width="1.3"/>`+
+      `<text x="10" y="17" font-size="12" font-weight="700" font-family="${FM}" fill="#222">${esc(fitText(code,CW-20,'700 12px '+FM))}</text>`+
+      `<text x="10" y="32" font-size="11.5" fill="#222">${esc(fitText(dispName(name),CW-20,'11.5px '+FB))}</text>`+
+      `<text x="10" y="47" font-size="10.5" fill="#555">${esc(fitText(`${g.keys.length} activit${g.keys.length===1?'y':'ies'} · ${stx}${span?' · '+span:''}`,CW-20,'10.5px '+FB))}</text></g>`)}
+  FO.forEach(k=>{const r=CA.get(k),p=REL.ip.get(k);const ht=FQ.length?hitR(r):null;if(ht)REL.hits.push(k);
+    t.push(`<g class="relnode" data-k="${esc(k)}" transform="translate(${p.x},${p.y})"${ht===false?' opacity=".28"':''}><rect width="${RW}" height="${RH}" rx="5" fill="${NF.sel[0]}" stroke="${NF.sel[1]}" stroke-width="1.8"/>`+
+      `<text x="10" y="17" font-size="12" font-weight="700" font-family="${FM}" fill="#222">${esc(fitText(r.id,RW-20,'700 12px '+FM))}</text>`+
+      `<text x="10" y="32" font-size="11.5" fill="#222">${esc(fitText(dispName(r.name||''),RW-20,'11.5px '+FB))}</text>`+
+      `<text x="10" y="47" font-size="10.5" fill="#555">${esc(fitText(`AP ${r.aS!=null?fD(r.aS)+' – '+fD(r.aF):'—'} · AB ${r.bS!=null?fD(r.bS)+' – '+fD(r.bF):'—'}`,RW-20,'10.5px '+FB))}</text></g>`)});
+  if(!ALL.length)t.push(`<text x="${cx(0)+CW/2}" y="${top(1)+RH+40}" font-size="13" text-anchor="middle" fill="${C.muted||'#666'}">No predecessors or successors on the canvas; raise the steps.</text>`);
+  cv.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FB}">${t.join('')}</svg>`;
+  relTable();relFindCount();
+}
+// the WBS element an activity is rolled up to: its own (lowest) element, or its ancestor at the level chosen
+function relWbsOf(r){const p=r&&r.path?String(r.path):'';if(!p)return '';const v=$('#rel-rolllv').value;if(v==='low')return p;const n=+v,seg=p.split('.');return seg.length<=n?p:seg.slice(0,n).join('.')}
+function relRollSync(){const T=state.tree,s=$('#rel-rolllv'),cur=s.value||store.get('xerab-relrolllv','low');const mx=T?T.maxL:0;
+  s.innerHTML='<option value="low">its own (lowest) element</option>'+Array.from({length:mx},(_,i)=>`<option value="${i+1}">level ${i+1}</option>`).join('');s.value=[...s.options].some(o=>o.value===String(cur))?String(cur):'low'}
+// single click: highlight the chain of logic on the canvas between the clicked activity (or WBS element) and the selected activity
+function relChain(id){clearTimeout(REL.ct);REL.ct=setTimeout(()=>{REL.chain=REL.chain===id?null:id;relRender()},260)}
+function relChainSet(members){const F=(REL.focus||[]).filter(k=>REL.pos.has(k));if(!F.length||!members.length)return null;
+  const {P,S}=relAdj(),on=k=>REL.pos.has(k),reach=(starts,M)=>{const seen=new Set(starts),q=[...starts];while(q.length){const k=q.pop();for(const x of M.get(k)||[])if(on(x)&&!seen.has(x)){seen.add(x);q.push(x)}}return seen};
+  const dF=reach(F,S),aF=reach(F,P),dX=reach(members,S),aX=reach(members,P),out=new Set();
+  if(members.some(k=>F.includes(k)))return new Set([...dF,...aF]); // the selected activity: all of its chains on the canvas
+  for(const k of dX)if(aF.has(k))out.add(k); // clicked → … → selected
+  for(const k of dF)if(aX.has(k))out.add(k); // selected → … → clicked
+  return out}
 function relFindTerms(){const v=($('#rel-find').value||'').trim().toLowerCase();return v?v.split(/\s+/):[]}
 function relFindCount(){const n=$('#relFindN'),H=REL.hits||[];if(!n)return;if(!relFindTerms().length){n.textContent='';return}
-  const C=relCands(),y=k=>REL.pos.get(k).y,x=k=>REL.pos.get(k).x;H.sort((a,b)=>x(a)-x(b)||y(a)-y(b));const i=H.indexOf(REL.hitK);n.textContent=H.length?(i>=0?`${i+1} of ${H.length}`:`${H.length} found`):'none on canvas'}
+  const IP=REL.ip||REL.pos,y=k=>(IP.get(k)||{y:0}).y,x=k=>(IP.get(k)||{x:0}).x;H.sort((a,b)=>x(a)-x(b)||y(a)-y(b));const i=H.indexOf(REL.hitK);n.textContent=H.length?(i>=0?`${i+1} of ${H.length}`:`${H.length} found`):'none on canvas'}
 function relFindGo(d){const H=REL.hits||[];if(!H.length)return;let i=H.indexOf(REL.hitK);i=i<0?(d<0?H.length-1:0):(i+d+H.length)%H.length;REL.hitK=H[i];relRender();
-  const q=REL.pos.get(REL.hitK),cv=$('#relCanvas');if(q&&cv){cv.scrollLeft=Math.max(0,q.x+RW/2-cv.clientWidth/2);cv.scrollTop=Math.max(0,q.y+RH/2-cv.clientHeight/2)}}
+  const q=(REL.ip||REL.pos).get(REL.hitK),cv=$('#relCanvas');if(q&&cv){cv.scrollLeft=Math.max(0,q.x+RW/2-cv.clientWidth/2);cv.scrollTop=Math.max(0,q.y+RH/2-cv.clientHeight/2)}}
 function relTable(){
   const U=state.userLinks||[],nm=ref=>{const k=state.refKey&&state.refKey(ref),r=k&&relCands().get(k);return `<b class="m">${esc(ref.slice(3))}</b>${r?`<br><span class="mut">${esc(fitText(dispName(r.name||''),120,'12px '+FB))}</span>`:''}`};
   $('#relTable').innerHTML=U.length?`<div class="tbl"><table><thead><tr><th>Logic</th><th>From</th><th>To</th><th>Type</th><th>Lag (d)</th><th></th></tr></thead><tbody>${U.map((u,i)=>`<tr data-ui="${i}"${REL.sel===i?' class="relsel"':''}><td><select data-uf="side">${['ab','ap'].map(v=>`<option value="${v}"${u.side===v?' selected':''}>${v==='ab'?'AB':'AP'}</option>`).join('')}</select></td><td>${nm(u.f)}</td><td>${nm(u.t)}${u._ok?'':' <span class="late">not applied</span>'}</td><td><select data-uf="type">${['FS','SS','FF','SF'].map(v=>`<option${(u.type||'FS')===v?' selected':''}>${v}</option>`).join('')}</select></td><td><input class="lag" type="number" step="0.5" data-uf="lag" value="${+u.lag||0}"></td><td><button class="btn small" type="button" data-udel="${i}">Remove</button></td></tr><tr data-ui="${i}"${REL.sel===i?' class="relsel"':''}><td></td><td colspan="5"><input type="text" data-uf="note" placeholder="Note (optional; stated in the basis of comparison)" value="${esc(u.note||'')}" style="width:100%"></td></tr>`).join('')}</tbody></table></div>`:'<p class="none">None yet.</p>';
@@ -3186,21 +3281,24 @@ function relAddLink(fk,tk){
 {const cv=$('#relCanvas');
   const pt=e=>{const sv=cv.querySelector('svg').getBoundingClientRect();return [e.clientX-sv.left,e.clientY-sv.top]};
   cv.addEventListener('pointerdown',e=>{
+    const gh=e.target.closest('[data-gl]');if(gh){const l=+gh.dataset.gl,R=REL.roll||(REL.roll=new Set());R.has(l)?R.delete(l):R.add(l);relRender();return}
     const x=e.target.closest('[data-x]');if(x){REL.pos.delete(x.dataset.x);REL.lvl.delete(x.dataset.x);relRender();return}
     const h=e.target.closest('[data-h]');
     if(h){REL.drag={mode:'link',k:h.dataset.h};cv.setPointerCapture(e.pointerId);e.preventDefault();return}
     const n=e.target.closest('.relnode');
-    if(n){const [px,py]=pt(e),p=REL.pos.get(n.dataset.k);REL.drag={mode:'move',k:n.dataset.k,dx:px-p.x,dy:py-p.y,moved:false};cv.setPointerCapture(e.pointerId);return}
+    if(n){const [px,py]=pt(e),p=REL.pos.get(n.dataset.k);REL.drag={mode:'move',k:n.dataset.k,dx:px-p.x,dy:py-p.y,y0:py,moved:false};cv.setPointerCapture(e.pointerId);return}
+    const gw=e.target.closest('[data-gw]');if(gw){relChain(gw.dataset.gw);return}
     const u=e.target.closest('[data-ul]');if(u){REL.sel=+u.dataset.ul;relRender();return}
+    if(REL.chain){REL.chain=null;relRender()}
   });
   cv.addEventListener('pointermove',e=>{const D=REL.drag;if(!D)return;const [px,py]=pt(e);
-    if(D.mode==='move'){const p=REL.pos.get(D.k);p.y=Math.max(RTOP,py-D.dy);D.moved=true;const g=cv.querySelector(`.relnode[data-k="${CSS.escape(D.k)}"]`);if(g)g.setAttribute('transform',`translate(${p.x},${p.y})`)}
+    if(D.mode==='move'){if(!D.moved&&Math.abs(py-D.y0)<4)return;const p=REL.pos.get(D.k);p.y=Math.max(RTOP,py-D.dy);D.moved=true;const g=cv.querySelector(`.relnode[data-k="${CSS.escape(D.k)}"]`);if(g)g.setAttribute('transform',`translate(${p.x},${p.y})`)}
     else{const p=REL.pos.get(D.k),x1=p.x+RW,y1=p.y+RH/2,dx=Math.max(40,Math.abs(px-x1)/2);cv.querySelector('#relTmp').setAttribute('d',`M${x1} ${y1}C${x1+dx} ${y1} ${px-dx} ${py} ${px} ${py}`)}});
   cv.addEventListener('pointerup',e=>{const D=REL.drag;REL.drag=null;if(!D)return;
-    if(D.mode==='move'){if(D.moved)relRender();return}
+    if(D.mode==='move'){if(D.moved)relRender();else relChain(D.k);return}
     cv.querySelector('#relTmp').setAttribute('d','');
     const el=document.elementFromPoint(e.clientX,e.clientY),n=el&&el.closest('.relnode');if(n&&n.dataset.k!==D.k)relAddLink(D.k,n.dataset.k)});
-  cv.addEventListener('dblclick',e=>{const el=document.elementFromPoint(e.clientX,e.clientY),n=(el&&el.closest('.relnode'))||e.target.closest('.relnode');if(el&&el.closest('[data-x],[data-h]'))return;if(!n)return;relRefocus(n.dataset.k)});
+  cv.addEventListener('dblclick',e=>{clearTimeout(REL.ct);const el=document.elementFromPoint(e.clientX,e.clientY),n=(el&&el.closest('.relnode'))||e.target.closest('.relnode');if(el&&el.closest('[data-x],[data-h]'))return;const gw=el&&el.closest('[data-gw]');if(gw){const l=+gw.dataset.gw.slice(1).split('|')[0];REL.roll&&REL.roll.delete(l);relRender();return}if(!n)return;relRefocus(n.dataset.k)});
 }
 $('#relTable').addEventListener('change',e=>{const tr=e.target.closest('[data-ui]'),f=e.target.dataset.uf;if(!tr||!f)return;const u=state.userLinks[+tr.dataset.ui];
   if(f==='lag')u.lag=+e.target.value||0;else u[f]=e.target.value;REL.sel=+tr.dataset.ui;setTimeout(relCommit,0)});
@@ -3221,16 +3319,21 @@ function relExpand(k){const p=REL.pos.get(k);if(!p)return;const T=relSteps(),roo
   const st=Math.max(T.b,T.f)>1?' (up to '+(T.b===T.f?T.b+' steps each way':T.b+' back, '+T.f+' forward')+')':'';
   toast(ip+is?`Added ${ip} predecessor${ip===1?'':'s'} and ${is} successor${is===1?'':'s'}${st}${cap||cut?`; limited to ${relMaxTxt()} activities on the canvas; raise the limit or reduce the steps`:''}`:'No further related activities within the steps set')}
 // double-click: the activity becomes the selected one and the canvas is rebuilt around it (the previous canvas can be restored with Back)
-function relSnap(){return {pos:new Map([...REL.pos].map(([k,p])=>[k,{x:p.x,y:p.y}])),lvl:new Map(REL.lvl),focus:REL.focus?REL.focus.slice():null}}
+function relSnap(){return {pos:new Map([...REL.pos].map(([k,p])=>[k,{x:p.x,y:p.y}])),lvl:new Map(REL.lvl),focus:REL.focus?REL.focus.slice():null,roll:new Set(REL.roll||[])}}
 function relRefocus(k){if(!REL.pos.has(k))return;(REL.hist||(REL.hist=[])).push(relSnap());if(REL.hist.length>30)REL.hist.shift();
   relOpen([k]);relBackSync();const r=relCands().get(k);toast(`Now selected: ${r?(r.abId||r.id):k}`)}
 function relBackSync(){const b=$('#relBack');if(b)b.disabled=!(REL.hist&&REL.hist.length)}
-$('#relBack').addEventListener('click',()=>{const h=REL.hist&&REL.hist.pop();if(!h)return;REL.pos=h.pos;REL.lvl=h.lvl;REL.focus=h.focus;relRender();relBackSync();
+$('#relBack').addEventListener('click',()=>{const h=REL.hist&&REL.hist.pop();if(!h)return;REL.pos=h.pos;REL.lvl=h.lvl;REL.focus=h.focus;REL.chain=null;REL.roll=h.roll||new Set();relRender();relBackSync();
   const q=REL.focus&&REL.pos.get(REL.focus[0]),cv=$('#relCanvas');if(q&&cv){cv.scrollLeft=Math.max(0,q.x+RW/2-cv.clientWidth/2);cv.scrollTop=Math.max(0,q.y-40)}});
 {const f=$('#rel-find');let tm=0;f.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{REL.hitK=null;relRender();if((REL.hits||[]).length)relFindGo(1)},150)});
   f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();relFindGo(e.shiftKey?-1:1)}else if(e.key==='Escape'&&f.value){e.stopPropagation();f.value='';REL.hitK=null;relRender()}})}
 {const m=$('#rel-max'),v=store.get('xerab-relmax',null);if(v&&[...m.options].some(o=>o.value===String(v)))m.value=String(v);
   m.addEventListener('change',()=>{store.set('xerab-relmax',m.value);const F=(REL.focus||[]).filter(k=>REL.pos.has(k));if(F.length){(REL.hist||(REL.hist=[])).push(relSnap());relOpen(F);relBackSync()}})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.page==='rel'&&REL.chain&&!e.target.closest('input,select,textarea')){REL.chain=null;relRender()}});
+$('#relRollAll').addEventListener('click',()=>{REL.roll=new Set([...REL.pos.keys()].map(relLv).filter(l=>l!==0));relRender()});
+$('#relRollNone').addEventListener('click',()=>{REL.roll=new Set();relRender()});
+$('#rel-rolllv').addEventListener('change',e=>{store.set('xerab-relrolllv',e.target.value);relRender()});
+{const c=$('#rel-simple');c.checked=store.get('xerab-relsimple',false)===true;c.addEventListener('change',()=>{store.set('xerab-relsimple',c.checked);REL.chain=null;relRender();const cv=$('#relCanvas'),F=(REL.focus||[])[0],q=F&&((c.checked&&REL.ip&&REL.ip.get(F))||REL.pos.get(F));if(cv&&q){cv.scrollLeft=Math.max(0,q.x+RW/2-cv.clientWidth/2);cv.scrollTop=Math.max(0,q.y+RH/2-cv.clientHeight/2)}})}
 $('#relTidy').addEventListener('click',()=>{relLayout(null);relRender()});
 $('#relClearCanvas').addEventListener('click',()=>{REL.pos=new Map();REL.lvl=new Map();REL.focus=null;REL.hist=[];relBackSync();relRender()});
 ['#rel-showab','#rel-showap'].forEach(id=>$(id).addEventListener('change',relRender));
@@ -4870,7 +4973,7 @@ function buildView(name,withFiles){
     sets:{collapsed:A(state.collapsed),wsel:A(state.wsel),focus:state.focus||null,sel:A(state.sel),excl:A(state.excl),dS:A(state.dS),dFoff:A(state.dFoff),curveExcl:A(state.curveExcl),curveLabSet:A(state.curveLabSet),curveForks:A(state.curveForks),cvMan:A(state.cvMan),cvDrawing:!!state.cvDrawing},
     colW:state.colW||{},colours:state.colours||{},preset:state.preset||'',rep:state.rep,
     manual:(state.manual||[]).map(m=>({ap:m.ap,ab:m.ab})),userLinks:(state.userLinks||[]).map(u=>({side:u.side,f:u.f,t:u.t,type:u.type||'FS',lag:+u.lag||0,...(u.note?{note:u.note}:{})})),
-    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),relLv:[...REL.lvl],relFocus:REL.focus||null,ovr:state.ovr||{},custom:caClean(state.custom),cvCat:cvCatClean(state.cvCat),win:winClean(state.win),pd:pdClean(state.pd),labAdj:state.cvLabAdj||{},cvSets:cvSetsClean(state.cvSets),cvSetCur:state.cvSetCur||null,sg:sgClean(state.sg),ef:efClean(state.ef),
+    rel:[...REL.pos].map(([k,p])=>[k,Math.round(p.x),Math.round(p.y)]),relLv:[...REL.lvl],relFocus:REL.focus||null,relRoll:[...(REL.roll||[])],ovr:state.ovr||{},custom:caClean(state.custom),cvCat:cvCatClean(state.cvCat),win:winClean(state.win),pd:pdClean(state.pd),labAdj:state.cvLabAdj||{},cvSets:cvSetsClean(state.cvSets),cvSetCur:state.cvSetCur||null,sg:sgClean(state.sg),ef:efClean(state.ef),
     scroll:{top:$('#scroller').scrollTop,left:$('#scroller').scrollLeft}};
   delete j.opts.ci;delete j.opts.wbsrows;delete j.opts.namematch;delete j.opts.pagew;
   if(withFiles){const S=state.src,one=s=>s&&s.data&&s.data.text?{fileName:s.fileName,proj:s.proj,basis:s.basis,lastMod:s.data.lastMod||null,text:s.data.text}:null;
@@ -4906,7 +5009,7 @@ function applyView(j){
   if(j.rep){state.rep=Object.assign({},state.rep,j.rep);saveRep();syncRep()}
   if(Array.isArray(j.rel)){REL.pos=new Map(j.rel.filter(x=>Array.isArray(x)&&x.length===3).map(([k,x,y])=>[k,{x,y}]));
     REL.lvl=new Map(Array.isArray(j.relLv)?j.relLv.filter(x=>Array.isArray(x)&&x.length===2&&isFinite(+x[1])).map(([k,l])=>[k,+l]):j.rel.filter(x=>Array.isArray(x)&&x.length===3).map(([k,x])=>[k,Math.round((x-30)/(RW+RGAP))]));
-    REL.focus=Array.isArray(j.relFocus)?j.relFocus:null}
+    REL.focus=Array.isArray(j.relFocus)?j.relFocus:null;REL.roll=new Set(Array.isArray(j.relRoll)?j.relRoll.filter(l=>isFinite(+l)).map(Number):[])}
   if(j.fitLock){state.fitLock=true;state.fit=true}else{state.fitLock=false;state.fit=false}
   saveOpts();syncToolbar();if(typeof syncCols==='function')syncCols();
   const pg=j.page&&document.querySelector(`.page[data-page="${j.page}"]`)?j.page:'gantt';
@@ -4949,7 +5052,7 @@ $('#vFile').addEventListener('change',async e=>{
   openViewJson(j,f.name)});
 /* ---------- work file: the view, kept in a file of the analyst's choosing and rewritten after each change.
    Uses the File System Access API (Chrome, Edge); the file's handle is kept in this browser so that it can be reopened. ---------- */
-const APP_VERSION='130';
+const APP_VERSION='134';
 var WF={h:null,files:false,name:'',ident:'',sig:'',timer:null,at:null,st:'',msg:''};
 function kvDB(op,key,val){return new Promise((res,rej)=>{let rq;try{rq=indexedDB.open('apab-xer-wf',1)}catch(e){rej(e);return}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onerror=()=>rej(rq.error);
@@ -5366,7 +5469,7 @@ function showPage(pg,quiet){
   else if(pg==='sum')renderSum();
   else if(pg==='eff')renderEff();
   else if(pg==='out'){renderCurve();renderOut()}
-  else if(pg==='rel'){if(!REL.pos.size){const C=relCands(),sel=state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key).filter(k=>C.has(k));if(sel.length){relOpen(sel);return}}$('#relList').innerHTML=[...relCands().values()].slice(0,8000).map(r=>`<option value="${esc((r.abId||r.id)+' — '+dispName(r.name||''))}">`).join('');relRender()}
+  else if(pg==='rel'){if(!REL.pos.size){const C=relCands(),sel=state.rows.filter(r=>state.sel.has(r.id)).map(r=>r.key).filter(k=>C.has(k));if(sel.length){relOpen(sel);return}}$('#relList').innerHTML=[...relCands().values()].slice(0,8000).map(r=>`<option value="${esc((r.abId||r.id)+' — '+dispName(r.name||''))}">`).join('');relRollSync();relRender()}
 }
 /* ---------- busy indicator ----------
    Long work (comparing, drawing a large chart or curve, applying a set-up, exporting) blocks the page, so nothing can be drawn
