@@ -3201,7 +3201,7 @@ function relWbsOf(r){const p=r&&r.path?String(r.path):'';if(!p)return '';const v
 function relRollSync(){const T=state.tree,s=$('#rel-rolllv'),cur=s.value||store.get('xerab-relrolllv','low');const mx=T?T.maxL:0;
   s.innerHTML='<option value="low">its own (lowest) element</option>'+Array.from({length:mx},(_,i)=>`<option value="${i+1}">level ${i+1}</option>`).join('');s.value=[...s.options].some(o=>o.value===String(cur))?String(cur):'low'}
 // single click: highlight the chain of logic on the canvas between the clicked activity (or WBS element) and the selected activity
-function relChain(id){REL.chain=REL.chain===id?null:id;relRender()}
+function relChain(id){clearTimeout(REL.ct);REL.ct=setTimeout(()=>{REL.chain=REL.chain===id?null:id;relRender()},260)}
 function relChainSet(members){const F=(REL.focus||[]).filter(k=>REL.pos.has(k));if(!F.length||!members.length)return null;
   const {P,S}=relAdj(),on=k=>REL.pos.has(k),reach=(starts,M)=>{const seen=new Set(starts),q=[...starts];while(q.length){const k=q.pop();for(const x of M.get(k)||[])if(on(x)&&!seen.has(x)){seen.add(x);q.push(x)}}return seen};
   const dF=reach(F,S),aF=reach(F,P),dX=reach(members,S),aX=reach(members,P),out=new Set();
@@ -3247,7 +3247,7 @@ function relAddLink(fk,tk){
     if(D.mode==='move'){if(D.moved)relRender();else relChain(D.k);return}
     cv.querySelector('#relTmp').setAttribute('d','');
     const el=document.elementFromPoint(e.clientX,e.clientY),n=el&&el.closest('.relnode');if(n&&n.dataset.k!==D.k)relAddLink(D.k,n.dataset.k)});
-  cv.addEventListener('dblclick',e=>{const el=document.elementFromPoint(e.clientX,e.clientY),n=(el&&el.closest('.relnode'))||e.target.closest('.relnode');if(el&&el.closest('[data-x],[data-h]'))return;const gw=el&&el.closest('[data-gw]');if(gw){const l=+gw.dataset.gw.slice(1).split('|')[0];REL.roll&&REL.roll.delete(l);relRender();return}if(!n)return;relRefocus(n.dataset.k)});
+  cv.addEventListener('dblclick',e=>{clearTimeout(REL.ct);const el=document.elementFromPoint(e.clientX,e.clientY),n=(el&&el.closest('.relnode'))||e.target.closest('.relnode');if(el&&el.closest('[data-x],[data-h]'))return;const gw=el&&el.closest('[data-gw]');if(gw){const l=+gw.dataset.gw.slice(1).split('|')[0];REL.roll&&REL.roll.delete(l);relRender();return}if(!n)return;relRefocus(n.dataset.k)});
 }
 $('#relTable').addEventListener('change',e=>{const tr=e.target.closest('[data-ui]'),f=e.target.dataset.uf;if(!tr||!f)return;const u=state.userLinks[+tr.dataset.ui];
   if(f==='lag')u.lag=+e.target.value||0;else u[f]=e.target.value;REL.sel=+tr.dataset.ui;setTimeout(relCommit,0)});
