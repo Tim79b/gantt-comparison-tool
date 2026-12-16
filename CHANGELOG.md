@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v134 — 16-Dec-26
+
+**Relationships: WBS summary by step.** In the WBS summary on the Relationships page, each unique predecessor or successor WBS element is now placed in the column of the nearest step at which its activities occur (Predecessor WBS · step 3, 2, 1; Selected; Successor WBS · step 1, 2, 3), with a count in each heading and a dashed line between steps. Arrows join elements in neighbouring steps whose activities are linked, and the step-1 elements to the selected activity; an element with no link to the next step is joined directly, by a dashed arrow. Each element shows the steps its activities fall in, and its hover list gives each activity's step.
+
 ## v133 — 16-Dec-26
 
 **Relationships: WBS summary view.** A WBS summary toggle on the Relationships page shows a simplified view: the selected activity in the middle, a column of the unique WBS elements (at the level chosen in Roll up to WBS) that hold its predecessors on the left, and a column of those that hold its successors on the right, across all the steps brought onto the canvas. Each element shows its code and name, how many of the predecessors or successors it holds, the nearest step at which they occur and their span, and lists them on hover; elements are ordered by nearest step and then start date. An element holding both predecessors and successors appears in both columns. Find in chain highlights elements containing matching activities. The setting is kept in the browser.
