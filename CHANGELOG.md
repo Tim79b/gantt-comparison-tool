@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v135 — 17-Dec-26
+
+**Effort curve controls, Relationships menu, Logic path, About this tool.** Effort curve: drawn at the width of the page as the delay curve is, with a height bar, an Effort axis (minimum, maximum and gridline interval), a Timeline strip (drag, zoom, show a window, full extent), and presentation options (colours, line weight, text size, legend, caption, gridlines, data date and month-end points); exports keep the proportions shown. Relationships becomes a menu of three pages: Edit relationships (the canvas with adding and editing of relationships), Relationship map (the canvas without editing, with find, WBS roll-up, WBS summary and PNG, PDF, SVG and image exports) and a new Logic path page, which checks whether two activities or WBS elements are linked by logic (in either direction, optionally via an activity) and maps the longest or shortest path by durations and lags, or the path with the fewest or most links, with a table and exports. A new About this tool menu holds the Basis of comparison and the Technical note and User guide, carried in the tool with a contents list, Print and Download.
+
 ## v134 — 16-Dec-26
 
 **Relationships: WBS summary by step.** In the WBS summary on the Relationships page, each unique predecessor or successor WBS element is now placed in the column of the nearest step at which its activities occur (Predecessor WBS · step 3, 2, 1; Selected; Successor WBS · step 1, 2, 3), with a count in each heading and a dashed line between steps. Arrows join elements in neighbouring steps whose activities are linked, and the step-1 elements to the selected activity; an element with no link to the next step is joined directly, by a dashed arrow. Each element shows the steps its activities fall in, and its hover list gives each activity's step.
