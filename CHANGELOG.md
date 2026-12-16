@@ -2,6 +2,10 @@
 
 All versions of the As-Planned v As-Built (P6 XER) tool, newest first. Each version is a commit titled `vN: …`, dated to its release, and is kept as a standalone file in [`versions/`](versions/).
 
+## v127 — 16-Dec-26
+
+**Relationships: several steps of logic.** The Relationships page now brings in logic beyond a single step. Steps back and forward (0 to 50 each, kept in the browser) set how many steps of predecessors and successors are brought in when the page opens on the selected activities, when an activity is added with the box, and when an activity is double-clicked. The expansion follows the logic shown (as-built, as-planned or both). The layout places each activity in a column by its number of steps from the activity opened on, predecessors to the left and successors to the right, and the canvas scrolls to that activity. The canvas holds up to 300 activities; a note says when the limit is reached. Double-clicking an activity now works reliably.
+
 ## v126 — 16-Dec-26
 
 **Effort curve.** A new Effort curve page draws a cumulative S-curve of effort for chosen WBS elements (or the whole programme), as planned and as built, with the as-built forecast dashed after the data date. Effort is in resource units where both programmes are resource-loaded (the XER's resource assignments: budgeted units as planned; actual plus remaining units as built, split at the data date for activities in progress) and otherwise in working days on each activity's calendar; milestones carry none. Each activity's effort is spread evenly over its working days. The elements can be combined into one pair of curves or shown with a pair each, in units or as a percentage of the as-planned total. A table gives the cumulative figures at the end of each month or week; the chart exports to PNG, PDF, SVG or the clipboard and the table copies to Excel. The set-up is kept with the programmes and in views and work files.
